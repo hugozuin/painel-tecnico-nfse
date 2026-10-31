@@ -1,7 +1,14 @@
-import { registrarLog, criarPoolExecucao } from "./shared.js";
-import { consultarNota, consultarEventos, executarResolve, pausarAteCancelar } from "./plugnotas.js";
+import { registrarLog } from "./registro.js";
+import { criarPoolExecucao, mensagemDeErroInesperado } from "./shared.js";
+import { ORIGEM_PLUGNOTAS, consultarNota, pausarAteCancelar, requisitar } from "./plugnotas.js";
 
 const CONCORRENCIA_RESOLVE = 5;
+const URL_RESOLVE = `${ORIGEM_PLUGNOTAS}/nfse/resolve`;
+const URL_EVENTOS = `${ORIGEM_PLUGNOTAS}/nfse/eventos`;
+const STATUS_TEMPORARIOS = [429, 500, 502, 503];
+const ESPERA_RESOLVE_MS = 10000;
+const MAXIMO_VERIFICACOES_RESOLVE = 12;
+const RESOLVE_EM_ANDAMENTO = /sendo executad/i;
 
 const situacaoConcluida = /CONCLU|AUTORIZ/;
 const situacaoRejeitada = /REJEIT|ERRO|NEGAD|INVALID/;
@@ -133,12 +140,13 @@ export async function executarLoteResolve({ itens, apiKey, configuracao, sessao,
   const lote = {
     apiKey, configuracao, sessao, aoMudarEstagio, aoLerSituacaoAntes, aoConcluir,
     pool: criarPoolExecucao(CONCORRENCIA_RESOLVE),
-    concluidas: new Set()
+    concluidas: new Set(),
+    situacoesAntes: new Map()
   };
   registrarLog(`Resolve iniciado: ${itens.length} nota(s), até ${configuracao.tentativas} tentativa(s), intervalo de ${configuracao.intervalo}ms.`);
 
   if (configuracao.nacional) await processarNacional(lote, itens);
-  else await lote.pool.executar(itens, (item, posicao) => tratarNota(lote, item, posicao), () => sessao.cancelada);
+  else await lote.pool.executar(itens, (item, posicao) => tratarNota(lote, item, posicao), () => sessao.cancelada, (item, posicao, erro) => concluirComErro(lote, item, posicao, erro));
   if (sessao.cancelada) concluirAbertasComoCanceladas(lote, itens);
 }
 
@@ -148,10 +156,28 @@ function concluirItem(lote, posicao, resultado) {
   lote.aoConcluir(posicao, resultado);
 }
 
+function concluirComErro(lote, item, posicao, erro) {
+  const mensagem = mensagemDeErroInesperado(erro);
+  registrarLog(`ID ${item.id}: ${mensagem}.`, "error");
+  if (lote.concluidas.has(posicao)) return;
+  concluirSemLancar(lote, item, posicao, {
+    id: item.id, identificacao: item.identificacao, situacaoAntes: lote.situacoesAntes.get(posicao) || "", situacaoDepois: "",
+    status: null, ...definirDesfechoSemConferencia("erro"), mensagem, duracaoMs: 0
+  });
+}
+
+function concluirSemLancar(lote, item, posicao, resultado) {
+  try {
+    concluirItem(lote, posicao, resultado);
+  } catch (erro) {
+    registrarLog(`ID ${item.id}: ${mensagemDeErroInesperado(erro)}.`, "error");
+  }
+}
+
 function concluirAbertasComoCanceladas(lote, itens) {
   itens.forEach((item, posicao) => {
     if (lote.concluidas.has(posicao)) return;
-    concluirItem(lote, posicao, {
+    concluirSemLancar(lote, item, posicao, {
       id: item.id, identificacao: item.identificacao, situacaoAntes: "", situacaoDepois: "",
       status: null, ...DESFECHO_CANCELADO, mensagem: MENSAGEM_NAO_PROCESSADA, duracaoMs: 0
     });
@@ -161,7 +187,6 @@ function concluirAbertasComoCanceladas(lote, itens) {
 async function processarNacional(lote, itens) {
   const { configuracao, sessao, pool } = lote;
   registrarLog(`Nacional ativo: consultando eventos de ${itens.length} nota(s).`);
-  const comFalha = new Set();
 
   await pool.executar(itens, async (item, posicao) => {
     lote.aoMudarEstagio(posicao, "evento");
@@ -170,29 +195,35 @@ async function processarNacional(lote, itens) {
       tentativas: configuracao.tentativas, intervalo: configuracao.intervalo
     });
     if (!evento.ok && evento.mensagem !== "Cancelado") {
-      comFalha.add(posicao);
       concluirItem(lote, posicao, {
         id: item.id, identificacao: item.identificacao, situacaoAntes: "", situacaoDepois: "",
         status: evento.status ?? null, ...DESFECHO_FALHA_NOS_EVENTOS,
         mensagem: evento.mensagem, duracaoMs: 0
       });
     }
-  }, () => sessao.cancelada);
+  }, () => sessao.cancelada, (item, posicao, erro) => concluirComErro(lote, item, posicao, erro));
 
   if (sessao.cancelada) return;
 
   const pendentes = itens
     .map((item, posicao) => ({ item, posicao }))
-    .filter((entrada) => !comFalha.has(entrada.posicao));
+    .filter((entrada) => !lote.concluidas.has(entrada.posicao));
 
   registrarLog(`Aguardando ${configuracao.esperaNacional / 1000}s para o Nacional processar os eventos.`, "warn");
-  pendentes.forEach((entrada) => lote.aoMudarEstagio(entrada.posicao, "aguardando"));
+  pendentes.forEach((entrada) => {
+    try {
+      lote.aoMudarEstagio(entrada.posicao, "aguardando");
+    } catch (erro) {
+      concluirComErro(lote, entrada.item, entrada.posicao, erro);
+    }
+  });
   await pausarAteCancelar(configuracao.esperaNacional, sessao);
   if (sessao.cancelada) return;
 
-  await pool.executar(pendentes,
+  await pool.executar(pendentes.filter((entrada) => !lote.concluidas.has(entrada.posicao)),
     (entrada) => tratarNota(lote, entrada.item, entrada.posicao),
-    () => sessao.cancelada);
+    () => sessao.cancelada,
+    (entrada, _, erro) => concluirComErro(lote, entrada.item, entrada.posicao, erro));
 }
 
 async function tratarNota(lote, item, posicao) {
@@ -204,6 +235,7 @@ async function tratarNota(lote, item, posicao) {
     lote.aoMudarEstagio(posicao, "consultando");
     const leitura = await consultarNota({ identificador: item.id, apiKey: lote.apiKey, sessao });
     situacaoAntes = leitura.nota?.situacao || "";
+    lote.situacoesAntes.set(posicao, situacaoAntes);
     if (situacaoAntes) {
       registrarLog(`ID ${item.id}: situação antes do resolve: ${situacaoAntes}.`);
       lote.aoLerSituacaoAntes(posicao, situacaoAntes);
@@ -267,4 +299,97 @@ async function conferirSituacao(lote, id, limite, situacaoAntes) {
   }
 
   return { situacao, mensagem, interrompida: false };
+}
+
+function falhaTemporaria(resposta) {
+  return (resposta.falhaLocal && !resposta.recusada) || STATUS_TEMPORARIOS.includes(resposta.status);
+}
+
+export async function consultarEventos({ id, apiKey, sessao, tentativas, intervalo }) {
+  const url = `${URL_EVENTOS}/${encodeURIComponent(id)}`;
+  let tentativa = 0;
+
+  while (true) {
+    if (sessao.cancelada) return { ok: false, mensagem: "Cancelado" };
+    tentativa++;
+    registrarLog(`POST ${url} (consulta de eventos, tentativa ${tentativa}/${tentativas})`);
+    const resposta = await requisitar({ url, metodo: "POST", corpo: { tipo: "consulta" }, apiKey, sessao });
+
+    if (resposta.ok) {
+      registrarLog(`ID ${id}: evento consultado (HTTP ${resposta.status}).`, "success");
+      return { ok: true, mensagem: resposta.mensagem };
+    }
+
+    if (/em processamento/i.test(resposta.mensagem)) {
+      registrarLog(`ID ${id}: evento em processamento no Nacional. Seguindo para a espera.`, "warn");
+      return { ok: true, mensagem: resposta.mensagem };
+    }
+
+    if (falhaTemporaria(resposta) && tentativa < tentativas) {
+      const espera = resposta.esperaSugerida ?? intervalo;
+      registrarLog(`ID ${id}: falha temporária na consulta de eventos. Nova tentativa em ${espera}ms.`, "warn");
+      await pausarAteCancelar(espera, sessao);
+      continue;
+    }
+
+    registrarLog(`ID ${id}: falha na consulta de eventos (${resposta.status ?? "sem resposta"}): ${resposta.mensagem}`, "error");
+    return { ok: false, mensagem: resposta.mensagem, status: resposta.status };
+  }
+}
+
+export async function executarResolve({ id, identificacao, apiKey, sessao, tentativas, intervalo, aoReduzirRitmo }) {
+  const url = `${URL_RESOLVE}/${encodeURIComponent(id)}`;
+  const corpo = identificacao ? { identificacaoNota: identificacao } : {};
+  let tentativa = 0;
+  let verificacoes = 0;
+
+  while (true) {
+    if (sessao.cancelada) return { desfecho: "cancelado", mensagem: "Processamento cancelado pelo usuário", status: null };
+    tentativa++;
+    registrarLog(`POST ${url} (tentativa ${tentativa}/${tentativas})`);
+    const resposta = await requisitar({ url, metodo: "POST", corpo, apiKey, sessao });
+
+    if (resposta.ok) {
+      registrarLog(`ID ${id}: resolve aceito pela API (HTTP ${resposta.status}).`, "success");
+      return {
+        desfecho: "solicitado",
+        status: resposta.status,
+        mensagem: resposta.mensagem || "Solicitação de resolve recebida",
+        duracaoMs: resposta.duracaoMs
+      };
+    }
+
+    if (RESOLVE_EM_ANDAMENTO.test(resposta.mensagem)) {
+      if (verificacoes < MAXIMO_VERIFICACOES_RESOLVE) {
+        verificacoes++;
+        tentativa--;
+        registrarLog(`ID ${id}: resolve em andamento na API. Nova verificação em ${ESPERA_RESOLVE_MS / 1000}s (${verificacoes}/${MAXIMO_VERIFICACOES_RESOLVE}).`, "warn");
+        await pausarAteCancelar(ESPERA_RESOLVE_MS, sessao);
+        continue;
+      }
+      return {
+        desfecho: "processando-api",
+        status: resposta.status,
+        mensagem: "Resolve ainda em processamento na API após a espera máxima",
+        duracaoMs: resposta.duracaoMs
+      };
+    }
+
+    if (resposta.status === 429) aoReduzirRitmo?.();
+
+    if (falhaTemporaria(resposta) && tentativa < tentativas) {
+      const espera = resposta.esperaSugerida ?? intervalo;
+      registrarLog(`ID ${id}: ${resposta.mensagem}. Nova tentativa em ${espera}ms.`, "warn");
+      await pausarAteCancelar(espera, sessao);
+      continue;
+    }
+
+    registrarLog(`ID ${id}: resolve falhou (${resposta.status ?? "sem resposta"}): ${resposta.mensagem}`, "error");
+    return {
+      desfecho: "erro",
+      status: resposta.status,
+      mensagem: resposta.mensagem || "Erro retornado pela API",
+      duracaoMs: resposta.duracaoMs
+    };
+  }
 }

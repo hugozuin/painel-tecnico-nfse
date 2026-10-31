@@ -1,6 +1,6 @@
 # Testes
 
-Suítes automatizadas do Painel Técnico NFS-e: cerca de 670 verificações em 13
+Suítes automatizadas do Painel Técnico NFS-e: cerca de 810 verificações em 13
 suítes Node, mais o teste das ferramentas do de-para, a conferência dos dados
 contra as planilhas dos anexos e a verificação de CSP num navegador real.
 
@@ -45,19 +45,19 @@ git config core.hooksPath .githooks
 
 | Suíte | O que cobre |
 |---|---|
-| `teste.mjs` | De-para, IBS e CBS, validador ponta a ponta e contrato das rotas |
+| `teste.mjs` | De-para, IBS e CBS, validador ponta a ponta, contrato das rotas e conferência genérica de todo o catálogo (tipos de entrada, resultado e campo, destinos, variantes e confirmação das sensíveis) |
 | `teste-analise.mjs` | Cada conferência de `js/analise/` chamada direto, com um caso que dispara e uma nota limpa |
-| `teste-fluxo.mjs` | Cliente HTTP: resolve, tentativas, Retry-After, cancelamento e pool |
-| `teste-resolve.mjs` | Regras e orquestração do Resolve com a API simulada, inclusive o cancelamento |
-| `teste-componentes.mjs` | Cartão, interruptor, popup, máscaras dos campos e o motor das telas de rota |
+| `teste-fluxo.mjs` | Cliente HTTP e tentativas do Resolve: resolve, Retry-After, cancelamento e pool, inclusive tarefa que lança ou rejeita (`aoFalhar`, sem rejeição solta); caracterização de `executarResolve` e `consultarEventos` com relógio simulado (sequência exata de pedidos, pausas, redução de ritmo e log em 11 roteiros: 429, 503, falha de rede, resolve em andamento até 12 verificações, em processamento nos eventos e cancelamento no meio da pausa); registro da sessão sem DOM (histórico entregue a quem assina, formato do texto e limpeza). Roda sem `document` |
+| `teste-resolve.mjs` | Regras e orquestração do lote do Resolve (`executarLoteResolve`) com a API simulada, inclusive o cancelamento e a exceção num item (desfecho Erro, uma vez só, também na consulta de eventos e na espera do Nacional e no fechamento das abertas ao cancelar). Roda sem `document` |
+| `teste-componentes.mjs` | Cartão, interruptor, popup, máscaras dos campos e o motor das telas de rota, inclusive o item que lança depois de gravado no Retorno (gravado uma vez só); lote de conjunto em partes de até `limitePorRequisicao` (ordem, progresso, cancelamento, falha numa parte e 150 ms entre partes da rota sensível) |
 | `teste-proxy.mjs` | Controle de acesso, dicas de erro, log e saúde das funções de `api/` |
-| `teste-interface.mjs` | A aplicação montada no jsdom, tela a tela |
-| `teste-execucao.mjs` | Execução das rotas no jsdom: lotes, Nacional pelo repasse, certificado e máscaras |
+| `teste-interface.mjs` | A aplicação montada no jsdom, tela a tela; painel de logs com o que foi registrado antes da abertura, cor por nível e contadores |
+| `teste-execucao.mjs` | Execução das rotas no jsdom: lotes, Nacional pelo repasse, certificado, máscaras e exceção inesperada que não trava a tela de rota (item a item e de conjunto) nem a do Resolve, inclusive quando o lote lança antes de encerrar; ciclo de vida com chamadas pendentes: sair pelo menu ou pelo `hashchange` com execução em andamento (confirmação, recusa com o hash restaurado, cancelamento sem chamada nova e alerta no log, também no Resolve), navegação ignorada com a confirmação de saída ou outra confirmação aberta (sem substituí-la), confirmação de rota sensível ou do Resolve respondida depois de sair da tela sem chamada, sem pergunta quando não há execução, variantes, toggle e ambiente do Nacional travados durante o lote e URLs de um lote do Nacional com o ambiente trocado no meio; interrupção com 120 IDs (confirmação com o número de requisições, três POSTs, um bloco de Retorno por parte, cópia e partes não enviadas ao cancelar) |
 | `teste-atualizacao.mjs` | Leitura e conferência das definições |
 | `teste-certificado.mjs` | Leitura do A1 e conexão TLS com certificado de cliente |
 | `teste-seguranca.mjs` | Garantias de segurança (abaixo) |
-| `teste-padroes.mjs` | Sem comentários em `js/`, `api/`, CSS e Python |
-| `teste-desempenho.mjs` | Orçamentos de desempenho (abaixo) |
+| `teste-padroes.mjs` | Sem comentários em `js/`, `api/`, CSS e Python; fronteiras: tela não importa tela (só o motor de rotas) e núcleo sem DOM nem armazenamento do navegador |
+| `teste-desempenho.mjs` | Orçamentos de desempenho (abaixo) e a tela de IBS e CBS sem os módulos do de-para |
 
 O `executar.mjs` roda as suítes com a raiz do repositório como pasta de
 trabalho, define a variável `NODE_EXTRA_CA_CERTS` usada no teste de

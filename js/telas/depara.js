@@ -1,6 +1,6 @@
-import { criar, aguardarDigitacao } from "../shared.js";
+import { criar, aguardarDigitacao, normalizarBusca } from "../shared.js";
 import { carregarDefinicao } from "../definicoes.js";
-import { iconeDaTag, reiniciarIndiceTags } from "../tags.js";
+import { iconeDaTag } from "../tags.js";
 import { montarCartao } from "../componentes.js";
 import { resumoDoPlugNotas, temConversao } from "../origem-plugnotas.js";
 
@@ -11,10 +11,6 @@ export const FILTROS_DO_PLUGNOTAS = {
   preenchidas: { rotulo: "Preenchidas pelo PlugNotas", aceita: (plugnotas) => plugnotas?.situacao === "preenchida" },
   conversao: { rotulo: "Com conversão de valores", aceita: temConversao }
 };
-
-export function normalizarBusca(texto) {
-  return String(texto || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-}
 
 export function grupoDoCaminho(caminho) {
   const partes = String(caminho || "").split("/").filter(Boolean);
@@ -55,7 +51,7 @@ export function prepararItensDePara(entradas) {
   }));
 }
 
-export async function montarTelaDePara(container) {
+export async function montar(container) {
   const carregando = criar("p", { class: "field-hint", texto: "Carregando o de-para…" });
   container.appendChild(carregando);
   const dados = await carregarDefinicao("de-para-nacional");
@@ -66,7 +62,6 @@ export async function montarTelaDePara(container) {
     return;
   }
 
-  reiniciarIndiceTags();
   const itens = prepararItensDePara(dados.entradas);
   const grupos = [...new Set(itens.map((item) => item.grupo))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   let visiveis = POR_PAGINA;

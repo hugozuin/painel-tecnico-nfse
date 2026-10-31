@@ -1,10 +1,10 @@
 import { criar, CHAVES_ARMAZENAMENTO, registrarLog } from "../shared.js";
 import { definicoes } from "../definicoes.js";
-import { montarTelaRota } from "./lote.js";
+import { montar as montarRota } from "./lote.js";
 import { certificadoAtual, montarCartaoCertificado } from "../certificado.js";
 import { montarCartao } from "../componentes.js";
 
-export function montarTelaNacional(container, rota) {
+export function montar(container, rota, contexto) {
   const ambientes = definicoes.rotasNacional?.ambientes || [];
   const seletor = criar("select", { class: "text-input select-input" },
     ambientes.map((ambiente) => criar("option", { value: ambiente.id, texto: ambiente.rotulo })));
@@ -24,14 +24,13 @@ export function montarTelaNacional(container, rota) {
 
   montarCartaoCertificado(container);
 
-  montarTelaRota(container, rota, {
-    exigeApiKey: false,
-    concorrencia: 3,
-    descricaoBase: "",
+  return montarRota(container, rota, {
+    ...contexto,
     base: () => {
       const ambiente = ambientes.find((item) => item.id === seletor.value) || ambientes[0];
       return ambiente?.[rota.servidor] || "";
     },
+    travarControles: (executando) => { seletor.disabled = executando; },
     prepararPedido: (alvo) => {
       const certificado = certificadoAtual();
       return {

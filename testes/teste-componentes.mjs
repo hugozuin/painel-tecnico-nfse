@@ -7,12 +7,14 @@ global.document = dom.window.document;
 const { montarCartao, montarInterruptor } = await import("../js/componentes.js");
 const { conteudoDoPopup, secaoDoPopup, fonteDoPopup } = await import("../js/info.js");
 const { rotuloAcao } = await import("../js/telas/lote/entrada.js");
-const { montarEndereco, prepararPedido, executarItemAItem, executarConjunto } = await import("../js/telas/lote/execucao.js");
+const { montarEndereco, prepararPedido, executarItemAItem, executarConjunto, executarConjuntoEmPartes } = await import("../js/telas/lote/execucao.js");
 const { criarSessaoRequisicoes } = await import("../js/plugnotas.js");
 const { criarPoolExecucao } = await import("../js/shared.js");
+const { textoDosLogs } = await import("../js/registro.js");
 const { textoDoRetorno } = await import("../js/telas/lote/retorno.js");
 const { aplicarMascara, mascaraCompleta, mascaraValida, exemploDaMascara, ligarMascara } = await import("../js/mascaras.js");
 const { readFileSync } = await import("node:fs");
+const { mock } = await import("node:test");
 
 let falhas = 0;
 const conferir = (titulo, condicao, extra = "") => {
@@ -102,7 +104,7 @@ global.fetch = async (url, opcoes = {}) => {
   return { ok: true, status: 200, headers: { get: () => "application/json" }, text: async () => '{"ok":true}' };
 };
 const contextoPlugNotas = { base: () => "https://api.plugnotas.com.br" };
-const estadoNovo = () => ({ pool: criarPoolExecucao(2), sessao: criarSessaoRequisicoes() });
+const estadoNovo = () => ({ pool: criarPoolExecucao(2), sessao: criarSessaoRequisicoes(), registros: [] });
 const respostas = [];
 const progresso = [];
 await executarItemAItem({
@@ -121,6 +123,28 @@ await executarItemAItem({
   itens: ["A", "B", "C", "D", "E"], dados: dadosVazios, credencial: "chave", aoResponder: () => {}, aoAvancar: () => {}
 });
 conferir("cancelamento não despacha novos itens", pedidos.length <= 2, `${pedidos.length} chamadas`);
+const estadoComFalhaNoRetorno = estadoNovo();
+const progressoComFalha = [];
+await executarItemAItem({
+  rota: { titulo: "Eventos", caminho: "/nfse/eventos/{item}", metodo: "POST" }, contexto: contextoPlugNotas, estado: estadoComFalhaNoRetorno,
+  itens: ["A", "B"], dados: dadosVazios, credencial: "chave", aoAvancar: (percentual) => progressoComFalha.push(percentual),
+  aoResponder: ({ item, resposta }) => {
+    estadoComFalhaNoRetorno.registros.push({ item, status: resposta.status });
+    if (item === "A") throw new Error("falha ao montar o bloco");
+  }
+});
+conferir("item já registrado antes da exceção não entra de novo no retorno",
+  estadoComFalhaNoRetorno.registros.filter((registro) => registro.item === "A").length === 1 && estadoComFalhaNoRetorno.registros.length === 2,
+  JSON.stringify(estadoComFalhaNoRetorno.registros));
+conferir("item já registrado antes da exceção conta no progresso", progressoComFalha.at(-1) === 100, progressoComFalha.join());
+await executarItemAItem({
+  rota: { titulo: "Teste do webhook", caminho: "/webhook/verify", metodo: "POST" }, contexto: contextoPlugNotas, estado: estadoNovo(),
+  itens: [""], dados: dadosVazios, credencial: "chave", aoAvancar: () => {},
+  aoResponder: ({ resposta }) => { if (resposta.ok) throw new Error("falha no formulário"); }
+});
+conferir("formulário com exceção registra o log sem identificador vazio",
+  textoDosLogs().includes("Teste do webhook: Erro inesperado: falha no formulário.") && !textoDosLogs().includes("Teste do webhook: : "),
+  textoDosLogs());
 aoPedir = () => {};
 pedidos.length = 0;
 const conjunto = await executarConjunto({
@@ -130,9 +154,93 @@ const conjunto = await executarConjunto({
 conferir("conjunto faz uma chamada com a lista no corpo", pedidos.length === 1 && pedidos[0].metodo === "POST"
   && JSON.stringify(pedidos[0].corpo) === '["S1","S2"]' && conjunto.destino === "https://api.plugnotas.com.br/nfse/sincronizar" && conjunto.resposta.ok);
 
+console.log("\n== lote de conjunto em partes ==");
+const listaDeIds = (quantidade) => Array.from({ length: quantidade }, (_, indice) => `I${indice + 1}`);
+const rotaInterromper = { titulo: "Interrupção", caminho: "/nfse/interromper", metodo: "POST", entrada: { tipo: "lote-conjunto", limitePorRequisicao: 50 } };
+const executarEmPartes = async (rota, itens, estado = estadoNovo()) => {
+  const partes = [];
+  const avancos = [];
+  await executarConjuntoEmPartes({
+    rota, contexto: contextoPlugNotas, estado, itens, dados: dadosVazios, credencial: "chave",
+    aoResponder: (parte) => partes.push(parte), aoAvancar: (percentual) => avancos.push(percentual)
+  });
+  return { partes, avancos };
+};
+pedidos.length = 0;
+const centoEVinte = listaDeIds(120);
+const emTresPartes = await executarEmPartes(rotaInterromper, centoEVinte);
+conferir("120 itens com limite 50 saem em 3 POSTs de 50, 50 e 20, na ordem",
+  pedidos.length === 3 && pedidos.every((pedido) => pedido.metodo === "POST" && pedido.url.endsWith("/nfse/interromper"))
+    && pedidos.map((pedido) => pedido.corpo.length).join() === "50,50,20",
+  pedidos.map((pedido) => pedido.corpo?.length).join());
+conferir("a união das partes é a lista, sem repetir nem perder item", JSON.stringify(pedidos.flatMap((pedido) => pedido.corpo)) === JSON.stringify(centoEVinte));
+conferir("uma resposta por parte com a faixa de itens",
+  emTresPartes.partes.map(({ inicio, fim, total, partes }) => `${inicio}-${fim}/${total}:${partes}`).join() === "1-50/120:3,51-100/120:3,101-120/120:3"
+    && emTresPartes.partes.every((parte) => parte.resposta.ok && parte.destino.endsWith("/nfse/interromper")),
+  JSON.stringify(emTresPartes.partes.map(({ inicio, fim }) => [inicio, fim])));
+conferir("progresso avança por parte", emTresPartes.avancos.join() === "42,83,100", emTresPartes.avancos.join());
+pedidos.length = 0;
+const cinquenta = await executarEmPartes(rotaInterromper, listaDeIds(50));
+conferir("50 itens com limite 50 saem num POST só", pedidos.length === 1 && pedidos[0].corpo.length === 50 && cinquenta.partes.length === 1 && cinquenta.partes[0].partes === 1);
+pedidos.length = 0;
+await executarEmPartes({ ...rotaInterromper, entrada: { tipo: "lote-conjunto" } }, listaDeIds(120));
+conferir("sem limite, a lista inteira vai num POST só", pedidos.length === 1 && pedidos[0].corpo.length === 120);
+pedidos.length = 0;
+const estadoCanceladoNaParte = estadoNovo();
+aoPedir = () => estadoCanceladoNaParte.sessao.cancelar();
+const canceladoNaParte = await executarEmPartes(rotaInterromper, listaDeIds(120), estadoCanceladoNaParte);
+aoPedir = () => {};
+conferir("cancelar durante a primeira parte não envia as seguintes", pedidos.length === 1, `${pedidos.length} chamadas`);
+conferir("partes não enviadas por cancelamento viram um registro com a faixa restante",
+  canceladoNaParte.partes.length === 2 && canceladoNaParte.partes[1].cancelada === true
+    && canceladoNaParte.partes[1].inicio === 51 && canceladoNaParte.partes[1].fim === 120 && canceladoNaParte.partes[1].total === 120,
+  JSON.stringify(canceladoNaParte.partes.map(({ inicio, fim, cancelada }) => ({ inicio, fim, cancelada }))));
+const fetchDosComponentes = global.fetch;
+const corposComFalha = [];
+global.fetch = async (url, opcoes = {}) => {
+  corposComFalha.push(JSON.parse(opcoes.body));
+  const falha = corposComFalha.length === 2;
+  return { ok: !falha, status: falha ? 400 : 200, headers: { get: () => "application/json" }, text: async () => (falha ? '{"message":"lista recusada"}' : '{"ok":true}') };
+};
+const comFalhaNaSegunda = await executarEmPartes(rotaInterromper, listaDeIds(120));
+global.fetch = fetchDosComponentes;
+conferir("400 na segunda parte não impede a terceira", corposComFalha.length === 3 && corposComFalha[2].length === 20, String(corposComFalha.length));
+conferir("retorno com as três partes e a falha na segunda", comFalhaNaSegunda.partes.map((parte) => parte.resposta.status).join() === "200,400,200"
+  && comFalhaNaSegunda.partes[1].resposta.mensagem === "lista recusada");
+pedidos.length = 0;
+mock.timers.enable({ apis: ["setTimeout"] });
+const escoarTarefas = async () => { for (let volta = 0; volta < 20; volta++) await new Promise((pronto) => setImmediate(pronto)); };
+const sensivelEmPartes = executarEmPartes({ ...rotaInterromper, sensivel: true }, listaDeIds(120));
+await escoarTarefas();
+const depoisDaPrimeira = pedidos.length;
+mock.timers.tick(149);
+await escoarTarefas();
+const antesDos150 = pedidos.length;
+mock.timers.tick(1);
+await escoarTarefas();
+const depoisDos150 = pedidos.length;
+mock.timers.tick(150);
+await escoarTarefas();
+await sensivelEmPartes;
+mock.timers.reset();
+conferir("rota sensível espera 150 ms entre partes", depoisDaPrimeira === 1 && antesDos150 === 1 && depoisDos150 === 2 && pedidos.length === 3,
+  `${depoisDaPrimeira}, ${antesDos150}, ${depoisDos150}, ${pedidos.length}`);
+
 console.log("\n== lote: retorno ==");
 conferir("retorno com JSON sai indentado", textoDoRetorno({ dados: { a: 1 } }) === '{\n  "a": 1\n}');
 conferir("retorno sem JSON usa o texto e depois a mensagem", textoDoRetorno({ dados: null, texto: "<xml/>" }) === "<xml/>" && textoDoRetorno({ dados: null, mensagem: "Falha" }) === "Falha" && textoDoRetorno({}) === "");
+
+console.log("\n== índice das tags ==");
+const { definicoes } = await import("../js/definicoes.js");
+const { entradaPorChave } = await import("../js/tags.js");
+const entradaDaTag = (caminho, tag) => ({ caminho, tag, titulo: tag, regras: [] });
+definicoes.dePara = { entradas: [entradaDaTag("DPS/infDPS/", "tagAntiga")] };
+conferir("índice encontra a tag do de-para carregado", entradaPorChave("DPS/infDPS/tagAntiga")?.tag === "tagAntiga");
+definicoes.dePara = { entradas: [entradaDaTag("DPS/infDPS/", "tagNova")] };
+conferir("índice acompanha a troca do de-para, sem reinício manual",
+  entradaPorChave("DPS/infDPS/tagNova")?.tag === "tagNova" && entradaPorChave("DPS/infDPS/tagAntiga") === null);
+definicoes.dePara = null;
+conferir("sem de-para, nenhuma tag é encontrada", entradaPorChave("DPS/infDPS/tagNova") === null);
 
 console.log(falhas === 0 ? "\nTeste dos componentes passou." : `\n${falhas} teste(s) falharam.`);
 process.exit(falhas === 0 ? 0 : 1);

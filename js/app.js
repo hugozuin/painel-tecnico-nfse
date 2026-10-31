@@ -1,7 +1,8 @@
 import {
   elemento, criar, iniciarTema, identificacao, atualizarRotuloUsuario,
-  mostrarAviso, baixarArquivo, carimboDeTempo, limparLogs, textoDosLogs, registrarLog, levarDadosSensiveisParaAba
+  mostrarAviso, pedirConfirmacao, baixarArquivo, carimboDeTempo, levarDadosSensiveisParaAba
 } from "./shared.js";
+import { registrarLog, limparLogs, textoDosLogs, ouvirLogs } from "./registro.js";
 import { carregarDefinicoes, definicoes, enderecoRepositorio } from "./definicoes.js";
 import { iniciarCredencial } from "./credencial.js";
 import { iniciarInfo, fecharPopup } from "./info.js";
@@ -27,6 +28,9 @@ const ordemGrupos = ["Notas", "Empresa", "Nacional", "Ferramentas"];
 
 let catalogo = [];
 let navegacao = 0;
+let rotaAtual = null;
+let telaAtual = null;
+let confirmandoSaida = false;
 
 function montarCatalogo() {
   const plugnotas = (definicoes.rotas?.rotas || []).map((rota) => ({ ...rota, origem: "plugnotas" }));
@@ -58,29 +62,32 @@ function desenharMenu() {
   });
 }
 
-function contextoPlugNotas() {
+const TELAS = {
+  resolve: () => import("./telas/resolve.js"),
+  depara: () => import("./telas/depara.js"),
+  ibscbs: () => import("./telas/ibscbs.js"),
+  validador: () => import("./telas/validador.js"),
+  nacional: () => import("./telas/nacional.js"),
+  variantes: () => import("./telas/variantes.js"),
+  rota: () => import("./telas/lote.js")
+};
+
+function tipoDaTela(rota) {
+  if (["resolve", "depara", "ibscbs", "validador"].includes(rota.tela)) return rota.tela;
+  if (rota.origem === "nacional") return "nacional";
+  return rota.tela === "variantes" ? "variantes" : "rota";
+}
+
+function contextoDaRota(rota) {
+  if (rota.origem === "nacional") {
+    return { exigeApiKey: false, concorrencia: 3, descricaoBase: "", base: () => "" };
+  }
   return {
     exigeApiKey: true,
     concorrencia: 5,
     descricaoBase: definicoes.rotas?.base || "",
     base: () => definicoes.rotas?.base || ""
   };
-}
-
-function carregarTela(rota) {
-  if (rota.tela === "resolve") return import("./telas/resolve.js").then((modulo) => (tela) => modulo.montarTelaResolve(tela));
-  if (rota.tela === "depara") return import("./telas/depara.js").then((modulo) => (tela) => modulo.montarTelaDePara(tela));
-  if (rota.tela === "ibscbs") return import("./telas/ibscbs.js").then((modulo) => (tela) => modulo.montarTelaIbsCbs(tela));
-  if (rota.tela === "validador") return import("./telas/validador.js").then((modulo) => (tela) => modulo.montarTelaValidador(tela));
-  if (rota.origem === "nacional") return import("./telas/nacional.js").then((modulo) => (tela) => modulo.montarTelaNacional(tela, rota));
-  if (rota.tela === "variantes") {
-    return Promise.all([import("./telas/variantes.js"), import("./telas/lote.js")]).then(([variantes, lote]) => (tela) =>
-      variantes.montarTelaVariantes(tela, rota, {
-        rotaPorId: (id) => catalogo.find((item) => item.id === id),
-        montarSubtela: (area, subrota, controles) => lote.montarTelaRota(area, subrota, { ...contextoPlugNotas(), controles })
-      }));
-  }
-  return import("./telas/lote.js").then((modulo) => (tela) => modulo.montarTelaRota(tela, rota, contextoPlugNotas()));
 }
 
 function cabecalhoDaPagina(rota) {
@@ -91,16 +98,51 @@ function cabecalhoDaPagina(rota) {
   ]);
 }
 
-function abrirRota(id) {
+function marcarMenu(rota) {
+  document.querySelectorAll(".menu-item").forEach((item) => item.classList.toggle("ativo", item.dataset.rota === rota.id));
+}
+
+function ficarNaTelaAtual(veioDoEndereco) {
+  if (veioDoEndereco && rotaAtual) history.replaceState(null, "", `#${rotaAtual.id}`);
+}
+
+async function confirmarSaida() {
+  confirmandoSaida = true;
+  const confirmou = await pedirConfirmacao("Sair da tela", "Há uma execução em andamento nesta tela. Sair cancela os itens que ainda não foram processados. Deseja sair?");
+  confirmandoSaida = false;
+  if (!confirmou) return false;
+  if (telaAtual.emExecucao()) {
+    telaAtual.desmontar();
+    registrarLog(`${rotaAtual.titulo}: execução cancelada ao sair da tela.`, "warn");
+  }
+  return true;
+}
+
+async function abrirRota(id, veioDoEndereco = false) {
+  if (confirmandoSaida || (telaAtual?.emExecucao?.() && !elemento("confirmModal").hidden)) {
+    ficarNaTelaAtual(veioDoEndereco);
+    return;
+  }
   const rota = catalogo.find((item) => item.id === id) || catalogo[0];
   if (!rota) return;
+  if (telaAtual?.emExecucao?.() && !(await confirmarSaida())) {
+    ficarNaTelaAtual(veioDoEndereco);
+    return;
+  }
+  telaAtual?.desmontar?.();
+  mostrarRota(rota);
+}
+
+function mostrarRota(rota) {
   const marca = ++navegacao;
+  rotaAtual = rota;
+  telaAtual = null;
   fecharPopup();
 
   const conteudo = elemento("conteudo");
   conteudo.textContent = "";
   document.title = `${rota.titulo} · ${NOME_APLICACAO}`;
-  document.querySelectorAll(".menu-item").forEach((item) => item.classList.toggle("ativo", item.dataset.rota === rota.id));
+  marcarMenu(rota);
 
   conteudo.appendChild(cabecalhoDaPagina(rota));
   if (rota.origem === "plugnotas") {
@@ -111,8 +153,12 @@ function abrirRota(id) {
   const tela = criar("div", { class: "tela", dados: { rota: rota.id } });
   conteudo.appendChild(tela);
 
-  carregarTela(rota)
-    .then((montar) => (marca === navegacao ? montar(tela) : null))
+  TELAS[tipoDaTela(rota)]()
+    .then((modulo) => (marca === navegacao ? modulo.montar(tela, rota, contextoDaRota(rota)) : null))
+    .then((controle) => {
+      if (marca === navegacao) telaAtual = controle || null;
+      else controle?.desmontar?.();
+    })
     .catch((erro) => {
       if (marca === navegacao) registrarLog(`Falha ao montar a tela ${rota.titulo}: ${erro.message}`, "error");
     });
@@ -121,7 +167,34 @@ function abrirRota(id) {
   document.querySelector(".app-shell")?.classList.remove("menu-aberto");
 }
 
+const CLASSE_POR_NIVEL = {
+  error: "log-error",
+  success: "log-success",
+  warn: "log-warn"
+};
+
+function mostrarTotalDeLogs(total) {
+  elemento("logCounter").textContent = String(total);
+  elemento("logContagemPainel").textContent = `${total} registro${total === 1 ? "" : "s"}`;
+}
+
+function desenharLogs() {
+  const painel = elemento("logsPanel");
+  ouvirLogs({
+    aoRegistrar({ horario, mensagem, nivel }, total) {
+      painel.appendChild(criar("span", { class: CLASSE_POR_NIVEL[nivel] || "", texto: `[${horario}] ${mensagem}\n` }));
+      painel.scrollTop = painel.scrollHeight;
+      mostrarTotalDeLogs(total);
+    },
+    aoLimpar() {
+      painel.textContent = "";
+      mostrarTotalDeLogs(0);
+    }
+  });
+}
+
 function ligarLogs() {
+  desenharLogs();
   const fundo = elemento("painelLogsFundo");
   const abrir = () => {
     fundo.hidden = false;
@@ -161,7 +234,7 @@ function ligarLogs() {
 }
 
 function ligarNavegacao() {
-  window.addEventListener("hashchange", () => abrirRota(location.hash.replace("#", "")));
+  window.addEventListener("hashchange", () => abrirRota(location.hash.replace("#", ""), true));
   elemento("menuLateral").addEventListener("click", (evento) => {
     const item = evento.target.closest(".menu-item");
     if (!item) return;

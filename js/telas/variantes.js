@@ -1,5 +1,7 @@
 import { criar, chaveDaVariante } from "../shared.js";
+import { definicoes } from "../definicoes.js";
 import { montarInterruptor } from "../componentes.js";
+import { montar as montarRota } from "./lote.js";
 
 export function varianteEscolhida(rota, modo, alternada) {
   const variante = rota.variantes.find((item) => item.id === modo) || rota.variantes[0];
@@ -7,7 +9,7 @@ export function varianteEscolhida(rota, modo, alternada) {
   return { variante, idRota: usaAlternativa ? variante.alternativa : variante.rota, usaAlternativa };
 }
 
-export function montarTelaVariantes(container, rota, { rotaPorId, montarSubtela }) {
+export function montar(container, rota, contexto) {
   const chave = chaveDaVariante(rota.id);
   let salvo = {};
   try {
@@ -17,6 +19,8 @@ export function montarTelaVariantes(container, rota, { rotaPorId, montarSubtela 
   }
   let modo = rota.variantes.some((item) => item.id === salvo.modo) ? salvo.modo : rota.variantes[0].id;
   let alternada = Boolean(salvo.alternada);
+  let varianteAtual = null;
+  let subtela = null;
   const alternancia = rota.alternancia || null;
 
   const botoes = rota.variantes.map((variante) => criar("button", {
@@ -32,8 +36,14 @@ export function montarTelaVariantes(container, rota, { rotaPorId, montarSubtela 
     alternancia ? montarInterruptor(alternador, alternancia.rotulo, explicacao) : null
   ]);
 
+  function travarControles(executando) {
+    botoes.forEach((botao) => { botao.disabled = executando; });
+    alternador.disabled = executando || !varianteAtual?.alternativa;
+  }
+
   function desenhar() {
     const { variante, idRota, usaAlternativa } = varianteEscolhida(rota, modo, alternada);
+    varianteAtual = variante;
     botoes.forEach((botao) => botao.classList.toggle("ativo", botao.dataset.modo === variante.id));
     if (alternancia) {
       alternador.disabled = !variante.alternativa;
@@ -43,9 +53,10 @@ export function montarTelaVariantes(container, rota, { rotaPorId, montarSubtela 
         : usaAlternativa ? alternancia.ligada : alternancia.desligada;
     }
     localStorage.setItem(chave, JSON.stringify({ modo: variante.id, alternada }));
+    subtela?.desmontar?.();
     container.textContent = "";
-    const alvo = rotaPorId(idRota);
-    if (alvo) montarSubtela(container, alvo, controles);
+    const alvo = definicoes.rotas?.rotas?.find((item) => item.id === idRota);
+    subtela = alvo ? montarRota(container, alvo, { ...contexto, controles, travarControles }) : null;
   }
 
   botoes.forEach((botao) => botao.addEventListener("click", () => {
@@ -57,4 +68,9 @@ export function montarTelaVariantes(container, rota, { rotaPorId, montarSubtela 
     desenhar();
   });
   desenhar();
+
+  return {
+    emExecucao: () => Boolean(subtela?.emExecucao()),
+    desmontar: () => subtela?.desmontar()
+  };
 }

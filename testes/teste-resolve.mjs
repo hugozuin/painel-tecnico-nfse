@@ -1,5 +1,3 @@
-global.document = { getElementById: () => null };
-
 const {
   classificarSituacao, definirDesfecho, definirDesfechoSemConferencia, conferenciaEncerrada, limiteDeVerificacoes,
   montarItensResolve, normalizarConfiguracaoResolve, mensagemDeConfirmacaoResolve, idsComFalha,
@@ -183,6 +181,81 @@ conferir("cancelar durante a conferência marca Cancelado e guarda o que já foi
   interrompida?.chave === "cancelado" && interrompida.situacaoDepois === "PROCESSANDO" && interrompida.status === 200 && interrompida.mensagem.includes("conferência interrompida"),
   JSON.stringify(interrompida));
 conferir("nenhuma consulta depois do cancelamento", chamadas.filter((chamada) => chamada === "consultar V1").length === 2, JSON.stringify(chamadas));
+
+console.log("\n== exceção inesperada num item ==");
+const rejeicoesSoltas = [];
+const anotarRejeicao = (motivo) => rejeicoesSoltas.push(motivo);
+process.on("unhandledRejection", anotarRejeicao);
+const terminaAte = (promessa) => Promise.race([
+  promessa.then(() => true, () => false),
+  new Promise((pronto) => setTimeout(() => pronto(false), 2000))
+]);
+async function executarComFalha(itens, configuracao, { aoMudarEstagio = () => {}, aoLerSituacaoAntes = () => {}, aoConcluir = () => {}, sessao = criarSessaoRequisicoes() }) {
+  const concluidos = [];
+  const resolveu = await terminaAte(executarLoteResolve({
+    itens, apiKey: "k", configuracao, sessao, aoMudarEstagio, aoLerSituacaoAntes,
+    aoConcluir: (posicao, resultado) => {
+      concluidos.push({ posicao, ...resultado });
+      aoConcluir(posicao);
+    }
+  }));
+  return { resolveu, concluidos };
+}
+const umaVezCada = (concluidos, quantidade) =>
+  concluidos.length === quantidade && new Set(concluidos.map((resultado) => resultado.posicao)).size === quantidade;
+
+simularApi({ situacoes: { X1: "REJEITADO", X2: "REJEITADO", X3: "REJEITADO" }, depois: { X1: "CONCLUIDO", X2: "CONCLUIDO", X3: "CONCLUIDO" } });
+saida = await executarComFalha(lote("X", 3), rapida, {
+  aoLerSituacaoAntes: (posicao) => { if (posicao === 1) throw new Error("falha na tela"); },
+  aoConcluir: (posicao) => { if (posicao === 0) throw new Error("falha ao concluir"); }
+});
+conferir("lote termina mesmo com callbacks que lançam", saida.resolveu);
+conferir("cada item concluído uma única vez, inclusive o que lançou em aoConcluir", umaVezCada(saida.concluidos, 3),
+  JSON.stringify(saida.concluidos.map((resultado) => resultado.posicao)));
+const comErro = saida.concluidos.find((resultado) => resultado.posicao === 1);
+conferir("item com exceção recebe o desfecho Erro, com a situação já lida e a mensagem do erro",
+  comErro?.chave === "erro" && comErro.rotulo === "Erro" && comErro.sucesso === false && comErro.status === null
+    && comErro.situacaoAntes === "REJEITADO" && comErro.mensagem === "Erro inesperado: falha na tela",
+  JSON.stringify(comErro));
+conferir("os outros itens seguem o fluxo normal",
+  saida.concluidos.filter((resultado) => resultado.posicao !== 1).every((resultado) => resultado.chave === "resolvido"));
+
+chamadas = simularApi({ situacoes: { Y1: "REJEITADO", Y2: "REJEITADO" }, depois: { Y1: "CONCLUIDO", Y2: "CONCLUIDO" } });
+saida = await executarComFalha(lote("Y", 2), { ...rapida, nacional: true }, {
+  aoMudarEstagio: (posicao, estagio) => { if (posicao === 0 && estagio === "evento") throw new Error("falha nos eventos"); }
+});
+const comErroNoNacional = saida.concluidos.find((resultado) => resultado.posicao === 0);
+conferir("Nacional: exceção na consulta de eventos conclui o item com Erro e ele não segue para o resolve",
+  saida.resolveu && umaVezCada(saida.concluidos, 2) && comErroNoNacional?.rotulo === "Erro"
+    && comErroNoNacional.mensagem === "Erro inesperado: falha nos eventos" && !chamadas.includes("resolve Y1") && chamadas.includes("resolve Y2"),
+  JSON.stringify({ concluidos: saida.concluidos, chamadas }));
+chamadas = simularApi({ situacoes: { W1: "REJEITADO", W2: "REJEITADO" }, depois: { W1: "CONCLUIDO", W2: "CONCLUIDO" } });
+saida = await executarComFalha(lote("W", 2), { ...rapida, nacional: true }, {
+  aoMudarEstagio: (posicao, estagio) => { if (posicao === 0 && estagio === "aguardando") throw new Error("falha aguardando"); }
+});
+const comErroNaEspera = saida.concluidos.find((resultado) => resultado.posicao === 0);
+conferir("Nacional: exceção ao marcar a espera conclui o item com Erro e o lote segue",
+  saida.resolveu && umaVezCada(saida.concluidos, 2) && comErroNaEspera?.rotulo === "Erro"
+    && comErroNaEspera.mensagem === "Erro inesperado: falha aguardando" && !chamadas.includes("resolve W1") && chamadas.includes("resolve W2"),
+  JSON.stringify({ resolveu: saida.resolveu, concluidos: saida.concluidos, chamadas }));
+const sessaoInterrompida = criarSessaoRequisicoes();
+let resolvesEmEspera = 0;
+global.fetch = (url, opcoes = {}) => new Promise((_, rejeitar) => {
+  opcoes.signal.addEventListener("abort", () => rejeitar(new DOMException("abortado", "AbortError")));
+  if (++resolvesEmEspera === 5) setTimeout(() => sessaoInterrompida.cancelar(), 0);
+});
+saida = await executarComFalha(lote("Z", 7), { ...rapida, verificar: false }, {
+  sessao: sessaoInterrompida,
+  aoConcluir: (posicao) => { if (posicao === 5) throw new Error("falha ao cancelar"); }
+});
+conferir("cancelamento: aoConcluir que lança numa nota não impede as abertas seguintes de serem concluídas",
+  saida.resolveu && umaVezCada(saida.concluidos, 7)
+    && saida.concluidos.filter((resultado) => resultado.posicao >= 5).every((resultado) => resultado.chave === "cancelado"),
+  JSON.stringify({ resolveu: saida.resolveu, concluidos: saida.concluidos.map((resultado) => `${resultado.posicao} ${resultado.chave}`) }));
+
+await new Promise((pronto) => setTimeout(pronto, 20));
+conferir("nenhuma rejeição fica sem tratamento no Resolve", rejeicoesSoltas.length === 0, rejeicoesSoltas.map(String).join(", "));
+process.off("unhandledRejection", anotarRejeicao);
 
 console.log(falhas === 0 ? "\nTodos os testes do Resolve passaram." : `\n${falhas} teste(s) falharam.`);
 process.exit(falhas === 0 ? 0 : 1);

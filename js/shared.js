@@ -1,3 +1,7 @@
+import { registrarLog } from "./registro.js";
+
+export { registrarLog, limparLogs, textoDosLogs } from "./registro.js";
+
 export const elemento = (id) => document.getElementById(id);
 
 export function criar(tag, atributos = {}, filhos = []) {
@@ -65,6 +69,10 @@ export function aguardarDigitacao(acao, espera = 300) {
   };
 }
 
+export function normalizarBusca(texto) {
+  return String(texto || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
 export function separarIdentificadores(textoBruto) {
   const vistos = new Set();
   const lista = [];
@@ -126,50 +134,6 @@ export function pedirConfirmacao(titulo, mensagem) {
     document.addEventListener("keydown", aoTeclar);
     botaoOk.focus();
   });
-}
-
-const historicoLogs = [];
-
-const classePorNivel = {
-  error: "log-error",
-  success: "log-success",
-  warn: "log-warn"
-};
-
-export function registrarLog(mensagem, nivel = "info") {
-  const registro = { horario: new Date().toLocaleTimeString("pt-BR"), mensagem, nivel };
-  historicoLogs.push(registro);
-  const painel = elemento("logsPanel");
-  if (!painel) return;
-  painel.appendChild(montarLinhaLog(registro));
-  painel.scrollTop = painel.scrollHeight;
-  atualizarContadorLogs();
-}
-
-function montarLinhaLog({ horario, mensagem, nivel }) {
-  const linha = document.createElement("span");
-  linha.className = classePorNivel[nivel] || "";
-  linha.textContent = `[${horario}] ${mensagem}\n`;
-  return linha;
-}
-
-function atualizarContadorLogs() {
-  const total = historicoLogs.length;
-  const noCabecalho = elemento("logCounter");
-  if (noCabecalho) noCabecalho.textContent = String(total);
-  const noPainel = elemento("logContagemPainel");
-  if (noPainel) noPainel.textContent = `${total} registro${total === 1 ? "" : "s"}`;
-}
-
-export function limparLogs() {
-  historicoLogs.length = 0;
-  const painel = elemento("logsPanel");
-  if (painel) painel.textContent = "";
-  atualizarContadorLogs();
-}
-
-export function textoDosLogs() {
-  return historicoLogs.map(({ horario, mensagem }) => `[${horario}] ${mensagem}`).join("\n");
 }
 
 export function iniciarTema() {
@@ -245,6 +209,18 @@ export function atualizarRotuloUsuario() {
   if (rotulo) rotulo.textContent = nome || "Identificar-se";
 }
 
+export const mensagemDeErroInesperado = (erro) => `Erro inesperado: ${erro?.message || erro}`;
+
+function rodarTarefa(tarefa, aoFalhar, item, posicao) {
+  return Promise.resolve()
+    .then(() => tarefa(item, posicao))
+    .catch((erro) => {
+      if (!aoFalhar) throw erro;
+      return aoFalhar(item, posicao, erro);
+    })
+    .catch((erro) => registrarLog(mensagemDeErroInesperado(erro), "error"));
+}
+
 export function criarPoolExecucao(limiteInicial = 5) {
   const controle = {
     limite: limiteInicial,
@@ -258,7 +234,7 @@ export function criarPoolExecucao(limiteInicial = 5) {
     restaurar() {
       if (controle.limite < controle.limiteMaximo) controle.limite = controle.limiteMaximo;
     },
-    async executar(itens, tarefa, deveParar = () => false) {
+    async executar(itens, tarefa, deveParar = () => false, aoFalhar) {
       let proximo = 0;
       let ativos = 0;
       return new Promise((resolve) => {
@@ -270,7 +246,7 @@ export function criarPoolExecucao(limiteInicial = 5) {
           while (ativos < controle.limite && proximo < itens.length) {
             const posicao = proximo++;
             ativos++;
-            Promise.resolve(tarefa(itens[posicao], posicao)).finally(() => {
+            rodarTarefa(tarefa, aoFalhar, itens[posicao], posicao).finally(() => {
               ativos--;
               despachar();
             });

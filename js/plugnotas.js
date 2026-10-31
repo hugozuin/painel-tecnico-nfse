@@ -1,19 +1,11 @@
-import { registrarLog } from "./shared.js";
-
 export const ORIGEM_PLUGNOTAS = "https://api.plugnotas.com.br";
 
 const API = {
-  resolve: `${ORIGEM_PLUGNOTAS}/nfse/resolve`,
-  eventos: `${ORIGEM_PLUGNOTAS}/nfse/eventos`,
   consultaResumida: `${ORIGEM_PLUGNOTAS}/nfse/consultar`,
   consultaCompleta: `${ORIGEM_PLUGNOTAS}/nfse`
 };
 
 const TEMPO_LIMITE_MS = 120000;
-const STATUS_TEMPORARIOS = [429, 500, 502, 503];
-const ESPERA_RESOLVE_MS = 10000;
-const MAXIMO_VERIFICACOES_RESOLVE = 12;
-const RESOLVE_EM_ANDAMENTO = /sendo executad/i;
 
 export function criarSessaoRequisicoes() {
   const controladores = new Set();
@@ -140,10 +132,6 @@ function lerRetryAfter(resposta) {
   return Number.isNaN(data) ? null : Math.max(data - Date.now(), 0);
 }
 
-function falhaTemporaria(resposta) {
-  return (resposta.falhaLocal && !resposta.recusada) || STATUS_TEMPORARIOS.includes(resposta.status);
-}
-
 function extrairMensagem(dados) {
   if (!dados) return "";
   if (typeof dados === "string") return dados;
@@ -189,93 +177,4 @@ export function normalizarNota(dados) {
     mensagem: documento.mensagem || documento.message || "",
     id: documento.id || ""
   };
-}
-
-export async function consultarEventos({ id, apiKey, sessao, tentativas, intervalo }) {
-  const url = `${API.eventos}/${encodeURIComponent(id)}`;
-  let tentativa = 0;
-
-  while (true) {
-    if (sessao.cancelada) return { ok: false, mensagem: "Cancelado" };
-    tentativa++;
-    registrarLog(`POST ${url} (consulta de eventos, tentativa ${tentativa}/${tentativas})`);
-    const resposta = await requisitar({ url, metodo: "POST", corpo: { tipo: "consulta" }, apiKey, sessao });
-
-    if (resposta.ok) {
-      registrarLog(`ID ${id}: evento consultado (HTTP ${resposta.status}).`, "success");
-      return { ok: true, mensagem: resposta.mensagem };
-    }
-
-    if (/em processamento/i.test(resposta.mensagem)) {
-      registrarLog(`ID ${id}: evento em processamento no Nacional. Seguindo para a espera.`, "warn");
-      return { ok: true, mensagem: resposta.mensagem };
-    }
-
-    if (falhaTemporaria(resposta) && tentativa < tentativas) {
-      const espera = resposta.esperaSugerida ?? intervalo;
-      registrarLog(`ID ${id}: falha temporária na consulta de eventos. Nova tentativa em ${espera}ms.`, "warn");
-      await pausarAteCancelar(espera, sessao);
-      continue;
-    }
-
-    registrarLog(`ID ${id}: falha na consulta de eventos (${resposta.status ?? "sem resposta"}): ${resposta.mensagem}`, "error");
-    return { ok: false, mensagem: resposta.mensagem, status: resposta.status };
-  }
-}
-
-export async function executarResolve({ id, identificacao, apiKey, sessao, tentativas, intervalo, aoReduzirRitmo }) {
-  const url = `${API.resolve}/${encodeURIComponent(id)}`;
-  const corpo = identificacao ? { identificacaoNota: identificacao } : {};
-  let tentativa = 0;
-  let verificacoes = 0;
-
-  while (true) {
-    if (sessao.cancelada) return { desfecho: "cancelado", mensagem: "Processamento cancelado pelo usuário", status: null };
-    tentativa++;
-    registrarLog(`POST ${url} (tentativa ${tentativa}/${tentativas})`);
-    const resposta = await requisitar({ url, metodo: "POST", corpo, apiKey, sessao });
-
-    if (resposta.ok) {
-      registrarLog(`ID ${id}: resolve aceito pela API (HTTP ${resposta.status}).`, "success");
-      return {
-        desfecho: "solicitado",
-        status: resposta.status,
-        mensagem: resposta.mensagem || "Solicitação de resolve recebida",
-        duracaoMs: resposta.duracaoMs
-      };
-    }
-
-    if (RESOLVE_EM_ANDAMENTO.test(resposta.mensagem)) {
-      if (verificacoes < MAXIMO_VERIFICACOES_RESOLVE) {
-        verificacoes++;
-        tentativa--;
-        registrarLog(`ID ${id}: resolve em andamento na API. Nova verificação em ${ESPERA_RESOLVE_MS / 1000}s (${verificacoes}/${MAXIMO_VERIFICACOES_RESOLVE}).`, "warn");
-        await pausarAteCancelar(ESPERA_RESOLVE_MS, sessao);
-        continue;
-      }
-      return {
-        desfecho: "processando-api",
-        status: resposta.status,
-        mensagem: "Resolve ainda em processamento na API após a espera máxima",
-        duracaoMs: resposta.duracaoMs
-      };
-    }
-
-    if (resposta.status === 429) aoReduzirRitmo?.();
-
-    if (falhaTemporaria(resposta) && tentativa < tentativas) {
-      const espera = resposta.esperaSugerida ?? intervalo;
-      registrarLog(`ID ${id}: ${resposta.mensagem}. Nova tentativa em ${espera}ms.`, "warn");
-      await pausarAteCancelar(espera, sessao);
-      continue;
-    }
-
-    registrarLog(`ID ${id}: resolve falhou (${resposta.status ?? "sem resposta"}): ${resposta.mensagem}`, "error");
-    return {
-      desfecho: "erro",
-      status: resposta.status,
-      mensagem: resposta.mensagem || "Erro retornado pela API",
-      duracaoMs: resposta.duracaoMs
-    };
-  }
 }

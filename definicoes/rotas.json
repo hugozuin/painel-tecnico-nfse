@@ -451,13 +451,14 @@
       "id": "interromper",
       "grupo": "Notas",
       "titulo": "Interrupção",
-      "resumo": "Interrompe o processamento das notas informadas.",
+      "resumo": "Interrompe o processamento das notas informadas. Listas com mais de 50 IDs são enviadas em várias chamadas de até 50.",
       "metodo": "POST",
       "caminho": "/nfse/interromper",
       "entrada": {
         "tipo": "lote-conjunto",
         "rotulo": "IDs das notas",
-        "exemplo": "ID da nota, um por linha"
+        "exemplo": "ID da nota, um por linha",
+        "limitePorRequisicao": 50
       },
       "resultado": {
         "tipo": "json"

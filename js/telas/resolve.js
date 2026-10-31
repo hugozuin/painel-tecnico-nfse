@@ -2,7 +2,7 @@ import {
   criar, CHAVES_ARMAZENAMENTO, mostrarAviso, pedirConfirmacao, registrarLog,
   separarIdentificadores, aguardarDigitacao, baixarArquivo,
   carimboDeTempo, montarCsv, copiarTexto, lerArquivoTexto, identificacao,
-  temSegmentoDePonto, AVISO_SEGMENTO_DE_PONTO
+  temSegmentoDePonto, AVISO_SEGMENTO_DE_PONTO, mensagemDeErroInesperado
 } from "../shared.js";
 import { criarSessaoRequisicoes } from "../plugnotas.js";
 import { exigirApiKey } from "../credencial.js";
@@ -31,12 +31,13 @@ const estagios = {
   verificando: ["Conferindo situação", "badge-info"]
 };
 
-export function montarTelaResolve(container) {
+export function montar(container) {
   const painel = {
     modo: localStorage.getItem(CHAVES_ARMAZENAMENTO.modoIdentificacao) === "individual" ? "individual" : "unica",
     ids: [],
     identificacoes: new Map(),
     executando: false,
+    desmontada: false,
     sessao: criarSessaoRequisicoes(),
     resultados: [],
     linhas: [],
@@ -350,7 +351,7 @@ export function montarTelaResolve(container) {
     const configuracao = lerConfiguracao();
     const itens = montarItens(ids);
     const confirmou = await pedirConfirmacao("Executar resolve", mensagemDeConfirmacaoResolve(itens, configuracao));
-    if (!confirmou) return;
+    if (!confirmou || painel.desmontada) return;
 
     painel.sessao.reiniciar();
     painel.resultados = [];
@@ -361,14 +362,20 @@ export function montarTelaResolve(container) {
     atualizarContadores();
     alternar(true);
 
-    await executarLoteResolve({
-      itens, apiKey, configuracao, sessao: painel.sessao,
-      aoMudarEstagio: marcar,
-      aoLerSituacaoAntes: (posicao, situacao) => atualizarCelula(posicao, 2, situacao),
-      aoConcluir: concluir
-    });
-
-    encerrar();
+    try {
+      await executarLoteResolve({
+        itens, apiKey, configuracao, sessao: painel.sessao,
+        aoMudarEstagio: marcar,
+        aoLerSituacaoAntes: (posicao, situacao) => atualizarCelula(posicao, 2, situacao),
+        aoConcluir: concluir
+      });
+      encerrar();
+    } catch (erro) {
+      registrarLog(`Resolve: ${mensagemDeErroInesperado(erro)}.`, "error");
+      mostrarAviso("Resolve interrompido por erro inesperado. Veja os logs.", "error");
+    } finally {
+      alternar(false);
+    }
   }
 
   function montarTabela(itens) {
@@ -491,4 +498,12 @@ export function montarTelaResolve(container) {
       quando: new Date().toLocaleString("pt-BR")
     });
   }
+
+  return {
+    emExecucao: () => painel.executando,
+    desmontar() {
+      painel.desmontada = true;
+      if (painel.executando) painel.sessao.cancelar();
+    }
+  };
 }

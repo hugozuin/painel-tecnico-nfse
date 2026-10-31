@@ -131,11 +131,15 @@ styles.css              padrão visual do design system da TecnoSpeed: tema clar
 assets/                 logo.svg e logoicon.svg (brancos), favicon.svg (fundo índigo); logoicon.svg não é usado
                         pelo site e fica como arquivo-fonte da identidade
 assets/vendor/          forge-1.4.0.min.js, quicksand-v37-*.woff2 e as licenças, todos com a versão no nome
-js/app.js               catálogo de telas, menu, título e legenda de cada tela, roteamento por hash, painel de logs;
-                        carrega o código de cada tela com import() só quando ela é aberta
+js/app.js               catálogo de telas, menu, título e legenda de cada tela, roteamento por hash, painel de logs
+                        (assina o registro da sessão e desenha linhas e contadores);
+                        carrega o código de cada tela com import() só quando ela é aberta (mapa TELAS), monta o
+                        contexto da rota e confirma a saída de uma tela com execução em andamento
+js/registro.js          histórico de logs da sessão, sem DOM: registrarLog, limparLogs, textoDosLogs e ouvirLogs
+                        (quem assina recebe o histórico já existente)
 js/definicoes.js        leitura de definicoes/ com conferência de formato; de-para e ibscbs sob demanda
-js/shared.js            criar(), avisos, confirmação, logs da sessão, pool de concorrência, CSV, cópia, arquivos
-js/plugnotas.js         cliente HTTP: tempo limite, Retry-After, sessão cancelável, resolve, eventos, consulta
+js/shared.js            criar(), avisos, confirmação, reexporta o registro da sessão, pool de concorrência, busca sem acento, CSV, cópia, arquivos
+js/plugnotas.js         cliente HTTP, só transporte: tempo limite, Retry-After, sessão cancelável, guarda da API Key, consulta
 js/credencial.js        API Key e perfis salvos
 js/certificado.js       leitura do A1 no navegador (forge) e cartão do certificado
 js/mascaras.js          máscaras dos campos do catálogo (campos[].mascara): formatação, tamanho e preenchimento completo
@@ -145,7 +149,8 @@ js/origem-plugnotas.js  lado do PlugNotas de cada tag: resumo na lista do de-par
 js/analise.js           agregador do validador: analisarEmissao e a API pública (reexports)
 js/analise/             uma conferência por módulo: achado, caminhos, contexto, regras-declarativas, texto,
                         campos, documentos, leiaute, valores, retencoes, iss, ibscbs, de-para
-js/fluxo-resolve.js     regras e orquestração do Resolve, sem DOM (executarLoteResolve)
+js/fluxo-resolve.js     regras e orquestração do Resolve, sem DOM: executarLoteResolve e as tentativas de resolve
+                        e eventos (executarResolve, consultarEventos)
 js/componentes.js       montarCartao e montarInterruptor, usados por todas as telas
 js/telas/lote.js        motor genérico das telas de rota: liga Requisição, execução e Retorno
 js/telas/lote/          entrada.js (cartão Requisição e leitura dos campos), execucao.js (endereço,
@@ -178,8 +183,8 @@ vercel.json             cabeçalhos HTTP
 .githooks/pre-push      roda o npm test antes de cada push (ativar com git config core.hooksPath .githooks)
 ```
 
-Tamanho atual dos módulos maiores: `telas/resolve.js` 494 linhas, `fluxo-resolve.js`
-270, `api/proxy.js` 230, `telas/lote/retorno.js` 224, `analise/retencoes.js` 111,
+Tamanho atual dos módulos maiores: `telas/resolve.js` 509 linhas, `fluxo-resolve.js`
+395, `shared.js` 309, `app.js` 278, `api/proxy.js` 230, `telas/lote/retorno.js` 230, `analise/retencoes.js` 111,
 `styles.css` 1082.
 
 ## 5. Arquitetura e fluxos
@@ -215,6 +220,9 @@ servem às telas agrupadas.
 - `entrada.tipo`: `lote` (uma chamada por linha, `{item}` no caminho ou
   `parametroItem`), `lote-conjunto` (a lista inteira num array no corpo) ou
   `formulario` (uma chamada).
+- `entrada.limitePorRequisicao` (inteiro positivo, só em `lote-conjunto`):
+  acima do limite, a lista vai em várias chamadas de até esse tamanho. Hoje só
+  a interrupção usa, com 50 (seção 8).
 - `resultado.tipo`: `tabela` (com `colunas`), `json`, `arquivo` (extensão fixa
   ou deduzida do Content-Type) ou `mensagem`.
 - `campos[].destino`: `corpo.x`, `caminho.x` ou `consulta.x`.
@@ -230,6 +238,35 @@ servem às telas agrupadas.
   produção restrita) é escolhido na tela.
 - Os `exemplo` são sempre textos neutros. Nunca use IDs, CNPJs ou chaves reais
   (ver seção 6).
+- Contrato de tela: todo módulo de `js/telas/` exporta
+  `montar(container, rota, contexto)`. O `app.js` escolhe o módulo pelo mapa
+  `TELAS` (`tipoDaTela`: resolve, depara, ibscbs, validador, nacional, variantes
+  ou rota) e monta o `contexto` num lugar só (`contextoDaRota`), com a forma
+  `{ exigeApiKey, concorrencia, descricaoBase, base, prepararPedido?,
+  controles?, travarControles? }`. A tela do Nacional completa `base`,
+  `prepararPedido` e `travarControles`, que dependem do seletor de ambiente e do
+  certificado; a agrupada acrescenta `controles` e `travarControles`. Telas com
+  execução (`lote.js`, `variantes.js`, `nacional.js`, `resolve.js`) devolvem
+  `{ emExecucao(), desmontar() }`; `desmontar` cancela a sessão se houver
+  execução e marca a tela como desmontada, e uma confirmação de lote (rota
+  sensível ou Resolve) respondida depois disso não inicia nada. As demais não
+  devolvem nada.
+- Saída da tela: antes de limpar `#conteudo`, o `app.js` chama `desmontar()` da
+  tela atual. Com execução em andamento, pergunta antes ("Sair da tela"). Recusar
+  mantém a tela, a execução e o item ativo do menu; se a navegação veio do
+  `hashchange` (botão Voltar), o hash da tela atual volta com
+  `history.replaceState`. Confirmar cancela a sessão, registra "<título>:
+  execução cancelada ao sair da tela." como alerta e abre a outra tela. Com a
+  confirmação de saída aberta, ou com execução em andamento e outra
+  confirmação aberta (ex.: "Remover perfil"), novas navegações são ignoradas
+  (pelo `hashchange`, o hash volta), sem trocar a confirmação que está na tela. O contador `navegacao` descarta a montagem de uma tela que
+  terminou de carregar depois de outra navegação. Não há aviso ao fechar a aba.
+- `testes/teste.mjs` confere todas as rotas dos dois catálogos: `entrada.tipo`,
+  `resultado.tipo` (tabela com `colunas`), `campos[].tipo` entre os que
+  `js/telas/lote/entrada.js` trata, `campos[].destino`, variantes apontando para
+  rotas ocultas do mesmo catálogo e `confirmar` em toda rota `sensivel`. A
+  abertura continua conferindo só id, título e caminho (ou tela) em
+  `rotas.json`, e servidor e caminho em `rotas-nacional.json`.
 
 ### 5.2 Telas agrupadas
 
@@ -258,6 +295,10 @@ servem às telas agrupadas.
   da rota; não há bloco próprio para eles.
 - Sem `alternancia`, o toggle não aparece. Variante sem `alternativa` desabilita
   o toggle e mostra `indisponivel`.
+- Durante o lote, os botões de variante e o toggle ficam desabilitados
+  (`travarControles`); no fim, o toggle volta a seguir a `alternativa` da
+  variante. Trocar de variante chama `desmontar()` da subtela. A rota de cada
+  variante vem de `definicoes.rotas`.
 - A escolha fica em `localStorage` por tela.
 - Telas agrupadas atuais: Consulta de notas; Cadastro da empresa (por CNPJ,
   todas da conta, logotipo); Webhook (empresa ou organização, com toggle
@@ -272,7 +313,20 @@ servem às telas agrupadas.
   teste do webhook da organização).
 - Uma requisição por item, com pool de 5 em paralelo nas rotas do PlugNotas e 3
   no Nacional. Rotas sensíveis esperam 150 ms entre itens.
+- `lote-conjunto` com `limitePorRequisicao` (`executarConjuntoEmPartes` e
+  `dividirEmPartes` em `lote/execucao.js`): as partes saem na ordem, uma por
+  vez, sem novas tentativas, com 150 ms entre partes se a rota for sensível; a
+  falha de uma parte não impede as seguintes. A confirmação diz quantas
+  requisições serão feitas, o Retorno traz um bloco por parte ("Itens 1 a 50
+  de 120") e a barra avança por parte. Cancelar para antes da próxima parte, e
+  o que faltou entra no Retorno como falha ("Não enviados: execução
+  cancelada"). Com uma parte só, tudo fica como antes ("<n> item(ns)
+  enviados").
 - Campos fixos da tela valem para todos os itens.
+- A `base` da rota é lida uma vez no início de cada execução e vale para todos
+  os itens do lote. `contexto.travarControles?.(executando)` é chamado junto de
+  `travarRequisicao`; no Nacional ele trava o seletor de ambiente, e trocar o
+  ambiente no meio do lote não muda a URL dos itens seguintes.
 - Cartão **Retorno** sempre visível, o último da tela: antes de executar, mostra
   o estado vazio; depois, um campo com o corpo completo, status HTTP, tipo do
   conteúdo, tempo e a URL de destino.
@@ -281,17 +335,37 @@ servem às telas agrupadas.
   Resolve faz isso (decisão da seção 8).
 - `requisitar` (`js/plugnotas.js`) faz uma chamada só, com tempo limite e sem
   repetir; com `comoBlob`, devolve o arquivo em vez de interpretar JSON. Quem
-  repete são `executarResolve` e `consultarEventos`.
+  repete são `executarResolve` e `consultarEventos`, em `js/fluxo-resolve.js`.
+- Exceção inesperada não trava a tela. `criarPoolExecucao` (`js/shared.js`)
+  roda cada tarefa dentro de uma promessa e, se ela lança ou rejeita, chama o
+  `aoFalhar(item, posicao, erro)` opcional de `executar`; sem ele, ou se ele
+  também lançar, o erro vai para o log e o despacho continua. No motor, o item
+  que falha conta no progresso e entra no Retorno como falha, com a mensagem
+  "Erro inesperado: <mensagem>"; se ele já tinha sido gravado no Retorno
+  antes da exceção, não é gravado de novo. `executar` (`lote.js`) e `executarLote`
+  (`telas/resolve.js`) envolvem a execução em `try/finally`: o erro vira log e
+  aviso, e a tela sempre destrava.
 
 ### 5.4 Resolve (`js/telas/resolve.js`, `js/fluxo-resolve.js`, `js/plugnotas.js`)
 
 A tela monta os cartões e a tabela; `js/fluxo-resolve.js` tem as regras e a
 orquestração sem DOM (`executarLoteResolve`, que avisa a tela por callbacks) e
-é coberto por `testes/teste-resolve.mjs`.
+é coberto por `testes/teste-resolve.mjs`. As tentativas também ficam nele:
+`executarResolve`, `consultarEventos`, `falhaTemporaria` e as constantes
+`STATUS_TEMPORARIOS`, `ESPERA_RESOLVE_MS`, `MAXIMO_VERIFICACOES_RESOLVE` e
+`RESOLVE_EM_ANDAMENTO`, cobertas pela caracterização de `testes/teste-fluxo.mjs`
+(sequência exata de pedidos, pausas, redução de ritmo e log). `js/plugnotas.js`
+só transporta: `requisitar`, sessão, `pausarAteCancelar`, `lerRetryAfter`,
+`extrairMensagem`, `consultarNota` e `normalizarNota`.
 
 1. Consulta a situação antes (`GET /nfse/consultar/{id}`). A consulta pode
-   voltar como objeto ou como lista de um item; `normalizarNota` e
-   `primeiroDocumento` (`lote.js`) aceitam os dois.
+   voltar como objeto ou como lista de um item; `normalizarNota`
+   (`js/plugnotas.js`) e `primeiroDocumento` (`js/telas/lote/retorno.js`)
+   aceitam os dois. A situação é classificada em dois lugares, com listas
+   diferentes: `classificarSituacao` (`js/fluxo-resolve.js`) decide o desfecho
+   do Resolve, e o distintivo da tabela das rotas (`js/telas/lote/retorno.js`)
+   reconhece também SUCESSO e ATIVO como boa e FALHA como ruim. A diferença
+   está mantida como está até decisão do Hugo.
 2. Emissor Nacional: chama `POST /nfse/eventos/{id}` antes do resolve e espera
    uma única vez pelo lote inteiro (padrão 15 s), porque o resolve isolado não
    traz todos os dados. O 400 "evento de manifestacao em processamento" faz
@@ -313,6 +387,17 @@ orquestração sem DOM (`executarLoteResolve`, que avisa a tela por callbacks) e
    pausas do Resolve e da consulta de eventos (espera do Nacional, intervalo da
    conferência, resolve em andamento, novas tentativas) usam
    `pausarAteCancelar` (`js/plugnotas.js`), que termina na hora do cancelamento.
+8. Exceção no fluxo da nota, inclusive em `aoMudarEstagio` ou
+   `aoLerSituacaoAntes` da tela, conclui a nota uma única vez com o desfecho
+   "Erro" de `definirDesfechoSemConferencia`, status vazio, a situação antes
+   já lida e a mensagem "Erro inesperado: <mensagem>" (`concluirComErro`).
+   Vale também na consulta de eventos e na marcação da espera do Nacional, e
+   a nota não segue para o resolve. Nota já concluída não é concluída de novo: se quem lança é o
+   próprio `aoConcluir`, a nota fica com o desfecho já entregue e o erro só vai
+   para o log. Em `concluirAbertasComoCanceladas`, a falha do `aoConcluir`
+   numa nota vai para o log e as seguintes continuam sendo concluídas, e
+   `executarLoteResolve` resolve. Exceção fora do lote, na própria tela, só
+   vai para o log e o aviso, e a tela destrava.
 
 Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
 
@@ -475,7 +560,9 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
 - Popup de informação: passar o mouse abre; Shift ou clique fixam; Esc, clique
   fora ou o botão fecham.
 - Logs: histórico da sessão num painel lateral aberto pelo botão **Logs** do
-  cabeçalho, com contador. Traz Identificar-se, Exportar (TXT) e Limpar.
+  cabeçalho, com contador. Traz Identificar-se, Exportar (TXT) e Limpar. O
+  histórico fica em `js/registro.js`, sem DOM; `app.js` assina com `ouvirLogs`
+  e desenha o painel e os contadores, inclusive o que foi registrado antes.
 - Identificação: nome declarado, só para rastreabilidade nos logs exportados.
   Não há login.
 - API Key: os perfis (apelido e chave) ficam no `localStorage` e duram até o
@@ -600,6 +687,14 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
   atributo. `testes/teste-padroes.mjs` cobra a ausência de comentários em `js/`,
   `api/`, no CSS e nos scripts Python (fica só a docstring do módulo, que vira o
   `--help`).
+- Fronteiras, cobradas por `testes/teste-padroes.mjs`: uma tela de `js/telas/`
+  não importa outra; dentro de `js/telas/` só se importa o motor de rotas
+  (`telas/lote.js` e `telas/lote/`). Função usada por mais de uma tela vai para
+  um módulo de apoio (ex.: `normalizarBusca` em `shared.js`). O núcleo
+  (`NUCLEO_SEM_DOM`: `registro.js`, `fluxo-resolve.js`, `plugnotas.js`,
+  `analise.js`, `analise/`, `mascaras.js` e `telas/lote/execucao.js`) não cita
+  `document`, `window`, `localStorage` nem `sessionStorage`. O núcleo registra
+  log por `js/registro.js`, e suas suítes rodam sem `document`.
 - Testes: esperas longas da aplicação com o relógio simulado do `node:test`;
   esperar tela ou chamada com `aguardarAte(condicao)`. Espera fixa só para
   debounce e para conferir que algo não aconteceu. Todo defeito corrigido ganha
@@ -642,6 +737,9 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
 | Consultas do Nacional sempre por POST, GET ainda aceito no repasse | Identificadores fora da URL e dos logs de acesso; contrato do repasse mantido |
 | Quicksand servida pelo próprio site | Um terceiro a menos recebendo o IP do consultor; CSP só `'self'` |
 | Padrão visual do design system da TecnoSpeed, com marca índigo e Quicksand | Aprovado em outubro de 2026: o design system prevê cor por produto; a Visby Round CF exigiria licença web para site aberto; menu colorido com o logo e cabeçalho branco; confirmação em amarelo para todas as ações sensíveis |
+| Sair de uma tela com execução em andamento pergunta e, se confirmado, cancela os itens que faltam; sem aviso ao fechar a aba | Decisão D1 do Hugo em 29/10/2026: a execução não segue escondida, sem tabela nem botão Cancelar; manter em segundo plano exigiria guardar a tela viva. O aviso ao fechar a aba (D4) ficou de fora |
+| Variantes, toggle e ambiente do Nacional travados durante o lote, com a base lida uma vez por lote | Decisão D3 do Hugo em 29/10/2026: evita lote misto entre rotas ou entre produção e produção restrita |
+| Interrupção enviada em partes de até 50 IDs (`limitePorRequisicao`); sincronização numa chamada só | Informação do Hugo em 29/10/2026; a documentação da API não traz o limite (sem `maxItems` no `api.json`) |
 | Código de cada tela carregado sob demanda | Orçamento de 49 KB com gzip para o JS da abertura (`teste-desempenho.mjs`) |
 | Classificação como Aplicação crítica | Políticas corporativas (ação fiscal em produção, exposição externa, credenciais de clientes) |
 | De-para só do JSON do PlugNotas para o XML do Nacional; props da lib como fonte principal e componente (script e Mapping) só como apoio | Pedido do Hugo em 29/09/2026; a conferência de notas mostrou que o XML não sai do script do componente |

@@ -1,8 +1,22 @@
-import { pausar } from "../../shared.js";
+import { pausar, mensagemDeErroInesperado } from "../../shared.js";
+import { registrarLog } from "../../registro.js";
 import { requisitar } from "../../plugnotas.js";
 
 export async function executarItemAItem({ rota, contexto, estado, itens, dados, credencial, aoResponder, aoAvancar }) {
-  let concluidos = 0;
+  const respondidos = new Set();
+  const registrados = new Set();
+  const avancar = (posicao) => {
+    respondidos.add(posicao);
+    aoAvancar(Math.round((respondidos.size / itens.length) * 100));
+  };
+  const responder = (registro) => {
+    const registrosAntes = estado.registros.length;
+    try {
+      aoResponder(registro);
+    } finally {
+      if (estado.registros.length > registrosAntes) registrados.add(registro.posicao);
+    }
+  };
 
   await estado.pool.executar(itens, async (item, posicao) => {
     const alvo = montarEndereco(rota, contexto, item, dados);
@@ -13,11 +27,15 @@ export async function executarItemAItem({ rota, contexto, estado, itens, dados, 
       comoBlob: rota.resultado?.tipo === "arquivo"
     });
 
-    aoResponder({ item, resposta: { ...resposta, destino: alvo.url }, posicao });
-    concluidos++;
-    aoAvancar(Math.round((concluidos / itens.length) * 100));
+    responder({ item, resposta: { ...resposta, destino: alvo.url }, posicao });
+    avancar(posicao);
     if (rota.sensivel) await pausar(150);
-  }, () => estado.sessao.cancelada);
+  }, () => estado.sessao.cancelada, (item, posicao, erro) => {
+    const mensagem = mensagemDeErroInesperado(erro);
+    registrarLog(`${rota.titulo}: ${item ? `${item}: ` : ""}${mensagem}.`, "error");
+    if (!respondidos.has(posicao)) avancar(posicao);
+    if (!registrados.has(posicao)) aoResponder({ item, resposta: { ok: false, status: null, dados: null, mensagem }, posicao });
+  });
 }
 
 export async function executarConjunto({ rota, contexto, estado, itens, dados, credencial }) {
@@ -28,6 +46,30 @@ export async function executarConjunto({ rota, contexto, estado, itens, dados, c
     sessao: estado.sessao
   });
   return { resposta, destino: alvo.url };
+}
+
+export function dividirEmPartes(itens, limite) {
+  if (!limite) return [itens];
+  const partes = [];
+  for (let inicio = 0; inicio < itens.length; inicio += limite) partes.push(itens.slice(inicio, inicio + limite));
+  return partes;
+}
+
+export async function executarConjuntoEmPartes({ rota, contexto, estado, itens, dados, credencial, aoResponder, aoAvancar }) {
+  const partes = dividirEmPartes(itens, rota.entrada?.limitePorRequisicao);
+  let enviados = 0;
+  for (const [indice, parte] of partes.entries()) {
+    if (indice > 0 && rota.sensivel) await pausar(150);
+    const faixa = { inicio: enviados + 1, total: itens.length, partes: partes.length };
+    if (estado.sessao.cancelada) {
+      aoResponder({ ...faixa, fim: itens.length, cancelada: true });
+      return;
+    }
+    enviados += parte.length;
+    const resultado = await executarConjunto({ rota, contexto, estado, itens: parte, dados, credencial });
+    aoAvancar(Math.round((enviados / itens.length) * 100));
+    aoResponder({ ...faixa, fim: enviados, ...resultado });
+  }
 }
 
 export function montarEndereco(rota, contexto, item, dados) {

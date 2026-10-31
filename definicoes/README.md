@@ -89,6 +89,13 @@ Cada item de `rotas` em `rotas.json` vira um item de menu e uma tela.
 A lista aceita quebra de linha, espaço, vírgula ou ponto e vírgula como
 separador, e os repetidos saem. Os itens `.` e `..` são recusados.
 
+`entrada.limitePorRequisicao` (inteiro positivo, só em `lote-conjunto`): com
+mais itens que o limite, a lista vai em várias chamadas de até esse tamanho, na
+ordem e uma por vez, sem novas tentativas. A tela mostra um bloco de retorno
+por parte ("Itens 1 a 50 de 120") e, se o lote for cancelado, as partes não
+enviadas. Rota sensível espera 150 ms entre partes. Hoje só a interrupção usa
+(50, informação do Hugo; a documentação da API não traz o limite).
+
 ### Atributos de `campos[]`
 
 | Atributo | Descrição |

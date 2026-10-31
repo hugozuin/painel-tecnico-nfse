@@ -4,18 +4,19 @@ import { definicoes } from "./definicoes.js";
 import { secoesDoPlugNotas } from "./origem-plugnotas.js";
 
 let indice = null;
+let deParaDoIndice = null;
 
 function chaveDaTag(entrada) {
   return `${entrada.caminho}${entrada.tag}`;
 }
 
-export function reiniciarIndiceTags() {
-  indice = null;
-}
-
 export function entradaPorChave(chave) {
-  if (!definicoes.dePara) return null;
-  if (!indice) indice = new Map(definicoes.dePara.entradas.map((entrada) => [chaveDaTag(entrada), entrada]));
+  const dePara = definicoes.dePara;
+  if (!dePara) return null;
+  if (dePara !== deParaDoIndice) {
+    indice = new Map(dePara.entradas.map((entrada) => [chaveDaTag(entrada), entrada]));
+    deParaDoIndice = dePara;
+  }
   return indice.get(chave) || null;
 }
 

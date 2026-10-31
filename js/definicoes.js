@@ -1,4 +1,4 @@
-import { registrarLog } from "./shared.js";
+import { registrarLog } from "./registro.js";
 
 export const definicoes = {
   config: null,

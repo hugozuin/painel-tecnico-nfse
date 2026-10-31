@@ -252,6 +252,8 @@ conferir("e-mail com destinatarios e reenvio no corpo", destinos("email") === "c
 conferir("eventos com tipo obrigatório", destinos("eventos").includes("corpo.tipo*"));
 conferir("lista de empresas pagina por hashProximaPagina", destinos("empresa-lista") === "consulta.hashProximaPagina");
 conferir("interrupção sem observação de dúvida", !porIdCatalogo.get("interromper").observacao);
+conferir("interrupção envia até 50 IDs por requisição", porIdCatalogo.get("interromper").entrada.limitePorRequisicao === 50);
+conferir("sincronização sem limite por requisição", porIdCatalogo.get("sincronizar").entrada.limitePorRequisicao === undefined);
 const doGrupoEmpresa = catalogo.filter((rota) => rota.grupo === "Empresa" && rota.metodo);
 const escrita = doGrupoEmpresa.filter((rota) => rota.metodo !== "GET");
 conferir("grupo Empresa só com leitura e os dois testes de webhook", escrita.map((r) => r.id).sort().join() === "webhook-empresa-teste,webhook-organizacao-teste");
@@ -259,6 +261,51 @@ conferir("testes de webhook pedem confirmação", escrita.every((rota) => rota.s
 conferir("relatório de NFS-e removido", !catalogo.some((rota) => rota.id.startsWith("relatorio")));
 conferir("telas agrupadas apontam para rotas existentes",
   catalogo.filter((r) => r.tela === "variantes").every((r) => r.variantes.every((v) => porIdCatalogo.get(v.rota)?.oculta && (!v.alternativa || porIdCatalogo.get(v.alternativa)?.oculta))));
+
+console.log("\n== catálogo: conferência genérica de todas as rotas ==");
+const TIPOS_DE_ENTRADA = ["lote", "lote-conjunto", "formulario"];
+const TIPOS_DE_RESULTADO = ["tabela", "json", "arquivo", "mensagem"];
+const DESTINO_DO_CAMPO = /^(?:corpo|caminho|consulta)\.[^.]+$/;
+const codigoDaEntrada = readFileSync("./js/telas/lote/entrada.js", "utf8");
+const tiposDeCampoTratados = new Set([
+  "texto",
+  ...[...codigoDaEntrada.matchAll(/definicao\.tipo\s*[!=]==\s*"([^"]+)"/g)].map((achado) => achado[1]),
+  ...[...(codigoDaEntrada.match(/\{([^{}]*)\}\[definicao\.tipo\]/)?.[1] || "").matchAll(/(\w+)\s*:/g)].map((achado) => achado[1])
+]);
+conferir("controle: tipos de campo lidos de lote/entrada.js", ["selecao", "booleano", "lista", "data", "competencia"].every((tipo) => tiposDeCampoTratados.has(tipo)),
+  [...tiposDeCampoTratados].join(", "));
+const rotasDosCatalogos = ["rotas", "rotas-nacional"].flatMap((nome) => {
+  const rotas = ler(nome).rotas;
+  const porId = new Map(rotas.map((rota) => [rota.id, rota]));
+  return rotas.map((rota) => ({ nome, rota, porId }));
+});
+const conferirTodasAsRotas = (titulo, aceita) => {
+  const recusadas = rotasDosCatalogos.filter(({ rota, porId }) => !aceita(rota, porId)).map(({ nome, rota }) => `${nome}:${rota.id}`);
+  conferir(titulo, rotasDosCatalogos.length > 0 && recusadas.length === 0, recusadas.join(", "));
+};
+conferirTodasAsRotas("entrada.tipo é lote, lote-conjunto ou formulario (sem entrada, vale lote)",
+  (rota) => !rota.entrada || TIPOS_DE_ENTRADA.includes(rota.entrada.tipo));
+conferirTodasAsRotas("rota com caminho tem resultado.tipo tabela, json, arquivo ou mensagem",
+  (rota) => (!rota.caminho && !rota.resultado) || TIPOS_DE_RESULTADO.includes(rota.resultado?.tipo));
+conferirTodasAsRotas("resultado em tabela tem colunas",
+  (rota) => rota.resultado?.tipo !== "tabela" || (Array.isArray(rota.resultado.colunas) && rota.resultado.colunas.length > 0));
+conferirTodasAsRotas("campos[].destino começa com corpo., caminho. ou consulta. (ou fica ausente)",
+  (rota) => (rota.campos || []).every((campo) => campo.destino === undefined || DESTINO_DO_CAMPO.test(campo.destino)));
+conferirTodasAsRotas("campos[].tipo é um dos tratados por lote/entrada.js",
+  (rota) => (rota.campos || []).every((campo) => tiposDeCampoTratados.has(campo.tipo)));
+conferirTodasAsRotas("toda tela agrupada aponta para rotas existentes e ocultas do mesmo catálogo, na rota e na alternativa",
+  (rota, porId) => rota.tela !== "variantes" || (rota.variantes?.length > 0
+    && rota.variantes.every((variante) => [variante.rota, variante.alternativa].every((id, posicao) =>
+      (posicao === 1 && id === undefined) || porId.get(id)?.oculta === true))));
+const limitePorRequisicaoAceito = (rota) => rota.entrada?.limitePorRequisicao === undefined
+  || (rota.entrada.tipo === "lote-conjunto" && Number.isInteger(rota.entrada.limitePorRequisicao) && rota.entrada.limitePorRequisicao > 0);
+conferir("controle: limitePorRequisicao recusado fora de lote-conjunto, zero, fracionário ou em texto",
+  [{ tipo: "lote", limitePorRequisicao: 50 }, { tipo: "lote-conjunto", limitePorRequisicao: 0 }, { tipo: "lote-conjunto", limitePorRequisicao: 2.5 },
+    { tipo: "lote-conjunto", limitePorRequisicao: "50" }].every((entrada) => !limitePorRequisicaoAceito({ entrada }))
+    && limitePorRequisicaoAceito({ entrada: { tipo: "lote-conjunto", limitePorRequisicao: 50 } }));
+conferirTodasAsRotas("entrada.limitePorRequisicao só em lote-conjunto e como inteiro positivo", limitePorRequisicaoAceito);
+conferirTodasAsRotas("rota sensível tem texto de confirmação",
+  (rota) => !rota.sensivel || (typeof rota.confirmar === "string" && rota.confirmar.trim() !== ""));
 
 console.log(falhas === 0 ? "\nTodos os testes passaram." : `\n${falhas} teste(s) falharam.`);
 process.exit(falhas === 0 ? 0 : 1);

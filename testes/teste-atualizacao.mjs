@@ -1,5 +1,6 @@
 import { JSDOM } from "jsdom";
 import { readFileSync } from "node:fs";
+import { limparLogs } from "../js/registro.js";
 
 const ler = (arquivo) => JSON.parse(readFileSync(`./definicoes/${arquivo}.json`, "utf8"));
 let falhas = 0;
@@ -33,6 +34,7 @@ async function abrirApp(respostaRemota) {
     return { ok: false, status: 404, json: async () => ({}) };
   };
 
+  limparLogs();
   await import(`../js/app.js?v=${Math.random()}`);
   document.dispatchEvent(new dom.window.Event("DOMContentLoaded"));
   await esperar(400);

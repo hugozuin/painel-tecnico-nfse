@@ -18,7 +18,7 @@ const conferir = (titulo, condicao, extra = "") => {
   else { console.log(`  FALHA ${titulo} ${extra}`); falhas++; }
 };
 
-function modulosDaAbertura(entrada) {
+function modulosAlcancados(entrada) {
   const vistos = new Set();
   const fila = [entrada];
   while (fila.length) {
@@ -48,12 +48,18 @@ const descrever = (medicoes) => medicoes.map(([rotulo, tempo]) => `${rotulo} ${t
 const ler = (nome) => JSON.parse(readFileSync(`definicoes/${nome}.json`, "utf8"));
 
 console.log("\n== JS carregado na abertura ==");
-const controle = modulosDaAbertura("testes/teste-desempenho.mjs");
-const modulos = modulosDaAbertura("js/app.js");
+const controle = modulosAlcancados("testes/teste-desempenho.mjs");
+const modulos = modulosAlcancados("js/app.js");
 conferir("controle: segue imports de várias linhas e caminhos com ../", controle.includes("js/analise/valores.js") && modulos.includes("js/shared.js"));
 const gzipTotal = modulos.reduce((soma, arquivo) => soma + gzipSync(readFileSync(arquivo)).length, 0);
 conferir(`JS da abertura com gzip até ${ORCAMENTOS.jsInicialGzipBytes} bytes`, gzipTotal <= ORCAMENTOS.jsInicialGzipBytes, `${modulos.length} módulos, ${gzipTotal} bytes`);
 conferir("telas e validador ficam fora da abertura", !modulos.some((arquivo) => arquivo.startsWith("js/telas/") || arquivo.startsWith("js/analise")), modulos.join(", "));
+
+console.log("\n== IBS e CBS sem o de-para ==");
+const doDePara = ["js/telas/depara.js", "js/tags.js", "js/origem-plugnotas.js"];
+conferir("controle: o de-para alcança tags.js e origem-plugnotas.js", doDePara.every((arquivo) => modulosAlcancados("js/telas/depara.js").includes(arquivo)));
+const doDeParaNoIbsCbs = doDePara.filter((arquivo) => modulosAlcancados("js/telas/ibscbs.js").includes(arquivo));
+conferir("tela de IBS e CBS não importa depara.js, tags.js nem origem-plugnotas.js", doDeParaNoIbsCbs.length === 0, doDeParaNoIbsCbs.join(", "));
 
 console.log("\n== de-para ==");
 const itensDePara = prepararItensDePara(ler("de-para-nacional").entradas);

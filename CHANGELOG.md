@@ -4,6 +4,27 @@
 
 ### Mudanças visíveis
 
+- Sair de uma tela com execução em andamento, pelo menu ou pelo botão Voltar
+  do navegador, pede confirmação. Confirmar cancela os itens que ainda não
+  foram processados e registra o cancelamento no log; recusar mantém a tela e
+  a execução. Antes, a execução seguia escondida, sem tabela nem botão
+  Cancelar. Com outra confirmação já aberta, a navegação é ignorada e essa
+  confirmação continua na tela. Sair enquanto a confirmação de uma rota
+  sensível ou do Resolve ainda está aberta e depois confirmar não inicia mais
+  o lote na tela que saiu.
+- Durante o lote, os botões de variante, o toggle das telas agrupadas e o
+  seletor de ambiente do Nacional ficam desabilitados. Um lote do Nacional
+  não mistura mais produção e produção restrita.
+- Uma falha inesperada durante a execução não deixa mais a tela travada até
+  recarregar: os botões voltam e o erro aparece no log. Quando a falha está no
+  processamento de um item, ele termina como falha ("Erro" no Resolve) com a
+  mensagem "Erro inesperado"; quando está na própria tela, aparece também um
+  aviso de erro.
+- Interrupção com mais de 50 IDs: a lista vai em várias chamadas de até 50,
+  uma por vez. A confirmação informa quantas requisições serão feitas, o
+  Retorno mostra um bloco por parte ("Itens 1 a 50 de 120") e, se o lote for
+  cancelado, as partes não enviadas aparecem como falha. Com até 50 IDs, nada
+  muda.
 - Os perfis de API Key ficam gravados no navegador (localStorage) e continuam
   lá depois de fechar o site, até serem apagados na tela ou até a limpeza dos
   dados do navegador. A chave digitada sem perfil, o perfil ativo e a lista
@@ -61,6 +82,12 @@
 
 ### Ferramentas e testes
 
+- O índice de tags (`js/tags.js`) acompanha a troca do de-para carregado;
+  `reiniciarIndiceTags` saiu, com teste do índice velho.
+- Campo `entrada.limitePorRequisicao` no catálogo, conferido pelo teste
+  genérico (só em `lote-conjunto`, inteiro positivo), e testes da divisão em
+  partes no motor e na tela (ordem, cancelamento, falha numa parte, 150 ms
+  entre partes da rota sensível).
 - Gerador com novas fontes:
   - documentação pública da API (`--api`);
   - sondagem das props executadas no Node (`--lib`);
@@ -76,6 +103,47 @@
   insumos internos.
 - Testes do tema, do menu do celular e da saída dos avisos; o da saída falhava
   no código anterior.
+- Testes de fronteira: nenhuma tela importa outra (só o motor de rotas) e o
+  núcleo (`fluxo-resolve.js`, `plugnotas.js`, `analise/`, `mascaras.js` e
+  `lote/execucao.js`) não usa DOM nem armazenamento do navegador.
+- Conferência genérica de todas as rotas dos dois catálogos: tipos de entrada,
+  resultado e campo, colunas da tabela, destino dos campos, variantes ocultas
+  e confirmação das rotas sensíveis.
+- `normalizarBusca` passa de `telas/depara.js` para `shared.js`: a tela de IBS
+  e CBS deixa de carregar o de-para, `tags.js` e `origem-plugnotas.js`, com
+  teste que falhava no código anterior.
+- Log da sessão sem DOM: o histórico sai de `shared.js` para `js/registro.js`
+  (reexportado por `shared.js`), e `app.js` assina e desenha o painel e os
+  contadores. `fluxo-resolve.js` e `definicoes.js` importam do
+  registro, e `teste-fluxo.mjs` e `teste-resolve.mjs` rodam sem o
+  `document` simulado, o que falhava no código anterior. `registro.js` entra
+  no núcleo sem DOM. `teste-atualizacao.mjs` limpa o histórico antes de cada
+  abertura, para o painel de um cenário não herdar as linhas dos anteriores.
+- Exceções que não travam a tela: o pool de execução captura a falha de cada
+  tarefa e avisa `aoFalhar`, sem rejeição solta; o item do Resolve que falha
+  termina como Erro, com a mensagem do erro, uma vez só, também na espera do
+  Nacional; o item da tela de rota já gravado no Retorno não é gravado de
+  novo; no cancelamento, a
+  falha ao concluir uma nota não impede as seguintes de serem concluídas; as
+  telas de rota (também a de conjunto) e do Resolve destravam sempre. Testes
+  do pool, do Resolve e das telas, que falhavam no código anterior.
+- Regras do Resolve num lugar só: `executarResolve`, `consultarEventos`,
+  `falhaTemporaria` e as constantes de tentativa e de resolve em andamento
+  saem de `plugnotas.js` para `fluxo-resolve.js`; o cliente HTTP fica só com
+  o transporte e a guarda da API Key. Antes da mudança, um teste de
+  caracterização em `teste-fluxo.mjs` fixou a sequência exata de pedidos,
+  pausas, redução de ritmo e log de 11 roteiros (429 com Retry-After, 503,
+  falha de rede, resolve em andamento até 12 verificações, em processamento
+  nos eventos e cancelamento no meio da pausa), igual antes e depois.
+- Ciclo de vida das telas: todo módulo de `js/telas/` exporta
+  `montar(container, rota, contexto)`, o `app.js` escolhe a tela por um mapa
+  e monta o contexto num lugar só, e as telas com execução devolvem
+  `emExecucao()` e `desmontar()`. A base da rota é lida uma vez por lote.
+  Testes em `teste-execucao.mjs` com chamadas pendentes: saída pelo menu e
+  pelo `hashchange`, recusa e confirmação, outra confirmação aberta, Resolve, travamento de variantes,
+  toggle e ambiente, e URLs de um lote do Nacional com o ambiente trocado no
+  meio. Falhavam no código anterior. A suíte espera o fim da execução antes de
+  trocar de tela.
 
 ### Documentação
 

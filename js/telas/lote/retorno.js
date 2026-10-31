@@ -74,6 +74,12 @@ export function registrarConjunto({ rota, estado, area }, rotulo, { resposta, de
   area.appendChild(blocoRetorno(rotulo, { ...resposta, destino }, rota.metodo || "POST"));
 }
 
+export function registrarNaoEnviados({ estado, area }, rotulo) {
+  const mensagem = "Não enviados: execução cancelada";
+  estado.registros.push({ item: rotulo, status: null, mensagem });
+  area.appendChild(linhaSimples(rotulo, mensagem, false));
+}
+
 function extensaoDoTipo(tipo) {
   return EXTENSOES[String(tipo || "").split(";")[0].trim().toLowerCase()] || "bin";
 }

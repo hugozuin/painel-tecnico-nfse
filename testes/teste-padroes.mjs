@@ -89,5 +89,36 @@ conferir("gancho pre-push roda o npm test, com fim de linha LF e permissão de e
   && /^\.githooks\/\*\* text eol=lf\r?$/m.test(readFileSync(".gitattributes", "utf8")), modoDoGancho);
 conferir("atributo hidden vence o display das classes", /\[hidden\]\s*\{\s*display:\s*none\s*!important;?\s*\}/.test(estilos));
 
+console.log("\n== fronteiras entre módulos ==");
+const IMPORTS_RELATIVOS = /^\s*(?:import|export)\s[^;]*?from\s*["'](\.[^"']+)["']|^\s*import\s*["'](\.[^"']+)["']|\bimport\(\s*["'](\.[^"']+)["']/gm;
+const importsDe = (arquivo, texto = readFileSync(arquivo, "utf8")) => [...texto.matchAll(IMPORTS_RELATIVOS)]
+  .map((achado) => path.posix.join(path.posix.dirname(arquivo), achado[1] || achado[2] || achado[3]));
+const ehMotorDeRotas = (alvo) => alvo === "js/telas/lote.js" || alvo.startsWith("js/telas/lote/");
+const telasImportadas = (arquivo, texto) => importsDe(arquivo, texto).filter((alvo) => alvo.startsWith("js/telas/") && !ehMotorDeRotas(alvo));
+conferir("controle: acusa tela importada em várias linhas e por import(), e aceita o motor de rotas",
+  telasImportadas("js/telas/x.js", 'import {\n  a\n} from "./depara.js";\nimport { b } from "./lote/entrada.js";\nimport { c } from "../shared.js";\nawait import("./resolve.js");').join()
+    === "js/telas/depara.js,js/telas/resolve.js"
+  && telasImportadas("js/telas/lote/x.js", 'import { a } from "../lote.js";\nimport { b } from "./retorno.js";').length === 0);
+const telaImportandoTela = listarArquivos("js/telas", ".js").flatMap((arquivo) => telasImportadas(arquivo).map((alvo) => `${arquivo} -> ${alvo}`));
+conferir("nenhuma tela importa outra tela; dentro de js/telas/ só o motor de rotas (lote.js e lote/)", telaImportandoTela.length === 0, telaImportandoTela.join(", "));
+
+const NUCLEO_SEM_DOM = [
+  "js/registro.js",
+  "js/fluxo-resolve.js",
+  "js/plugnotas.js",
+  "js/analise.js",
+  ...listarArquivos("js/analise", ".js"),
+  "js/mascaras.js",
+  "js/telas/lote/execucao.js"
+];
+const APIS_DO_NAVEGADOR = /\b(?:document|window|localStorage|sessionStorage)\b/;
+conferir("controle: acusa document, window e armazenamentos, sem confundir com nomes parecidos",
+  ["document.getElementById(\"x\")", "window.open()", "localStorage.getItem(\"x\")", "sessionStorage.clear()"].every((linha) => APIS_DO_NAVEGADOR.test(linha))
+  && !["const documento = 1;", "documentoValido(cpf)", "janelaDeTempo", "documents"].some((linha) => APIS_DO_NAVEGADOR.test(linha)));
+const citacoesDoNavegador = NUCLEO_SEM_DOM.flatMap((arquivo) => readFileSync(arquivo, "utf8").split(/\r?\n/)
+  .flatMap((linha, indice) => (APIS_DO_NAVEGADOR.test(linha) ? [`${arquivo}:${indice + 1}`] : [])));
+conferir(`núcleo sem DOM nem armazenamento do navegador (${NUCLEO_SEM_DOM.length} arquivos)`,
+  NUCLEO_SEM_DOM.length > 6 && citacoesDoNavegador.length === 0, citacoesDoNavegador.join(", "));
+
 console.log(falhas === 0 ? "\nTeste de padrões passou." : `\n${falhas} teste(s) falharam.`);
 process.exit(falhas === 0 ? 0 : 1);

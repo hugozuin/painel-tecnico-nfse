@@ -217,14 +217,14 @@ npm run verificar:csp     # CSP e SRI num Chrome ou Edge real
 python testes/teste_fontes.py   # de-para conferido contra as planilhas dos anexos
 ```
 
-São 13 suítes Node, com cerca de 650 verificações, entre elas:
+São 13 suítes Node, com cerca de 810 verificações, entre elas:
 
 | Área | O que é garantido |
 |---|---|
 | Segurança | Destino da API Key, cabeçalhos, entrada e saída do repasse, A1 sem vestígio no navegador, varredura de dados sensíveis |
-| Contrato | Rotas conferidas na documentação do PlugNotas |
+| Contrato | Rotas conferidas na documentação do PlugNotas e todo o catálogo conferido por teste genérico |
 | Interface | A aplicação montada no jsdom, tela a tela |
-| Padrões | Sem comentários no código, sem `innerHTML` e afins |
+| Padrões | Sem comentários no código, sem `innerHTML` e afins, tela sem importar outra tela, núcleo sem DOM |
 | Desempenho | JS da abertura até 49 KB com gzip; buscas e validação dentro do orçamento |
 
 O guia completo das suítes está em [`testes/README.md`](testes/README.md).
@@ -351,6 +351,8 @@ operação e as exceções em aberto estão em
 ├── js/
 │   ├── app.js            catálogo de telas, menu, roteamento e logs
 │   ├── plugnotas.js      cliente HTTP da API PlugNotas
+│   ├── fluxo-resolve.js  regras, tentativas e orquestração do Resolve
+│   ├── registro.js       histórico de logs da sessão, sem DOM
 │   ├── certificado.js    leitura do A1 no navegador
 │   ├── mascaras.js       máscaras dos campos do catálogo
 │   ├── analise/          uma conferência do validador por módulo

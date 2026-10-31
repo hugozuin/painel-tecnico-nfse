@@ -1,8 +1,7 @@
-import { criar, aguardarDigitacao } from "../shared.js";
+import { criar, aguardarDigitacao, normalizarBusca } from "../shared.js";
 import { carregarDefinicao } from "../definicoes.js";
 import { iconeInfo, conteudoDoPopup, secaoDoPopup, fonteDoPopup } from "../info.js";
 import { montarCartao } from "../componentes.js";
-import { normalizarBusca } from "./depara.js";
 
 const LIMITE_ITENS = 20;
 const LIMITE_LINHAS = 300;
@@ -63,7 +62,7 @@ export function agruparRelacoes(relacoes, chave) {
   return [...grupos.values()];
 }
 
-export async function montarTelaIbsCbs(container) {
+export async function montar(container) {
   const carregando = criar("p", { class: "field-hint", texto: "Carregando as tabelas do IBS e da CBS…" });
   container.appendChild(carregando);
   const dados = await carregarDefinicao("ibscbs");

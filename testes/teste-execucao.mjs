@@ -49,6 +49,7 @@ global.fetch = async (url, opcoes = {}) => {
   }
   if (endereco.includes("/nfse/xml/")) return resposta(200, "<xml/>", "application/xml");
   if (endereco.includes("/nfse/sincronizar")) return resposta(200, { aceitos: 2 });
+  if (endereco.includes("/nfse/interromper")) return resposta(200, { interrompidas: JSON.parse(opcoes.body).length });
   if (endereco.includes("/nfse/email/")) return resposta(200, { message: "E-mail enviado" });
   if (endereco.includes("api/proxy")) {
     if (JSON.parse(opcoes.body || "{}").url?.includes("/cnc/")) return resposta(200, { contribuinte: { situacao: "Ativo", inscricaoFederal: "12345678000195" } });
@@ -67,7 +68,9 @@ const aguardarAte = async (condicao, limiteMs = 5000) => {
   const fim = Date.now() + limiteMs;
   while (!condicao() && Date.now() < fim) await esperar(10);
 };
+const emExecucao = () => [...document.querySelectorAll(".tela .btn-danger")].some((botao) => !botao.disabled);
 const abrirTela = async (id) => {
+  await aguardarAte(() => !emExecucao());
   itens.find((item) => item.dataset.rota === id).click();
   await aguardarAte(() => document.querySelector(`.tela[data-rota="${id}"]`)?.childElementCount > 0);
 };
@@ -299,6 +302,358 @@ await esperar(400);
 clicar("Executar resolve");
 await esperar(300);
 conferir("resolve recusa o item . antes de confirmar", document.getElementById("confirmModal").hidden && chamadas.length === chamadasAntesDosPontos);
+
+console.log("\n== falha inesperada não trava a tela ==");
+const rejeicoesSoltas = [];
+const anotarRejeicao = (motivo) => rejeicoesSoltas.push(motivo);
+process.on("unhandledRejection", anotarRejeicao);
+await abrirTela("xml");
+document.getElementById("apiKeyInput").value = "chave";
+document.getElementById("apiKeyInput").dispatchEvent(new dom.window.Event("input"));
+const telaXml = document.querySelector('.tela[data-rota="xml"]');
+const [executarXml, cancelarXml] = telaXml.querySelectorAll(".exec-buttons button");
+telaXml.querySelector("textarea").value = "F1\nF2";
+telaXml.querySelector("textarea").dispatchEvent(new dom.window.Event("input"));
+const criarEnderecoDoArquivo = global.URL.createObjectURL;
+global.URL.createObjectURL = () => { throw new Error("download bloqueado"); };
+clicar("Baixar arquivos");
+await aguardarAte(() => telaXml.querySelectorAll(".linha-resultado").length === 2 && !executarXml.disabled);
+global.URL.createObjectURL = criarEnderecoDoArquivo;
+conferir("rota: botão de executar volta habilitado e Cancelar desabilitado depois da exceção", !executarXml.disabled && cancelarXml.disabled);
+const linhasComFalha = [...telaXml.querySelectorAll(".linha-resultado")];
+conferir("rota: item com exceção entra no retorno como falha, com a mensagem do erro",
+  linhasComFalha.length === 2 && linhasComFalha.every((linha) => linha.classList.contains("erro") && linha.textContent.includes("Erro inesperado: download bloqueado")),
+  linhasComFalha.map((linha) => linha.textContent).join(" | "));
+conferir("rota: item com exceção conta no progresso", telaXml.querySelector(".progress-fill").style.width === "100%", telaXml.querySelector(".progress-fill").style.width);
+
+await abrirTela("resolve");
+const telaResolve = document.querySelector('.tela[data-rota="resolve"]');
+const executarResolveNaTela = [...telaResolve.querySelectorAll("button")].find((botao) => botao.textContent === "Executar resolve");
+const cancelarResolveNaTela = [...telaResolve.querySelectorAll("button")].find((botao) => botao.textContent === "Cancelar processamento");
+telaResolve.querySelector("textarea").value = Array.from({ length: 6 }, (_, indice) => `TRAVA${indice + 1}`).join("\n");
+telaResolve.querySelector("textarea").dispatchEvent(new dom.window.Event("input"));
+await aguardarAte(() => telaResolve.textContent.includes("6 IDs válidos"));
+const fetchDaSuite = global.fetch;
+global.fetch = (url, opcoes = {}) => {
+  if (!String(url).includes("/nfse/resolve/TRAVA")) return fetchDaSuite(url, opcoes);
+  chamadas.push({ url: String(url), metodo: opcoes.method, corpo: null, chave: opcoes.headers?.["x-api-key"] ?? null });
+  return new Promise((_, rejeitar) => opcoes.signal.addEventListener("abort", () => rejeitar(new Error("abortado"))));
+};
+const formatarData = Date.prototype.toLocaleString;
+clicar("Executar resolve");
+await confirmar();
+await aguardarAte(() => chamadas.filter((chamada) => chamada.url.includes("/nfse/resolve/TRAVA")).length === 5);
+const formatarNumero = Number.prototype.toFixed;
+Date.prototype.toLocaleString = () => { throw new Error("falha ao concluir"); };
+Number.prototype.toFixed = () => { throw new Error("falha ao encerrar"); };
+cancelarResolveNaTela.click();
+await aguardarAte(() => !executarResolveNaTela.disabled);
+Date.prototype.toLocaleString = formatarData;
+Number.prototype.toFixed = formatarNumero;
+global.fetch = fetchDaSuite;
+conferir("Resolve: tela destrava depois de exceção inesperada no lote", !executarResolveNaTela.disabled && cancelarResolveNaTela.disabled);
+conferir("Resolve: exceção vira erro no log e aviso de erro",
+  document.getElementById("logsPanel").textContent.includes("Erro inesperado: falha ao concluir")
+    && document.getElementById("logsPanel").textContent.includes("Erro inesperado: falha ao encerrar")
+    && avisos().some((texto) => texto.includes("Resolve interrompido por erro inesperado")),
+  avisos().join(" | "));
+
+const { ouvirLogs } = await import("../js/registro.js");
+let falharAoIniciarResolve = false;
+ouvirLogs({ aoRegistrar: (registro) => { if (falharAoIniciarResolve && registro.mensagem.startsWith("Resolve iniciado")) throw new Error("falha no registro"); } });
+telaResolve.querySelector("textarea").value = "SOLTA1";
+telaResolve.querySelector("textarea").dispatchEvent(new dom.window.Event("input"));
+await aguardarAte(() => telaResolve.textContent.includes("1 ID válido"));
+falharAoIniciarResolve = true;
+clicar("Executar resolve");
+await confirmar();
+await aguardarAte(() => document.getElementById("logsPanel").textContent.includes("Erro inesperado: falha no registro"));
+falharAoIniciarResolve = false;
+conferir("Resolve: tela destrava quando o lote lança antes de encerrar",
+  !executarResolveNaTela.disabled && cancelarResolveNaTela.disabled && !telaResolve.querySelector("textarea").disabled,
+  `executar ${executarResolveNaTela.disabled}, cancelar ${cancelarResolveNaTela.disabled}`);
+
+await abrirTela("sincronizar");
+const telaSincronizar = document.querySelector('.tela[data-rota="sincronizar"]');
+const [executarSincronizar, cancelarSincronizar] = telaSincronizar.querySelectorAll(".exec-buttons button");
+telaSincronizar.querySelector("textarea").value = "C1\nC2";
+telaSincronizar.querySelector("textarea").dispatchEvent(new dom.window.Event("input"));
+const criarElemento = document.createElement;
+document.createElement = function (tag, ...opcoes) {
+  if (tag === "textarea") throw new Error("falha ao montar o retorno");
+  return criarElemento.call(this, tag, ...opcoes);
+};
+const sincronizacoesAntes = chamadas.filter((chamada) => chamada.url.includes("/nfse/sincronizar")).length;
+clicar("Executar");
+await confirmar();
+await aguardarAte(() => chamadas.filter((chamada) => chamada.url.includes("/nfse/sincronizar")).length > sincronizacoesAntes && !executarSincronizar.disabled);
+document.createElement = criarElemento;
+conferir("rota de conjunto: exceção fora do pool destrava a tela", !executarSincronizar.disabled && cancelarSincronizar.disabled);
+conferir("rota de conjunto: exceção vira erro no log e aviso de erro",
+  document.getElementById("logsPanel").textContent.includes("Erro inesperado: falha ao montar o retorno")
+    && avisos().some((texto) => texto.includes("Sincronização: erro inesperado")),
+  avisos().join(" | "));
+await esperar(20);
+conferir("nenhuma rejeição fica sem tratamento nas telas", rejeicoesSoltas.length === 0, rejeicoesSoltas.map(String).join(", "));
+process.off("unhandledRejection", anotarRejeicao);
+
+console.log("\n== sair da tela com execução em andamento ==");
+const pendentes = [];
+const prenderChamadas = (combina) => {
+  global.fetch = (url, opcoes = {}) => {
+    const corpo = opcoes.body ? JSON.parse(opcoes.body) : null;
+    if (!combina(String(url), corpo)) return fetchDaSuite(url, opcoes);
+    chamadas.push({ url: String(url), metodo: opcoes.method || "GET", corpo, chave: opcoes.headers?.["x-api-key"] ?? null });
+    return new Promise((liberar, rejeitar) => {
+      pendentes.push(() => liberar(resposta(200, "<xml/>", "application/xml")));
+      opcoes.signal?.addEventListener("abort", () => rejeitar(new Error("abortado")));
+    });
+  };
+};
+const soltarChamadas = () => { pendentes.length = 0; global.fetch = fetchDaSuite; };
+const liberarPendentes = () => pendentes.splice(0).forEach((liberar) => liberar());
+const liberarAteTerminar = async () => {
+  const fim = Date.now() + 5000;
+  while (emExecucao() && Date.now() < fim) {
+    liberarPendentes();
+    await esperar(10);
+  }
+};
+const modalDeSaida = () => !document.getElementById("confirmModal").hidden && document.getElementById("confirmTitle").textContent === "Sair da tela";
+const clicarNoMenu = (id) => itens.find((item) => item.dataset.rota === id).click();
+const telaAberta = () => document.querySelector(".tela")?.dataset.rota;
+const menuAtivo = () => document.querySelector(".menu-item.ativo")?.dataset.rota;
+const textoDosLogs = () => document.getElementById("logsPanel").textContent;
+const contarChamadas = (trecho) => chamadas.filter((chamada) => chamada.url.includes(trecho)).length;
+const iniciarLote = async (id, lista, botao) => {
+  await abrirTela(id);
+  document.getElementById("apiKeyInput").value = "chave";
+  document.getElementById("apiKeyInput").dispatchEvent(new dom.window.Event("input"));
+  document.querySelector(".tela textarea").value = lista.join("\n");
+  document.querySelector(".tela textarea").dispatchEvent(new dom.window.Event("input"));
+  clicar(botao);
+};
+
+prenderChamadas((url) => url.includes("/nfse/xml/SAIR"));
+await iniciarLote("xml", ["SAIR1", "SAIR2", "SAIR3", "SAIR4", "SAIR5", "SAIR6", "SAIR7"], "Baixar arquivos");
+await aguardarAte(() => contarChamadas("/nfse/xml/SAIR") === 5);
+clicarNoMenu("pdf");
+await aguardarAte(modalDeSaida, 1000);
+conferir("trocar de tela pelo menu com lote em andamento pede confirmação", modalDeSaida()
+  && document.getElementById("confirmMessage").textContent === "Há uma execução em andamento nesta tela. Sair cancela os itens que ainda não foram processados. Deseja sair?");
+clicarNoMenu("email");
+await esperar(50);
+conferir("com a confirmação aberta, outra navegação é ignorada", modalDeSaida() && telaAberta() === "xml" && location.hash === "#xml", `${telaAberta()} ${location.hash}`);
+location.hash = "#email";
+await aguardarAte(() => location.hash === "#xml", 1000);
+conferir("com a confirmação aberta, nova mudança de hash é ignorada e o hash volta",
+  modalDeSaida() && telaAberta() === "xml" && location.hash === "#xml", `${telaAberta()} ${location.hash}`);
+document.getElementById("confirmOk").click();
+await aguardarAte(() => document.querySelector('.tela[data-rota="pdf"]')?.childElementCount > 0, 1000);
+liberarPendentes();
+await esperar(300);
+conferir("confirmar a saída abre a tela escolhida", telaAberta() === "pdf" && location.hash === "#pdf" && menuAtivo() === "pdf", `${telaAberta()} ${location.hash}`);
+conferir("confirmar a saída cancela o lote: nenhuma chamada nova sai depois", contarChamadas("/nfse/xml/SAIR") === 5, String(contarChamadas("/nfse/xml/SAIR")));
+conferir("cancelamento ao sair registrado no log como alerta",
+  [...document.getElementById("logsPanel").children].some((linha) => linha.className === "log-warn" && linha.textContent.includes("Download de XML: execução cancelada ao sair da tela.")));
+soltarChamadas();
+
+prenderChamadas((url) => url.includes("/nfse/xml/FICA"));
+await iniciarLote("xml", ["FICA1", "FICA2", "FICA3"], "Baixar arquivos");
+await aguardarAte(() => contarChamadas("/nfse/xml/FICA") === 3);
+const telaQueFica = document.querySelector('.tela[data-rota="xml"]');
+clicarNoMenu("pdf");
+await aguardarAte(modalDeSaida, 1000);
+document.getElementById("confirmCancel").click();
+await esperar(50);
+conferir("recusar a saída mantém a tela, o hash e o item do menu",
+  telaQueFica.isConnected && telaAberta() === "xml" && location.hash === "#xml" && menuAtivo() === "xml", `${telaAberta()} ${location.hash} ${menuAtivo()}`);
+conferir("recusar a saída mantém a execução", emExecucao());
+await liberarAteTerminar();
+conferir("execução mantida termina normalmente", !emExecucao() && telaQueFica.querySelectorAll(".linha-resultado").length === 3,
+  String(telaQueFica.querySelectorAll(".linha-resultado").length));
+soltarChamadas();
+
+prenderChamadas((url) => url.includes("/nfse/xml/VOLTA"));
+await iniciarLote("xml", ["VOLTA1", "VOLTA2", "VOLTA3", "VOLTA4", "VOLTA5", "VOLTA6"], "Baixar arquivos");
+await aguardarAte(() => contarChamadas("/nfse/xml/VOLTA") === 5);
+location.hash = "#pdf";
+await aguardarAte(modalDeSaida, 1000);
+conferir("voltar do navegador com lote em andamento pede confirmação", modalDeSaida());
+document.getElementById("confirmCancel").click();
+await aguardarAte(() => location.hash === "#xml", 1000);
+conferir("recusar pelo voltar restaura o hash da tela atual e mantém a execução",
+  location.hash === "#xml" && telaAberta() === "xml" && menuAtivo() === "xml" && emExecucao(), `${location.hash} ${telaAberta()}`);
+location.hash = "#pdf";
+await aguardarAte(modalDeSaida, 1000);
+document.getElementById("confirmOk").click();
+await aguardarAte(() => telaAberta() === "pdf", 1000);
+liberarPendentes();
+await esperar(300);
+conferir("confirmar pelo voltar abre a tela e não envia chamada nova",
+  telaAberta() === "pdf" && location.hash === "#pdf" && contarChamadas("/nfse/xml/VOLTA") === 5, `${telaAberta()} ${contarChamadas("/nfse/xml/VOLTA")}`);
+soltarChamadas();
+
+prenderChamadas((url) => url.includes("/nfse/xml/PERFIL"));
+await iniciarLote("xml", ["PERFIL1", "PERFIL2"], "Baixar arquivos");
+await aguardarAte(() => contarChamadas("/nfse/xml/PERFIL") === 2);
+const tituloDoModal = () => document.getElementById("confirmModal").hidden ? "" : document.getElementById("confirmTitle").textContent;
+document.getElementById("perfilNomeInput").value = "Perfil da saída";
+document.getElementById("salvarPerfilBtn").click();
+document.getElementById("removerPerfilBtn").click();
+await aguardarAte(() => tituloDoModal() === "Remover perfil", 1000);
+location.hash = "#pdf";
+await aguardarAte(() => location.hash === "#xml", 1000);
+await esperar(50);
+conferir("com outra confirmação aberta e lote em andamento, o voltar não a substitui e o hash volta",
+  tituloDoModal() === "Remover perfil" && location.hash === "#xml" && telaAberta() === "xml" && emExecucao(), `${tituloDoModal()} ${location.hash}`);
+document.getElementById("confirmOk").click();
+await aguardarAte(() => document.getElementById("confirmModal").hidden, 1000);
+conferir("a confirmação que ficou aberta continua respondendo",
+  textoDosLogs().includes('Perfil de credencial "Perfil da saída" removido.') && emExecucao());
+await liberarAteTerminar();
+soltarChamadas();
+
+prenderChamadas((url) => url.includes("/nfse/consultar/SAIRR"));
+await abrirTela("resolve");
+document.getElementById("apiKeyInput").value = "chave";
+document.getElementById("apiKeyInput").dispatchEvent(new dom.window.Event("input"));
+document.querySelector(".tela textarea").value = "SAIRR1\nSAIRR2";
+document.querySelector(".tela textarea").dispatchEvent(new dom.window.Event("input"));
+await aguardarAte(() => document.querySelector(".tela").textContent.includes("2 IDs válidos"));
+clicar("Executar resolve");
+await confirmar();
+await aguardarAte(() => contarChamadas("/nfse/consultar/SAIRR") === 2);
+clicarNoMenu("xml");
+await aguardarAte(modalDeSaida, 1000);
+conferir("Resolve em andamento: sair da tela pede confirmação", modalDeSaida());
+document.getElementById("confirmOk").click();
+await aguardarAte(() => telaAberta() === "xml", 1000);
+liberarPendentes();
+await esperar(300);
+conferir("Resolve: confirmar a saída cancela sem chamada nova",
+  contarChamadas("SAIRR") === 2 && textoDosLogs().includes("Resolve em lote: execução cancelada ao sair da tela."), String(contarChamadas("SAIRR")));
+soltarChamadas();
+
+prenderChamadas((url) => url.includes("/nfse/cancelar/ESCONDE"));
+await iniciarLote("cancelar", ["ESCONDE1", "ESCONDE2"], "Executar");
+await aguardarAte(() => tituloDoModal() === "Cancelamento", 1000);
+conferir("rota sensível: a confirmação do lote abre antes de sair", tituloDoModal() === "Cancelamento", tituloDoModal());
+location.hash = "#pdf";
+await aguardarAte(() => telaAberta() === "pdf", 1000);
+document.getElementById("confirmOk").click();
+await esperar(300);
+conferir("confirmar uma rota sensível depois de sair da tela não envia chamada",
+  contarChamadas("/nfse/cancelar/ESCONDE") === 0 && !emExecucao(), String(contarChamadas("/nfse/cancelar/ESCONDE")));
+soltarChamadas();
+
+prenderChamadas((url) => url.includes("ESCONDR"));
+await abrirTela("resolve");
+document.querySelector(".tela textarea").value = "ESCONDR1\nESCONDR2\nESCONDR3";
+document.querySelector(".tela textarea").dispatchEvent(new dom.window.Event("input"));
+await aguardarAte(() => document.querySelector(".tela").textContent.includes("3 IDs válidos"));
+clicar("Executar resolve");
+await aguardarAte(() => tituloDoModal() === "Executar resolve", 1000);
+conferir("Resolve: a confirmação do lote abre antes de sair", tituloDoModal() === "Executar resolve", tituloDoModal());
+location.hash = "#pdf";
+await aguardarAte(() => telaAberta() === "pdf", 1000);
+document.getElementById("confirmOk").click();
+await esperar(300);
+conferir("confirmar o Resolve depois de sair da tela não envia chamada",
+  contarChamadas("ESCONDR") === 0 && !emExecucao(), String(contarChamadas("ESCONDR")));
+soltarChamadas();
+
+console.log("\n== controles travados durante o lote ==");
+prenderChamadas((url) => url.includes("/TRAVAV"));
+await iniciarLote("consulta", ["TRAVAV1", "TRAVAV2"], "Consultar");
+await aguardarAte(() => contarChamadas("/TRAVAV") === 2);
+const botoesDeVariante = () => [...document.querySelectorAll(".modo-botao")];
+const toggleDaConsulta = () => document.querySelector('.variantes-controles input[type="checkbox"]');
+conferir("durante o lote, botões de variante e toggle ficam desabilitados",
+  botoesDeVariante().length === 3 && botoesDeVariante().every((botao) => botao.disabled) && toggleDaConsulta().disabled);
+await liberarAteTerminar();
+conferir("ao fim do lote, botões de variante e toggle voltam",
+  !emExecucao() && botoesDeVariante().every((botao) => !botao.disabled) && !toggleDaConsulta().disabled);
+botoesDeVariante()[1].click();
+conferir("depois do lote, o toggle segue a variante sem versão completa", toggleDaConsulta().disabled);
+botoesDeVariante()[0].click();
+soltarChamadas();
+
+prenderChamadas((url, corpo) => url === "api/proxy" && Boolean(corpo?.url?.includes("/parametrizacao/99")));
+await abrirTela("convenio");
+const seletorDeAmbiente = [...document.querySelectorAll(".card")].find((cartaoDaTela) => cartaoDaTela.textContent.includes("Ambiente do Nacional")).querySelector("select");
+seletorDeAmbiente.value = "producao";
+seletorDeAmbiente.dispatchEvent(new dom.window.Event("change"));
+document.querySelector(".tela textarea").value = ["9900001", "9900002", "9900003", "9900004", "9900005"].join("\n");
+document.querySelector(".tela textarea").dispatchEvent(new dom.window.Event("input"));
+clicar("Consultar");
+const doLote = () => chamadas.filter((chamada) => chamada.url === "api/proxy" && chamada.corpo?.url?.includes("/parametrizacao/99"));
+await aguardarAte(() => doLote().length === 3);
+conferir("durante o lote do Nacional, o seletor de ambiente fica desabilitado", seletorDeAmbiente.disabled);
+seletorDeAmbiente.value = "restrita";
+seletorDeAmbiente.dispatchEvent(new dom.window.Event("change"));
+await liberarAteTerminar();
+conferir("ao fim do lote, o seletor de ambiente volta", !seletorDeAmbiente.disabled);
+conferir("trocar o ambiente durante o lote não muda a URL dos itens seguintes",
+  doLote().length === 5 && doLote().every((chamada) => chamada.corpo.url.startsWith("https://adn.nfse.gov.br/")), doLote().map((chamada) => chamada.corpo.url).join(", "));
+seletorDeAmbiente.value = "producao";
+seletorDeAmbiente.dispatchEvent(new dom.window.Event("change"));
+soltarChamadas();
+
+clicarNoMenu("validador");
+await aguardarAte(() => telaAberta() === "validador", 1000);
+conferir("navegação sem execução não pergunta", document.getElementById("confirmModal").hidden && telaAberta() === "validador");
+
+console.log("\n== interrupção em partes de até 50 IDs ==");
+const idsDeInterrupcao = (prefixo, quantidade) => Array.from({ length: quantidade }, (_, indice) => `${prefixo}${indice + 1}`);
+const interrupcoes = (prefixo) => chamadas.filter((chamada) => chamada.url.endsWith("/nfse/interromper") && chamada.corpo?.[0]?.startsWith(prefixo));
+const blocosDoRetorno = () => [...document.querySelectorAll('.tela[data-rota="interromper"] .cartao-retorno .retorno')];
+const copiados = [];
+Object.defineProperty(dom.window.navigator, "clipboard", { value: { writeText: async (texto) => { copiados.push(String(texto)); } }, configurable: true });
+const listaInterrupcao = idsDeInterrupcao("INT", 120);
+await iniciarLote("interromper", listaInterrupcao, "Executar");
+await aguardarAte(() => !document.getElementById("confirmModal").hidden, 1000);
+conferir("confirmação informa o número de requisições",
+  document.getElementById("confirmMessage").textContent.endsWith("Itens informados: 120. Serão 3 requisições de até 50 itens."),
+  document.getElementById("confirmMessage").textContent);
+document.getElementById("confirmOk").click();
+await aguardarAte(() => !emExecucao() && blocosDoRetorno().length === 3);
+conferir("tela envia 3 POSTs de 50, 50 e 20 itens na ordem",
+  interrupcoes("INT").map((chamada) => chamada.corpo.length).join() === "50,50,20"
+    && JSON.stringify(interrupcoes("INT").flatMap((chamada) => chamada.corpo)) === JSON.stringify(listaInterrupcao),
+  interrupcoes("INT").map((chamada) => chamada.corpo.length).join());
+conferir("um bloco de retorno por parte, com a faixa de itens",
+  blocosDoRetorno().map((bloco) => bloco.querySelector("header .mono").textContent).join(" | ") === "Itens 1 a 50 de 120 | Itens 51 a 100 de 120 | Itens 101 a 120 de 120",
+  blocosDoRetorno().map((bloco) => bloco.querySelector("header .mono").textContent).join(" | "));
+conferir("barra de progresso termina em 100%", document.querySelector('.tela[data-rota="interromper"] .progress-fill')?.style.width === "100%",
+  document.querySelector('.tela[data-rota="interromper"] .progress-fill')?.style.width);
+clicar("Copiar retorno");
+await aguardarAte(() => copiados.length > 0, 1000);
+conferir("copiar retorno inclui todas as partes",
+  ["Itens 1 a 50 de 120", "Itens 51 a 100 de 120", "Itens 101 a 120 de 120"].every((rotulo) => copiados.at(-1)?.includes(rotulo)), copiados.at(-1));
+
+await iniciarLote("interromper", idsDeInterrupcao("UMA", 50), "Executar");
+await aguardarAte(() => !document.getElementById("confirmModal").hidden, 1000);
+conferir("com uma parte só, a confirmação não fala em requisições",
+  document.getElementById("confirmMessage").textContent.endsWith("Itens informados: 50."), document.getElementById("confirmMessage").textContent);
+document.getElementById("confirmOk").click();
+await aguardarAte(() => !emExecucao() && interrupcoes("UMA").length === 1 && blocosDoRetorno().length === 1);
+conferir("com uma parte só, um POST e o rótulo de sempre",
+  interrupcoes("UMA").length === 1 && blocosDoRetorno()[0]?.querySelector("header .mono").textContent === "50 item(ns) enviados");
+
+prenderChamadas((url, corpo) => url.endsWith("/nfse/interromper") && corpo?.[0]?.startsWith("CAN"));
+await iniciarLote("interromper", idsDeInterrupcao("CAN", 120), "Executar");
+await confirmar();
+await aguardarAte(() => interrupcoes("CAN").length === 1);
+const telaInterromper = document.querySelector('.tela[data-rota="interromper"]');
+telaInterromper.querySelector(".exec-buttons .btn-danger").click();
+await aguardarAte(() => !emExecucao());
+await esperar(50);
+const naoEnviados = [...telaInterromper.querySelectorAll(".linha-resultado.erro")].map((linha) => linha.textContent);
+conferir("cancelar depois da primeira parte não envia as seguintes", interrupcoes("CAN").length === 1, String(interrupcoes("CAN").length));
+conferir("partes não enviadas aparecem como falha no retorno",
+  naoEnviados.length === 1 && naoEnviados[0] === "Itens 51 a 120 de 120Não enviados: execução cancelada", naoEnviados.join(" | "));
+soltarChamadas();
 
 console.log("\n== destino da API Key em todos os fluxos ==");
 const comChave = chamadas.filter((c) => c.chave);

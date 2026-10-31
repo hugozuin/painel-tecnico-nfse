@@ -35,6 +35,8 @@ const digitar = async (campo, valor) => { campo.value = valor; campo.dispatchEve
 const erros = [];
 dom.window.addEventListener("error", (e) => erros.push(e.message));
 
+const { registrarLog: registrarAntesDaAbertura } = await import("../js/shared.js");
+registrarAntesDaAbertura("Registro feito antes da abertura do painel.", "warn");
 await import("../js/app.js");
 const { estadoDoPopup } = await import("../js/info.js");
 const aguardarAte = async (condicao, limiteMs = 5000) => {
@@ -280,6 +282,18 @@ tecla("Escape");
 console.log("\n== logs ==");
 conferir("histórico mantido entre telas", document.getElementById("logsPanel").textContent.includes("pronta para uso"));
 conferir("origem das definições registrada no log", document.getElementById("logsPanel").textContent.includes("cópia publicada"));
+const linhasDoPainel = [...document.getElementById("logsPanel").children];
+const linhaAntesDaAbertura = linhasDoPainel[0];
+conferir("registro feito antes da abertura aparece no painel, no formato e na cor do nível",
+  linhaAntesDaAbertura?.tagName === "SPAN" && linhaAntesDaAbertura.className === "log-warn"
+  && /^\[\d{2}:\d{2}:\d{2}\] Registro feito antes da abertura do painel\.\n$/.test(linhaAntesDaAbertura.textContent),
+  `${linhaAntesDaAbertura?.className} ${linhaAntesDaAbertura?.textContent}`);
+const totalNoPainel = linhasDoPainel.length;
+conferir("contadores contam todas as linhas do painel",
+  document.getElementById("logCounter").textContent === String(totalNoPainel)
+  && document.getElementById("logContagemPainel").textContent === `${totalNoPainel} registros`,
+  `${document.getElementById("logCounter").textContent} / ${totalNoPainel}`);
+conferir("linhas de nível info ficam sem classe", linhasDoPainel.some((linha) => linha.textContent.includes("pronta para uso") && linha.className === ""));
 conferir("nenhuma aba traz cartão de logs", !document.getElementById("cardLogs") && !document.querySelector(".tela")?.nextElementSibling);
 const botaoLogs = document.getElementById("abrirLogs");
 conferir("botão de logs no cabeçalho", Boolean(botaoLogs?.closest(".header-actions")));

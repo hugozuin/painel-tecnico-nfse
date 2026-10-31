@@ -1,13 +1,13 @@
 import { criar, mostrarAviso, registrarLog, copiarTexto, lerArquivoTexto } from "../shared.js";
 import { analisarEmissao } from "../analise.js";
 import { definicoes, carregarDefinicao } from "../definicoes.js";
-import { chipDaTag, entradaPorChave, reiniciarIndiceTags } from "../tags.js";
+import { chipDaTag, entradaPorChave } from "../tags.js";
 import { montarCartao } from "../componentes.js";
 
 const rotuloSeveridade = { erro: "Erro", alerta: "Alerta", informacao: "Observação" };
 const classeSeveridade = { erro: "badge-error", alerta: "badge-warning", informacao: "badge-info" };
 
-export async function montarTelaValidador(container) {
+export async function montar(container) {
   let ultimosAchados = [];
   const area = criar("textarea", {
     class: "text-area code-area", rows: 14, spellcheck: false,
@@ -65,7 +65,6 @@ export async function montarTelaValidador(container) {
 
   botaoAnalisar.addEventListener("click", analisar);
   await Promise.all([carregarDefinicao("de-para-nacional"), carregarDefinicao("ibscbs")]);
-  reiniciarIndiceTags();
   botaoAnalisar.disabled = false;
   distintivo.textContent = "Pronto para analisar";
 
