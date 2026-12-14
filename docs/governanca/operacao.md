@@ -15,11 +15,12 @@ Navegador do consultor
   PlugNotas direto, e o código recusa enviar a chave a qualquer outra origem.
 - O navegador não chama o gov.br direto (sem CORS). O repasse aceita só
   `https`, os domínios da lista e a porta padrão, só os caminhos e parâmetros
-  do catálogo do Nacional e só pedidos da própria origem, com corpo JSON até
-  64 KB, prazo de 30 s e resposta até 4 MB.
+  do catálogo do Nacional e só pedidos POST da própria origem, com corpo JSON
+  até 64 KB e certificado, prazo de 30 s e resposta até 4 MB. Sem certificado,
+  recusa antes de chamar o Nacional, que exige certificado em toda consulta.
 - O certificado A1 é lido no navegador (node-forge, com SRI). A senha não sai
   do navegador; a chave e a cadeia seguem ao repasse só durante a consulta, e a
-  conexão com certificado é fechada ao fim.
+  conexão é fechada ao fim.
 - Detalhes em `CLAUDE.md` (seções 5 e 6) e no `README.md`.
 
 ## Tecnologias
@@ -111,7 +112,7 @@ pessoal ou credencial, comunique Segurança da Informação (Dados, seção 8).
 | Sinal | Onde ver | O que fazer |
 |---|---|---|
 | Saúde da função | `GET /api/saude` responde 200 com a versão | Se falhar, conferir o deploy e os logs da função |
-| Consultas ao Nacional | Log da função: uma linha JSON por consulta (`evento: "repasse-nacional"`) | Muitos 502 com `ETIMEDOUT`: instabilidade do Nacional; muitos 403: alguém tentando usar o repasse para outros destinos |
+| Consultas ao Nacional | Log da função: uma linha JSON por consulta (`evento: "repasse-nacional"`) | Muitos 502 com `ETIMEDOUT`: instabilidade do Nacional; muitos 403: alguém tentando usar o repasse para outros destinos; muitos 400 com `recusa: "sem-certificado"` ou 405: chamadas feitas fora da tela |
 | Abuso do repasse | Log da função (campo `recusa`) e regra de rate limit no Firewall da Vercel (a criar, abaixo) | Ajustar o limite da regra; se não bastar, bloquear o repasse (Interrupção) |
 | Erros de tela | Painel de logs da sessão (botão Logs) e exportação em TXT | Anexar o log exportado ao chamado |
 

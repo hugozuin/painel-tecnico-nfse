@@ -4,6 +4,8 @@ import { montar as montarRota } from "./lote.js";
 import { certificadoAtual, montarCartaoCertificado } from "../certificado.js";
 import { montarCartao } from "../componentes.js";
 
+export const AVISO_SEM_CERTIFICADO = "Carregue o certificado A1 antes de consultar: o Nacional exige certificado digital em todas as consultas.";
+
 export function montar(container, rota, contexto) {
   const ambientes = definicoes.rotasNacional?.ambientes || [];
   const seletor = criar("select", { class: "text-input select-input" },
@@ -31,6 +33,7 @@ export function montar(container, rota, contexto) {
       return ambiente?.[rota.servidor] || "";
     },
     travarControles: (executando) => { seletor.disabled = executando; },
+    impedimento: () => (certificadoAtual() ? "" : AVISO_SEM_CERTIFICADO),
     prepararPedido: (alvo) => {
       const certificado = certificadoAtual();
       return {

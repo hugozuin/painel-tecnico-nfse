@@ -169,7 +169,7 @@ js/telas/nacional.js    telas do Nacional pelo repasse, com o certificado A1
 js/telas/depara.js      de-para por tag, com busca, seletor de filtros múltiplos e popup de origem e regras
 js/telas/ibscbs.js      relação item LC 116, NBS, indOp e cClassTrib
 js/telas/validador.js   tela do validador
-api/proxy.js            repasse GET ou POST, com certificado, só para domínios do gov.br da lista
+api/proxy.js            repasse só por POST e com certificado, só para os domínios e caminhos do gov.br da lista
 api/saude.js            verificação de saúde: situação e versão
 definicoes/             rotas.json, rotas-nacional.json, regras-validacao.json, config.json (manuais)
                         de-para-nacional.json, ibscbs.json (gerados, não editar à mão)
@@ -197,7 +197,7 @@ vercel.json             cabeçalhos HTTP
 ```
 
 Tamanho atual dos módulos maiores: `telas/resolve.js` 509 linhas, `fluxo-resolve.js`
-395, `shared.js` 317, `app.js` 278, `api/proxy.js` 288, `telas/lote/retorno.js` 230, `analise/retencoes.js` 111,
+395, `shared.js` 317, `app.js` 278, `api/proxy.js` 279, `telas/lote/retorno.js` 230, `analise/retencoes.js` 111,
 `styles.css` 1082.
 
 ## 5. Arquitetura e fluxos
@@ -256,9 +256,12 @@ servem às telas agrupadas.
   `TELAS` (`tipoDaTela`: resolve, depara, ibscbs, validador, nacional, variantes
   ou rota) e monta o `contexto` num lugar só (`contextoDaRota`), com a forma
   `{ exigeApiKey, concorrencia, descricaoBase, base, prepararPedido?,
-  controles?, travarControles? }`. A tela do Nacional completa `base`,
-  `prepararPedido` e `travarControles`, que dependem do seletor de ambiente e do
-  certificado; a agrupada acrescenta `controles` e `travarControles`. Telas com
+  controles?, travarControles?, impedimento? }`. A tela do Nacional completa
+  `base`, `prepararPedido`, `travarControles` e `impedimento`, que dependem do
+  seletor de ambiente e do certificado; a agrupada acrescenta `controles` e
+  `travarControles`. `impedimento()` devolve o motivo que impede a execução
+  (no Nacional, A1 não carregado) ou texto vazio; com motivo, o motor mostra o
+  aviso e não chama nada. Telas com
   execução (`lote.js`, `variantes.js`, `nacional.js`, `resolve.js`) devolvem
   `{ emExecucao(), desmontar() }`; `desmontar` cancela a sessão se houver
   execução e marca a tela como desmontada, e uma confirmação de lote (rota
@@ -417,19 +420,24 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
 ### 5.5 Nacional e certificado
 
 - O navegador não chama o gov.br direto (sem CORS). O repasse `api/proxy` aceita
-  `GET ?url=` ou `POST` com `{ url }` e `certificado: { chave, certificado }`
-  em PEM. A tela usa sempre POST, para a URL com chave de acesso e CNPJ não
-  aparecer nos logs de acesso da hospedagem; o GET continua aceito.
+  só `POST` em JSON, com `{ url, certificado: { chave, certificado } }` em PEM;
+  outro método recebe 405 com `Allow: POST`. A URL com chave de acesso e CNPJ
+  vai no corpo, fora dos logs de acesso da hospedagem. O `GET ?url=` saiu em
+  14/12/2026 (seção 8): não levava certificado e deixava os identificadores na
+  URL.
 - O Nacional exige certificado em todas as consultas (conferido na produção em
   setembro de 2026): o ADN pede o certificado de cliente já no handshake TLS e
   derruba a conexão sem ele (`ERR_SSL_DECRYPTION_FAILED_OR_BAD_RECORD_MAC`); a
-  Sefin conecta e responde 403. O repasse continua aceitando consulta sem
-  certificado, e `dicaDoErro` orienta a carregar o A1.
+  Sefin conecta e responde 403. Por isso a tela não consulta sem o A1 carregado
+  (`impedimento`: aviso e nenhuma chamada), e o repasse recusa consulta sem
+  certificado com 400 e o motivo `sem-certificado`, depois de conferir domínio e
+  caminho e sem chamar o Nacional. Assim o site aberto não oferece a quem não
+  tem certificado um caminho até o gov.br.
 - O repasse só aceita `https` e os domínios exatos de `DOMINIOS_LIBERADOS`
   (adn e sefin, produção e produção restrita), na porta padrão e sem usuário ou
   senha na URL (o Node os transformaria em cabeçalho `Authorization`). Prazo
   total de 30 s por consulta, não só de ociosidade. Erros viram 502 com `erro`,
-  `codigo`, `dica` e `certificadoEnviado`.
+  `codigo` e `dica` (`dicaDoErro`).
 - Caminhos liberados: só os do catálogo (`CAMINHOS_LIBERADOS`, por servidor),
   com cada trecho variável em `[0-9A-Za-z._~-]` (sem `%`, então sem barra
   codificada), e parâmetros de consulta só onde o catálogo usa
@@ -440,7 +448,7 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
   parâmetros do `rotas-nacional.json`: rota nova do Nacional entra nas duas
   listas, com teste (Padrão Técnico, item 7: SSRF e Path Traversal).
 - Pedidos de outros sites: `Sec-Fetch-Site` diferente de `same-origin` ou
-  `none` recebe 403, por GET ou POST, antes de ler o corpo; cliente sem o
+  `none` recebe 403 antes de ler o corpo; cliente sem o
   cabeçalho (curl, monitoramento) segue. O POST só aceita
   `Content-Type: application/json` (415 em outro tipo), então um formulário
   ou `fetch` sem CORS de outro site não consegue usar o repasse (a tela já
@@ -457,24 +465,24 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
   PEM `RSA PRIVATE KEY`, `PRIVATE KEY` ou `EC PRIVATE KEY`, sem cifra, e a
   cadeia de 1 a 10 blocos `CERTIFICATE`, com fim de linha LF ou CRLF
   (`problemaNoCertificado`, que confere só o formato; conteúdo inválido cai no
-  502 com a dica de par inválido). O domínio é conferido antes do PEM. O corpo
+  502 com a dica de par inválido). Domínio e caminho são conferidos antes do
+  certificado. O corpo
   da requisição nunca é registrado: o único `console` do repasse é o log
   estruturado, uma linha JSON por chamada com `evento`, `horario`, `metodo`,
   `status`, `dominio`, `rota` (trechos com número viram `{id}`),
   `certificado`, `codigo`, `recusa` e `duracaoMs`; há teste de que nada
   mais entra. `recusa` é um código curto do motivo (`metodo`, `origem`,
   `tipo`, `tamanho`, `corpo`, `url`, `dominio`, `porta`,
-  `credencial-na-url`, `caminho` ou `certificado`), para separar abuso de
+  `credencial-na-url`, `caminho`, `sem-certificado` ou `certificado`), para separar abuso de
   erro de uso na investigação. O
   corpo gerado pela tela com os PFX de teste tem 2.930 e 4.114 bytes, e o teste
   exige que fique abaixo de 8 KB.
 - Saída: respostas do Nacional acima de 4 MB viram 502 com código
   `ERESPOSTAGRANDE`. A Vercel corta respostas de função em 4,5 MB com um 500
   genérico.
-- Conexões: sem certificado, o agente global do Node 24 já reaproveita a
-  conexão (keepAlive, 5 s). Com certificado, `agent: false` abre uma conexão só
-  para a consulta, fechada ao fim, para o socket autenticado com o A1 não ficar
-  no pool.
+- Conexões: toda consulta leva o certificado e usa `agent: false`, que abre uma
+  conexão só para ela, fechada ao fim, para o socket autenticado com o A1 não
+  ficar no pool.
 - Saúde: `GET /api/saude` devolve `{ situacao: "ok", versao }`, sem cache. A
   versão fica em `api/saude.js` e o teste exige que seja igual à do
   `package.json`.
@@ -491,9 +499,10 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
   `X-Content-Type-Options: nosniff`, `Cache-Control: no-store` e
   `Cross-Origin-Resource-Policy: same-origin` (`cabecalhosDaResposta`); a
   saúde sai com os mesmos quatro. HTML, XHTML e SVG do Nacional saem também com
-  `Content-Disposition: attachment`. Assim, quem abrir `/api/proxy?url=...` no
-  navegador não executa conteúdo repassado na origem do painel, onde ficam os
-  perfis com API Key. O app lê o repasse por `fetch`, então nada muda na tela.
+  `Content-Disposition: attachment`. Assim, nem resposta de erro nem conteúdo
+  repassado executa na origem do painel, onde ficam os perfis com API Key,
+  mesmo que alguém abra o endereço do repasse no navegador. O app lê o repasse
+  por `fetch`, então nada muda na tela.
 - O A1 é lido no navegador com node-forge porque o Node atual recusa o PFX em
   RC2-40, formato comum de A1 ICP-Brasil ("Unsupported PKCS12 PFX data"). A
   senha nunca sai do navegador; só a chave e a cadeia em PEM seguem para o
@@ -677,9 +686,9 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
    transferência e arquivos exportados.
 5. **Repasse.** Somente `https`, domínios exatos da lista na porta padrão, sem
    usuário ou senha na URL, só os caminhos e parâmetros do catálogo do Nacional,
-   métodos GET e POST, POST só em JSON, pedido de outro site recusado
-   (`Sec-Fetch-Site`), corpo até 64 KB, certificado com o formato PEM conferido
-   e TLS 1.2 ou superior com a validação padrão do Node. Toda resposta sai com
+   só POST em JSON, pedido de outro site recusado (`Sec-Fetch-Site`), corpo até
+   64 KB, certificado obrigatório e com o formato PEM conferido antes de chamar
+   o Nacional, e TLS 1.2 ou superior com a validação padrão do Node. Toda resposta sai com
    CSP `sandbox` e `frame-ancestors 'none'`, `nosniff`, `no-store` e CORP
    `same-origin`. Qualquer domínio ou caminho novo exige alteração explícita da
    lista e teste.
@@ -781,7 +790,7 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
 | Sem limitador por IP no código do repasse; limite pelo WAF da Vercel | Aprovado na rodada 1; contador em memória não protege e barraria lotes da equipe no mesmo IP |
 | Nome, logo e favicon atuais, sem rodapé | Identidade definida pelo Hugo; o rodapé saiu a pedido dele em outubro de 2026 |
 | Perfis de API Key no `localStorage`; chave digitada sem perfil, perfil ativo e lista do Resolve só na aba, sem "Manter a chave" | Pedido do Hugo em 29/09/2026, revendo a rodada 1 (tudo só na aba, porque a API Key é informação Restrita pela política de dados): os perfis precisam durar entre aberturas do site. Governança atualizada em `docs/governanca/` |
-| Consultas do Nacional sempre por POST, GET ainda aceito no repasse | Identificadores fora da URL e dos logs de acesso; contrato do repasse mantido |
+| Repasse do Nacional só por POST e com certificado; a tela não consulta sem o A1 carregado | Decisão delegada pelo Hugo em 14/12/2026, revendo a que mantinha o GET: o Nacional recusa toda consulta sem certificado, o GET não leva certificado e deixava chave de acesso e CNPJ na URL e nos logs de acesso, e recusar antes de chamar o gov.br tira do site aberto um caminho até o Nacional (Padrão Técnico §7) |
 | Quicksand servida pelo próprio site | Um terceiro a menos recebendo o IP do consultor; CSP só `'self'` |
 | Padrão visual do design system da TecnoSpeed, com marca índigo e Quicksand | Aprovado em outubro de 2026: o design system prevê cor por produto; a Visby Round CF exigiria licença web para site aberto; menu colorido com o logo e cabeçalho branco; confirmação em amarelo para todas as ações sensíveis |
 | Sair de uma tela com execução em andamento pergunta e, se confirmado, cancela os itens que faltam; sem aviso ao fechar a aba | Decisão D1 do Hugo em 29/10/2026: a execução não segue escondida, sem tabela nem botão Cancelar; manter em segundo plano exigiria guardar a tela viva. O aviso ao fechar a aba (D4) ficou de fora |

@@ -161,11 +161,6 @@ async function verificar(executavel) {
   await clicarBotao("Consultar");
   conferencias.push(["consulta à API PlugNotas saiu do navegador", await aguardar(`[...document.querySelectorAll(".cell-status")].some((celula) => /\\d/.test(celula.textContent))`, 20000)]);
 
-  await abrirTela("convenio");
-  await preencher(".tela textarea", "4115200");
-  await clicarBotao("Consultar");
-  conferencias.push(["consulta pelo repasse exibida no Retorno", await aguardar(`document.querySelector(".retorno textarea")?.value.includes("repasse simulado")`)]);
-
   await abrirTela("cnc");
   const campoArquivo = await naPagina("Runtime.evaluate", { expression: `document.querySelector('.tela input[type="file"], .card input[type="file"]')` });
   await naPagina("DOM.enable");
@@ -174,6 +169,11 @@ async function verificar(executavel) {
   await clicarBotao("Carregar certificado");
   conferencias.push(["forge carregado com SRI e certificado lido", await aguardar(`document.querySelector(".certificado-situacao")?.textContent.includes("EMPRESA TESTE")`)]);
   conferencias.push(["script do forge com integridade", await avaliar(`[...document.scripts].some((script) => script.src.includes("forge-") && script.integrity.startsWith("sha384-"))`)]);
+
+  await abrirTela("convenio");
+  await preencher(".tela textarea", "4115200");
+  await clicarBotao("Consultar");
+  conferencias.push(["consulta pelo repasse, com o certificado, exibida no Retorno", await aguardar(`document.querySelector(".retorno textarea")?.value.includes("repasse simulado")`)]);
 
   await avaliar(`document.getElementById("abrirLogs").click(); document.getElementById("exportLogsBtn").click();`);
   conferencias.push(["fonte Quicksand carregada", await avaliar(`document.fonts.ready.then(() => document.fonts.check('600 16px "Quicksand"'))`)]);

@@ -9,7 +9,7 @@ responsável técnico; quem atribui a classificação é o responsável de negó
 | Informação | Onde aparece | Classe proposta |
 |---|---|---|
 | API Key do PlugNotas | Campo da tela; localStorage do navegador (perfis salvos); sessionStorage da aba (chave digitada) | Restrita |
-| Chave privada e senha do A1 | Memória do navegador; chave e cadeia seguem ao repasse a cada consulta com certificado | Restrita |
+| Chave privada e senha do A1 | Memória do navegador; chave e cadeia seguem ao repasse a cada consulta do Nacional | Restrita |
 | Conteúdo das notas (tomador, CPF ou CNPJ, endereço, e-mail, valores) | Cartão Retorno, arquivos baixados e CSV exportado | Confidencial, com dados pessoais |
 | IDs de nota, chaves de acesso, protocolos, CNPJs e CPFs digitados como item | Listas das telas, sessionStorage do Resolve, corpo das consultas do Nacional, log da sessão (o item que falhou ou foi baixado) | Confidencial |
 | CN do certificado (nome e CPF do titular) e nome declarado | Cartão do certificado na tela, com o CN completo; log da sessão e exportação do log, com o CPF do e-CPF mascarado (`***.456.789-**`) | Dado pessoal, Interna |
@@ -22,7 +22,7 @@ responsável técnico; quem atribui a classificação é o responsável de negó
 |---|---|---|
 | Servidor (função do repasse) | Nada. A chave e a cadeia do A1 existem só durante a conexão, que é fechada ao fim da consulta | Não há |
 | Log do repasse (plataforma de hospedagem) | Método, status, domínio, rota sem identificadores, se levou certificado, código de erro, motivo da recusa e duração. Nunca corpo, URL com identificadores, chave ou certificado | Retenção da plataforma: 1 hora nos logs de função do plano Hobby, sem envio para fora |
-| Logs de acesso da plataforma | Caminho de cada pedido às funções. Pela tela, a consulta ao Nacional vai no corpo do POST e o caminho é só `/api/proxy`; um GET `?url=` feito fora da tela deixa nesse log a URL do Nacional, com chave de acesso ou CNPJ | Retenção da plataforma |
+| Logs de acesso da plataforma | Caminho de cada pedido às funções. A consulta ao Nacional vai sempre no corpo do POST e o caminho é só `/api/proxy`; o repasse recusa GET desde 14/12/2026, e um GET `?url=` feito fora da tela recebe 405 sem chamar o Nacional, mas a URL que a pessoa digitou ainda fica nesse log | Retenção da plataforma |
 | sessionStorage da aba | API Key digitada sem perfil, perfil ativo e lista de IDs do Resolve | Até fechar a aba |
 | localStorage do navegador | Perfis de API Key (apelido e chave), sem criptografia. Preferências: tema, ambiente do Nacional, escolhas de tela, configuração do Resolve e nome declarado | Até o consultor apagar os perfis na tela ou limpar os dados do navegador |
 | Memória da aba | Log da sessão, certificado carregado, resultados na tela | Até recarregar ou fechar |

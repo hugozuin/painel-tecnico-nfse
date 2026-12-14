@@ -1,6 +1,7 @@
 import forge from "node-forge";
 import https from "node:https";
 import tls from "node:tls";
+import { generateKeyPairSync } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 globalThis.forge = forge;
@@ -54,11 +55,29 @@ conferir("servidor recebeu o certificado do consultor", corpo.titular === "EMPRE
 conferir("consulta do contribuinte chega com IBGE e CNPJ", corpo.caminho === "/cnc/consulta/cad?codMunicipio=3504107&inscricaoFederal=12345678000195");
 conferir("tipo do retorno repassado", comCertificado.tipo === "application/json");
 
-let erroSem = null;
-try { await consultarNacional(endereco, null); } catch (erro) { erroSem = erro; }
-conferir("sem certificado a conexão é recusada", Boolean(erroSem));
-console.log(`       erro sem certificado: ${erroSem?.code} ${erroSem?.message}`);
-conferir("a dica orienta a carregar o certificado", dicaDoErro(erroSem, false).includes("carregue um certificado A1"), dicaDoErro(erroSem, false));
+const certificadoQueOServidorNaoAceita = () => {
+  const { privateKey: chave } = generateKeyPairSync("rsa", {
+    modulusLength: 2048,
+    publicKeyEncoding: { type: "spki", format: "pem" },
+    privateKeyEncoding: { type: "pkcs8", format: "pem" }
+  });
+  const privada = forge.pki.privateKeyFromPem(chave);
+  const titular = [{ name: "commonName", value: "CERTIFICADO FORA DA CADEIA DO SERVIDOR" }];
+  const certificado = forge.pki.createCertificate();
+  certificado.publicKey = forge.pki.setRsaPublicKey(privada.n, privada.e);
+  certificado.serialNumber = "09";
+  certificado.validity.notBefore = new Date();
+  certificado.validity.notAfter = new Date(Date.now() + 24 * 60 * 60 * 1000);
+  certificado.setSubject(titular);
+  certificado.setIssuer(titular);
+  certificado.sign(privada, forge.md.sha256.create());
+  return { chave, certificado: forge.pki.certificateToPem(certificado) };
+};
+let erroRecusado = null;
+try { await consultarNacional(endereco, certificadoQueOServidorNaoAceita()); } catch (erro) { erroRecusado = erro; }
+conferir("certificado fora da cadeia aceita pelo servidor derruba a conexão", Boolean(erroRecusado));
+console.log(`       erro com certificado recusado: ${erroRecusado?.code} ${erroRecusado?.message}`);
+conferir("a dica aponta o certificado enviado", dicaDoErro(erroRecusado).includes("mesmo com o certificado enviado"), dicaDoErro(erroRecusado));
 servidor.close();
 
 console.log(falhas === 0 ? "\nTeste do certificado passou." : `\n${falhas} teste(s) falharam.`);

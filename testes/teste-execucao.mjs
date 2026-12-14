@@ -77,6 +77,19 @@ const abrirTela = async (id) => {
 };
 const clicar = (texto) => [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === texto)?.click();
 const confirmar = async () => { await esperar(60); document.getElementById("confirmOk").click(); };
+const cartaoDoCertificado = () => [...document.querySelectorAll(".card")].find((cartao) => cartao.textContent.includes("Certificado digital"));
+const carregarCertificadoNaTela = async () => {
+  const cartao = cartaoDoCertificado();
+  Object.defineProperty(cartao.querySelector('input[type="file"]'), "files", {
+    value: [new dom.window.File([readFileSync("./testes/certificados/cliente-legado.pfx")], "certificado.pfx")], configurable: true
+  });
+  cartao.querySelector('input[type="password"]').value = "senha123";
+  [...cartao.querySelectorAll("button")].find((botao) => botao.textContent === "Carregar certificado").click();
+  await aguardarAte(() => cartao.textContent.includes("EMPRESA TESTE LTDA:12345678000195"));
+};
+const removerCertificadoNaTela = () => [...cartaoDoCertificado().querySelectorAll("button")].find((botao) => botao.textContent === "Remover").click();
+const limparAvisos = () => document.querySelectorAll(".toast").forEach((aviso) => aviso.remove());
+const avisouFaltaDeCertificado = () => [...document.querySelectorAll(".toast")].some((aviso) => aviso.textContent.includes("Carregue o certificado A1 antes de consultar"));
 
 await import("../js/app.js");
 document.dispatchEvent(new dom.window.Event("DOMContentLoaded"));
@@ -222,26 +235,34 @@ conferir("retorno é o último cartão da tela, logo abaixo da requisição",
   cartaoRetorno?.parentElement.lastElementChild === cartaoRetorno && !cartaoRetorno?.parentElement.nextElementSibling);
 document.querySelector("textarea").value = "4115200";
 document.querySelector("textarea").dispatchEvent(new dom.window.Event("input"));
+const chamadasAntesDoCertificado = chamadas.length;
+limparAvisos();
+clicar("Consultar");
+await esperar(300);
+conferir("sem certificado, a tela avisa e não chama o repasse", chamadas.length === chamadasAntesDoCertificado && avisouFaltaDeCertificado() && !emExecucao());
+await carregarCertificadoNaTela();
 clicar("Consultar");
 await aguardarAte(() => document.querySelector(".retorno textarea")?.value.includes("aderente"));
 const chamadaProxy = chamadas.find((c) => c.url.startsWith("api/proxy"));
 conferir("passou pelo repasse", Boolean(chamadaProxy), chamadaProxy?.url);
-conferir("repasse aponta para o ADN", chamadaProxy?.corpo?.url === "https://adn.nfse.gov.br/parametrizacao/4115200/convenio", JSON.stringify(chamadaProxy?.corpo));
-conferir("sem certificado vai por POST, com a URL só no corpo",
-  chamadaProxy?.url === "api/proxy" && chamadaProxy.metodo === "POST" && !("certificado" in (chamadaProxy.corpo || {})), JSON.stringify(chamadaProxy));
+conferir("repasse aponta para o ADN", chamadaProxy?.corpo?.url === "https://adn.nfse.gov.br/parametrizacao/4115200/convenio", chamadaProxy?.corpo?.url);
+conferir("vai por POST, com a URL e o certificado no corpo",
+  chamadaProxy?.url === "api/proxy" && chamadaProxy.metodo === "POST" && Boolean(chamadaProxy.corpo?.certificado?.chave && chamadaProxy.corpo.certificado.certificado),
+  `${chamadaProxy?.metodo} ${chamadaProxy?.url}`);
 const chamadasAoRepasse = chamadas.filter((c) => c.url.startsWith("api/proxy"));
 conferir("não mandou API Key ao Nacional", chamadasAoRepasse.length > 0 && chamadasAoRepasse.every((c) => c.chave === null));
 const retorno = document.querySelector(".retorno");
 conferir("retorno visível na tela", Boolean(retorno) && !retorno.closest(".card").hidden && retorno.closest(".card").classList.contains("cartao-retorno"));
 conferir("retorno mostra a URL chamada no Nacional", retorno?.querySelector(".retorno-url")?.textContent === "GET https://adn.nfse.gov.br/parametrizacao/4115200/convenio", retorno?.querySelector(".retorno-url")?.textContent);
 conferir("retorno completo em campo", retorno?.querySelector("textarea")?.value.includes("aderente"));
+removerCertificadoNaTela();
 
 console.log("\n== contribuinte com certificado ==");
 await abrirTela("cnc");
 const cartaoCertificado = [...document.querySelectorAll(".card")].find((c) => c.textContent.includes("Certificado digital"));
 conferir("cartão de certificado na tela do Nacional", Boolean(cartaoCertificado));
 const campoArquivo = cartaoCertificado.querySelector('input[type="file"]');
-Object.defineProperty(campoArquivo, "files", { value: [new dom.window.File([readFileSync("./testes/certificados/cliente-legado.pfx")], "certificado.pfx")] });
+Object.defineProperty(campoArquivo, "files", { value: [new dom.window.File([readFileSync("./testes/certificados/cliente-legado.pfx")], "certificado.pfx")], configurable: true });
 cartaoCertificado.querySelector('input[type="password"]').value = "senha123";
 [...cartaoCertificado.querySelectorAll("button")].find((b) => b.textContent === "Carregar certificado").click();
 await aguardarAte(() => cartaoCertificado.textContent.includes("EMPRESA TESTE LTDA:12345678000195"));
@@ -266,11 +287,11 @@ const retornoCnc = [...document.querySelectorAll(".retorno")].pop();
 conferir("retorno do contribuinte exibido e visível", retornoCnc?.querySelector("textarea")?.value.includes("12345678000195") && !retornoCnc.closest(".card").hidden);
 [...cartaoCertificado.querySelectorAll("button")].find((b) => b.textContent === "Remover").click();
 const chamadasAntesDaRemocao = chamadas.length;
+limparAvisos();
 clicar("Consultar");
-await aguardarAte(() => chamadas.length > chamadasAntesDaRemocao);
-const semCertificado = chamadas[chamadas.length - 1];
-conferir("removido o certificado, o corpo segue sem ele",
-  semCertificado.url === "api/proxy" && semCertificado.metodo === "POST" && semCertificado.corpo?.url?.includes("/cnc/consulta/cad") && !("certificado" in semCertificado.corpo), JSON.stringify(semCertificado));
+await esperar(300);
+conferir("removido o certificado, a tela avisa e não chama o repasse", chamadas.length === chamadasAntesDaRemocao && avisouFaltaDeCertificado() && !emExecucao());
+await carregarCertificadoNaTela();
 
 console.log("\n== máscara do código de tributação na consulta de alíquota ==");
 await abrirTela("aliquota");

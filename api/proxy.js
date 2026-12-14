@@ -35,6 +35,7 @@ const TRECHO_LIBERADO = /^[0-9A-Za-z._~-]{1,100}$/;
 const VALOR_DE_CONSULTA_LIBERADO = /^[0-9A-Za-z./-]{1,100}$/;
 const SITES_ACEITOS = ["same-origin", "none"];
 const CORPO_EM_JSON = /^application\/json\s*(?:;|$)/i;
+const ERRO_SEM_CERTIFICADO = "Consulta sem certificado: o Nacional exige certificado digital em todas as consultas. Carregue o certificado A1 na tela.";
 
 const LINHAS_BASE64 = "(?:[A-Za-z0-9+/=]{1,76}\\r?\\n)+";
 const PEM_CHAVE = new RegExp(`^-----BEGIN ((?:RSA |EC )?)PRIVATE KEY-----\\r?\\n${LINHAS_BASE64}-----END \\1PRIVATE KEY-----(?:\\r?\\n)?$`);
@@ -85,13 +86,11 @@ export function consultarNacional(endereco, certificado) {
     const opcoes = {
       method: "GET",
       minVersion: VERSAO_MINIMA_TLS,
-      headers: { Accept: "application/json, application/xml, application/pdf, */*" }
+      headers: { Accept: "application/json, application/xml, application/pdf, */*" },
+      key: certificado.chave,
+      cert: certificado.certificado,
+      agent: false
     };
-    if (certificado) {
-      opcoes.key = certificado.chave;
-      opcoes.cert = certificado.certificado;
-      opcoes.agent = false;
-    }
     pedido = https.request(endereco, opcoes, (resposta) => {
       const partes = [];
       let recebidos = 0;
@@ -116,7 +115,7 @@ export function consultarNacional(endereco, certificado) {
   });
 }
 
-export function dicaDoErro(erro, comCertificado) {
+export function dicaDoErro(erro) {
   const texto = `${erro?.code || ""} ${erro?.message || ""}`;
   if (/ERESPOSTAGRANDE/.test(texto)) return "O Nacional devolveu um arquivo maior do que o repasse consegue entregar.";
   if (/ETIMEDOUT/.test(texto)) return "O Nacional não respondeu dentro do tempo limite.";
@@ -128,9 +127,7 @@ export function dicaDoErro(erro, comCertificado) {
     return "A chave e o certificado enviados não formam um par válido. Carregue o certificado de novo.";
   }
   if (/ECONNRESET|socket hang up|ALERT|handshake|EPROTO|BAD_RECORD_MAC|DECRYPTION_FAILED/i.test(texto)) {
-    return comCertificado
-      ? "O servidor encerrou a conexão TLS mesmo com o certificado enviado. Confira se ele é ICP-Brasil e está dentro da validade."
-      : "O servidor encerrou a conexão TLS sem certificado. As consultas do Nacional exigem certificado digital: carregue um certificado A1 na tela.";
+    return "O servidor encerrou a conexão TLS mesmo com o certificado enviado. Confira se ele é ICP-Brasil e está dentro da validade.";
   }
   return "";
 }
@@ -152,13 +149,7 @@ function interpretarCorpo(bruto) {
   return bruto ?? {};
 }
 
-function lerConsultaGet(requisicao) {
-  const destino = requisicao.query?.url || new URL(requisicao.url, "http://local").searchParams.get("url") || "";
-  if (typeof destino !== "string") return { status: 400, erro: "Informe uma única URL do Nacional", recusa: "url" };
-  return { destino, certificado: null };
-}
-
-function lerConsultaPost(requisicao) {
+function lerCorpoDaConsulta(requisicao) {
   if (!CORPO_EM_JSON.test(requisicao.headers?.["content-type"] || "")) {
     return { status: 415, erro: "Envie o corpo em JSON, com Content-Type: application/json", recusa: "tipo" };
   }
@@ -192,10 +183,10 @@ function conferirOrigem(requisicao) {
 }
 
 function lerConsulta(requisicao) {
-  if (requisicao.method !== "GET" && requisicao.method !== "POST") return { status: 405, erro: "Este endpoint aceita GET ou POST", recusa: "metodo" };
+  if (requisicao.method !== "POST") return { status: 405, erro: "Este endpoint aceita só POST, com a consulta em JSON no corpo", recusa: "metodo" };
   const origemRecusada = conferirOrigem(requisicao);
   if (origemRecusada) return origemRecusada;
-  return requisicao.method === "GET" ? lerConsultaGet(requisicao) : lerConsultaPost(requisicao);
+  return lerCorpoDaConsulta(requisicao);
 }
 
 function trechosConferem(modelo, caminho) {
@@ -235,7 +226,7 @@ function conferirDestino(destino) {
 }
 
 function recusar(resposta, { status, erro, recusa }) {
-  if (status === 405) resposta.setHeader("Allow", "GET, POST");
+  if (status === 405) resposta.setHeader("Allow", "POST");
   resposta.status(status).json({ erro });
   return { status, recusa };
 }
@@ -259,7 +250,8 @@ async function atender(requisicao, resposta) {
     : {};
   if (alvo.erro) return { ...destino, ...recusar(resposta, alvo) };
 
-  const problema = certificado ? problemaNoCertificado(certificado) : "";
+  if (!certificado) return { ...destino, ...recusar(resposta, { status: 400, erro: ERRO_SEM_CERTIFICADO, recusa: "sem-certificado" }) };
+  const problema = problemaNoCertificado(certificado);
   if (problema) return { ...destino, ...recusar(resposta, { status: 400, erro: problema, recusa: "certificado" }) };
 
   try {
@@ -273,8 +265,7 @@ async function atender(requisicao, resposta) {
     resposta.status(502).json({
       erro: `Falha ao consultar o Nacional: ${erro.message}`,
       codigo: erro.code || "",
-      dica: dicaDoErro(erro, Boolean(certificado)),
-      certificadoEnviado: Boolean(certificado)
+      dica: dicaDoErro(erro)
     });
     return { ...destino, status: 502, codigo: erro.code || "" };
   }

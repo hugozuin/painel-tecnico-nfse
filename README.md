@@ -166,7 +166,8 @@ código de cada tela é carregado só quando ela é aberta.
 
 **Por que um repasse?** O navegador não consegue chamar o gov.br direto (não
 há CORS), e o Nacional exige certificado de cliente na conexão. O repasse
-aceita só os domínios do Nacional e não guarda nada.
+aceita só as consultas do catálogo, por POST e com certificado, e não guarda
+nada.
 
 ## Primeiros passos
 
@@ -326,7 +327,7 @@ O procedimento de recuperação está em
 |---|---|
 | **API Key** | Vai só para `https://api.plugnotas.com.br`; outro destino é recusado antes do `fetch`. Os perfis ficam no `localStorage` até serem apagados na tela ou até a limpeza dos dados do navegador; a chave digitada sem perfil fica só no `sessionStorage` da aba |
 | **Certificado A1** | Lido no navegador; a senha nunca sai dele e é apagada do campo depois de cada leitura. Nada é persistido |
-| **Repasse** | Só `https`, só os domínios do ADN e da Sefin na porta padrão, só os caminhos e parâmetros do catálogo do Nacional, só pedidos da própria origem e em JSON, corpo até 64 KB, PEM conferido, TLS 1.2 ou superior, prazo de 30 s, resposta até 4 MB. Toda resposta sai com CSP `sandbox`, `nosniff`, `no-store` e CORP `same-origin` |
+| **Repasse** | Só `https`, só os domínios do ADN e da Sefin na porta padrão, só os caminhos e parâmetros do catálogo do Nacional, só POST da própria origem e em JSON, corpo até 64 KB, certificado obrigatório com o PEM conferido, TLS 1.2 ou superior, prazo de 30 s, resposta até 4 MB. Toda resposta sai com CSP `sandbox`, `nosniff`, `no-store` e CORP `same-origin` |
 | **Log** | Uma linha JSON por consulta ao repasse, sem corpo, identificadores, chave ou certificado; no log da sessão, o CPF do e-CPF sai mascarado |
 | **Exportação** | No CSV, texto que começa com `=`, `+`, `-` ou `@` (também na largura total), tabulação ou retorno de carro ganha um apóstrofo, para a planilha não executar fórmula; números saem como estão |
 | **Cabeçalhos** | CSP estrita (tudo do próprio site, conexões só com o site e a API PlugNotas), Permissions-Policy, COOP e `X-Robots-Tag: noindex, nofollow` |

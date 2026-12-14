@@ -183,10 +183,15 @@ const protegeResposta = (cabecalhos) =>
   && cabecalhos["Cache-Control"] === "no-store"
   && cabecalhos["Cross-Origin-Resource-Policy"] === "same-origin";
 const consultaLiberada = "https://adn.nfse.gov.br/parametrizacao/4115200/convenio";
+const certificadoDoServidorDeTeste = {
+  chave: readFileSync("testes/certificados/servidor.key", "utf8"),
+  certificado: readFileSync("testes/certificados/servidor.pem", "utf8")
+};
+const consultarComCertificado = (url) => chamarRepasse({ method: "POST", body: { url, certificado: certificadoDoServidorDeTeste } });
 const respostasDeErro = {
-  "405": await chamarRepasse({ method: "PUT" }),
-  "400": await chamarRepasse({ method: "GET" }),
-  "403": await chamarRepasse({ method: "GET", query: { url: "https://exemplo.invalid/x" } }),
+  "405": await chamarRepasse({ method: "GET", query: { url: consultaLiberada } }),
+  "400": await chamarRepasse({ method: "POST", body: { url: consultaLiberada } }),
+  "403": await consultarComCertificado("https://exemplo.invalid/x"),
   "415": await chamarRepasse({ method: "POST", headers: { "content-type": "text/plain" }, body: "{}" })
 };
 for (const [codigo, registro] of Object.entries(respostasDeErro)) {
@@ -215,16 +220,16 @@ const simularNacional = ({ status = 200, tipo, partes }) => {
   return pedidosAoNacional;
 };
 simularNacional({ tipo: "text/html; charset=utf-8", partes: [Buffer.from("<p>pagina</p>")] });
-const sucessoHtml = await chamarRepasse({ method: "GET", query: { url: consultaLiberada } });
+const sucessoHtml = await consultarComCertificado(consultaLiberada);
 conferir("resposta HTML do Nacional sai protegida e como download",
   sucessoHtml.status === 200 && protegeResposta(sucessoHtml.cabecalhos) && sucessoHtml.cabecalhos["Content-Disposition"] === "attachment" && sucessoHtml.cabecalhos["Content-Type"] === "text/html; charset=utf-8",
   JSON.stringify(sucessoHtml.cabecalhos));
 simularNacional({ tipo: "application/json", partes: [Buffer.from('{"ok":true}')] });
-const sucessoJson = await chamarRepasse({ method: "GET", query: { url: consultaLiberada } });
+const sucessoJson = await consultarComCertificado(consultaLiberada);
 conferir("resposta JSON do Nacional sai protegida e sem download forçado",
   sucessoJson.status === 200 && protegeResposta(sucessoJson.cabecalhos) && !sucessoJson.cabecalhos["Content-Disposition"] && String(sucessoJson.corpo) === '{"ok":true}');
 const pedidosPorta443 = simularNacional({ tipo: "application/json", partes: [Buffer.from("{}")] });
-const porta443 = await chamarRepasse({ method: "GET", query: { url: "https://adn.nfse.gov.br:443/parametrizacao/4115200/convenio" } });
+const porta443 = await consultarComCertificado("https://adn.nfse.gov.br:443/parametrizacao/4115200/convenio");
 conferir("porta 443 explícita em domínio liberado segue para o Nacional",
   porta443.status === 200 && pedidosPorta443.length === 1 && pedidosPorta443[0].endereco === consultaLiberada, JSON.stringify(porta443.corpo));
 for (const tipo of ["text/html", "TEXT/HTML; charset=utf-8", "application/xhtml+xml", "image/svg+xml"]) {
@@ -294,15 +299,16 @@ const pemValido = await chamarRepasse({ method: "POST", body: { url: destinoLibe
 conferir("PEM válido segue para o Nacional na conexão TLS",
   pemValido.status === 200 && pedidosPemValido.length === 1 && pedidosPemValido[0].opcoes.key === legado.chave && pedidosPemValido[0].opcoes.cert === legado.certificado);
 conferir("conexão com certificado não entra no pool de conexões reaproveitadas", pedidosPemValido[0]?.opcoes.agent === false);
-conferir("consulta sem certificado usa o agente padrão, com keepAlive", pedidosPorta443[0]?.opcoes.agent === undefined && https.globalAgent.keepAlive === true);
+conferir("toda consulta abre conexão própria com o certificado, fora do pool",
+  pedidosPorta443[0]?.opcoes.agent === false && pedidosPorta443[0].opcoes.key === certificadoDoServidorDeTeste.chave && pedidosPorta443[0].opcoes.cert === certificadoDoServidorDeTeste.certificado);
 
 console.log("\n== saída do repasse: tamanho e prazo ==");
 const megabyte = Buffer.alloc(1024 * 1024, 65);
 simularNacional({ tipo: "application/pdf", partes: [megabyte, megabyte, megabyte, megabyte, megabyte] });
-const respostaGrande = await chamarRepasse({ method: "GET", query: { url: "https://adn.nfse.gov.br/danfse/x" } });
+const respostaGrande = await consultarComCertificado("https://adn.nfse.gov.br/danfse/x");
 conferir("resposta acima de 4 MB vira 502 explicado", respostaGrande.status === 502 && respostaGrande.corpo?.codigo === "ERESPOSTAGRANDE" && respostaGrande.corpo?.dica !== "" && protegeResposta(respostaGrande.cabecalhos), JSON.stringify(respostaGrande.corpo));
 simularNacional({ tipo: "application/pdf", partes: [megabyte, megabyte, megabyte, megabyte] });
-const respostaNoLimite = await chamarRepasse({ method: "GET", query: { url: "https://adn.nfse.gov.br/danfse/x" } });
+const respostaNoLimite = await consultarComCertificado("https://adn.nfse.gov.br/danfse/x");
 conferir("resposta de 4 MB ainda é entregue", respostaNoLimite.status === 200 && respostaNoLimite.corpo.length === 4 * 1024 * 1024);
 
 const { mock } = await import("node:test");
@@ -317,7 +323,7 @@ https.request = (endereco, opcoes, aoResponder) => {
   return pedido;
 };
 mock.timers.enable({ apis: ["setTimeout"] });
-const consultaLenta = chamarRepasse({ method: "GET", query: { url: consultaLiberada } });
+const consultaLenta = consultarComCertificado(consultaLiberada);
 mock.timers.tick(20000);
 const respostaAosPoucos = new EventEmitter();
 respostaAosPoucos.statusCode = 200;
@@ -340,25 +346,28 @@ const enderecoComIdentificadores = `https://sefin.nfse.gov.br/SefinNacional/nfse
 const consultaComIdentificadores = "https://adn.nfse.gov.br/cnc/consulta/cad?codMunicipio=4115200&inscricaoFederal=12345678000195";
 registrosDoRepasse.length = 0;
 simularNacional({ tipo: "application/json", partes: [Buffer.from("{}")] });
-await chamarRepasse({ method: "GET", query: { url: enderecoComIdentificadores } });
+await chamarRepasse({ method: "POST", body: { url: enderecoComIdentificadores, certificado: { chave: legado.chave, certificado: legado.certificado } } });
 simularNacional({ tipo: "application/json", partes: [Buffer.from("{}")] });
 await chamarRepasse({ method: "POST", body: { url: consultaComIdentificadores, certificado: { chave: legado.chave, certificado: legado.certificado } } });
 await chamarRepasse({ method: "POST", body: { url: enderecoComIdentificadores, certificado: { chave: "x", certificado: "y" } } });
+await chamarRepasse({ method: "POST", body: { url: enderecoComIdentificadores } });
 await chamarRepasse({ method: "PUT" });
 https.request = requestOriginal;
 const registrosLidos = registrosDoRepasse.map((linha) => JSON.parse(linha));
 conferir("uma linha JSON por consulta, só com os campos previstos",
-  registrosLidos.length === 4 && registrosLidos.every((registro) => Object.keys(registro).every((campo) => CAMPOS_DO_LOG.includes(campo))), registrosDoRepasse.join(" | "));
+  registrosLidos.length === 5 && registrosLidos.every((registro) => Object.keys(registro).every((campo) => CAMPOS_DO_LOG.includes(campo))), registrosDoRepasse.join(" | "));
 const textoDosRegistros = registrosDoRepasse.join("\n");
 const vestigiosNoLog = [chaveDeAcessoFicticia, "12345678000195", "inscricaoFederal", "BEGIN", legado.chave.slice(40, 80), legado.certificado.slice(40, 80)]
   .filter((vestigio) => textoDosRegistros.includes(vestigio));
 conferir("log sem chave de acesso, CNPJ, consulta da URL, chave ou certificado", vestigiosNoLog.length === 0, vestigiosNoLog.join(", "));
-const [registroGet, registroPost, registroPemInvalido, registroRecusa] = registrosLidos;
+const [registroSefin, registroCnc, registroPemInvalido, registroSemCertificado, registroRecusa] = registrosLidos;
 conferir("log traz domínio, rota sem identificadores, status, método e se levou certificado",
-  registroGet?.dominio === "sefin.nfse.gov.br" && registroGet.rota === "/SefinNacional/nfse/{id}" && registroGet.status === 200
-  && registroGet.certificado === false && registroPost?.certificado === true && registroPost.metodo === "POST" && Number.isInteger(registroGet.duracaoMs),
+  registroSefin?.dominio === "sefin.nfse.gov.br" && registroSefin.rota === "/SefinNacional/nfse/{id}" && registroSefin.status === 200
+  && registroSefin.certificado === true && registroSefin.metodo === "POST" && registroCnc?.certificado === true && registroCnc.rota === "/cnc/consulta/cad"
+  && Number.isInteger(registroSefin.duracaoMs),
   JSON.stringify(registrosLidos));
 conferir("recusas também ficam no log, com o motivo", registroPemInvalido?.status === 400 && registroPemInvalido.recusa === "certificado"
+  && registroSemCertificado?.status === 400 && registroSemCertificado.recusa === "sem-certificado" && registroSemCertificado.certificado === false
   && registroRecusa?.status === 405 && registroRecusa.metodo === "PUT" && registroRecusa.recusa === "metodo");
 const registrosNoRepasse = procurar(["api/proxy.js"], /\bconsole\.|process\.std(?:out|err)/);
 conferir("repasse só escreve o log estruturado",

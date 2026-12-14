@@ -59,8 +59,9 @@
   alíquota (`00.00.00.000`), nos campos de CPF e CNPJ e no código IBGE do CNC.
   Valor incompleto é recusado antes de chamar a API.
 - A tela do certificado informa que as consultas do Nacional exigem
-  certificado digital. Sem ele, o repasse passa a orientar a carregar o A1 em
-  vez de devolver só o erro técnico do TLS.
+  certificado digital. Sem o A1 carregado, Consultar mostra o aviso "Carregue
+  o certificado A1 antes de consultar" e não chama o repasse, em vez de
+  devolver o erro técnico do TLS ou o 403 do Nacional.
 - De-para do Nacional refeito a partir das props da lib do PlugNotas:
   - A tag mostra o campo do JSON, com os selos Convertido, Condicional e Muda
     no RTC007. Passar o mouse no selo mostra o que ele significa.
@@ -104,6 +105,12 @@
   codificada). Outro caminho recebe 403 sem chamar o Nacional.
 - Repasse recusa pedido de outro site (`Sec-Fetch-Site`, 403) e POST fora de
   JSON (415). A tela já enviava JSON da própria origem: nada muda nela.
+- Repasse só por POST e com certificado: GET recebe 405 (`Allow: POST`) e
+  consulta sem certificado recebe 400 (`sem-certificado`), as duas sem chamar
+  o Nacional. O GET não levava certificado, que o Nacional exige, e deixava
+  chave de acesso e CNPJ na URL e nos logs de acesso. Toda consulta usa uma
+  conexão própria, fechada ao fim, e o 502 perdeu o campo
+  `certificadoEnviado`.
 - Conexão com o Nacional exige TLS 1.2 ou superior, com teste de que a
   validação do certificado do servidor continua no padrão do Node.
 - Respostas do repasse e da saúde com `frame-ancestors 'none'` na CSP e

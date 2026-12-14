@@ -90,6 +90,11 @@ export function travarRequisicao(requisicao, executando) {
 export function lerPedidoDaTela(rota, contexto, requisicao) {
   const credencial = contexto.exigeApiKey ? exigirApiKey() : "";
   if (contexto.exigeApiKey && !credencial) return null;
+  const impedimento = contexto.impedimento?.() || "";
+  if (impedimento) {
+    mostrarAviso(impedimento, "error");
+    return null;
+  }
 
   const valores = lerCampos(rota, requisicao.campos);
   if (valores.erro) {
