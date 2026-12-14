@@ -134,7 +134,10 @@ def construir():
                        "do site, os perfis ficam bloqueados até você digitá-la, e o botão Bloquear fecha o cofre antes "
                        "disso. Trocar a senha cifra os perfis de novo. Sem a senha, os perfis não podem ser recuperados: "
                        "use Apagar todos os perfis, que funciona com o cofre bloqueado, e salve de novo. Perfis salvos "
-                       "por versões anteriores, sem cifra, ficam indisponíveis até você criar a senha do cofre.", corpo))
+                       "por versões anteriores, sem cifra, ficam indisponíveis até você criar a senha do cofre. A chave "
+                       "de um perfil carregado fica só na memória da aba: Bloquear ou recarregar a página tira a chave "
+                       "do campo, e ela volta ao desbloquear. Digitar outra chave no campo troca o perfil ativo pela "
+                       "chave digitada.", corpo))
 
     h.append(Paragraph("3. Resolve em lote", secao))
     h.append(Paragraph("A rota de resolve confirma apenas que a solicitação foi recebida. Por isso o painel lê a "

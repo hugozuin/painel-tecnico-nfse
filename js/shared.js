@@ -28,7 +28,8 @@ const PREFIXO_ARMAZENAMENTO = "resolve-tools:";
 export const CHAVES_ARMAZENAMENTO = {
   apiKey: `${PREFIXO_ARMAZENAMENTO}apiKey`,
   lembrarApiKey: `${PREFIXO_ARMAZENAMENTO}lembrarApiKey`,
-  perfis: `${PREFIXO_ARMAZENAMENTO}perfis`,
+  perfisSemCifra: `${PREFIXO_ARMAZENAMENTO}perfis`,
+  cofrePerfis: `${PREFIXO_ARMAZENAMENTO}cofrePerfis`,
   perfilAtivo: `${PREFIXO_ARMAZENAMENTO}perfilAtivo`,
   idsResolve: `${PREFIXO_ARMAZENAMENTO}ids`,
   modoIdentificacao: `${PREFIXO_ARMAZENAMENTO}modo`,

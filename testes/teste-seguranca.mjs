@@ -486,10 +486,10 @@ conferir("código não usa IndexedDB, CacheStorage, cookie nem sendBeacon, que o
 console.log("\n== perfis e guarda da API Key ==");
 const { CHAVES_ARMAZENAMENTO, chaveDaVariante, levarDadosSensiveisParaAba } = await import("../js/shared.js");
 const CHAVES_GRAVADAS_NOS_NAVEGADORES = [
-  "apiKey", "lembrarApiKey", "perfis", "perfilAtivo", "ids", "modo", "tentativas", "intervalo", "nacional", "esperaEvento",
+  "apiKey", "lembrarApiKey", "perfis", "cofrePerfis", "perfilAtivo", "ids", "modo", "tentativas", "intervalo", "nacional", "esperaEvento",
   "verificar", "verificacoes", "intervaloVerificacao", "ambienteNacional", "variantes", "usuario", "tema"
 ].map((sufixo) => `resolve-tools:${sufixo}`);
-conferir("chaves do navegador continuam as mesmas, porque trocar exige migração",
+conferir("chaves do navegador são as conhecidas, porque trocar alguma exige migração",
   JSON.stringify(Object.values(CHAVES_ARMAZENAMENTO)) === JSON.stringify(CHAVES_GRAVADAS_NOS_NAVEGADORES) && chaveDaVariante("consulta") === "resolve-tools:variantes:consulta",
   JSON.stringify(Object.values(CHAVES_ARMAZENAMENTO)));
 document.querySelector('.menu-item[data-rota="consulta"]').click();
@@ -504,9 +504,10 @@ conferir("explicação da guarda fica atrás do ícone ao lado de Perfis salvos,
 iconeDaGuarda?.dispatchEvent(new domApp.window.MouseEvent("mouseover", { bubbles: true }));
 const avisoDeGuarda = document.querySelector(".info-popup:not([hidden]) .info-popup-corpo")?.textContent.replace(/\s+/g, " ") || "";
 document.dispatchEvent(new domApp.window.KeyboardEvent("keydown", { key: "Escape" }));
-conferir("aviso explica que os perfis ficam cifrados no navegador com a senha do cofre, a chave digitada só na aba e nada passa pelo servidor",
+conferir("aviso explica que os perfis ficam cifrados no navegador com a senha do cofre, a chave do perfil só na memória, a digitada só na aba e nada passa pelo servidor",
   ["cifrados neste navegador (localStorage)", "senha do cofre, que não é gravada", "limpeza dos dados do navegador", "computador compartilhado",
-    "Abre os perfis só nesta aba", "pelo menos 15 caracteres", "Se esquecer, apague todos os perfis", "Chave digitada sem perfil", "só nesta aba (sessionStorage)",
+    "Abre os perfis só nesta aba", "pelo menos 15 caracteres", "Se esquecer, apague todos os perfis", "Chave de um perfil", "fica só na memória desta aba, sem ser gravada",
+    "Bloquear o cofre ou recarregar a página tira a chave do campo", "Chave digitada sem perfil", "só nesta aba (sessionStorage)",
     "nunca passa pelo servidor desta ferramenta"].every((trecho) => avisoDeGuarda.includes(trecho)) && !/Manter a chave/.test(avisoDeGuarda), avisoDeGuarda);
 conferir("sem opção de manter a chave gravada no navegador", !document.getElementById("rememberApiKey") && !document.body.textContent.includes("Manter a chave"));
 conferir("aviso sem travessão", !/[–—]/.test(avisoDeGuarda));
@@ -535,7 +536,7 @@ const confirmarModal = async () => {
   document.getElementById("confirmOk").click();
   await aguardarAte(() => !modalAberto());
 };
-const { abrirCofre, lerConteudoGuardado } = await import("../js/cofre.js");
+const { abrirCofre, criarCofre, lerConteudoGuardado } = await import("../js/cofre.js");
 const SENHA_DO_COFRE = "frase longa do cofre usada no teste";
 const OUTRA_SENHA_DO_COFRE = "outra frase longa para trocar a senha";
 const SENHA_ERRADA_DO_COFRE = "frase errada que nao abre o cofre";
@@ -550,9 +551,10 @@ const enviarSenhaDoCofre = (senha, confirmacao = senha) => {
   doCartao("confirmacaoSenhaCofreInput").value = confirmacao;
   botaoPrincipalDoCofre().click();
 };
-const gravadoNosPerfis = () => localStorage.getItem(CHAVES_ARMAZENAMENTO.perfis) || "";
+const gravadoNosPerfis = () => localStorage.getItem(CHAVES_ARMAZENAMENTO.cofrePerfis) || "";
+const gravadoSemCifra = () => localStorage.getItem(CHAVES_ARMAZENAMENTO.perfisSemCifra);
 const perfisDoCofre = async (senha = SENHA_DO_COFRE) => {
-  const guardado = lerConteudoGuardado(localStorage.getItem(CHAVES_ARMAZENAMENTO.perfis));
+  const guardado = lerConteudoGuardado(localStorage.getItem(CHAVES_ARMAZENAMENTO.cofrePerfis));
   if (guardado.tipo !== "cofre") return guardado.tipo;
   try {
     return (await abrirCofre(guardado.cofre, senha)).perfis.map(({ nome, chave }) => `${nome}=${chave}`).join();
@@ -561,10 +563,12 @@ const perfisDoCofre = async (senha = SENHA_DO_COFRE) => {
   }
 };
 const chaveGuardada = () => [sessionStorage.getItem(CHAVES_ARMAZENAMENTO.apiKey)];
+const chavesDePerfilNaAba = () => Object.keys(sessionStorage).filter((chave) => /chave-do-perfil/.test(sessionStorage.getItem(chave)));
 const CREDENCIAIS_NO_NAVEGADOR = ["apiKey", "lembrarApiKey", "perfilAtivo", "idsResolve"].map((nome) => CHAVES_ARMAZENAMENTO[nome]);
 const credenciaisGravadasNoNavegador = () => CREDENCIAIS_NO_NAVEGADOR.filter((chave) => localStorage.getItem(chave) !== null)
-  .concat(Object.keys(localStorage).filter((chave) => chave !== CHAVES_ARMAZENAMENTO.perfis && /chave-do-perfil|chave-digitada/.test(localStorage.getItem(chave))))
-  .concat(/chave-digitada/.test(localStorage.getItem(CHAVES_ARMAZENAMENTO.perfis) || "") ? ["chave digitada dentro dos perfis"] : []);
+  .concat(Object.keys(localStorage).filter((chave) => chave !== CHAVES_ARMAZENAMENTO.cofrePerfis && /chave-do-perfil|chave-digitada/.test(localStorage.getItem(chave))))
+  .concat(/chave-digitada/.test(gravadoNosPerfis()) ? ["chave digitada dentro dos perfis"] : []);
+const limparAvisos = () => document.getElementById("toastContainer").replaceChildren();
 
 conferir("sem cofre, o formulário da senha fica escondido", !formularioDoCofreVisivel());
 salvarPerfil("Perfil A", "chave-do-perfil-a");
@@ -586,9 +590,10 @@ await aguardarAte(() => avisosNaTela().includes("A confirmação não confere"))
 conferir("confirmação diferente da senha é recusada", avisosNaTela().includes("A confirmação não confere") && gravadoNosPerfis() === "");
 enviarSenhaDoCofre(SENHA_DO_COFRE);
 await aguardarAte(() => distintivoDoPerfil() === "Perfil ativo: Perfil A");
-conferir("criar o cofre grava o perfil pendente cifrado, sem apelido nem chave legíveis",
+conferir("criar o cofre grava o perfil pendente cifrado, sem apelido nem chave legíveis, e tira da aba a chave digitada que virou perfil",
   lerConteudoGuardado(gravadoNosPerfis()).tipo === "cofre" && !/Perfil A|chave-do-perfil-a/.test(gravadoNosPerfis())
-  && (await perfisDoCofre()) === "Perfil A=chave-do-perfil-a" && textoDosLogs().includes("Cofre de perfis criado neste navegador."), gravadoNosPerfis().slice(0, 80));
+  && (await perfisDoCofre()) === "Perfil A=chave-do-perfil-a" && campoApiKey.value === "chave-do-perfil-a" && chavesDePerfilNaAba().length === 0
+  && textoDosLogs().includes("Cofre de perfis criado neste navegador."), gravadoNosPerfis().slice(0, 80));
 conferir("cofre aberto mostra bloquear e trocar a senha, sem campos de senha",
   textoDoCofre().includes("Cofre aberto nesta aba") && !doCartao("bloquearCofreBtn").hidden && !doCartao("trocarSenhaCofreBtn").hidden
   && doCartao("cofreCampos").hidden && botaoPrincipalDoCofre().hidden, textoDoCofre());
@@ -598,39 +603,113 @@ conferir("botão de apagar perfis habilitado com perfis no cofre",
   !botaoApagarPerfis.disabled && (await perfisDoCofre()) === "Perfil A=chave-do-perfil-a,Perfil B=chave-do-perfil-b");
 escolherPerfil("Perfil A");
 await aguardarAte(() => campoApiKey.value === "chave-do-perfil-a");
-conferir("perfil escolhido leva a chave ao campo e à aba", campoApiKey.value === "chave-do-perfil-a" && chaveGuardada()[0] === "chave-do-perfil-a");
+conferir("perfil escolhido leva a chave ao campo, só na memória: nada da chave vai para o armazenamento da aba",
+  campoApiKey.value === "chave-do-perfil-a" && chaveGuardada()[0] === null && chavesDePerfilNaAba().length === 0, chavesDePerfilNaAba().join(", "));
 conferir("perfis ficam cifrados no navegador, e não na aba, para durar depois de fechar o site",
-  lerConteudoGuardado(gravadoNosPerfis()).tipo === "cofre" && sessionStorage.getItem(CHAVES_ARMAZENAMENTO.perfis) === null);
+  lerConteudoGuardado(gravadoNosPerfis()).tipo === "cofre" && sessionStorage.getItem(CHAVES_ARMAZENAMENTO.cofrePerfis) === null);
 conferir("perfil ativo e chave do campo ficam só na aba", credenciaisGravadasNoNavegador().length === 0 && sessionStorage.getItem(CHAVES_ARMAZENAMENTO.perfilAtivo) === "Perfil A",
   credenciaisGravadasNoNavegador().join(", "));
 
 doCartao("bloquearCofreBtn").click();
 await aguardarAte(() => seletorDePerfis.disabled);
-conferir("bloquear fecha o cofre na aba: os perfis ficam indisponíveis e a chave já no campo continua",
+conferir("bloquear fecha o cofre na aba: os perfis ficam indisponíveis e a chave do perfil sai do campo",
   seletorDePerfis.disabled && botaoPrincipalDoCofre().textContent === "Desbloquear" && doCartao("campoConfirmacaoCofre").hidden
   && doCartao("senhaCofreInput").getAttribute("autocomplete") === "current-password" && distintivoDoPerfil() === "Perfil ativo: Perfil A"
-  && campoApiKey.value === "chave-do-perfil-a" && textoDosLogs().includes("Cofre de perfis bloqueado nesta aba."), textoDoCofre());
-salvarPerfil("Perfil Z", "chave-do-perfil-z");
-await aguardarAte(() => avisosNaTela().includes("Desbloqueie o cofre"));
-conferir("com o cofre bloqueado, salvar não grava nada",
-  avisosNaTela().includes("Desbloqueie o cofre") && (await perfisDoCofre()) === "Perfil A=chave-do-perfil-a,Perfil B=chave-do-perfil-b");
-document.getElementById("perfilNomeInput").value = "";
-digitarChave("chave-do-perfil-a");
+  && campoApiKey.value === "" && chavesDePerfilNaAba().length === 0 && avisosNaTela().includes("A chave do perfil saiu do campo")
+  && textoDosLogs().includes("Cofre de perfis bloqueado nesta aba."), textoDoCofre());
 enviarSenhaDoCofre(SENHA_ERRADA_DO_COFRE);
 await aguardarAte(() => textoDosLogs().includes("Senha do cofre de perfis incorreta."));
 conferir("senha errada não abre o cofre, fica no log e sai do campo",
-  seletorDePerfis.disabled && avisosNaTela().includes("Senha do cofre incorreta.") && doCartao("senhaCofreInput").value === "");
+  seletorDePerfis.disabled && avisosNaTela().includes("Senha do cofre incorreta.") && doCartao("senhaCofreInput").value === "" && campoApiKey.value === "");
 enviarSenhaDoCofre(SENHA_DO_COFRE);
 await aguardarAte(() => !seletorDePerfis.disabled);
-conferir("senha certa abre o cofre na aba",
+conferir("senha certa abre o cofre na aba e devolve ao campo a chave do perfil ativo, sem gravá-la na aba",
   [...seletorDePerfis.options].map((opcao) => opcao.value).join() === ",Perfil A,Perfil B" && seletorDePerfis.value === "Perfil A"
-  && textoDosLogs().includes("Cofre de perfis desbloqueado nesta aba."));
+  && campoApiKey.value === "chave-do-perfil-a" && chavesDePerfilNaAba().length === 0
+  && textoDosLogs().includes("Cofre de perfis desbloqueado nesta aba."), campoApiKey.value);
+doCartao("bloquearCofreBtn").click();
+await aguardarAte(() => seletorDePerfis.disabled);
+salvarPerfil("Perfil Z", "chave-do-perfil-z");
+await aguardarAte(() => avisosNaTela().includes("Desbloqueie o cofre") && distintivoDoPerfil() === "Cofre bloqueado");
+conferir("com o cofre bloqueado, salvar não grava nada",
+  avisosNaTela().includes("Desbloqueie o cofre") && (await perfisDoCofre()) === "Perfil A=chave-do-perfil-a,Perfil B=chave-do-perfil-b");
+conferir("digitar no campo troca o perfil ativo pela chave digitada, que fica na aba",
+  sessionStorage.getItem(CHAVES_ARMAZENAMENTO.perfilAtivo) === null && distintivoDoPerfil() === "Cofre bloqueado" && chaveGuardada()[0] === "chave-do-perfil-z",
+  distintivoDoPerfil());
+document.getElementById("perfilNomeInput").value = "";
+digitarChave("");
+enviarSenhaDoCofre(SENHA_DO_COFRE);
+await aguardarAte(() => !seletorDePerfis.disabled);
+escolherPerfil("Perfil A");
+await aguardarAte(() => campoApiKey.value === "chave-do-perfil-a");
 
 document.getElementById("removerPerfilBtn").click();
 await confirmarModal();
 await aguardarAte(() => textoDosLogs().includes('Perfil de credencial "Perfil A" removido.'));
 conferir("Remover apaga o perfil e a chave dele do campo e do armazenamento",
   (await perfisDoCofre()) === "Perfil B=chave-do-perfil-b" && campoApiKey.value === "" && !chaveGuardada().includes("chave-do-perfil-a"));
+
+const cofreSoComPerfilB = gravadoNosPerfis();
+const gravadoPelaOutraAba = JSON.stringify((await criarCofre(OUTRA_SENHA_DO_COFRE, [{ nome: "Perfil da outra aba", chave: "chave-do-perfil-da-outra-aba" }])).cofre);
+const mudarNaOutraAbaDuranteACifra = () => {
+  const cifrarDeVerdade = crypto.subtle.encrypt;
+  crypto.subtle.encrypt = async function (...argumentos) {
+    delete crypto.subtle.encrypt;
+    localStorage.setItem(CHAVES_ARMAZENAMENTO.cofrePerfis, gravadoPelaOutraAba);
+    return cifrarDeVerdade.apply(this, argumentos);
+  };
+};
+const vezesNoLog = (trecho) => textoDosLogs().split(trecho).length - 1;
+const bloquearQuandoLivre = async () => {
+  await aguardarAte(() => !doCartao("bloquearCofreBtn").disabled && !doCartao("bloquearCofreBtn").hidden);
+  doCartao("bloquearCofreBtn").click();
+};
+const voltarAoCofre = async (conteudo) => {
+  await aguardarAte(() => seletorDePerfis.disabled && !botaoPrincipalDoCofre().disabled);
+  localStorage.setItem(CHAVES_ARMAZENAMENTO.cofrePerfis, conteudo);
+  const desbloqueiosAntes = vezesNoLog("Cofre de perfis desbloqueado nesta aba.");
+  enviarSenhaDoCofre(SENHA_DO_COFRE);
+  await aguardarAte(() => vezesNoLog("Cofre de perfis desbloqueado nesta aba.") > desbloqueiosAntes && !doCartao("bloquearCofreBtn").disabled);
+};
+limparAvisos();
+mudarNaOutraAbaDuranteACifra();
+salvarPerfil("Perfil E", "chave-do-perfil-e");
+await aguardarAte(() => avisosNaTela().includes("Os perfis mudaram em outra aba") && seletorDePerfis.disabled);
+conferir("salvar não sobrescreve o cofre que outra aba gravou durante a cifra e avisa",
+  gravadoNosPerfis() === gravadoPelaOutraAba && avisosNaTela().includes("Os perfis mudaram em outra aba") && !textoDosLogs().includes('"Perfil E" salvo'), avisosNaTela());
+document.getElementById("perfilNomeInput").value = "";
+digitarChave("");
+await voltarAoCofre(cofreSoComPerfilB);
+escolherPerfil("Perfil B");
+await aguardarAte(() => campoApiKey.value === "chave-do-perfil-b");
+limparAvisos();
+mudarNaOutraAbaDuranteACifra();
+document.getElementById("removerPerfilBtn").click();
+await confirmarModal();
+await aguardarAte(() => avisosNaTela().includes("Os perfis mudaram em outra aba") && seletorDePerfis.disabled);
+conferir("remover não sobrescreve o cofre que outra aba gravou durante a cifra e avisa",
+  gravadoNosPerfis() === gravadoPelaOutraAba && avisosNaTela().includes("Os perfis mudaram em outra aba") && !textoDosLogs().includes('"Perfil B" removido'), avisosNaTela());
+await voltarAoCofre(cofreSoComPerfilB);
+limparAvisos();
+digitarChave("k".repeat(9000));
+document.getElementById("perfilNomeInput").value = "Perfil grande";
+document.getElementById("salvarPerfilBtn").click();
+await aguardarAte(() => avisosNaTela().includes("A API Key do perfil pode ter até 512 caracteres."));
+conferir("API Key grande demais é recusada antes de cifrar, e o cofre continua legível",
+  avisosNaTela().includes("A API Key do perfil pode ter até 512 caracteres.") && (await perfisDoCofre()) === "Perfil B=chave-do-perfil-b", avisosNaTela());
+const cofreCheio = JSON.stringify((await criarCofre(SENHA_DO_COFRE,
+  Array.from({ length: 500 }, (_, indice) => ({ nome: `Perfil ${indice + 1}`, chave: `chave-do-perfil-${indice + 1}` })))).cofre);
+await bloquearQuandoLivre();
+await voltarAoCofre(cofreCheio);
+limparAvisos();
+salvarPerfil("Perfil 501", "chave-do-perfil-501");
+await aguardarAte(() => avisosNaTela().includes("O cofre guarda até 500 perfis."));
+conferir("o perfil 501 é recusado com aviso e o cofre cheio continua legível",
+  avisosNaTela().includes("O cofre guarda até 500 perfis. Nada foi gravado.") && gravadoNosPerfis() === cofreCheio, avisosNaTela());
+document.getElementById("perfilNomeInput").value = "";
+digitarChave("");
+await bloquearQuandoLivre();
+await voltarAoCofre(cofreSoComPerfilB);
 
 escolherPerfil("Perfil B");
 await aguardarAte(() => campoApiKey.value === "chave-do-perfil-b");
@@ -639,14 +718,15 @@ await aguardarAte(modalAberto);
 const mensagemDeConfirmacao = document.getElementById("confirmMessage").textContent;
 document.getElementById("confirmCancel").click();
 await aguardarAte(() => !modalAberto());
-conferir("cancelar a confirmação não apaga nada", (await perfisDoCofre()) === "Perfil B=chave-do-perfil-b" && campoApiKey.value === "chave-do-perfil-b");
+conferir("cancelar a confirmação não apaga nada", (await perfisDoCofre()) === "Perfil B=chave-do-perfil-b" && campoApiKey.value === "chave-do-perfil-b",
+  `${await perfisDoCofre()} | ${campoApiKey.value.slice(0, 40)}`);
 conferir("confirmação diz quantos perfis e o que acontece com a chave do campo",
   mensagemDeConfirmacao.includes("O perfil deste navegador será apagado") && mensagemDeConfirmacao.includes("chave no campo"), mensagemDeConfirmacao);
 botaoApagarPerfis.click();
 await confirmarModal();
 await aguardarAte(() => gravadoNosPerfis() === "" && botaoApagarPerfis.disabled);
 conferir("Apagar todos os perfis limpa o cofre, o perfil ativo, o campo e a chave guardada",
-  localStorage.getItem(CHAVES_ARMAZENAMENTO.perfis) === null && sessionStorage.getItem(CHAVES_ARMAZENAMENTO.perfilAtivo) === null
+  localStorage.getItem(CHAVES_ARMAZENAMENTO.cofrePerfis) === null && gravadoSemCifra() === null && sessionStorage.getItem(CHAVES_ARMAZENAMENTO.perfilAtivo) === null
   && campoApiKey.value === "" && !chaveGuardada().includes("chave-do-perfil-b") && botaoApagarPerfis.disabled && !formularioDoCofreVisivel());
 
 salvarPerfil("Perfil C", "chave-do-perfil-c");
@@ -670,6 +750,28 @@ enviarSenhaDoCofre(OUTRA_SENHA_DO_COFRE);
 await aguardarAte(() => textoDosLogs().includes("Senha do cofre de perfis trocada."));
 conferir("trocar a senha cifra de novo: a senha antiga deixa de abrir e a nova abre",
   (await perfisDoCofre(SENHA_DO_COFRE)) === "ErroSenhaDoCofre" && (await perfisDoCofre(OUTRA_SENHA_DO_COFRE)) === "Perfil D=chave-do-perfil-d");
+const salvarComoVersaoAnterior = (nome, chave) => {
+  let lista = [];
+  try {
+    lista = JSON.parse(localStorage.getItem("resolve-tools:perfis") || "[]");
+  } catch {
+    lista = [];
+  }
+  const restantes = (Array.isArray(lista) ? lista : []).filter((item) => item.nome !== nome);
+  localStorage.setItem("resolve-tools:perfis", JSON.stringify([...restantes, { nome, chave }]));
+};
+salvarComoVersaoAnterior("Da aba antiga", "chave-do-perfil-da-aba-antiga");
+conferir("a versão anterior, aberta em outra aba, grava na lista antiga sem apagar o cofre",
+  (await perfisDoCofre(OUTRA_SENHA_DO_COFRE)) === "Perfil D=chave-do-perfil-d" && JSON.parse(gravadoSemCifra() || "[]").length === 1);
+doCartao("bloquearCofreBtn").click();
+await aguardarAte(() => seletorDePerfis.disabled);
+conferir("bloqueado, o cofre avisa que o perfil sem cifra entra nele ao desbloquear",
+  textoDoCofre().includes("1 perfil salvo sem cifra por versão anterior entra no cofre ao desbloquear"), textoDoCofre());
+enviarSenhaDoCofre(OUTRA_SENHA_DO_COFRE);
+await aguardarAte(() => !seletorDePerfis.disabled);
+conferir("ao desbloquear, o perfil da versão anterior é cifrado no cofre e a lista sem cifra sai do navegador",
+  (await perfisDoCofre(OUTRA_SENHA_DO_COFRE)) === "Perfil D=chave-do-perfil-d,Da aba antiga=chave-do-perfil-da-aba-antiga" && gravadoSemCifra() === null
+  && textoDosLogs().includes("Perfis salvos sem cifra por versão anterior incluídos no cofre (1)."), gravadoSemCifra());
 doCartao("bloquearCofreBtn").click();
 await aguardarAte(() => seletorDePerfis.disabled);
 botaoApagarPerfis.click();
@@ -685,21 +787,23 @@ digitarChave("");
 conferir("fora dos perfis, nada da credencial foi gravado no navegador durante o uso", credenciaisGravadasNoNavegador().length === 0, credenciaisGravadasNoNavegador().join(", "));
 const gravacoesDeCredencial = procurar(codigoDoSite, /localStorage\.setItem\(CHAVES_ARMAZENAMENTO\.(?:apiKey|lembrarApiKey|perfilAtivo|idsResolve)\b/);
 conferir("nenhum código grava a chave digitada, o perfil ativo ou a lista do Resolve no localStorage", gravacoesDeCredencial.length === 0, gravacoesDeCredencial.join(", "));
-const gravacoesDePerfis = procurar(codigoDoSite, /localStorage\.setItem\(CHAVES_ARMAZENAMENTO\.perfis\b/);
-conferir("só a credencial grava os perfis no localStorage", gravacoesDePerfis.length === 1 && gravacoesDePerfis[0].includes("credencial.js"), gravacoesDePerfis.join(", "));
+const gravacoesDePerfis = procurar(codigoDoSite, /localStorage\.setItem\(CHAVES_ARMAZENAMENTO\.cofrePerfis\b/);
+conferir("só a credencial grava o cofre dos perfis no localStorage", gravacoesDePerfis.length === 1 && gravacoesDePerfis[0].includes("credencial.js"), gravacoesDePerfis.join(", "));
+const gravacoesSemCifra = procurar(codigoDoSite, /setItem\(CHAVES_ARMAZENAMENTO\.perfisSemCifra\b|resolve-tools:perfis\b/);
+conferir("nenhum código grava perfis sem cifra: a lista das versões anteriores só é lida e apagada", gravacoesSemCifra.length === 0, gravacoesSemCifra.join(", "));
 const sessaoAntes = Object.fromEntries(CREDENCIAIS_NO_NAVEGADOR.map((chave) => [chave, sessionStorage.getItem(chave)]));
 CREDENCIAIS_NO_NAVEGADOR.forEach((chave) => sessionStorage.removeItem(chave));
 localStorage.setItem(CHAVES_ARMAZENAMENTO.apiKey, "chave-antiga-mantida");
 localStorage.setItem(CHAVES_ARMAZENAMENTO.lembrarApiKey, "true");
-localStorage.setItem(CHAVES_ARMAZENAMENTO.perfis, JSON.stringify([{ nome: "Antigo", chave: "chave-antiga-do-perfil" }]));
+localStorage.setItem(CHAVES_ARMAZENAMENTO.perfisSemCifra, JSON.stringify([{ nome: "Antigo", chave: "chave-antiga-do-perfil" }]));
 localStorage.setItem(CHAVES_ARMAZENAMENTO.idsResolve, "id-antigo");
 const levados = levarDadosSensiveisParaAba();
 conferir("chave e lista do Resolve gravadas por versão anterior vão para a aba e saem do navegador",
   levados === 2 && CREDENCIAIS_NO_NAVEGADOR.every((chave) => localStorage.getItem(chave) === null)
   && sessionStorage.getItem(CHAVES_ARMAZENAMENTO.apiKey) === "chave-antiga-mantida" && sessionStorage.getItem(CHAVES_ARMAZENAMENTO.idsResolve) === "id-antigo");
 conferir("perfis gravados no navegador continuam lá na abertura",
-  JSON.parse(gravadoNosPerfis() || "[]")[0]?.chave === "chave-antiga-do-perfil" && sessionStorage.getItem(CHAVES_ARMAZENAMENTO.perfis) === null);
-localStorage.removeItem(CHAVES_ARMAZENAMENTO.perfis);
+  JSON.parse(gravadoSemCifra() || "[]")[0]?.chave === "chave-antiga-do-perfil" && sessionStorage.getItem(CHAVES_ARMAZENAMENTO.perfisSemCifra) === null);
+localStorage.removeItem(CHAVES_ARMAZENAMENTO.perfisSemCifra);
 conferir("sem nada gravado, a migração não faz nada", levarDadosSensiveisParaAba() === 0);
 conferir("a abertura do app faz a migração", /levarDadosSensiveisParaAba\(\)/.test(readFileSync("js/app.js", "utf8")));
 Object.entries(sessaoAntes).forEach(([chave, valor]) => (valor === null ? sessionStorage.removeItem(chave) : sessionStorage.setItem(chave, valor)));
@@ -710,7 +814,7 @@ const reabrirCredencial = async () => {
   document.querySelector('.menu-item[data-rota="consulta"]').click();
   await aguardarAte(() => document.querySelector('.tela[data-rota="consulta"]') !== null);
 };
-localStorage.setItem(CHAVES_ARMAZENAMENTO.perfis, JSON.stringify([{ nome: "Antigo", chave: "chave-antiga-do-perfil" }]));
+localStorage.setItem(CHAVES_ARMAZENAMENTO.perfisSemCifra, JSON.stringify([{ nome: "Antigo", chave: "chave-antiga-do-perfil" }]));
 await reabrirCredencial();
 await aguardarAte(formularioDoCofreVisivel);
 conferir("perfis sem cifra de versão anterior ficam indisponíveis até a criação da senha do cofre",
@@ -718,16 +822,21 @@ conferir("perfis sem cifra de versão anterior ficam indisponíveis até a cria�
   && distintivoDoPerfil() === "Perfis sem proteção" && textoDoCofre().includes("1 perfil salvo por versão anterior está sem proteção"), textoDoCofre());
 enviarSenhaDoCofre(SENHA_DO_COFRE);
 await aguardarAte(() => !doCartao("perfilSelect").disabled);
-conferir("proteger cifra os perfis antigos no mesmo lugar, sem deixar a chave legível",
-  !gravadoNosPerfis().includes("chave-antiga-do-perfil") && (await perfisDoCofre()) === "Antigo=chave-antiga-do-perfil"
+conferir("proteger cifra os perfis antigos no cofre e apaga a lista sem cifra",
+  !gravadoNosPerfis().includes("chave-antiga-do-perfil") && gravadoSemCifra() === null && (await perfisDoCofre()) === "Antigo=chave-antiga-do-perfil"
   && textoDosLogs().includes("Perfis antigos cifrados no cofre deste navegador (1)."), gravadoNosPerfis().slice(0, 80));
-localStorage.setItem(CHAVES_ARMAZENAMENTO.perfis, JSON.stringify({ versao: 1, perfis: "alterado" }));
+localStorage.setItem(CHAVES_ARMAZENAMENTO.perfisSemCifra, "{");
+await reabrirCredencial();
+await aguardarAte(() => distintivoDoPerfil() === "1 perfil no cofre");
+conferir("lista sem cifra ilegível ao lado do cofre não atrapalha o cofre",
+  !doCartao("perfilSelect").disabled && distintivoDoPerfil() === "1 perfil no cofre", distintivoDoPerfil());
+localStorage.setItem(CHAVES_ARMAZENAMENTO.cofrePerfis, JSON.stringify({ versao: 1, perfis: "alterado" }));
 await reabrirCredencial();
 await aguardarAte(() => distintivoDoPerfil() === "Perfis ilegíveis");
-conferir("conteúdo ilegível nos perfis não quebra a tela: só oferece apagar",
+conferir("conteúdo ilegível no cofre não quebra a tela: só oferece apagar",
   doCartao("perfilSelect").disabled && !doCartao("apagarPerfisBtn").disabled && doCartao("cofreCampos").hidden
   && textoDoCofre().includes("não puderam ser lidos"), textoDoCofre());
-localStorage.removeItem(CHAVES_ARMAZENAMENTO.perfis);
+[CHAVES_ARMAZENAMENTO.cofrePerfis, CHAVES_ARMAZENAMENTO.perfisSemCifra].forEach((chave) => localStorage.removeItem(chave));
 const SENHAS_DO_COFRE_NO_TESTE = [SENHA_DO_COFRE, OUTRA_SENHA_DO_COFRE, SENHA_ERRADA_DO_COFRE];
 const lugaresComSenhaDoCofre = Object.entries({
   localStorage: conteudoDoArmazenamento(localStorage),

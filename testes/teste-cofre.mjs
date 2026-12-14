@@ -1,7 +1,8 @@
 const {
   VERSAO_DO_COFRE, ITERACOES_DO_COFRE, ITERACOES_ACEITAS, BYTES_DO_SAL, BYTES_DO_IV, MINIMO_DE_CARACTERES_DA_SENHA, MAXIMO_DE_CARACTERES_DA_SENHA,
-  ErroSenhaDoCofre, ErroCofreIlegivel, ErroCofreTrocado,
-  lerConteudoGuardado, problemaNaSenhaDoCofre, criarCofre, abrirCofre, lerPerfisDoCofre, regravarCofre
+  MAXIMO_DE_PERFIS, MAXIMO_DE_CARACTERES_DO_APELIDO, MAXIMO_DE_CARACTERES_DA_CHAVE,
+  ErroSenhaDoCofre, ErroCofreIlegivel, ErroCofreTrocado, ErroPerfisForaDoLimite,
+  lerConteudoGuardado, juntarPerfis, problemaNaSenhaDoCofre, problemaNosPerfis, criarCofre, abrirCofre, lerPerfisDoCofre, regravarCofre
 } = await import("../js/cofre.js");
 
 let falhas = 0;
@@ -108,13 +109,23 @@ conferir("o cofre reforçado mantém perfis e ids e abre com a chave devolvida",
 conferir("o cofre reforçado abre com a mesma senha", (await abrirCofre(reforco.cofreReforcado, SENHA)).cofreReforcado === null);
 
 console.log("\n== leitura do que está gravado ==");
-conferir("nada gravado ou lista vazia", ["vazio", "vazio", "vazio"].join() === [null, "", "[]"].map((bruto) => lerConteudoGuardado(bruto).tipo).join());
-const antigo = lerConteudoGuardado(JSON.stringify([{ nome: " Antigo ", chave: "chave-ficticia-antiga" }]));
-conferir("lista em texto puro das versões anteriores é reconhecida para a migração",
+const LISTA_ANTIGA = JSON.stringify([{ nome: " Antigo ", chave: "chave-ficticia-antiga" }]);
+conferir("nada gravado: sem cofre e sem lista antiga, ou com a lista antiga vazia",
+  [[null, null], ["", null], [null, ""], [null, "[]"]].every(([doCofre, semCifra]) => lerConteudoGuardado(doCofre, semCifra).tipo === "vazio"));
+const antigo = lerConteudoGuardado(null, LISTA_ANTIGA);
+conferir("lista em texto puro das versões anteriores, na chave antiga, é reconhecida para a migração",
   antigo.tipo === "antigo" && antigo.perfis.length === 1 && antigo.perfis[0].nome === "Antigo" && antigo.perfis[0].chave === "chave-ficticia-antiga");
+const comPendentes = lerConteudoGuardado(gravado, LISTA_ANTIGA);
+conferir("com cofre gravado, a lista da versão anterior fica pendente para entrar no cofre, sem trocar o cofre",
+  comPendentes.tipo === "cofre" && comPendentes.cofre.kdf.sal === cofre.kdf.sal && comPendentes.pendentes.map(({ nome }) => nome).join() === "Antigo");
+conferir("com cofre gravado, lista antiga ilegível é ignorada", lerConteudoGuardado(gravado, "{").tipo === "cofre" && lerConteudoGuardado(gravado, "{").pendentes.length === 0);
+const ilegiveisNaChaveAntiga = { "JSON inválido": "{", "lista com item sem chave": JSON.stringify([{ nome: "x" }]), "cofre na chave antiga": gravado };
+const antigosNaoRecusados = Object.entries(ilegiveisNaChaveAntiga).filter(([, bruto]) => lerConteudoGuardado(null, bruto).tipo !== "ilegivel").map(([nome]) => nome);
+conferir("sem cofre, lista antiga fora do formato é recusada", antigosNaoRecusados.length === 0, antigosNaoRecusados.join(", "));
 const ILEGIVEIS = {
   "JSON inválido": "{",
-  "lista com item sem chave": JSON.stringify([{ nome: "x" }]),
+  "lista em texto puro no lugar do cofre": LISTA_ANTIGA,
+  "lista vazia no lugar do cofre": "[]",
   "versão desconhecida": JSON.stringify({ ...cofre, versao: 2 }),
   "iterações abaixo da faixa": JSON.stringify({ ...cofre, kdf: { ...cofre.kdf, iteracoes: 1000 } }),
   "iterações acima da faixa": JSON.stringify({ ...cofre, kdf: { ...cofre.kdf, iteracoes: 1e9 } }),
@@ -129,6 +140,37 @@ const ILEGIVEIS = {
 };
 const naoRecusados = Object.entries(ILEGIVEIS).filter(([, bruto]) => lerConteudoGuardado(bruto).tipo !== "ilegivel").map(([nome]) => nome);
 conferir("formato desconhecido ou alterado é recusado antes de derivar a chave", naoRecusados.length === 0, naoRecusados.join(", "));
+
+console.log("\n== perfis pendentes e limites ==");
+const juntos = juntarPerfis(
+  [{ id: "id-do-perfil-a", nome: "A", chave: "chave-ficticia-a" }, { id: "id-do-perfil-b", nome: "B", chave: "chave-ficticia-b" }],
+  [{ nome: "B", chave: "chave-ficticia-b-nova" }, { nome: "C", chave: "chave-ficticia-c" }, { nome: "C", chave: "chave-ficticia-c-ultima" }]
+);
+conferir("pendentes entram no cofre: o mesmo apelido recebe a chave pendente e mantém o id, e o apelido novo entra uma vez só",
+  JSON.stringify(juntos) === JSON.stringify([
+    { id: "id-do-perfil-a", nome: "A", chave: "chave-ficticia-a" }, { id: "id-do-perfil-b", nome: "B", chave: "chave-ficticia-b-nova" }, { nome: "C", chave: "chave-ficticia-c-ultima" }
+  ]), JSON.stringify(juntos));
+conferir("limites: até 500 perfis, apelido com até 200 caracteres e API Key com até 512",
+  MAXIMO_DE_PERFIS === 500 && MAXIMO_DE_CARACTERES_DO_APELIDO === 200 && MAXIMO_DE_CARACTERES_DA_CHAVE === 512);
+const perfilNoLimite = { nome: "🦉".repeat(MAXIMO_DE_CARACTERES_DO_APELIDO), chave: "🦉".repeat(MAXIMO_DE_CARACTERES_DA_CHAVE) };
+const cheio = await criarCofre(SENHA, Array.from({ length: MAXIMO_DE_PERFIS }, () => perfilNoLimite));
+conferir("cofre no limite de escrita, com caracteres de 4 bytes, é lido de volta como cofre", lerConteudoGuardado(JSON.stringify(cheio.cofre)).tipo === "cofre");
+conferir("perfis no limite não têm problema", problemaNosPerfis([perfilNoLimite]) === "");
+const ACIMA_DO_LIMITE = {
+  "perfil 501": [Array.from({ length: MAXIMO_DE_PERFIS + 1 }, (_, indice) => ({ nome: `P${indice}`, chave: "k" })), "até 500 perfis"],
+  "apelido com 201 caracteres": [[{ nome: "a".repeat(MAXIMO_DE_CARACTERES_DO_APELIDO + 1), chave: "k" }], "apelido do perfil pode ter até 200 caracteres"],
+  "API Key com 513 caracteres": [[{ nome: "a", chave: "k".repeat(MAXIMO_DE_CARACTERES_DA_CHAVE + 1) }], "API Key do perfil pode ter até 512 caracteres"],
+  "API Key que passaria do limite de leitura": [[{ nome: "a", chave: "k".repeat(9000) }], "API Key do perfil pode ter até 512 caracteres"]
+};
+const semMensagem = Object.entries(ACIMA_DO_LIMITE).filter(([, [perfis, trecho]]) => !problemaNosPerfis(perfis).includes(trecho)).map(([nome]) => nome);
+conferir("acima do limite, a mensagem diz o limite", semMensagem.length === 0, semMensagem.join(", "));
+const gravadosAcimaDoLimite = [];
+for (const [nome, [perfis]] of Object.entries(ACIMA_DO_LIMITE)) {
+  if (!(await lancaComo(() => criarCofre(SENHA, perfis), ErroPerfisForaDoLimite))) gravadosAcimaDoLimite.push(`criar: ${nome}`);
+  if (!(await lancaComo(() => regravarCofre(cofre, aberto, perfis), ErroPerfisForaDoLimite))) gravadosAcimaDoLimite.push(`regravar: ${nome}`);
+}
+conferir("criar e regravar recusam perfis acima do limite, que o cofre não leria de volta", gravadosAcimaDoLimite.length === 0, gravadosAcimaDoLimite.join(", "));
+conferir("mensagens dos limites sem travessão", !/[–—]/.test(Object.values(ACIMA_DO_LIMITE).map(([perfis]) => problemaNosPerfis(perfis)).join()));
 
 console.log("\n== senha do cofre ==");
 const RECUSADAS = {

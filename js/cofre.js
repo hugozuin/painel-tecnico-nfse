@@ -5,11 +5,13 @@ export const BYTES_DO_SAL = 16;
 export const BYTES_DO_IV = 12;
 export const MINIMO_DE_CARACTERES_DA_SENHA = 15;
 export const MAXIMO_DE_CARACTERES_DA_SENHA = 256;
+export const MAXIMO_DE_PERFIS = 500;
+export const MAXIMO_DE_CARACTERES_DO_APELIDO = 200;
+export const MAXIMO_DE_CARACTERES_DA_CHAVE = 512;
 
 const BYTES_DO_ID = 12;
 const BYTES_DA_ETIQUETA = 16;
 const MAXIMO_DE_BYTES_CIFRADOS = 8192;
-const MAXIMO_DE_PERFIS = 500;
 const TEXTO_DO_VERIFICADOR = "cofre-de-perfis-do-painel";
 const ID_DO_VERIFICADOR = "verificador";
 const PREFIXO_DOS_DADOS_ADICIONAIS = "painel-perfis-v1";
@@ -25,6 +27,7 @@ const SEQUENCIAS_DE_TECLAS = [
 export class ErroSenhaDoCofre extends Error {}
 export class ErroCofreIlegivel extends Error {}
 export class ErroCofreTrocado extends Error {}
+export class ErroPerfisForaDoLimite extends Error {}
 
 const codificador = new TextEncoder();
 const decodificador = new TextDecoder("utf-8", { fatal: true });
@@ -55,20 +58,56 @@ function ehCofreValido(valor) {
     && valor.perfis.every(ehPerfilCifrado) && new Set(valor.perfis.map(({ id }) => id)).size === valor.perfis.length;
 }
 
-export function lerConteudoGuardado(bruto) {
-  if (bruto === null || bruto === undefined || bruto === "") return { tipo: "vazio", perfis: [] };
-  let valor;
+const nadaGravado = (bruto) => bruto === null || bruto === undefined || bruto === "";
+
+function interpretarJson(bruto) {
   try {
-    valor = JSON.parse(bruto);
+    return JSON.parse(bruto);
   } catch {
-    return { tipo: "ilegivel", perfis: [] };
+    return undefined;
   }
-  if (Array.isArray(valor)) {
-    if (valor.length === 0) return { tipo: "vazio", perfis: [] };
-    if (!valor.every(ehPerfilAntigo)) return { tipo: "ilegivel", perfis: [] };
-    return { tipo: "antigo", perfis: valor.map(({ nome, chave }) => ({ nome: nome.trim(), chave })) };
+}
+
+function lerPerfisSemCifra(bruto) {
+  if (nadaGravado(bruto)) return { tipo: "vazio", perfis: [] };
+  const valor = interpretarJson(bruto);
+  if (!Array.isArray(valor) || !valor.every(ehPerfilAntigo)) return { tipo: "ilegivel", perfis: [] };
+  if (valor.length === 0) return { tipo: "vazio", perfis: [] };
+  return { tipo: "antigo", perfis: valor.map(({ nome, chave }) => ({ nome: nome.trim(), chave })) };
+}
+
+export function lerConteudoGuardado(brutoDoCofre, brutoSemCifra = null) {
+  const semCifra = lerPerfisSemCifra(brutoSemCifra);
+  if (nadaGravado(brutoDoCofre)) return { ...semCifra, pendentes: [] };
+  const valor = interpretarJson(brutoDoCofre);
+  if (!ehCofreValido(valor)) return { tipo: "ilegivel", perfis: [], pendentes: [] };
+  return { tipo: "cofre", cofre: valor, perfis: [], pendentes: semCifra.perfis };
+}
+
+export function juntarPerfis(doCofre, pendentes) {
+  const pendentesPorNome = new Map(pendentes.map(({ nome, chave }) => [nome, chave]));
+  const juntos = doCofre.map((perfil) => (pendentesPorNome.has(perfil.nome) ? { ...perfil, chave: pendentesPorNome.get(perfil.nome) } : perfil));
+  const nomesDoCofre = new Set(doCofre.map(({ nome }) => nome));
+  pendentesPorNome.forEach((chave, nome) => {
+    if (!nomesDoCofre.has(nome)) juntos.push({ nome, chave });
+  });
+  return juntos;
+}
+
+export function problemaNosPerfis(perfis) {
+  if (perfis.length > MAXIMO_DE_PERFIS) return `O cofre guarda até ${MAXIMO_DE_PERFIS} perfis.`;
+  if (perfis.some(({ nome }) => contarCaracteres(nome) > MAXIMO_DE_CARACTERES_DO_APELIDO)) {
+    return `O apelido do perfil pode ter até ${MAXIMO_DE_CARACTERES_DO_APELIDO} caracteres.`;
   }
-  return ehCofreValido(valor) ? { tipo: "cofre", cofre: valor, perfis: [] } : { tipo: "ilegivel", perfis: [] };
+  if (perfis.some(({ chave }) => contarCaracteres(chave) > MAXIMO_DE_CARACTERES_DA_CHAVE)) {
+    return `A API Key do perfil pode ter até ${MAXIMO_DE_CARACTERES_DA_CHAVE} caracteres.`;
+  }
+  return "";
+}
+
+function exigirPerfisNoLimite(perfis) {
+  const problema = problemaNosPerfis(perfis);
+  if (problema) throw new ErroPerfisForaDoLimite(problema);
 }
 
 export function problemaNaSenhaDoCofre(senha) {
@@ -126,6 +165,7 @@ async function montarCofre(chaveDoCofre, kdf, perfis) {
 }
 
 export async function criarCofre(senha, perfis = [], iteracoes = ITERACOES_DO_COFRE) {
+  exigirPerfisNoLimite(perfis);
   const sal = bytesAleatorios(BYTES_DO_SAL);
   const chaveDoCofre = await derivarChaveDoCofre(senha, sal, iteracoes);
   const kdf = { nome: "PBKDF2", hash: "SHA-256", iteracoes, sal: paraBase64(sal) };
@@ -162,6 +202,7 @@ export async function abrirCofre(cofre, senha) {
 }
 
 export async function regravarCofre(cofre, aberto, perfis) {
+  exigirPerfisNoLimite(perfis);
   if (!aberto || cofre.kdf.sal !== aberto.sal) throw new ErroCofreTrocado("O cofre foi recriado em outra aba.");
   return montarCofre(aberto.chaveDoCofre, cofre.kdf, perfis);
 }

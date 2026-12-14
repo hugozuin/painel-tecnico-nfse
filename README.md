@@ -326,7 +326,7 @@ O procedimento de recuperação está em
 
 | Tema | Controle |
 |---|---|
-| **API Key** | Vai só para `https://api.plugnotas.com.br`; outro destino é recusado antes do `fetch`. Os perfis ficam no `localStorage`, cifrados com AES-GCM e chave derivada da senha do cofre por PBKDF2 (600.000 iterações), até serem apagados na tela ou até a limpeza dos dados do navegador; a senha não é gravada e a chave derivada fica só na memória da aba. A chave digitada sem perfil fica só no `sessionStorage` da aba |
+| **API Key** | Vai só para `https://api.plugnotas.com.br`; outro destino é recusado antes do `fetch`. Os perfis ficam no `localStorage`, cifrados com AES-GCM e chave derivada da senha do cofre por PBKDF2 (600.000 iterações), até serem apagados na tela ou até a limpeza dos dados do navegador; a senha não é gravada e a chave derivada fica só na memória da aba. A chave de um perfil carregado fica só na memória da aba e sai do campo ao bloquear; a digitada sem perfil fica só no `sessionStorage` da aba |
 | **Certificado A1** | Lido no navegador; a senha nunca sai dele e é apagada do campo depois de cada leitura. Nada é persistido |
 | **Repasse** | Só `https`, só os domínios do ADN e da Sefin na porta padrão, só os caminhos e parâmetros do catálogo do Nacional, só POST da própria origem e em JSON, corpo até 64 KB, certificado obrigatório com o PEM conferido, TLS 1.2 ou superior, prazo de 30 s, resposta até 4 MB. Toda resposta sai com CSP `sandbox`, `nosniff`, `no-store` e CORP `same-origin` |
 | **Log** | Uma linha JSON por consulta ao repasse, sem corpo, identificadores, chave ou certificado; no log da sessão, o CPF do e-CPF sai mascarado |

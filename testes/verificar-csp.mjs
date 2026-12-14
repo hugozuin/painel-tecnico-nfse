@@ -178,16 +178,19 @@ async function verificar(executavel) {
   const tempoDaCriacao = Date.now() - inicioDaCriacao;
   conferencias.push([`cofre criado com Enter e WebCrypto do navegador (${tempoDaCriacao} ms)`, cofreCriado
     && await avaliar(`(() => {
-      const gravado = localStorage.getItem("resolve-tools:perfis") || "";
+      const gravado = localStorage.getItem("resolve-tools:cofrePerfis") || "";
       return JSON.parse(gravado).versao === 1 && !gravado.includes("chave-ficticia-da-verificacao") && !gravado.includes("Perfil da verificação");
     })()`)]);
+  const chaveForaDaAba = `!Object.values(sessionStorage).includes("chave-ficticia-da-verificacao")`;
   await clicarBotao("Bloquear");
   await aguardar(`document.getElementById("perfilSelect").disabled`);
+  const chaveSaiuAoBloquear = await avaliar(`document.getElementById("apiKeyInput").value === "" && ${chaveForaDaAba}`);
   await preencher("#senhaCofreInput", SENHA_DO_COFRE);
   await teclarEnter("#senhaCofreInput");
-  conferencias.push(["cofre bloqueado e aberto de novo com a senha", await aguardar(`!document.getElementById("perfilSelect").disabled
-    && document.getElementById("senhaCofreInput").value === ""`)]);
-  await avaliar(`localStorage.removeItem("resolve-tools:perfis"); sessionStorage.removeItem("resolve-tools:perfilAtivo"); true`);
+  conferencias.push(["cofre bloqueado e aberto de novo com a senha; a chave do perfil sai do campo e volta só na memória", chaveSaiuAoBloquear
+    && await aguardar(`!document.getElementById("perfilSelect").disabled && document.getElementById("senhaCofreInput").value === ""
+      && document.getElementById("apiKeyInput").value === "chave-ficticia-da-verificacao" && ${chaveForaDaAba}`)]);
+  await avaliar(`localStorage.removeItem("resolve-tools:cofrePerfis"); sessionStorage.removeItem("resolve-tools:perfilAtivo"); true`);
 
   await abrirTela("cnc");
   const campoArquivo = await naPagina("Runtime.evaluate", { expression: `document.querySelector('.tela input[type="file"], .card input[type="file"]')` });

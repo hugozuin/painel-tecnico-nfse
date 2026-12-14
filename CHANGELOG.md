@@ -36,8 +36,12 @@
   cartão traz Bloquear e Trocar a senha. Sem a senha não há recuperação:
   "Apagar todos os perfis" funciona com o cofre bloqueado. Perfis salvos sem
   cifra por versão anterior ficam indisponíveis até o consultor criar a senha
-  e então são cifrados no mesmo lugar. A chave já carregada no campo continua
-  na aba depois do bloqueio.
+  e então são cifrados no cofre. A chave de um perfil carregado fica só na
+  memória da aba, nunca no armazenamento: bloquear o cofre ou recarregar a
+  página tira a chave do campo, e desbloquear devolve a do perfil ativo.
+  Digitar no campo troca o perfil ativo pela chave digitada. Perfil com apelido
+  acima de 200 caracteres, API Key acima de 512 ou além de 500 perfis é
+  recusado com aviso.
 - A explicação "Como a API Key fica guardada" deixou de ficar sempre visível
   no cartão da credencial e abre ao passar o mouse no ícone "?" ao lado de
   "Perfis salvos".
@@ -174,6 +178,13 @@
   tratado como ilegível. Atende no navegador à criptografia em nível de campo
   com chave separada (Padrão Técnico, 9.3); a exceção E5 fica aberta até a
   validação de Segurança da Informação.
+- O cofre fica numa chave própria do navegador (`resolve-tools:cofrePerfis`):
+  uma aba aberta com a versão anterior não o sobrescreve mais com perfis sem
+  cifra, e o que ela gravar na chave antiga entra no cofre ao desbloquear e é
+  apagado. Os limites de tamanho são conferidos antes de cifrar e o cofre
+  montado é lido de volta antes de gravar, para nenhum perfil deixar o cofre
+  ilegível. Salvar e remover perfil também conferem se outra aba mudou os
+  perfis durante a cifra.
 
 ### Ferramentas e testes
 
@@ -185,6 +196,10 @@
   antigos, conteúdo ilegível e a senha fora de armazenamentos, logs, DOM e
   campos. `verificar-csp.mjs` cria, bloqueia e abre o cofre num Chrome real.
   Falhavam no código anterior.
+- Testes do cofre para a chave própria (aba da versão anterior gravando sem
+  cifra), os limites de tamanho, a chave do perfil fora do armazenamento da
+  aba (também no Chrome real) e a mudança feita por outra aba durante a cifra
+  ao salvar e remover. Falhavam no código anterior.
 - O índice de tags (`js/tags.js`) acompanha a troca do de-para carregado;
   `reiniciarIndiceTags` saiu, com teste do índice velho.
 - Campo `entrada.limitePorRequisicao` no catálogo, conferido pelo teste

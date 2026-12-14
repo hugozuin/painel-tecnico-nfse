@@ -204,9 +204,9 @@ vercel.json             cabeçalhos HTTP
 .claude/settings.json   limites do Claude Code neste repositório (seção 11); o resto de .claude/ fica fora do Git
 ```
 
-Tamanho atual dos módulos maiores: `credencial.js` 543 linhas, `telas/resolve.js` 509,
-`fluxo-resolve.js` 395, `shared.js` 317, `app.js` 278, `api/proxy.js` 279, `telas/lote/retorno.js` 230,
-`cofre.js` 167, `analise/retencoes.js` 111, `styles.css` 1087.
+Tamanho atual dos módulos maiores: `credencial.js` 612 linhas, `telas/resolve.js` 509,
+`fluxo-resolve.js` 395, `shared.js` 318, `app.js` 278, `api/proxy.js` 279, `telas/lote/retorno.js` 230,
+`cofre.js` 208, `analise/retencoes.js` 111, `styles.css` 1087.
 
 ## 5. Arquitetura e fluxos
 
@@ -627,9 +627,13 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
   Não há login.
 - API Key: os perfis (apelido e chave) ficam no `localStorage`, cifrados com a
   senha do cofre, e duram até o consultor apagá-los na tela ou limpar os dados
-  do navegador. A chave digitada sem perfil, o perfil ativo e a lista de IDs do
-  Resolve ficam só no `sessionStorage` da aba e somem ao fechá-la; não há opção
-  de manter a chave digitada no navegador. Na abertura,
+  do navegador. A chave de um perfil carregado fica só no campo e na memória do
+  módulo, nunca em armazenamento: bloquear o cofre ou recarregar tira a chave
+  do campo, e desbloquear devolve a do perfil ativo. A chave digitada sem
+  perfil, o perfil ativo (só o apelido) e a lista de IDs do Resolve ficam só no
+  `sessionStorage` da aba e somem ao fechá-la; digitar no campo troca o perfil
+  ativo pela chave digitada, e não há opção de manter a chave digitada no
+  navegador. Na abertura,
   `levarDadosSensiveisParaAba` (`js/shared.js`) move para a aba e apaga do
   `localStorage` a chave, o perfil ativo e a lista que versões anteriores
   gravaram; os perfis ficam. A chave vai direto do navegador para a API
@@ -647,9 +651,19 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
     falha. Um verificador cifrado confere a senha mesmo com o cofre vazio. Na
     leitura, aceita de 100.000 a 10.000.000 iterações; abaixo de 600.000, o
     cofre é cifrado de novo ao abrir.
-  - Gravado na mesma chave `resolve-tools:perfis`, com `versao`, `kdf`,
-    `verificador` e `perfis` (id, apelido e chave cifrados). Conteúdo fora do
-    formato vira "ilegível" e só oferece "Apagar todos os perfis".
+  - Gravado na chave própria `resolve-tools:cofrePerfis`, com `versao`, `kdf`,
+    `verificador` e `perfis` (id, apelido e chave cifrados). A chave antiga
+    `resolve-tools:perfis` só é lida e apagada (há teste de que nenhum código
+    grava nela): a lista sem cifra que uma versão anterior gravou ali, inclusive
+    numa aba antiga ainda aberta depois do deploy, entra no cofre na migração
+    ou ao desbloquear (`juntarPerfis`, o apelido repetido fica com a chave da
+    lista) e então é apagada. Conteúdo do cofre fora do formato vira
+    "ilegível" e só oferece "Apagar todos os perfis"; lista antiga ilegível ao
+    lado de um cofre é ignorada.
+  - Limites (`problemaNosPerfis`): até 500 perfis, apelido com até 200
+    caracteres e API Key com até 512, conferidos antes de cifrar, para nenhum
+    perfil deixar o cofre ilegível; antes de gravar, o cofre montado é lido de
+    volta.
   - Senha: de 15 a 256 caracteres após NFKC, sem regra de composição (NIST SP
     800-63B-4); recusa repetição, sequência de teclas e só números com o nome
     do produto. Nunca é gravada nem registrada; os dois campos são limpos a
@@ -658,12 +672,13 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
     ou fechar a aba bloqueia. Estados: sem cofre (salvar pede a criação da
     senha e grava o perfil pendente), perfis antigos sem cifra (indisponíveis
     até criar a senha; a migração confere a decifração antes de sobrescrever),
-    bloqueado, aberto (Bloquear e Trocar a senha) e ilegível. Bloquear não
-    apaga a chave que já está no campo.
+    bloqueado, aberto (Bloquear e Trocar a senha) e ilegível. Bloquear tira
+    do campo a chave do perfil; a chave digitada fica.
   - Sem recuperação: esquecida a senha, "Apagar todos os perfis" funciona com
     o cofre bloqueado e tira do campo a chave se houver perfil ativo.
-  - Toda gravação confere se o conteúdo mudou em outra aba durante a operação
-    e, se mudou, não grava e avisa.
+  - Toda gravação (criar, proteger, desbloquear, trocar a senha, salvar e
+    remover) confere se as duas chaves mudaram em outra aba durante a cifra e,
+    se mudaram, não grava e avisa.
 - Sem rodapé: o nome do painel fica no cabeçalho.
 - Estrutura: menu lateral fixo com o gradiente da marca e o logo no topo (no
   tema escuro mantém as cores do claro) e cabeçalho branco com linha da marca.
@@ -705,9 +720,9 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
 3. **API Key.** Nunca enviar ao servidor da ferramenta, nunca registrar em log,
    nunca incluir em exportação. No `localStorage`, só os perfis salvos pelo
    consultor, cifrados com a senha do cofre (`js/cofre.js`) e gravados só por
-   `js/credencial.js`; a senha do cofre nunca é gravada; a chave digitada sem perfil,
-   o perfil ativo e a lista do Resolve ficam só no `sessionStorage` da aba (há
-   teste). `X-API-KEY` só pode ir para a origem fixa
+   `js/credencial.js`; a senha do cofre nunca é gravada; a chave de um perfil
+   carregado fica só na memória da aba; a chave digitada sem perfil, o perfil
+   ativo e a lista do Resolve ficam só no `sessionStorage` da aba (há teste). `X-API-KEY` só pode ir para a origem fixa
    `ORIGEM_PLUGNOTAS` (`js/plugnotas.js`): `requisitar` recusa, sem chamar o
    `fetch`, qualquer outro destino com chave, e a `base` do `rotas.json` tem de
    ser igual a ela (teste de contrato). Nenhum código envia a chave por fora de
@@ -1040,9 +1055,12 @@ exceção (11.6).
    no repasse, e não é guardado no servidor. Credencial guardada em repouso
    exige criptografia em nível de campo com chave separada ou exceção
    registrada: os perfis de API Key só se gravam pelo cofre (`js/cofre.js`),
-   e nada grava API Key, senha do cofre ou chave derivada sem cifra
-   (`teste-seguranca.mjs` cobra). Mudar algoritmo, iterações ou tamanho mínimo
-   da senha exige teste e registro na E5. [Padrão §9.2 e §9.3; Dados §4]
+   nada grava no `localStorage` API Key, senha do cofre ou chave derivada sem
+   cifra, e a chave de um perfil carregado não vai para nenhum armazenamento
+   (`teste-seguranca.mjs` cobra). A chave digitada sem perfil fica no
+   `sessionStorage` da aba pela decisão de 29/09/2026 (seção 8), registrada
+   como risco residual na E5. Mudar algoritmo, iterações, limites ou tamanho
+   mínimo da senha exige teste e registro na E5. [Padrão §9.2 e §9.3; Dados §4]
 4. Log sem segredo e sem dado pessoal desnecessário: o repasse registra só os
    campos da seção 5.5, e o teste cobra. [Padrão §7; Dados §3]
 
