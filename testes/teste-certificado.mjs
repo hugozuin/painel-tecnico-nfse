@@ -4,7 +4,7 @@ import tls from "node:tls";
 import { readFileSync } from "node:fs";
 
 globalThis.forge = forge;
-const { lerCertificado } = await import("../js/certificado.js");
+const { lerCertificado, titularParaLog } = await import("../js/certificado.js");
 const { consultarNacional, dicaDoErro } = await import("../api/proxy.js");
 
 let falhas = 0;
@@ -24,6 +24,9 @@ const legado = lerCertificado(pfxLegado, "senha123");
 conferir("abre o PFX legado (RC2-40, formato comum de A1)", legado.titular === "EMPRESA TESTE LTDA:12345678000195", legado.titular);
 conferir("abre o PFX moderno", lerCertificado(readFileSync(`${pasta}cliente-moderno.pfx`), "senha123").titular === "EMPRESA TESTE LTDA:12345678000195");
 conferir("chave convertida para PEM", legado.chave.startsWith("-----BEGIN RSA PRIVATE KEY-----"));
+conferir("CPF do titular (e-CPF) mascarado no log", titularParaLog("PESSOA DE TESTE:12345678909") === "PESSOA DE TESTE:***.456.789-**", titularParaLog("PESSOA DE TESTE:12345678909"));
+conferir("CNPJ do titular (e-CNPJ) e titular sem documento ficam como estão",
+  titularParaLog("EMPRESA TESTE LTDA:12345678000195") === "EMPRESA TESTE LTDA:12345678000195" && titularParaLog("sem nome") === "sem nome");
 conferir("cadeia com titular e autoridade", legado.certificado.split("-----BEGIN CERTIFICATE-----").length === 3);
 conferir("validade lida", legado.validoAte > new Date() && !legado.vencido);
 let senhaErrada = "";

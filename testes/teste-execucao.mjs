@@ -246,6 +246,8 @@ cartaoCertificado.querySelector('input[type="password"]').value = "senha123";
 [...cartaoCertificado.querySelectorAll("button")].find((b) => b.textContent === "Carregar certificado").click();
 await aguardarAte(() => cartaoCertificado.textContent.includes("EMPRESA TESTE LTDA:12345678000195"));
 conferir("mostra o titular do certificado", cartaoCertificado.textContent.includes("EMPRESA TESTE LTDA:12345678000195"));
+conferir("log registra o titular e-CNPJ do certificado carregado",
+  document.getElementById("logsPanel").textContent.includes("Certificado carregado para as consultas do Nacional: EMPRESA TESTE LTDA:12345678000195."));
 conferir("senha apagada do campo", cartaoCertificado.querySelector('input[type="password"]').value === "");
 const listaCnc = document.querySelector(".tela textarea");
 listaCnc.value = "12345678000195";

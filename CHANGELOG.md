@@ -42,6 +42,10 @@
   `=`, `+`, `-`, `@`, tabulação ou quebra de linha sai com um apóstrofo na
   frente, para a planilha não executar como fórmula um conteúdo vindo da API
   (OWASP, CSV Injection). Números e os demais textos saem como antes.
+- Log da sessão: ao carregar um e-CPF, a linha "Certificado carregado" mostra
+  o CPF do titular mascarado (`***.456.789-**`), porque o log é exportado e
+  anexado a chamados. O cartão do certificado na tela continua com o titular
+  completo, e o e-CNPJ continua com o CNPJ no log.
 - Mais espaço entre as opções do menu lateral e entre o menu e o conteúdo.
 - Menu com quatro seções em destaque: Notas, Empresa, Nacional e Ferramentas.
   As telas de Arquivos e Ciclo de vida passam para Notas.

@@ -81,6 +81,10 @@ export function lerCertificado(conteudo, senha, biblioteca = globalThis.forge) {
   };
 }
 
+export function titularParaLog(titular) {
+  return String(titular).replace(/:(\d{3})(\d{3})(\d{3})(\d{2})$/, ":***.$2.$3-**");
+}
+
 export function montarCartaoCertificado(container) {
   const arquivo = criar("input", { type: "file", accept: ".pfx,.p12", class: "text-input" });
   const senha = criar("input", { type: "password", class: "text-input", placeholder: "Senha do certificado", autocomplete: "off" });
@@ -116,7 +120,7 @@ export function montarCartaoCertificado(container) {
       const biblioteca = await carregarBiblioteca();
       carregado = lerCertificado(await lerBinario(escolhido), senha.value, biblioteca);
       arquivo.value = "";
-      registrarLog(`Certificado carregado para as consultas do Nacional: ${carregado.titular}.`, "success");
+      registrarLog(`Certificado carregado para as consultas do Nacional: ${titularParaLog(carregado.titular)}.`, "success");
       mostrarAviso(carregado.vencido ? "Certificado carregado, mas está vencido." : "Certificado carregado.", carregado.vencido ? "error" : "success");
     } catch (erro) {
       mostrarAviso(erro.message, "error");
