@@ -38,6 +38,10 @@
   abas sublinhadas, tabelas zebradas e contraste AA nos dois temas. A cor da
   marca continua índigo e a fonte continua Quicksand.
 - No celular, o menu abre por um botão flutuante e fecha ao clicar fora.
+- CSV exportado (Retorno das rotas e Resolve): célula de texto que começa com
+  `=`, `+`, `-`, `@`, tabulação ou quebra de linha sai com um apóstrofo na
+  frente, para a planilha não executar como fórmula um conteúdo vindo da API
+  (OWASP, CSV Injection). Números e os demais textos saem como antes.
 - Mais espaço entre as opções do menu lateral e entre o menu e o conteúdo.
 - Menu com quatro seções em destaque: Notas, Empresa, Nacional e Ferramentas.
   As telas de Arquivos e Ciclo de vida passam para Notas.

@@ -45,6 +45,7 @@ global.fetch = async (url, opcoes = {}) => {
   }
   if (endereco.includes("/nfse/consultar/")) {
     const id = endereco.split("/").pop();
+    if (id === "FORMULA") return resposta(200, { id, situacao: "@SOMA(1,2)", numeroNfse: "-2+3", serie: 7, mensagem: '=HIPERLINK("https://exemplo.invalid","abrir")' });
     return resposta(200, { id, situacao: situacoes[id] || "CONCLUIDO", numeroNfse: "900", codigoVerificacao: "ABC", mensagem: "ok" });
   }
   if (endereco.includes("/nfse/xml/")) return resposta(200, "<xml/>", "application/xml");
@@ -120,6 +121,25 @@ listaCompleta.dispatchEvent(new dom.window.Event("input"));
 clicar("Consultar");
 await aguardarAte(() => chamadas.some((c) => /\/nfse\/N9$/.test(c.url)));
 conferir("consulta completa chama /nfse/{id}", chamadas.some((c) => /\/nfse\/N9$/.test(c.url)));
+
+console.log("\n== CSV exportado não vira fórmula na planilha ==");
+alternadorCompleta.checked = false;
+alternadorCompleta.dispatchEvent(new dom.window.Event("change"));
+const listaFormula = document.querySelector(".tela textarea");
+listaFormula.value = "FORMULA";
+listaFormula.dispatchEvent(new dom.window.Event("input"));
+clicar("Consultar");
+await aguardarAte(() => [...document.querySelectorAll(".tela button")].some((b) => b.textContent === "Exportar CSV" && !b.disabled));
+const antesDoCsv = baixados.length;
+clicar("Exportar CSV");
+await aguardarAte(() => baixados.length > antesDoCsv);
+const lerBlob = (blob) => new Promise((pronto) => { const leitor = new dom.window.FileReader(); leitor.onload = () => pronto(String(leitor.result)); leitor.readAsText(blob); });
+const textoCsv = baixados.length > antesDoCsv ? await lerBlob(baixados.at(-1)) : "";
+const celulasCsv = textoCsv.split("\n")[1]?.split(";") ?? [];
+conferir("mensagem que começa com = sai com apóstrofo", celulasCsv.includes('"\'=HIPERLINK(""https://exemplo.invalid"",""abrir"")"'), textoCsv);
+conferir("situação que começa com @ sai com apóstrofo", celulasCsv.includes('"\'@SOMA(1,2)"'), celulasCsv.join(" | "));
+conferir("texto que começa com - sai com apóstrofo", celulasCsv.includes('"\'-2+3"'), celulasCsv.join(" | "));
+conferir("número e item comuns saem como estão", celulasCsv[0] === '"FORMULA"' && celulasCsv.includes('"7"'), celulasCsv.join(" | "));
 
 console.log("\n== empresa: teste de webhook e certificados ==");
 await abrirTela("webhook");

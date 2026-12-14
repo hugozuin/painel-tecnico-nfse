@@ -275,8 +275,16 @@ export function carimboDeTempo() {
   return new Date().toISOString().slice(0, 19).replace(/[T:]/g, "-");
 }
 
+const INICIO_DE_FORMULA = /^[=+\-@\t\r＝＋－＠]/;
+
+export function textoSeguroParaPlanilha(valor) {
+  const texto = String(valor ?? "");
+  if (typeof valor === "number" || !INICIO_DE_FORMULA.test(texto)) return texto;
+  return `'${texto}`;
+}
+
 export function montarCsv(cabecalho, linhas) {
-  const escapar = (valor) => `"${String(valor ?? "").replace(/"/g, '""')}"`;
+  const escapar = (valor) => `"${textoSeguroParaPlanilha(valor).replace(/"/g, '""')}"`;
   const conteudo = [cabecalho.map(escapar).join(";")];
   linhas.forEach((linha) => conteudo.push(linha.map(escapar).join(";")));
   return "\uFEFF" + conteudo.join("\n");

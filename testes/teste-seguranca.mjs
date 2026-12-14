@@ -112,6 +112,17 @@ conferir("tela carrega o forge pelo caminho versionado", scriptForge?.getAttribu
 conferir("tela exige a integridade (SRI) do forge antes de inserir o script",
   integridadeNaInsercao.length === 1 && integridadeNaInsercao[0] === BIBLIOTECA_FORGE.integridade, JSON.stringify(integridadeNaInsercao));
 
+console.log("\n== CSV sem fórmula (OWASP, CSV Injection) ==");
+const { montarCsv, textoSeguroParaPlanilha } = await import("../js/shared.js");
+const iniciosDeFormula = ["=1+1", "+1+1", "-1+1", "@SOMA(1)", "\t=1", "\r=1", "＝1+1", "＋1", "－1", "＠SOMA(1)"];
+conferir("todo início de fórmula ganha apóstrofo", iniciosDeFormula.every((valor) => textoSeguroParaPlanilha(valor) === `'${valor}`),
+  iniciosDeFormula.filter((valor) => textoSeguroParaPlanilha(valor) !== `'${valor}`).map((valor) => JSON.stringify(valor)).join(", "));
+conferir("texto comum, vazio e número (inclusive negativo) ficam como estão",
+  textoSeguroParaPlanilha("Nota rejeitada: 1+1") === "Nota rejeitada: 1+1" && textoSeguroParaPlanilha("") === ""
+  && textoSeguroParaPlanilha(null) === "" && textoSeguroParaPlanilha(-5) === "-5" && textoSeguroParaPlanilha(200) === "200");
+conferir("CSV montado com apóstrofo antes da fórmula e aspas escapadas",
+  montarCsv(["Item", "Mensagem"], [["N1", '=HIPERLINK("x")']]) === '﻿"Item";"Mensagem"\n"N1";"\'=HIPERLINK(""x"")"');
+
 console.log("\n== API Key só para a API PlugNotas ==");
 const { requisitar, ORIGEM_PLUGNOTAS } = await import("../js/plugnotas.js");
 const enviados = [];
