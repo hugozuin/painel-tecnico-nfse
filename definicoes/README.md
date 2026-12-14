@@ -240,7 +240,8 @@ para o validador sugerir a correção.
 |---|---|---|
 | `atualizacaoRemota` | `false` | Leitura das definições direto do GitHub. Desligada porque o repositório é privado |
 | `botaoRepositorio` | `false` | Exibe o botão Repositório no cabeçalho, apontando para `repositorio` |
-| `repositorio`, `branch`, `pasta` | | Endereço usado pela leitura remota e pelo botão |
+| `repositorio` | vazio | Dono e nome do repositório (`dono/nome`), usados pela leitura remota e pelo botão. Fica vazio enquanto os dois estão desligados, para o site aberto não expor o repositório privado; o teste de segurança cobra |
+| `branch`, `pasta` | `main`, `definicoes` | Branch e pasta lidos pela leitura remota |
 
 Religar `atualizacaoRemota` exige incluir `https://raw.githubusercontent.com`
 no `connect-src` do `vercel.json`. Sem isso, a CSP bloqueia a leitura e o

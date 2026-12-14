@@ -732,6 +732,8 @@ const configuracao = JSON.parse(readFileSync("definicoes/config.json", "utf8"));
 const conexoes = diretivas["connect-src"] || [];
 conferir("base do catálogo liberada no connect-src", conexoes.includes(new URL(JSON.parse(readFileSync("definicoes/rotas.json", "utf8")).base).origin));
 conferir("leitura remota ligada exige raw.githubusercontent.com no connect-src", !configuracao.atualizacaoRemota || conexoes.includes("https://raw.githubusercontent.com"));
+conferir("config.json publicado sem o endereço do repositório enquanto a leitura remota e o botão estão desligados",
+  configuracao.atualizacaoRemota || configuracao.botaoRepositorio || configuracao.repositorio === "", configuracao.repositorio);
 const ORIGENS_SO_DE_LINK = ["https://github.com", "https://raw.githubusercontent.com"];
 const origensNoCodigo = [...new Set(codigoDoSite.filter((arquivo) => arquivo.startsWith("js/"))
   .flatMap((arquivo) => [...readFileSync(arquivo, "utf8").matchAll(/https:\/\/[A-Za-z0-9.-]+/g)].map(([origem]) => origem)))];

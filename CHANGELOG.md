@@ -133,6 +133,11 @@
   humana para todo push, para as CLIs da Vercel e do GitHub e para mudanças
   nos próprios limites. Declaração de uso de IA, rastreabilidade e
   interrupção em `docs/governanca/operacao.md`; conta pessoal em exceção (E4).
+- `config.json` publicado sem o endereço do repositório (`repositorio` vazio)
+  enquanto a leitura remota e o botão Repositório estão desligados: o site
+  aberto deixa de expor o nome do repositório privado e a conta pessoal.
+  Religar um dos dois exige preencher `repositorio`; o teste de segurança
+  cobra.
 
 ### Ferramentas e testes
 

@@ -509,6 +509,9 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
 - Todo JSON passa por conferência de formato antes de valer.
 - `config.json`: `atualizacaoRemota: false` (o GitHub só entrega arquivos de
   repositório público) e `botaoRepositorio: false` (botão oculto; `true` exibe).
+  Com os dois desligados, `repositorio` fica vazio, para o site aberto não
+  expor o repositório privado (há teste); religar um deles exige preencher
+  `repositorio` com `dono/nome`.
   Religar a leitura remota exige incluir `https://raw.githubusercontent.com` no
   `connect-src` do `vercel.json`; sem isso a CSP bloqueia a leitura e o app usa
   a cópia publicada. O teste de segurança cobra essa ligação.
@@ -761,7 +764,7 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
 | Repositório privado na conta pessoal e site aberto na Vercel | Não é possível hospedar na organização da TecnoSpeed; o que não pode vazar é o código |
 | Standard Protection, sem login | Login da Vercel limitaria o acesso da equipe |
 | Atualização por commit, leitura remota desligada | Repositório privado |
-| Botão Repositório oculto por configuração | Pedido do Hugo; religa com `botaoRepositorio: true` |
+| Botão Repositório oculto por configuração | Pedido do Hugo; religa com `botaoRepositorio: true` e `repositorio` preenchido (vazio desde 14/12/2026, para não expor o repositório no site aberto) |
 | Node 24.x | Node 20 descontinuado na Vercel em 01/10/2026 |
 | API Key direto do navegador para a API | A chave não passa pelo servidor |
 | Certificado lido no navegador e enviado só por consulta | Sigilo da senha e formato RC2-40 |

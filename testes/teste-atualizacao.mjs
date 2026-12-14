@@ -29,7 +29,7 @@ async function abrirApp(respostaRemota) {
     const endereco = String(url);
     if (endereco.startsWith("https://raw.githubusercontent.com")) return respostaRemota(endereco);
     const local = endereco.match(/^definicoes\/(.+)\.json$/);
-    if (local && local[1] === "config") return { ok: true, status: 200, json: async () => ({ ...ler("config"), atualizacaoRemota: remotoLigado, botaoRepositorio: remotoLigado }) };
+    if (local && local[1] === "config") return { ok: true, status: 200, json: async () => ({ ...ler("config"), ...(remotoLigado ? { repositorio: "exemplo/painel" } : {}), atualizacaoRemota: remotoLigado, botaoRepositorio: remotoLigado }) };
     if (local) return { ok: true, status: 200, json: async () => ler(local[1]) };
     return { ok: false, status: 404, json: async () => ({}) };
   };
@@ -68,7 +68,7 @@ conferir("log indica atualização pelo repositório",
 document.querySelector('[data-rota="certificado"]').click();
 await esperar(80);
 const botaoRepositorio = document.getElementById("linkRepositorio");
-conferir("botão volta ao ligar botaoRepositorio", !botaoRepositorio.hidden && botaoRepositorio.href.includes("github.com"));
+conferir("botão volta ao ligar botaoRepositorio", !botaoRepositorio.hidden && botaoRepositorio.href === "https://github.com/exemplo/painel");
 conferir("tela da rota nova é montada", document.body.textContent.includes("Consulta de certificado"));
 conferir("usa o caminho publicado", document.querySelector(".rota-endereco").textContent.includes("/certificado/{item}"));
 
@@ -98,6 +98,7 @@ await abrirApp(() => { consultouGitHub = true; return { ok: false, status: 404, 
 conferir("config entregue desliga a leitura remota", ler("config").atualizacaoRemota === false);
 conferir("painel não consulta o GitHub", !consultouGitHub);
 conferir("botão oculto com a configuração entregue", document.getElementById("linkRepositorio").hidden);
+conferir("cópia publicada sem o endereço do repositório", ler("config").repositorio === "", ler("config").repositorio);
 conferir("menu completo com a cópia publicada", document.querySelectorAll(".menu-item").length > 10);
 
 console.log(falhas === 0 ? "\nTeste de atualização passou." : `\n${falhas} teste(s) falharam.`);
