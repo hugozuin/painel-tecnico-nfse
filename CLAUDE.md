@@ -897,6 +897,18 @@ GET  /certificado   GET /certificado/{idCertificadoOrCpfCnpj}
   seguir o roteiro de `docs/governanca/dados-e-lgpd.md`.
 - A documentação traz status de sincronização e de interrupção por protocolo e
   regeração de PDF por idIntegracao; oferecidos, ainda não decididos.
+- Sandbox do PlugNotas (`https://api.sandbox.plugnotas.com.br`, no `servers`
+  do `api.json`), com respostas simuladas: avaliado em 14/12/2026 e não
+  implementado. Exige liberar a origem no `connect-src` e na guarda da API Key
+  (seção 6, itens 3 e 9), seletor de ambiente travado por lote e aviso de
+  respostas simuladas. Serviria para testar rotas sensíveis sem tocar contas
+  reais (`docs/governanca/dados-e-lgpd.md`).
+- Nomes de arquivo e números de linha da lib e do script no de-para e nos
+  textos de fonte do validador ficam no site aberto (seção 8, "Nomes do TX2 e
+  linhas do script só no popup"), propostos como Interna e cobertos pela E1
+  até o responsável de negócio classificar; os nomes de campo do TX2 são
+  públicos na central de ajuda da TecnoSpeed. Tirar do site exige mudar o
+  gerador e gerar de novo com os insumos, o que só o Hugo faz.
 - O anexo VI tem regras com código provisório (`EXXX`); são exibidas como estão.
 - Do design system ficaram para outra rodada: erro de preenchimento sob o campo
   em vez de aviso, título da tela dentro do cabeçalho e vermelho nas

@@ -14,7 +14,8 @@ responsável técnico; quem atribui a classificação é o responsável de negó
 | Conteúdo das notas (tomador, CPF ou CNPJ, endereço, e-mail, valores) | Cartão Retorno, arquivos baixados e CSV exportado | Confidencial, com dados pessoais |
 | IDs de nota, chaves de acesso, protocolos, CNPJs e CPFs digitados como item | Listas das telas, sessionStorage do Resolve, corpo das consultas do Nacional, log da sessão (o item que falhou ou foi baixado) | Confidencial |
 | CN do certificado (nome e CPF do titular) e nome declarado | Cartão do certificado na tela, com o CN completo; log da sessão e exportação do log, com o CPF do e-CPF mascarado (`***.456.789-**`) | Dado pessoal, Interna |
-| Lado PlugNotas do de-para (nomes de campo do TX2, linhas do script) | Site | Interna, a confirmar |
+| Nomes de campo do TX2 no de-para | Site | Pública: o dicionário do arquivo de integração TX2 do padrão Nacional está na central de ajuda da TecnoSpeed (atendimento.tecnospeed.com.br, artigo 12263343956375) |
+| Nomes de arquivo e números de linha da lib e do script do PlugNotas no de-para (`fontes`, `origens[].linha`, `apoio`) e nos textos de fonte do validador | Site | Interna, a confirmar: não há fonte pública e, sem o arquivo, a linha não revela código. Publicados por decisão do Hugo de 29/09/2026 (`CLAUDE.md`, seção 8) e acessíveis sem login sob a exceção E1 |
 | Anexos VI, VII e VIII e o lado Nacional do de-para | Site | Pública |
 
 ## Onde cada dado fica e por quanto tempo
@@ -62,9 +63,15 @@ lugar. Parâmetros e riscos residuais em excecoes.md, E5.
   fora da lista de permitidos.
 - **Ambiente de teste:** não há ambiente separado. A prévia de um branch e o
   servidor local chamam a API PlugNotas de produção (origem fixa) e o
-  Nacional, com a API Key e o certificado do consultor. Usar um ambiente de
-  testes do PlugNotas exigiria liberar outra origem na CSP e na guarda da API
-  Key, o que é decisão do Hugo com Segurança da Informação.
+  Nacional, com a API Key e o certificado do consultor. A documentação pública
+  da API (`api.json` 2.4.2, `servers`) traz o Sandbox
+  (`https://api.sandbox.plugnotas.com.br`), com respostas simuladas para as
+  mesmas rotas. Avaliado em 14/12/2026 e não implementado nesta rodada, que
+  preserva o comportamento atual: exigiria liberar a origem no `connect-src`
+  e na guarda da API Key, um seletor de ambiente travado durante o lote e um
+  aviso de respostas simuladas. É o próximo passo recomendado para testar
+  rotas sensíveis sem tocar contas reais, com decisão do Hugo e de Segurança
+  da Informação.
 
 ## Histórico do Git
 
