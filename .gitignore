@@ -3,6 +3,7 @@ node_modules/
 __pycache__/
 CLAUDE.local.md
 testes/certificados/
-.claude/
+.claude/*
+!.claude/settings.json
 graphify-out/
 .graphifyignore

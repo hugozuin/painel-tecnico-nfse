@@ -776,5 +776,80 @@ conferir("forge sem eval e com um único new Function, protegido por try e não 
   !/(?:^|[^\w.$])eval\s*\(/.test(textoDoForge) && criacoesDeFuncao.length === 1
   && /try\{\w+=\w+\|\|new Function\("return this"\)\(\)\}catch/.test(textoDoForge) && !textoDoForge.includes("use strict"));
 
+console.log("\n== agente de IA no desenvolvimento (.claude/settings.json) ==");
+const configuracaoDoAgente = JSON.parse(readFileSync(".claude/settings.json", "utf8"));
+const permissoesDoAgente = configuracaoDoAgente.permissions || {};
+const negadasAoAgente = new Set(permissoesDoAgente.deny || []);
+const perguntadasAoAgente = new Set(permissoesDoAgente.ask || []);
+conferir("configuração do agente versionada e a configuração local fora do Git",
+  spawnSync("git", ["check-ignore", "-q", ".claude/settings.json"]).status === 1
+  && spawnSync("git", ["check-ignore", "-q", ".claude/settings.local.json"]).status === 0);
+conferir("agente sem regra de liberação, sem modo padrão definido e sem o modo que pula permissões",
+  (permissoesDoAgente.allow || []).length === 0 && !permissoesDoAgente.defaultMode && permissoesDoAgente.disableBypassPermissionsMode === "disable");
+conferir("agente sem publicação externa: artifacts e conectores do claude.ai negados",
+  negadasAoAgente.has("mcp__claude-artifacts__*") && negadasAoAgente.has("mcp__claude_ai_*")
+  && configuracaoDoAgente.enableArtifact === false && configuracaoDoAgente.disableClaudeAiConnectors === true);
+const LEITURAS_NEGADAS_AO_AGENTE = ["*.pfx", "*.p12", "*.key", "*.pem", ".env", ".env.*", "LoadEnvio.txt", "Mapping.txt", "getRps.js", "*.postman_collection.json", "buildTx2/**"];
+const leiturasLiberadas = LEITURAS_NEGADAS_AO_AGENTE.filter((padrao) => !negadasAoAgente.has(`Read(//**/${padrao})`));
+conferir("agente não lê certificado, chave, .env nem insumo interno do PlugNotas, em nenhuma pasta", leiturasLiberadas.length === 0, leiturasLiberadas.join(", "));
+const ESPECIAIS_DE_EXPRESSAO = /[.*+?^${}()|[\]\\]/g;
+const regraDeShellCasa = (regra, comando) => {
+  const especificador = regra.slice(regra.indexOf("(") + 1, -1);
+  const trechos = especificador.split("*");
+  const expressao = new RegExp(`^${trechos.map((trecho) => trecho.replace(ESPECIAIS_DE_EXPRESSAO, (caractere) => `\\${caractere}`)).join("[\\s\\S]*")}$`);
+  const curingaUnicoNoFim = trechos.length === 2 && especificador.endsWith(" *");
+  return expressao.test(comando) || (curingaUnicoNoFim && comando === especificador.slice(0, -2));
+};
+const decisaoDoAgente = (ferramenta, comando) => {
+  const casa = (regras) => [...regras].some((regra) => regra.startsWith(`${ferramenta}(`) && regraDeShellCasa(regra, comando));
+  if (casa(negadasAoAgente)) return "nega";
+  return casa(perguntadasAoAgente) ? "pergunta" : "livre";
+};
+conferir("controle: simulação da regra de curinga segue a documentação do Claude Code",
+  regraDeShellCasa("Bash(ls *)", "ls") && regraDeShellCasa("Bash(ls *)", "ls -la") && !regraDeShellCasa("Bash(ls *)", "lsof")
+  && regraDeShellCasa("Bash(ls*)", "lsof") && regraDeShellCasa("Bash(git * main)", "git push origin main")
+  && !regraDeShellCasa("Bash(* --help *)", "npm --help") && regraDeShellCasa("Bash(* --help *)", "npm --help x"));
+const CASOS_DO_AGENTE = [
+  ["git push --force origin adequacao/x", "nega"],
+  ["git push origin adequacao/x --force-with-lease", "nega"],
+  ["git push -f", "nega"],
+  ["git push origin +adequacao/x", "nega"],
+  ["git push origin main", "nega"],
+  ["git push -u origin main", "nega"],
+  ["git push origin HEAD:main", "nega"],
+  ["git push origin adequacao/x:refs/heads/main", "nega"],
+  ["git push -u origin adequacao/seguranca-politicas-corporativas", "pergunta"],
+  ["git push", "pergunta"],
+  ["git remote add outro https://exemplo.invalid/painel.git", "pergunta"],
+  ["git reset --hard HEAD~1", "pergunta"],
+  ["vercel", "nega"],
+  ["vercel --prod", "nega"],
+  ["vercel ./ --prod", "nega"],
+  ["npx vercel deploy --prod", "nega"],
+  ["npx vercel env pull", "nega"],
+  ["vercel dev", "pergunta"],
+  ["npx vercel dev", "pergunta"],
+  ["gh pr merge 3 --merge", "nega"],
+  ["gh repo edit --visibility public", "nega"],
+  ["gh pr view 3", "pergunta"],
+  ["git status", "livre"],
+  ["git commit -m \"Roda os testes antes do push\"", "livre"],
+  ["npm test", "livre"]
+];
+for (const ferramenta of ["Bash", "PowerShell"]) {
+  const divergentes = CASOS_DO_AGENTE.filter(([comando, esperado]) => decisaoDoAgente(ferramenta, comando) !== esperado)
+    .map(([comando, esperado]) => `${comando} (esperado ${esperado}, veio ${decisaoDoAgente(ferramenta, comando)})`);
+  conferir(`${ferramenta}: push forçado, push no main e deploy pela CLI negados; outros pushes e as CLIs da Vercel e do GitHub pedem confirmação`,
+    divergentes.length === 0, divergentes.join("; "));
+}
+const regrasSoNumaShell = [...negadasAoAgente, ...perguntadasAoAgente].filter((regra) => /^(?:Bash|PowerShell)\(/.test(regra))
+  .filter((regra) => {
+    const espelho = regra.startsWith("Bash(") ? regra.replace(/^Bash\(/, "PowerShell(") : regra.replace(/^PowerShell\(/, "Bash(");
+    return !negadasAoAgente.has(espelho) && !perguntadasAoAgente.has(espelho);
+  });
+conferir("regras de shell iguais no Bash e no PowerShell", regrasSoNumaShell.length === 0, regrasSoNumaShell.join(", "));
+conferir("agente pede confirmação para mudar a própria configuração, os ganchos e os pipelines",
+  ["Edit(/.claude/**)", "Edit(/.githooks/**)", "Edit(/.github/**)", "Edit(/.gitlab-ci.yml)"].every((regra) => perguntadasAoAgente.has(regra)));
+
 console.log(falhas === 0 ? "\nTeste de segurança passou." : `\n${falhas} teste(s) falharam.`);
 process.exit(falhas === 0 ? 0 : 1);

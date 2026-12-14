@@ -111,7 +111,7 @@ crítica.
 | Dados pessoais identificados e classificados | OK, a confirmar | dados-e-lgpd.md; o responsável de negócio confirma a classificação |
 | Classificação da informação definida | OK, a confirmar | dados-e-lgpd.md |
 | Integrações listadas | OK | operacao.md |
-| Uso de IA declarado | OK | operacao.md, seção de IA |
+| Uso de IA declarado, com permissões, limites, rastreabilidade e interrupção do agente | OK | operacao.md, seção de IA; `.claude/settings.json`, coberto por `teste-seguranca.mjs`; conta pessoal em exceção (E4) |
 | Modelo de sustentação preliminar | OK, a confirmar | operacao.md |
 
 ### Etapa 4: Homologar
@@ -164,7 +164,7 @@ Plano de conformidade aprovado na rodada 1 (detalhes na seção 9 do
 
 - [ ] Registrar no TecnoApps como Aplicação crítica.
 - [ ] Formalizar o responsável de negócio e o revisor independente.
-- [ ] Obter o aceite das exceções E1, E2 e E3.
+- [ ] Obter o aceite das exceções E1 a E4.
 - [ ] Pedir à Tecnologia GitLab, hospedagem corporativa com SSO e a
       confirmação de que o Claude Code é homologado, com conta corporativa.
 - [ ] Confirmar a classificação da informação.

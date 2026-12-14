@@ -102,13 +102,72 @@ homologada.
 
 ## Uso de IA
 
-- **Na aplicação:** nenhum. O Painel não usa modelo, agente nem MCP em
-  execução.
-- **No desenvolvimento:** o código foi escrito com apoio do Claude Code
-  (assistente de programação da Anthropic). Todo código gerado passa pelas
-  suítes de teste e pela revisão do responsável técnico; na aplicação crítica,
-  falta a revisão independente.
-- **Pendências da política de IA:** confirmar com Tecnologia que a ferramenta
-  é homologada e passar a usá-la com conta corporativa. Os insumos internos do
-  PlugNotas (scripts, `Mapping.txt`, lib) não entram no repositório e não
-  devem ser enviados a ferramentas de IA não homologadas.
+Declaração exigida pela Política de Uso Responsável de IA (seções 4 a 6), pelo
+Padrão Técnico (seções 13 a 15) e pela Etapa 3 do checklist.
+
+### Na aplicação
+
+Nenhum uso. O Painel não chama modelo, agente nem MCP e não envia dado a
+serviço de IA: o `connect-src` da CSP só libera a própria origem e a API
+PlugNotas, e o repasse só fala com os domínios do Nacional.
+
+### No desenvolvimento
+
+- **Ferramenta:** Claude Code (assistente de programação da Anthropic), na
+  extensão do VS Code e na CLI, na máquina do responsável técnico. Houve
+  também sessões na nuvem (Claude Code na web) com escrita no repositório pelo
+  aplicativo do GitHub: 6 commits de autoria "Claude" em 28/09/2026 e o branch
+  `claude/serene-noether-a9475t`, já incorporado ao `main`.
+- **Conta:** pessoal, não corporativa, e a homologação da ferramenta não foi
+  confirmada. Fica em exceção (E4, `excecoes.md`) até a conta corporativa.
+- **Declaração no código:** os commits feitos com o agente levam o trailer
+  `Co-Authored-By: Claude ...` (82 dos 93 commits em 13/12/2026).
+- **Origem e licença:** o código gerado é escrito para o projeto e passa pelas
+  suítes de teste. Dependência nova só entra com aprovação, versão fixa e
+  licença no repositório (`CLAUDE.md`, seção 6).
+
+### Permissões e limites do agente
+
+Ficam em `.claude/settings.json`, versionado, e valem para quem usar o Claude
+Code neste repositório. `testes/teste-seguranca.mjs` cobra cada regra, inclusive
+com comandos de exemplo.
+
+| Regra | O que faz | Por quê |
+|---|---|---|
+| Negar `mcp__claude-artifacts__*` e `mcp__claude_ai_*`; `enableArtifact: false`; `disableClaudeAiConnectors: true` | O agente não publica páginas nem usa conectores do claude.ai neste projeto | Dados corporativos fora de plataforma autorizada (Dados, seção 5) |
+| Negar leitura de `.pfx`, `.p12`, `.key`, `.pem`, `.env` e dos insumos internos (`LoadEnvio.txt`, `Mapping.txt`, `getRps.js`, coleções do Postman, `buildTx2/`), em qualquer pasta | Certificado, chave e código interno não entram no contexto do modelo | IA, seção 4; Padrão, seção 13 |
+| Negar push forçado, push no `main` e deploy pela CLI da Vercel (`--prod`, `deploy`, `promote`, `rollback`, `env`, `pull`) | O agente não publica em produção nem reescreve o histórico remoto | Confirmação humana em ação crítica ou irreversível (Padrão, seção 14) |
+| Negar `gh pr merge`, `gh repo edit`, `gh repo delete`, `gh repo rename`, `gh repo archive` e `gh secret` | O agente não integra no `main` nem muda a visibilidade do repositório | Idem |
+| Perguntar antes de todo `git push`, `git remote add` ou `set-url`, `git reset --hard`, `git clean`, `git branch -D`, reescrita de histórico e qualquer comando `vercel` ou `gh` | Cada ação externa ou destrutiva passa pelo responsável | Supervisão proporcional ao risco (IA, seção 5) |
+| Perguntar antes de editar `.claude/`, `.githooks/`, `.github/` e `.gitlab-ci.yml` | O agente não afrouxa os próprios limites nem os portões de teste | Limites de autonomia (Padrão, seção 14) |
+| `disableBypassPermissionsMode: "disable"` e nenhuma regra `allow` | Não há modo que pule as confirmações nem liberação ampla | Privilégio mínimo (Padrão, seção 14) |
+
+As regras do Bash e do PowerShell comparam o texto do comando e não são
+barreira de segurança: `git -C . push` ou um script que abra o arquivo
+escapam delas, como a documentação do Claude Code avisa. A proteção que vale
+é a confirmação humana, o gancho `pre-push`, o pipeline e, no GitLab, o `main`
+protegido. Contra prompt injection (conteúdo lido de página, PDF ou resposta de
+API que tente instruir o agente), o que limita o estrago é o agente não ter
+canal de publicação e precisar de confirmação para push e CLIs.
+
+### Rastreabilidade, supervisão e interrupção
+
+- **Rastreabilidade:** o trailer nos commits, o histórico do Git e as
+  transcrições das sessões, que ficam na máquina do responsável
+  (`~/.claude/projects/`) por 30 dias (`cleanupPeriodDays`, padrão do Claude
+  Code). Não há registro central; entra com o monitoramento corporativo.
+- **Supervisão:** toda mudança do agente sai num branch, passa pelo `npm test`
+  e pelo pipeline e é testada pelo responsável antes do `main`. Falta a
+  revisão independente (E3).
+- **Interrupção:**
+  - na sessão: Esc interrompe a ação em andamento, e fechar a sessão encerra
+    o agente;
+  - no repositório: `"deny": ["*"]` em `.claude/settings.json` bloqueia todas
+    as ferramentas do agente neste projeto;
+  - nas sessões na nuvem: remover o acesso do aplicativo Claude ao repositório
+    nas configurações do GitHub (Installed GitHub Apps);
+  - na conta: `/logout` no Claude Code.
+- **Revisão periódica:** a cada trimestre, conferir quem tem acesso ao
+  repositório e à Vercel, os aplicativos do GitHub instalados (inclusive o do
+  Claude) e os tokens de deploy, e se `.claude/settings.json` continua com
+  essas regras.

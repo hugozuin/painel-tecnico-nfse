@@ -38,3 +38,17 @@ Segurança da Informação).
 | Plano de saída | Indicar revisor e passar a integrar por Merge Request no GitLab |
 | Responsável pelo aceite | A definir |
 | Prazo proposto | Até a migração para o GitLab (E1) |
+
+## E4: assistente de IA com conta pessoal
+
+| Campo | Conteúdo |
+|---|---|
+| Requisitos | Conta, workspace ou identidade corporativa autorizada; vedado inserir em plataforma de IA não homologada código proprietário, credenciais, segredos, dados pessoais ou informação confidencial ou restrita (IA, seção 4; Padrão, seção 13) |
+| Situação | O desenvolvimento usa o Claude Code com conta pessoal, sem confirmação de homologação. Houve sessões na nuvem com escrita no repositório pelo aplicativo do GitHub (6 commits em 28/09/2026) |
+| Justificativa | A ferramenta foi adotada antes das políticas e não há conta corporativa disponível |
+| Risco | Código do Painel, de classificação Interna, processado por serviço externo sob os termos de uma conta pessoal; possibilidade de o agente ler dado de cliente, credencial ou insumo interno do PlugNotas; acesso de escrita de sessões na nuvem ao repositório |
+| Controles compensatórios | `.claude/settings.json` versionado e testado: leitura negada de certificados, chaves, `.env` e insumos internos; sem publicação externa (artifacts e conectores do claude.ai negados); push no `main`, push forçado e deploy pela CLI negados; todo push, as CLIs da Vercel e do GitHub e mudanças nos próprios limites com confirmação humana. Varredura de dados sensíveis no código e em todo o histórico a cada teste; testes e exemplos só com dados fictícios |
+| A confirmar | Se sessões anteriores leram insumos internos do PlugNotas ou notas reais (o gerador do de-para recebe esses insumos por parâmetro). O repositório não guarda as transcrições; quem confirma é o responsável técnico |
+| Plano de saída | Tecnologia confirma a homologação e fornece conta corporativa; revogar o aplicativo do GitHub ligado à conta pessoal |
+| Responsável pelo aceite | A definir (Gerente ou Diretor, com Segurança da Informação) |
+| Prazo proposto | Até a conta corporativa, no máximo 90 dias a partir do aceite |

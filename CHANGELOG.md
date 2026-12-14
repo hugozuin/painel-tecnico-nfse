@@ -126,6 +126,13 @@
   e o `npm test` falha fora do CI se o gancho estiver desligado. Antes o
   gancho dependia de um `git config` manual e estava desligado neste clone.
 - `.github`, `.gitlab-ci.yml` e `.claude` fora do deploy (`.vercelignore`).
+- Permissões do Claude Code no projeto (`.claude/settings.json`, versionado e
+  testado): sem publicação externa (artifacts e conectores do claude.ai), sem
+  leitura de certificados, chaves, `.env` e insumos internos do PlugNotas, sem
+  push no `main`, push forçado ou deploy pela CLI da Vercel, e com confirmação
+  humana para todo push, para as CLIs da Vercel e do GitHub e para mudanças
+  nos próprios limites. Declaração de uso de IA, rastreabilidade e
+  interrupção em `docs/governanca/operacao.md`; conta pessoal em exceção (E4).
 
 ### Ferramentas e testes
 
