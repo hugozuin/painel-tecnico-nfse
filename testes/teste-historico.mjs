@@ -87,6 +87,10 @@ conferir("controle: a varredura das mensagens acusa e-mail e hexadecimal solto, 
   achadosSinteticos.map(({ padrao }) => padrao).sort().join() === "e-mail,hexadecimal longo"
     && achadosSinteticos.find(({ padrao }) => padrao === "e-mail").bruto() === emailSintetico,
   achadosSinteticos.map(({ linha, padrao }) => `${linha} ${padrao}`).join("; "));
+const hashComDigitos = `${"9182736450".repeat(2)}${"abcdef".repeat(3)}ab`;
+const achadosNoHashConhecido = achadosNaMensagem(`Desfaz a mudança\n\nThis reverts commit ${hashComDigitos}.`, new Set([hashComDigitos]));
+conferir("controle: hash de commit do histórico com 15 ou mais dígitos seguidos não vira achado", achadosNoHashConhecido.length === 0,
+  achadosNoHashConhecido.map(({ padrao }) => padrao).join(", "));
 const mensagens = varrerMensagens();
 conferir(`nenhum ID, chave, token, CNPJ, CPF ou e-mail nas mensagens de commit (${mensagens.lidas} mensagens)`, mensagens.achados.length === 0,
   mensagens.achados.map(({ sha, linha, padrao, valor }) => `\n       ${curto(sha)}:${linha} ${padrao} ${valor}`).join(""));

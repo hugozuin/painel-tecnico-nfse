@@ -47,10 +47,12 @@ const trechoDoAchado = (linhas, achado) => (achado.tamanho ? (linhas[achado.linh
 
 export function achadosNaMensagem(mensagem, commitsDoHistorico = new Set()) {
   const linhas = mensagem.split(/\r?\n/);
-  return acharDadosSensiveis(mensagem)
-    .filter((achado) => !LINHA_DE_TRAILER_DA_IA.test(linhas[achado.linha - 1] || ""))
-    .filter((achado) => !(achado.padrao === "hexadecimal longo" && commitsDoHistorico.has(trechoDoAchado(linhas, achado).toLowerCase())))
-    .map((achado) => ({ ...achado, bruto: () => trechoDoAchado(linhas, achado) }));
+  const achados = acharDadosSensiveis(mensagem).filter((achado) => !LINHA_DE_TRAILER_DA_IA.test(linhas[achado.linha - 1] || ""));
+  const hashesDeCommit = achados.filter((achado) => achado.padrao === "hexadecimal longo"
+    && commitsDoHistorico.has(trechoDoAchado(linhas, achado).toLowerCase()));
+  const dentroDeHashDeCommit = (achado) => hashesDeCommit.some((hash) => hash.linha === achado.linha && achado.coluna >= hash.coluna
+    && achado.coluna + (achado.tamanho || 0) <= hash.coluna + hash.tamanho);
+  return achados.filter((achado) => !dentroDeHashDeCommit(achado)).map((achado) => ({ ...achado, bruto: () => trechoDoAchado(linhas, achado) }));
 }
 
 export function varrerMensagens(pasta = ".") {
