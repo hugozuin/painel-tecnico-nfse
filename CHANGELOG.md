@@ -238,6 +238,17 @@
   histórico do Git (`docs/governanca/dados-e-lgpd.md`).
 - Checklist de governança, README e guia de testes com o pipeline, o gancho
   ligado pelo `npm install`, a varredura do histórico e as 14 suítes.
+- Operação conferida na documentação da Vercel e do GitHub (14/12/2026):
+  passo a passo das Deployment Checks com os três jobs do pipeline; efeito do
+  Instant Rollback no Hobby (só o deploy anterior, e a promoção automática fica
+  desligada até desfazer); Attack Mode e Pause Project com os caminhos do
+  painel; regra de rate limit, que não cabe no `vercel.json`; `main` sem
+  proteção no GitHub Free, mantido assim até o GitLab (E3); franquia do
+  Actions. Corrigido o passo de interrupção das sessões na nuvem: desinstalar
+  o aplicativo do GitHub não basta, é preciso revogar a autorização e a
+  credencial do `/web-setup`, se usada.
+- Exceção E1 com os Termos da Vercel, que restringem o Hobby a uso pessoal ou
+  não comercial.
 
 ## 4.1.0 (setembro de 2026): rodada 1 de revisão, refatoração e testes
 

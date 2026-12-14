@@ -814,6 +814,7 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
 | Tags sem campo próprio no JSON indicadas como enviáveis por `camposPrefeitura` (linhas `@` do TX2) | Confirmação do Hugo em 29/09/2026; o formato do campo no JSON não está documentado |
 | Anexo VI 1.03 e NT 009 em `fontes/nacional`, com a equivalência de caminhos pelos itens da NT | Aprovado em 29/09/2026; o XML gerado hoje segue o 1.03 |
 | `versaoEsquema` RTC007 vem da tag do JSON | Informação do Hugo em 29/09/2026 (em outros produtos, o cliente preenche no TX2) |
+| `main` sem proteção no servidor até o GitLab, sem assinar o GitHub Pro | Decisão delegada pelo Hugo em 14/12/2026: o Pro seria custo novo numa conta pessoal que a política quer tirar de uso; compensam o gancho `pre-push`, as regras do agente, a integração só pelo Hugo e as Deployment Checks (exceção E3) |
 | Expurgo das 11 versões antigas do histórico sem esperar a origem dos dados, feito pelo Hugo com `ferramentas/expurgar_historico.mjs` | Decisão delegada pelo Hugo em 14/12/2026: na dúvida vale a classificação mais restritiva (Dados §4), e o guia do GitHub recomenda reescrever o histórico quando o dado não pode ser revogado |
 
 As três primeiras decisões da tabela (repositório pessoal, site aberto na
@@ -854,8 +855,12 @@ GET  /certificado   GET /certificado/{idCertificadoOrCpfCnpj}
   painel (seção 5.5; passo a passo em `docs/governanca/operacao.md`). Ao criar,
   registrar aqui a janela, o limite e a ação.
 - Deployment Checks da Vercel não ligadas: o deploy do `main` não espera o
-  GitHub Actions (`docs/governanca/operacao.md`). O pipeline ainda não rodou no
+  GitHub Actions (passo a passo em `docs/governanca/operacao.md`; a página da
+  Vercel não diz se o Hobby tem o recurso). O pipeline ainda não rodou no
   GitHub; os testes Python passaram na máquina do Hugo em 14/12/2026.
+- No GitHub Free, o `main` do repositório privado não tem proteção de branch
+  nem rulesets: nada no servidor impede push direto ou forçado. Fica assim até
+  o GitLab (seção 8 e exceção E3).
 - O histórico do Git guarda 11 versões antigas registradas em
   `HISTORICO_CONHECIDO` (`testes/teste-historico.mjs`): certificados de teste
   fictícios e dados sem fonte. O expurgo foi decidido em 14/12/2026 (seção 8) e
@@ -957,8 +962,10 @@ exceção (11.6).
 4. Rastreabilidade e interrupção: o agente trabalha em branch próprio, com
    commits pequenos, e não publica fora do Git (artifacts e conectores
    negados). Esc interrompe a ação; `"deny": ["*"]` em `.claude/settings.json`
-   bloqueia o agente no repositório; remover o aplicativo do GitHub corta as
-   sessões na nuvem (`docs/governanca/operacao.md`). [Padrão §14; IA §6]
+   bloqueia o agente no repositório; desinstalar o aplicativo do GitHub,
+   revogar a autorização dele e, se o `/web-setup` foi usado, a credencial do
+   `gh` cortam o acesso das sessões na nuvem ao repositório
+   (`docs/governanca/operacao.md`). [Padrão §14; IA §6]
 
 ### 11.3 Código, revisão e pipeline
 

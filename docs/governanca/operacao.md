@@ -69,10 +69,8 @@ homologada.
    (`.github/workflows/verificacao.yml`) roda o `npm test` com a varredura do
    histórico, o `npm audit` e os testes Python, mas o deploy não espera por
    ele. Para o domínio de produção só mudar com o pipeline verde, ligue as
-   Deployment Checks nas configurações do projeto na Vercel, exigindo o job
-   "Testes e varredura do histórico (npm test)" (disponibilidade no plano
-   Hobby a confirmar). Não publique pela CLI da Vercel: o deploy sai só do
-   `main`.
+   Deployment Checks (abaixo). Não publique pela CLI da Vercel: o deploy sai
+   só do `main`.
 2. Depois do deploy, confira `GET /api/saude` (versão esperada) e os
    cabeçalhos com `curl -sI` na produção.
 3. Configuração da Vercel: Framework Preset "Other", sem comando de build e
@@ -82,11 +80,81 @@ homologada.
    integração no `main` pelo responsável técnico. Com o GitLab, o Merge Request
    do hotfix passa pela revisão depois da publicação (Padrão, seção 5).
 
+### Deployment Checks (a ligar)
+
+Com os checks ligados, a Vercel continua criando o deployment de produção a
+cada commit no `main`, mas só o liga aos domínios de produção quando os jobs
+exigidos do GitHub Actions passam (vercel.com/docs/deployment-checks, lida em
+14/12/2026). Passos no painel do projeto:
+
+1. Deixar o pipeline rodar ao menos uma vez no GitHub, para os jobs existirem
+   com o nome definitivo. É precaução: a documentação não diz se o job
+   precisa ter rodado para aparecer na busca.
+2. Em Settings > Git, confirmar que o projeto está ligado ao repositório pelo
+   Vercel for GitHub. Em Settings > Environments > Production, confirmar que a
+   atribuição automática do domínio de produção está ligada.
+3. Em Settings > Build and Deployment > Deployment Checks, clicar em Add
+   Checks, escolher GitHub e selecionar os três jobs de `verificacao.yml`:
+   "Testes e varredura do histórico (npm test)", "Vulnerabilidades nas
+   dependências (npm audit)" e "Dados contra os anexos e ferramentas do de-para
+   (Python)".
+4. No próximo commit no `main`, conferir que o deployment fica retido até os
+   jobs passarem e que, com um job vermelho, a produção continua no deploy
+   anterior.
+
+Cuidados:
+
+- A Vercel identifica o check pelo nome do job. Renomear um job em
+  `verificacao.yml` exige atualizar os checks, e jobs com o mesmo nome em
+  workflows diferentes entram em conflito.
+- Force Promote, na página do deployment, pula os checks: só no hotfix, com
+  registro no `CHANGELOG.md`.
+- A página não diz se o recurso existe no plano Hobby. Se a seção não
+  aparecer ou pedir upgrade, registrar na seção 9 do `CLAUDE.md`.
+- Depois de um Instant Rollback (abaixo), os checks não promovem mais nada até
+  o rollback ser desfeito.
+
+### Proteção do `main` e franquia do GitHub Actions
+
+No GitHub Free, repositório privado de conta pessoal não tem proteção de
+branch nem rulesets aplicados: o GitHub Pro acrescenta a proteção em
+repositório privado, e os rulesets do Free valem só em repositório público
+(docs.github.com, "GitHub's plans", e github.com/pricing, lidas em
+14/12/2026). Nada no servidor impede push direto ou forçado no `main`, e todo
+commit no `main` vai ao ar. Hoje seguram o `main` o gancho `pre-push`, as
+regras do Claude Code (push no `main` e push forçado negados ao agente), a
+integração feita só pelo Hugo e, quando ligadas, as Deployment Checks.
+
+Decisão (14/12/2026, delegada pelo Hugo): manter assim até o GitLab
+corporativo, com o registro na exceção E3. Assinar o Pro seria custo novo
+numa conta pessoal, que a política quer tirar de uso. Se a migração atrasar,
+a alternativa é o Pro, com a regra clássica de proteção do `main`:
+
+- exigir pull request e os três jobs de `verificacao.yml`;
+- manter o bloqueio padrão de push forçado e de exclusão do branch;
+- marcar "Do not allow bypassing the above settings".
+
+O preço do Pro e os rulesets nesse plano não foram confirmados em página
+oficial.
+
+Franquia do Actions no Free: US$ 12 por mês de computação, cerca de 2.000
+minutos no runner Linux de 2 núcleos, e 500 MB de artefatos. Sem forma de
+pagamento cadastrada, o uso é bloqueado quando a franquia acaba, sem cobrança
+(docs.github.com, "GitHub Actions billing", lida em 14/12/2026). Os três jobs
+rodam em `ubuntu-24.04` a cada push e pull request. Acompanhar o consumo na
+página de cobrança da conta e, se faltar, cortar execuções duplicadas antes de
+cadastrar pagamento.
+
 ## Recuperação
 
-- **Deploy com problema:** no painel da Vercel, promova o deploy anterior
-  (Instant Rollback) ou reverta o commit no `main` (`git revert`), o que gera
-  um deploy novo.
+- **Deploy com problema:** no painel da Vercel, use o Instant Rollback ou
+  reverta o commit no `main` (`git revert`), o que gera um deploy novo. No
+  Hobby, o rollback só volta para o deployment de produção imediatamente
+  anterior (bloco Production Deployment > Instant Rollback, ou Deployments >
+  ⋮ > Instant Rollback). Depois dele, a Vercel desliga a atribuição automática
+  do domínio de produção: os commits no `main` deixam de entrar no ar até o
+  rollback ser desfeito pelo botão Manage, promovendo um deployment
+  (vercel.com/docs/instant-rollback, lida em 14/12/2026).
 - **Dados:** não há dado persistido para restaurar. Código, definições e
   manual estão no Git.
 - **RTO e RPO:** não definidos formalmente. Proposta: RTO de 1 hora (tempo de
@@ -94,15 +162,16 @@ homologada.
 
 ### Interrupção do repasse e do site
 
-Pelo painel da Vercel, sem deploy (documentação da Vercel consultada em
-13/12/2026):
+Pelo painel da Vercel, sem deploy (documentação da Vercel lida em 13 e
+14/12/2026: vercel-firewall/vercel-waf/custom-rules, vercel-firewall/attack-mode,
+projects/managing-projects e instant-rollback):
 
 | Situação | Ação |
 |---|---|
-| Abuso ou falha do repasse | Regra personalizada do Firewall com a ação Deny para o caminho `/api/proxy`; vale em segundos, sem deploy, e o resto do site continua no ar. O plano Hobby permite 3 regras personalizadas |
-| Ataque ao site | Attack Challenge Mode no Firewall: o visitante passa por um desafio antes de chegar ao site |
-| Tirar tudo do ar | Pause Project nas configurações do projeto: o domínio passa a responder 503 até o Resume |
-| Versão com defeito | Instant Rollback para o deploy anterior |
+| Abuso ou falha do repasse | Regra personalizada do Firewall com a ação Deny para o caminho `/api/proxy`; vale na hora, sem deploy, e o resto do site continua no ar. O Hobby permite 3 regras personalizadas (a de rate limit conta entre elas) e 10 bloqueios de IP, sem custo; o tráfego barrado não conta no uso |
+| Ataque ao site | Attack Mode (antes Attack Challenge Mode): Firewall > ⋯ > Enable Attack Mode, por 1, 6 ou 24 horas, sem custo. Todo visitante resolve um desafio; o navegador e o `fetch` da própria página passam, mas cliente que não é navegador pode ser barrado (um `curl` na `/api/saude`, por exemplo). Desliga sozinho no fim do prazo ou por ⋯ > Disable Attack Mode |
+| Tirar tudo do ar | Settings > General > Pause Project, confirmando com o nome do projeto: a produção responde 503 `DEPLOYMENT_PAUSED`. Resume Project, no mesmo lugar, volta em alguns minutos, sem novo deploy. Exige papel Owner, Member ou Project Administrator |
+| Versão com defeito | Instant Rollback para o deployment anterior (Recuperação, acima) |
 
 Depois da interrupção, registre o motivo no `CHANGELOG.md` e, se envolver dado
 pessoal ou credencial, comunique Segurança da Informação (Dados, seção 8).
@@ -116,21 +185,37 @@ pessoal ou credencial, comunique Segurança da Informação (Dados, seção 8).
 | Abuso do repasse | Log da função (campo `recusa`) e regra de rate limit no Firewall da Vercel (a criar, abaixo) | Ajustar o limite da regra; se não bastar, bloquear o repasse (Interrupção) |
 | Erros de tela | Painel de logs da sessão (botão Logs) e exportação em TXT | Anexar o log exportado ao chamado |
 
-Os logs de função ficam 1 hora no plano Hobby, que não envia logs para fora
-(Log Drains só nos planos pagos): um incidente precisa ser investigado na hora,
-e a integração ao monitoramento centralizado depende da hospedagem corporativa.
+Os logs de função ficam 1 hora no plano Hobby (1 dia no Pro), e os Drains,
+que enviam logs para fora, só existem no Pro e no Enterprise
+(vercel.com/docs/logs/runtime e vercel.com/docs/drains, lidas em 14/12/2026):
+um incidente precisa ser investigado na hora, e a integração ao monitoramento
+centralizado depende do plano pago ou da hospedagem corporativa.
 
 ### Regra de rate limit do repasse (a criar)
 
-No Firewall da Vercel, que no plano Hobby permite 1 regra de rate limit, com
-janela fixa de 10 s a 10 min, chave por IP ou JA4 e ações Log, Deny, Challenge
-ou 429:
+No Firewall da Vercel, o Hobby permite 1 regra de rate limit, que conta entre
+as 3 regras personalizadas. A regra usa janela fixa de 10 s a 10 min, chave
+por IP ou JA4 e ação Log, 429 (padrão), Deny ou Challenge, e inclui 1.000.000
+de requisições permitidas. Os contadores são por região, então o mesmo
+cliente pode passar do limite somando regiões. Rate limit não pode ficar no
+`vercel.json`, que só aceita regras com as ações deny e challenge: a regra
+fica no painel, e o registro versionado é a seção 9 do `CLAUDE.md`
+(vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting, lida em
+14/12/2026).
 
-1. condição: caminho igual a `/api/proxy`; chave: IP;
-2. começar com a ação Log por uma semana, para medir o pico por IP nos lotes da
-   equipe (os consultores podem sair pelo mesmo IP da empresa);
-3. trocar para 429 com limite folgado acima do pico medido;
-4. registrar a janela, o limite e a ação na seção 9 do `CLAUDE.md`.
+1. No projeto: Firewall > Configure > + New Rule. Dar um nome; em If, Request
+   Path Equals `/api/proxy`; em Then, Rate Limit (na primeira vez, revisar o
+   aviso de preço e clicar em Continue); Fixed Window; chave IP.
+2. Começar com a ação Log, com janela e limite folgados, e salvar: Save Rule >
+   Review Changes > Publish. Medir por uma semana o pico por IP nos lotes da
+   equipe (os consultores podem sair pelo mesmo IP da empresa), pela visão
+   geral do Firewall e pelos logs da função, que duram 1 hora.
+3. Trocar a ação para 429, com limite acima do pico medido.
+4. Registrar nome, janela, limite, ação e data na seção 9 do `CLAUDE.md`.
+
+O Hobby não tem ação persistente (bloquear o IP por um tempo depois que a
+regra dispara) nem chave de contagem por cabeçalho. A documentação não diz o
+que acontece depois de esgotadas as requisições incluídas.
 
 ## Sustentação (proposta, a confirmar pelo responsável de negócio)
 
@@ -165,7 +250,8 @@ PlugNotas, e o repasse só fala com os domínios do Nacional.
 - **Conta:** pessoal, não corporativa, e a homologação da ferramenta não foi
   confirmada. Fica em exceção (E4, `excecoes.md`) até a conta corporativa.
 - **Declaração no código:** os commits feitos com o agente levam o trailer
-  `Co-Authored-By: Claude ...` (85 dos 96 commits em 13/12/2026, com os da
+  `Co-Authored-By: Claude ...` (88 dos 99 commits do branch
+  `adequacao/seguranca-politicas-corporativas` em 14/12/2026, com os da
   adequação de segurança).
 - **Origem e licença:** o código gerado é escrito para o projeto e passa pelas
   suítes de teste. Dependência nova só entra com aprovação, versão fixa e
@@ -209,8 +295,24 @@ canal de publicação e precisar de confirmação para push e CLIs.
     o agente;
   - no repositório: `"deny": ["*"]` em `.claude/settings.json` bloqueia todas
     as ferramentas do agente neste projeto;
-  - nas sessões na nuvem: remover o acesso do aplicativo Claude ao repositório
-    nas configurações do GitHub (Installed GitHub Apps);
+  - nas sessões na nuvem (docs.github.com, "Reviewing and modifying installed
+    GitHub Apps" e "Reviewing and revoking authorization of GitHub Apps", e
+    code.claude.com/docs/en/claude-code-on-the-web, lidas em 14/12/2026):
+    - antes: em Settings > Integrations > Applications > Installed GitHub
+      Apps > Configure, deixar o aplicativo do Claude em "Only select
+      repositories", só com este repositório;
+    - para cortar: Uninstall, na mesma tela, e Revoke, na aba Authorized
+      GitHub Apps. Desinstalar tira o acesso do aplicativo aos repositórios,
+      mas a autorização para agir em nome do usuário continua até o Revoke.
+      Suspend só pausa o acesso;
+    - se o `/web-setup` do Claude Code foi usado, o token do `gh` da máquina
+      foi enviado à conta do Claude e alcança qualquer repositório desse
+      token, com ou sem o aplicativo: remover essa credencial no Claude e
+      revogar o token no GitHub (caminho exato não verificado);
+    - encerrar as sessões na nuvem abertas. Pela documentação, a credencial
+      do GitHub fica num proxy da Anthropic, então as próximas operações com
+      o GitHub devem falhar depois da revogação. Ela não diz que a sessão
+      para nem que o código já clonado é apagado;
   - na conta: `/logout` no Claude Code.
 - **Revisão periódica:** a cada trimestre, conferir quem tem acesso ao
   repositório e à Vercel, os aplicativos do GitHub instalados (inclusive o do
