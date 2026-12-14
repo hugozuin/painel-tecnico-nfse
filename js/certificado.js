@@ -2,8 +2,8 @@ import { criar, mostrarAviso, registrarLog } from "./shared.js";
 import { montarCartao } from "./componentes.js";
 
 export const BIBLIOTECA_FORGE = {
-  endereco: "assets/vendor/forge-1.4.0.min.js",
-  integridade: "sha384-wX64sW+w67fcBkYc40eYEvKyZMtpFujAPnxJPPMvE6fT3WDOJDZOAAny4rWgoBYq"
+  endereco: "assets/vendor/forge-1.4.4.min.js",
+  integridade: "sha384-81tltm4kBNpa2Y52jpE9dc952YQuRFw8gFRLyMjlxql5VdPIbVfw522PjuhOLN0H"
 };
 
 let carregado = null;

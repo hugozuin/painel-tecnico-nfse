@@ -27,7 +27,7 @@ Navegador do consultor
 |---|---|
 | Front-end | HTML, CSS e JavaScript em módulos ES, sem framework e sem build |
 | Função | Node.js 24 (Vercel Functions) |
-| Biblioteca no navegador | node-forge 1.4.0 vendorizado, com SRI |
+| Biblioteca no navegador | node-forge 1.4.4 vendorizado, com SRI |
 | Fonte | Quicksand v37 vendorizada, licença OFL |
 | Ferramentas | Python 3.10+ (openpyxl, reportlab, svglib) |
 | Testes | Node com jsdom e node-forge; Python com openpyxl |

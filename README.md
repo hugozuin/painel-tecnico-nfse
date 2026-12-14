@@ -154,7 +154,7 @@ flowchart LR
 |---|---|
 | Front-end | HTML, CSS e JavaScript em módulos ES nativos, sem framework e sem build |
 | Funções | Node.js 24 na Vercel, região `gru1` (São Paulo) |
-| Biblioteca no navegador | node-forge 1.4.0, vendorizado e carregado com SRI só para ler o A1 |
+| Biblioteca no navegador | node-forge 1.4.4, vendorizado e carregado com SRI só para ler o A1 |
 | Fonte | Quicksand, servida pelo próprio site |
 | Dados | JSON versionados em `definicoes/` |
 | Ferramentas | Python 3.10+ (openpyxl, reportlab e svglib), fora do site |

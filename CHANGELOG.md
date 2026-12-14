@@ -80,6 +80,17 @@
     - mais de um serviço na mesma nota.
   - O número decimal do JSON deixa de ser acusado como conteúdo não numérico.
 
+### Segurança e conformidade
+
+- node-forge atualizado de 1.4.0 para 1.4.4, que corrige os avisos de
+  segurança publicados até a 1.4.3: falsificação do MAC do PKCS#12 com zero
+  iterações, consumo excessivo na leitura de BIT STRING, ReDoS no PEM,
+  truncamento de OID e validações de assinatura RSA e do preenchimento PKCS#7.
+  A leitura de PFX em RC2-40 não muda. O teste exige a 1.4.4 ou superior e a
+  licença com a mesma versão no nome.
+- Dependências dos testes sem vulnerabilidade conhecida no `npm audit`
+  (undici e source-map-js atualizados no `package-lock.json`).
+
 ### Ferramentas e testes
 
 - O índice de tags (`js/tags.js`) acompanha a troca do de-para carregado;
