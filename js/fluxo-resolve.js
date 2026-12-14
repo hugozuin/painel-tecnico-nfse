@@ -1,4 +1,4 @@
-import { registrarLog } from "./registro.js";
+import { registrarLog, mascararDadosPessoais } from "./registro.js";
 import { criarPoolExecucao, mensagemDeErroInesperado } from "./shared.js";
 import { ORIGEM_PLUGNOTAS, consultarNota, pausarAteCancelar, requisitar } from "./plugnotas.js";
 
@@ -332,7 +332,7 @@ export async function consultarEventos({ id, apiKey, sessao, tentativas, interva
       continue;
     }
 
-    registrarLog(`ID ${id}: falha na consulta de eventos (${resposta.status ?? "sem resposta"}): ${resposta.mensagem}`, "error");
+    registrarLog(`ID ${id}: falha na consulta de eventos (${resposta.status ?? "sem resposta"}): ${mascararDadosPessoais(resposta.mensagem)}`, "error");
     return { ok: false, mensagem: resposta.mensagem, status: resposta.status };
   }
 }
@@ -379,12 +379,12 @@ export async function executarResolve({ id, identificacao, apiKey, sessao, tenta
 
     if (falhaTemporaria(resposta) && tentativa < tentativas) {
       const espera = resposta.esperaSugerida ?? intervalo;
-      registrarLog(`ID ${id}: ${resposta.mensagem}. Nova tentativa em ${espera}ms.`, "warn");
+      registrarLog(`ID ${id}: ${mascararDadosPessoais(resposta.mensagem)}. Nova tentativa em ${espera}ms.`, "warn");
       await pausarAteCancelar(espera, sessao);
       continue;
     }
 
-    registrarLog(`ID ${id}: resolve falhou (${resposta.status ?? "sem resposta"}): ${resposta.mensagem}`, "error");
+    registrarLog(`ID ${id}: resolve falhou (${resposta.status ?? "sem resposta"}): ${mascararDadosPessoais(resposta.mensagem)}`, "error");
     return {
       desfecho: "erro",
       status: resposta.status,

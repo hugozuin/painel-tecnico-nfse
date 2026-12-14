@@ -49,7 +49,7 @@ repositório, com `git config core.hooksPath .githooks`. Fora do pipeline,
 |---|---|
 | `teste.mjs` | De-para, IBS e CBS, validador ponta a ponta, contrato das rotas e conferência genérica de todo o catálogo (tipos de entrada, resultado e campo, destinos, variantes e confirmação das sensíveis) |
 | `teste-analise.mjs` | Cada conferência de `js/analise/` chamada direto, com um caso que dispara e uma nota limpa |
-| `teste-fluxo.mjs` | Cliente HTTP e tentativas do Resolve: resolve, Retry-After, cancelamento e pool, inclusive tarefa que lança ou rejeita (`aoFalhar`, sem rejeição solta); caracterização de `executarResolve` e `consultarEventos` com relógio simulado (sequência exata de pedidos, pausas, redução de ritmo e log em 11 roteiros: 429, 503, falha de rede, resolve em andamento até 12 verificações, em processamento nos eventos e cancelamento no meio da pausa); registro da sessão sem DOM (histórico entregue a quem assina, formato do texto e limpeza). Roda sem `document` |
+| `teste-fluxo.mjs` | Cliente HTTP e tentativas do Resolve: resolve, Retry-After, cancelamento e pool, inclusive tarefa que lança ou rejeita (`aoFalhar`, sem rejeição solta); caracterização de `executarResolve` e `consultarEventos` com relógio simulado (sequência exata de pedidos, pausas, redução de ritmo e log em 11 roteiros: 429, 503, falha de rede, resolve em andamento até 12 verificações, em processamento nos eventos e cancelamento no meio da pausa); registro da sessão sem DOM (histórico entregue a quem assina, formato do texto e limpeza) e máscara de CPF e e-mail nas mensagens da API que vão para o log. Roda sem `document` |
 | `teste-resolve.mjs` | Regras e orquestração do lote do Resolve (`executarLoteResolve`) com a API simulada, inclusive o cancelamento e a exceção num item (desfecho Erro, uma vez só, também na consulta de eventos e na espera do Nacional e no fechamento das abertas ao cancelar). Roda sem `document` |
 | `teste-componentes.mjs` | Cartão, interruptor, popup, máscaras dos campos e o motor das telas de rota, inclusive o item que lança depois de gravado no Retorno (gravado uma vez só); lote de conjunto em partes de até `limitePorRequisicao` (ordem, progresso, cancelamento, falha numa parte e 150 ms entre partes da rota sensível) |
 | `teste-proxy.mjs` | Controle de acesso, dicas de erro, log e saúde das funções de `api/` |
@@ -89,6 +89,7 @@ certificado e reprova a suíte que passar de 180 s sem terminar.
 - varredura de dados sensíveis (IDs do Mongo, UUIDs, chaves de acesso, tokens,
   CNPJs, CPFs e e-mails) em tudo o que o Git versiona;
 - CSV exportado sem fórmula executável;
+- mensagem de erro da API só entra no log da sessão pela máscara de CPF e e-mail;
 - limites do assistente de IA em `.claude/settings.json`: nenhuma regra
   `allow`, artifacts e conectores negados, leitura negada de certificados,
   chaves e insumos internos, e 25 comandos de exemplo no Bash e no PowerShell

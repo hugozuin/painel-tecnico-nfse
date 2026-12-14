@@ -112,6 +112,20 @@ conferir("tela carrega o forge pelo caminho versionado", scriptForge?.getAttribu
 conferir("tela exige a integridade (SRI) do forge antes de inserir o script",
   integridadeNaInsercao.length === 1 && integridadeNaInsercao[0] === BIBLIOTECA_FORGE.integridade, JSON.stringify(integridadeNaInsercao));
 
+console.log("\n== mensagens da API no log da sessão ==");
+const mensagensDaApiNoLog = codigoDoSite.flatMap((arquivo) => readFileSync(arquivo, "utf8").split("\n").flatMap((linha, indice) => {
+  if (!/\bregistrarLog\s*\(/.test(linha)) return [];
+  const citacoes = (linha.match(/\bresposta\??\.mensagem\b/g) || []).length;
+  const mascaradas = (linha.match(/\bmascararDadosPessoais\(resposta\??\.mensagem\)/g) || []).length;
+  return citacoes > mascaradas ? [`${arquivo}:${indice + 1}`] : [];
+}));
+conferir("toda mensagem da API registrada no log passa por mascararDadosPessoais (CPF e e-mail)", mensagensDaApiNoLog.length === 0,
+  mensagensDaApiNoLog.join(", "));
+const linhasComMensagemDaApi = codigoDoSite.flatMap((arquivo) => readFileSync(arquivo, "utf8").split("\n")
+  .filter((linha) => /\bregistrarLog\s*\(/.test(linha) && /mascararDadosPessoais\(resposta\.mensagem\)/.test(linha)));
+conferir("controle: a conferência encontra as linhas do Resolve e dos eventos que registram a mensagem da API", linhasComMensagemDaApi.length === 3,
+  String(linhasComMensagemDaApi.length));
+
 console.log("\n== CSV sem fórmula (OWASP, CSV Injection) ==");
 const { montarCsv, textoSeguroParaPlanilha } = await import("../js/shared.js");
 const iniciosDeFormula = ["=1+1", "+1+1", "-1+1", "@SOMA(1)", "\t=1", "\r=1", "＝1+1", "＋1", "－1", "＠SOMA(1)"];

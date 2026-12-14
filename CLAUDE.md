@@ -148,7 +148,8 @@ js/app.js               catálogo de telas, menu, título e legenda de cada tela
                         (assina o registro da sessão e desenha linhas e contadores);
                         carrega o código de cada tela com import() só quando ela é aberta (mapa TELAS), monta o
                         contexto da rota e confirma a saída de uma tela com execução em andamento
-js/registro.js          histórico de logs da sessão, sem DOM: registrarLog, limparLogs, textoDosLogs e ouvirLogs
+js/registro.js          histórico de logs da sessão, sem DOM: registrarLog, limparLogs, textoDosLogs, ouvirLogs e
+                        mascararDadosPessoais (CPF e e-mail das mensagens da API antes de irem para o log)
                         (quem assina recebe o histórico já existente)
 js/definicoes.js        leitura de definicoes/ com conferência de formato; de-para e ibscbs sob demanda
 js/shared.js            criar(), avisos, confirmação, reexporta o registro da sessão, pool de concorrência, busca sem acento, CSV, cópia, arquivos
@@ -622,7 +623,11 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
 - Logs: histórico da sessão num painel lateral aberto pelo botão **Logs** do
   cabeçalho, com contador. Traz Identificar-se, Exportar (TXT) e Limpar. O
   histórico fica em `js/registro.js`, sem DOM; `app.js` assina com `ouvirLogs`
-  e desenha o painel e os contadores, inclusive o que foi registrado antes.
+  e desenha o painel e os contadores, inclusive o que foi registrado antes. A
+  mensagem de erro da API que o Resolve e a consulta de eventos registram
+  passa por `mascararDadosPessoais`: CPF, com ou sem pontuação, vira
+  `***.456.789-**` e e-mail vira `p***@dominio`. A tabela do Resolve continua
+  com a mensagem inteira.
 - Identificação: nome declarado, só para rastreabilidade nos logs exportados.
   Não há login.
 - API Key: os perfis (apelido e chave) ficam no `localStorage`, cifrados com a
@@ -1050,7 +1055,9 @@ exceção (11.6).
    fonte (`testes/sigilo.mjs`); dado de produção não é copiado para teste,
    fixture, exemplo, documentação nem para o histórico do Git. O log da sessão
    só mostra dado pessoal digitado pelo consultor como item; o resto sai
-   mascarado, como o CPF do titular do e-CPF. [Dados §6; Padrão §9.6]
+   mascarado, como o CPF do titular do e-CPF e o CPF e o e-mail das mensagens
+   da API (`mascararDadosPessoais`; `teste-seguranca.mjs` cobra que toda
+   mensagem da API registrada passe por ela). [Dados §6; Padrão §9.6]
 3. Dado Confidencial ou Restrito trafega só por HTTPS, com TLS 1.2 ou superior
    no repasse, e não é guardado no servidor. Credencial guardada em repouso
    exige criptografia em nível de campo com chave separada ou exceção

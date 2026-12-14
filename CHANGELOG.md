@@ -185,6 +185,11 @@
   montado é lido de volta antes de gravar, para nenhum perfil deixar o cofre
   ilegível. Salvar e remover perfil também conferem se outra aba mudou os
   perfis durante a cifra.
+- Log da sessão: CPF (com ou sem pontuação) e e-mail que vierem na mensagem
+  de erro da API, no Resolve e na consulta de eventos, saem mascarados
+  (`***.456.789-**` e `p***@dominio`), porque o log é exportado e anexado a
+  chamados (Padrão Técnico, 9.6). A tabela do Resolve continua com a mensagem
+  inteira.
 
 ### Ferramentas e testes
 
@@ -200,6 +205,10 @@
   cifra), os limites de tamanho, a chave do perfil fora do armazenamento da
   aba (também no Chrome real) e a mudança feita por outra aba durante a cifra
   ao salvar e remover. Falhavam no código anterior.
+- Testes da máscara de CPF e e-mail no log (`teste-fluxo.mjs`, com o Resolve e
+  a consulta de eventos) e conferência de que toda mensagem da API registrada
+  no log passa pela máscara (`teste-seguranca.mjs`). Falhavam no código
+  anterior.
 - O índice de tags (`js/tags.js`) acompanha a troca do de-para carregado;
   `reiniciarIndiceTags` saiu, com teste do índice velho.
 - Campo `entrada.limitePorRequisicao` no catálogo, conferido pelo teste

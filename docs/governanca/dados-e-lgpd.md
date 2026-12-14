@@ -11,7 +11,7 @@ responsável técnico; quem atribui a classificação é o responsável de negó
 | API Key do PlugNotas | Campo da tela; localStorage do navegador (perfis salvos, cifrados com a senha do cofre); memória da aba (chave do perfil carregado); sessionStorage da aba (chave digitada sem perfil) | Restrita |
 | Senha do cofre dos perfis | Só nos campos de senha durante o envio, limpos em seguida; a chave derivada dela fica na memória da aba, não extraível | Restrita |
 | Chave privada e senha do A1 | Memória do navegador; chave e cadeia seguem ao repasse a cada consulta do Nacional | Restrita |
-| Conteúdo das notas (tomador, CPF ou CNPJ, endereço, e-mail, valores) | Cartão Retorno, arquivos baixados e CSV exportado | Confidencial, com dados pessoais |
+| Conteúdo das notas (tomador, CPF ou CNPJ, endereço, e-mail, valores) | Cartão Retorno, tabela do Resolve, arquivos baixados e CSV exportado; no log da sessão, só a mensagem de erro da API, com CPF e e-mail mascarados (`***.456.789-**`, `p***@dominio`) | Confidencial, com dados pessoais |
 | IDs de nota, chaves de acesso, protocolos, CNPJs e CPFs digitados como item | Listas das telas, sessionStorage do Resolve, corpo das consultas do Nacional, log da sessão (o item que falhou ou foi baixado) | Confidencial |
 | CN do certificado (nome e CPF do titular) e nome declarado | Cartão do certificado na tela, com o CN completo; log da sessão e exportação do log, com o CPF do e-CPF mascarado (`***.456.789-**`) | Dado pessoal, Interna |
 | Nomes de campo do TX2 no de-para | Site | Pública: o dicionário do arquivo de integração TX2 do padrão Nacional está na central de ajuda da TecnoSpeed (atendimento.tecnospeed.com.br, artigo 12263343956375) |

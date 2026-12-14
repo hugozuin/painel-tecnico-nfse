@@ -382,5 +382,49 @@ conferir("texto dos logs no formato [horário] mensagem, uma linha por registro"
 limparLogs();
 conferir("limpar esvazia o histórico e avisa o ouvinte", textoDosLogs() === "" && limpezas === 1);
 
+console.log("\n== dados pessoais das mensagens da API mascarados no log ==");
+const { mascararDadosPessoais } = await import("../js/registro.js");
+const cpfDeExemplo = "123.456.789-09";
+const cpfSemPontuacao = "12345678909";
+const emailDeExemplo = "pessoa.teste@exemplo.com.br";
+const textoMascarado = mascararDadosPessoais(`CPF ${cpfDeExemplo}, ${cpfSemPontuacao} (${cpfSemPontuacao}) e ${emailDeExemplo}.`);
+conferir("CPF com e sem pontuação e e-mail mascarados, com o domínio e o que vem em volta mantidos",
+  textoMascarado === "CPF ***.456.789-**, ***.456.789-** (***.456.789-**) e p***@exemplo.com.br.", textoMascarado);
+const semDadoPessoal = [
+  "CNPJ 12.345.678/0001-95 e 12345678000195",
+  `chave ${"3".repeat(50)}, id ${"0123456789ab".repeat(2)}, valor 123.456.789,00 e protocolo 1234567890`,
+  "Falha ao buscar NFSE, o ID utilizado e invalido",
+  ""
+];
+conferir("CNPJ, chave de acesso, ID, valor e texto sem dado pessoal saem como estão",
+  semDadoPessoal.every((texto) => mascararDadosPessoais(texto) === texto), semDadoPessoal.map(mascararDadosPessoais).join(" | "));
+conferir("valor que não é texto vira texto, como na linha do log", mascararDadosPessoais(undefined) === "undefined" && mascararDadosPessoais(null) === "null");
+
+limparLogs();
+global.fetch = async () => resposta(400, { message: `Tomador com CPF ${cpfDeExemplo} e e-mail ${emailDeExemplo} invalidos` });
+saida = await executarResolve({ id: "P1", apiKey: "k", sessao: criarSessaoRequisicoes(), tentativas: 1, intervalo: 1 });
+conferir("resolve recusado: o log mascara CPF e e-mail da mensagem da API, e a tela recebe a mensagem inteira",
+  textoDosLogs().includes("ID P1: resolve falhou (400): Tomador com CPF ***.456.789-** e e-mail p***@exemplo.com.br invalidos")
+    && !textoDosLogs().includes(cpfDeExemplo) && !textoDosLogs().includes(emailDeExemplo)
+    && saida.mensagem.includes(cpfDeExemplo) && saida.mensagem.includes(emailDeExemplo), textoDosLogs());
+
+limparLogs();
+let chamadasComDadoPessoal = 0;
+global.fetch = async () => (++chamadasComDadoPessoal === 1
+  ? resposta(503, { message: `Falha ao avisar ${emailDeExemplo}` })
+  : resposta(200, { message: "ok" }));
+saida = await executarResolve({ id: "P2", apiKey: "k", sessao: criarSessaoRequisicoes(), tentativas: 2, intervalo: 1 });
+conferir("falha temporária: o log da nova tentativa mascara o e-mail",
+  saida.desfecho === "solicitado" && textoDosLogs().includes("ID P2: Falha ao avisar p***@exemplo.com.br. Nova tentativa em 1ms.")
+    && !textoDosLogs().includes(emailDeExemplo), textoDosLogs());
+
+limparLogs();
+global.fetch = async () => resposta(400, `Documento do CPF ${cpfSemPontuacao} nao encontrado`);
+const eventosComDadoPessoal = await consultarEventos({ id: "P3", apiKey: "k", sessao: criarSessaoRequisicoes(), tentativas: 1, intervalo: 1 });
+conferir("consulta de eventos recusada, com corpo em texto: o log mascara o CPF e o retorno mantém a mensagem",
+  textoDosLogs().includes("ID P3: falha na consulta de eventos (400): Documento do CPF ***.456.789-** nao encontrado")
+    && !textoDosLogs().includes(cpfSemPontuacao) && eventosComDadoPessoal.mensagem.includes(cpfSemPontuacao), textoDosLogs());
+limparLogs();
+
 console.log(falhas === 0 ? "\nTodos os testes de fluxo passaram." : `\n${falhas} teste(s) falharam.`);
 process.exit(falhas === 0 ? 0 : 1);
