@@ -336,7 +336,7 @@ O procedimento de recuperação está em
 | **Dependências** | Nada de CDN; bibliotecas vendorizadas com versão fixa, licença e SRI |
 | **Sigilo** | Varredura automática de IDs, CNPJs, CPFs, chaves e tokens em todo o repositório e em todas as versões do histórico do Git |
 | **Pipeline** | GitHub Actions com actions fixadas por SHA, permissão só de leitura e `npm audit`; gancho `pre-push` ligado pelo `npm install` |
-| **Assistente de IA** | `.claude/settings.json` nega ao Claude Code a leitura de certificados, chaves e insumos internos, a publicação externa, o push no `main`, o push forçado e o deploy pela CLI, e pede confirmação para todo push |
+| **Assistente de IA** | `.claude/settings.json` nega ao Claude Code a leitura de certificados, chaves e insumos internos, a publicação externa, o push no `main`, o push forçado e o deploy pela CLI, e pede confirmação para todo push. As regras comparam o texto do comando ou o caminho lido e reduzem o risco sem ser barreira; o que segura a publicação é a confirmação humana, o gancho `pre-push` e o pipeline (`docs/governanca/operacao.md`) |
 
 Os requisitos completos estão nas seções 6 e 11 do [`CLAUDE.md`](CLAUDE.md).
 
