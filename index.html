@@ -143,6 +143,25 @@
             </div>
           </div>
         </div>
+        <form class="cofre-perfis" id="cofrePerfis" novalidate hidden>
+          <p class="field-hint" id="cofreTexto"></p>
+          <div class="config-row" id="cofreCampos">
+            <div class="config-field">
+              <label class="field-label" for="senhaCofreInput" id="rotuloSenhaCofre">Senha do cofre</label>
+              <input type="password" id="senhaCofreInput" class="text-input" autocomplete="current-password" spellcheck="false" aria-describedby="cofreTexto" />
+            </div>
+            <div class="config-field" id="campoConfirmacaoCofre">
+              <label class="field-label" for="confirmacaoSenhaCofreInput">Repita a senha</label>
+              <input type="password" id="confirmacaoSenhaCofreInput" class="text-input" autocomplete="new-password" spellcheck="false" />
+            </div>
+          </div>
+          <div class="card-actions">
+            <button type="submit" id="cofrePrincipalBtn" class="btn btn-outline btn-sm">Desbloquear</button>
+            <button type="button" id="cofreCancelarBtn" class="btn btn-ghost btn-sm">Cancelar</button>
+            <button type="button" id="bloquearCofreBtn" class="btn btn-outline btn-sm">Bloquear</button>
+            <button type="button" id="trocarSenhaCofreBtn" class="btn btn-ghost btn-sm">Trocar a senha</button>
+          </div>
+        </form>
         <div class="card-actions">
           <button type="button" id="apagarPerfisBtn" class="btn btn-danger btn-sm">Apagar todos os perfis</button>
         </div>

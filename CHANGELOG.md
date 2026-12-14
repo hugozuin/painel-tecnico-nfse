@@ -29,6 +29,15 @@
   lá depois de fechar o site, até serem apagados na tela ou até a limpeza dos
   dados do navegador. A chave digitada sem perfil, o perfil ativo e a lista
   do Resolve continuam só na aba.
+- Os perfis de API Key ficam cifrados com a senha do cofre. Ao salvar o
+  primeiro perfil, o cartão da credencial pede a criação da senha (pelo menos
+  15 caracteres; uma frase com espaços serve), que não é gravada. A cada
+  abertura do site, os perfis ficam bloqueados até a senha ser digitada; o
+  cartão traz Bloquear e Trocar a senha. Sem a senha não há recuperação:
+  "Apagar todos os perfis" funciona com o cofre bloqueado. Perfis salvos sem
+  cifra por versão anterior ficam indisponíveis até o consultor criar a senha
+  e então são cifrados no mesmo lugar. A chave já carregada no campo continua
+  na aba depois do bloqueio.
 - A explicação "Como a API Key fica guardada" deixou de ficar sempre visível
   no cartão da credencial e abre ao passar o mouse no ícone "?" ao lado de
   "Perfis salvos".
@@ -154,9 +163,28 @@
   trailers do Claude Code (`Co-Authored-By` e `Claude-Session`). Decisão de
   expurgar sem esperar a origem dos dados e roteiro em
   `docs/governanca/dados-e-lgpd.md`.
+- Perfis de API Key cifrados no navegador (`js/cofre.js`): AES-GCM 256 em cada
+  campo, com chave derivada da senha do cofre por PBKDF2-HMAC-SHA-256 com
+  600.000 iterações (OWASP) e sal aleatório de 16 bytes, IV aleatório por
+  campo e dados adicionais que ligam cada cifra ao perfil e ao campo. A chave
+  derivada não é extraível e fica só na memória da aba. Senha de 15 a 256
+  caracteres, sem regra de composição, recusando repetição, sequência de
+  teclas e só números com o nome do produto (NIST SP 800-63B-4). Cofre com
+  menos iterações é cifrado de novo ao abrir; conteúdo fora do formato é
+  tratado como ilegível. Atende no navegador à criptografia em nível de campo
+  com chave separada (Padrão Técnico, 9.3); a exceção E5 fica aberta até a
+  validação de Segurança da Informação.
 
 ### Ferramentas e testes
 
+- Suíte `teste-cofre.mjs` para o cofre dos perfis (parâmetros, integridade,
+  cifras trocadas entre perfis ou campos, conteúdo ilegível e política da
+  senha), no núcleo sem DOM. `teste-seguranca.mjs` cobre a tela do cofre:
+  criação ao salvar o primeiro perfil, senhas recusadas, bloqueio, senha
+  errada, troca de senha, apagar com o cofre bloqueado, migração dos perfis
+  antigos, conteúdo ilegível e a senha fora de armazenamentos, logs, DOM e
+  campos. `verificar-csp.mjs` cria, bloqueia e abre o cofre num Chrome real.
+  Falhavam no código anterior.
 - O índice de tags (`js/tags.js`) acompanha a troca do de-para carregado;
   `reiniciarIndiceTags` saiu, com teste do índice velho.
 - Campo `entrada.limitePorRequisicao` no catálogo, conferido pelo teste
@@ -237,7 +265,7 @@
   de ambiente de teste separado e plano de expurgo das versões antigas do
   histórico do Git (`docs/governanca/dados-e-lgpd.md`).
 - Checklist de governança, README e guia de testes com o pipeline, o gancho
-  ligado pelo `npm install`, a varredura do histórico e as 14 suítes.
+  ligado pelo `npm install`, a varredura do histórico e as 15 suítes.
 - Operação conferida na documentação da Vercel e do GitHub (14/12/2026):
   passo a passo das Deployment Checks com os três jobs do pipeline; efeito do
   Instant Rollback no Hobby (só o deploy anterior, e a promoção automática fica
@@ -249,6 +277,9 @@
   credencial do `/web-setup`, se usada.
 - Exceção E1 com os Termos da Vercel, que restringem o Hobby a uso pessoal ou
   não comercial.
+- Exceção E5 reescrita para o cofre dos perfis (parâmetros, riscos residuais
+  e validação pendente de Segurança da Informação), com o inventário de dados,
+  o checklist, o README e o manual em PDF (seção Credencial) atualizados.
 
 ## 4.1.0 (setembro de 2026): rodada 1 de revisão, refatoração e testes
 

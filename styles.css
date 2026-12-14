@@ -232,6 +232,11 @@ body {
 
 .config-row { display: flex; gap: 1rem; flex-wrap: wrap; }
 .config-field { display: flex; flex-direction: column; gap: 0.375rem; flex: 1; min-width: 200px; }
+.cofre-perfis {
+  display: flex; flex-direction: column; gap: 0.75rem;
+  padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--bg-muted);
+}
 
 .checkbox-row {
   display: flex; align-items: center; gap: 0.75rem;

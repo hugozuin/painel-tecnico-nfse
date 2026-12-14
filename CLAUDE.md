@@ -49,7 +49,7 @@ Público: consultores internos. Não é produto para cliente final.
 cd testes && npm test
 cd testes && npm run test:detalhes
 
-# CSP e SRI num Chrome ou Edge real, com os cabeçalhos do vercel.json (fora do npm test;
+# CSP, SRI e cofre dos perfis num Chrome ou Edge real, com os cabeçalhos do vercel.json (fora do npm test;
 # exige internet: faz uma consulta à API PlugNotas com chave fictícia, que volta 401)
 cd testes && npm run verificar:csp
 
@@ -153,7 +153,8 @@ js/registro.js          histórico de logs da sessão, sem DOM: registrarLog, li
 js/definicoes.js        leitura de definicoes/ com conferência de formato; de-para e ibscbs sob demanda
 js/shared.js            criar(), avisos, confirmação, reexporta o registro da sessão, pool de concorrência, busca sem acento, CSV, cópia, arquivos
 js/plugnotas.js         cliente HTTP, só transporte: tempo limite, Retry-After, sessão cancelável, guarda da API Key, consulta
-js/credencial.js        API Key e perfis salvos
+js/credencial.js        API Key, perfis salvos e a tela do cofre (criar, desbloquear, bloquear, trocar a senha, apagar)
+js/cofre.js             cofre dos perfis, sem DOM: formato gravado, cifra (Web Crypto) e política da senha do cofre
 js/certificado.js       leitura do A1 no navegador (forge) e cartão do certificado
 js/mascaras.js          máscaras dos campos do catálogo (campos[].mascara): formatação, tamanho e preenchimento completo
 js/info.js              ícone de informação com popup (passar o mouse, Shift ou clique fixa, Esc fecha)
@@ -188,7 +189,7 @@ testes/                 suítes Node (guia em testes/README.md), executar.mjs, t
                         conferir_fixtures.py, fixtures/gerador/ (fixtures sintéticas do gerador), sigilo.mjs
                         (varredura de dados sensíveis), historico.mjs (a mesma varredura nas versões e mensagens
                         do histórico do Git, usada pelo teste-historico.mjs e pela ferramenta de expurgo),
-                        verificar-csp.mjs (CSP e SRI no navegador, fora do npm test),
+                        verificar-csp.mjs (CSP, SRI e cofre no navegador, fora do npm test),
                         gerar-certificados.mjs (certificados de teste em testes/certificados/, fora do Git)
 docs/governanca/        ficha, checklist, dados e LGPD, operação e exceções (políticas corporativas)
 CHANGELOG.md            histórico de versões
@@ -203,9 +204,9 @@ vercel.json             cabeçalhos HTTP
 .claude/settings.json   limites do Claude Code neste repositório (seção 11); o resto de .claude/ fica fora do Git
 ```
 
-Tamanho atual dos módulos maiores: `telas/resolve.js` 509 linhas, `fluxo-resolve.js`
-395, `shared.js` 317, `app.js` 278, `api/proxy.js` 279, `telas/lote/retorno.js` 230, `analise/retencoes.js` 111,
-`styles.css` 1082.
+Tamanho atual dos módulos maiores: `credencial.js` 543 linhas, `telas/resolve.js` 509,
+`fluxo-resolve.js` 395, `shared.js` 317, `app.js` 278, `api/proxy.js` 279, `telas/lote/retorno.js` 230,
+`cofre.js` 167, `analise/retencoes.js` 111, `styles.css` 1087.
 
 ## 5. Arquitetura e fluxos
 
@@ -624,20 +625,45 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
   e desenha o painel e os contadores, inclusive o que foi registrado antes.
 - Identificação: nome declarado, só para rastreabilidade nos logs exportados.
   Não há login.
-- API Key: os perfis (apelido e chave) ficam no `localStorage` e duram até o
-  consultor apagá-los na tela ou limpar os dados do navegador. A chave digitada
-  sem perfil, o perfil ativo e a lista de IDs do Resolve ficam só no
-  `sessionStorage` da aba e somem ao fechá-la; não há opção de manter a chave
-  digitada no navegador. Na abertura, `levarDadosSensiveisParaAba`
-  (`js/shared.js`) move para a aba e apaga do `localStorage` a chave, o perfil
-  ativo e a lista que versões anteriores gravaram; os perfis ficam. A chave vai
-  direto do navegador para a API PlugNotas e nunca passa pelo servidor da
-  ferramenta. No cartão da credencial, o ícone "?" ao lado de "Perfis salvos"
-  abre o popup "Como a API Key fica guardada" (com a orientação de não salvar
-  perfis em computador compartilhado), e o botão "Apagar todos os perfis" pede
-  confirmação. Apagar ou remover perfil também
-  tira do campo e da aba a chave que for de um perfil apagado; chave digitada
-  que não é de perfil fica.
+- API Key: os perfis (apelido e chave) ficam no `localStorage`, cifrados com a
+  senha do cofre, e duram até o consultor apagá-los na tela ou limpar os dados
+  do navegador. A chave digitada sem perfil, o perfil ativo e a lista de IDs do
+  Resolve ficam só no `sessionStorage` da aba e somem ao fechá-la; não há opção
+  de manter a chave digitada no navegador. Na abertura,
+  `levarDadosSensiveisParaAba` (`js/shared.js`) move para a aba e apaga do
+  `localStorage` a chave, o perfil ativo e a lista que versões anteriores
+  gravaram; os perfis ficam. A chave vai direto do navegador para a API
+  PlugNotas e nunca passa pelo servidor da ferramenta. No cartão da
+  credencial, o ícone "?" ao lado de "Perfis salvos" abre o popup "Como a API
+  Key fica guardada" (com a orientação de não salvar perfis em computador
+  compartilhado), e o botão "Apagar todos os perfis" pede confirmação. Apagar
+  ou remover perfil também tira do campo e da aba a chave que for de um perfil
+  apagado; chave digitada que não é de perfil fica.
+- Cofre dos perfis (`js/cofre.js`, sem DOM; tela em `js/credencial.js`):
+  - Cifra: AES-GCM 256 com chave derivada da senha por PBKDF2-HMAC-SHA-256
+    com 600.000 iterações (OWASP) e sal aleatório de 16 bytes; IV aleatório
+    de 12 bytes por campo; dados adicionais `painel-perfis-v1:<id>:<campo>`
+    ligam cada cifra ao perfil e ao campo, então trocar cifras entre perfis
+    falha. Um verificador cifrado confere a senha mesmo com o cofre vazio. Na
+    leitura, aceita de 100.000 a 10.000.000 iterações; abaixo de 600.000, o
+    cofre é cifrado de novo ao abrir.
+  - Gravado na mesma chave `resolve-tools:perfis`, com `versao`, `kdf`,
+    `verificador` e `perfis` (id, apelido e chave cifrados). Conteúdo fora do
+    formato vira "ilegível" e só oferece "Apagar todos os perfis".
+  - Senha: de 15 a 256 caracteres após NFKC, sem regra de composição (NIST SP
+    800-63B-4); recusa repetição, sequência de teclas e só números com o nome
+    do produto. Nunca é gravada nem registrada; os dois campos são limpos a
+    cada envio, com ou sem sucesso.
+  - A chave derivada não é extraível e fica só na memória do módulo: recarregar
+    ou fechar a aba bloqueia. Estados: sem cofre (salvar pede a criação da
+    senha e grava o perfil pendente), perfis antigos sem cifra (indisponíveis
+    até criar a senha; a migração confere a decifração antes de sobrescrever),
+    bloqueado, aberto (Bloquear e Trocar a senha) e ilegível. Bloquear não
+    apaga a chave que já está no campo.
+  - Sem recuperação: esquecida a senha, "Apagar todos os perfis" funciona com
+    o cofre bloqueado e tira do campo a chave se houver perfil ativo.
+  - Toda gravação confere se o conteúdo mudou em outra aba durante a operação
+    e, se mudou, não grava e avisa.
 - Sem rodapé: o nome do painel fica no cabeçalho.
 - Estrutura: menu lateral fixo com o gradiente da marca e o logo no topo (no
   tema escuro mantém as cores do claro) e cabeçalho branco com linha da marca.
@@ -678,7 +704,8 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
    fonte pública; valor novo só entra com fonte.
 3. **API Key.** Nunca enviar ao servidor da ferramenta, nunca registrar em log,
    nunca incluir em exportação. No `localStorage`, só os perfis salvos pelo
-   consultor, gravados só por `js/credencial.js`; a chave digitada sem perfil,
+   consultor, cifrados com a senha do cofre (`js/cofre.js`) e gravados só por
+   `js/credencial.js`; a senha do cofre nunca é gravada; a chave digitada sem perfil,
    o perfil ativo e a lista do Resolve ficam só no `sessionStorage` da aba (há
    teste). `X-API-KEY` só pode ir para a origem fixa
    `ORIGEM_PLUGNOTAS` (`js/plugnotas.js`): `requisitar` recusa, sem chamar o
@@ -755,7 +782,7 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
   (`telas/lote.js` e `telas/lote/`). Função usada por mais de uma tela vai para
   um módulo de apoio (ex.: `normalizarBusca` em `shared.js`). O núcleo
   (`NUCLEO_SEM_DOM`: `registro.js`, `fluxo-resolve.js`, `plugnotas.js`,
-  `analise.js`, `analise/`, `mascaras.js` e `telas/lote/execucao.js`) não cita
+  `analise.js`, `analise/`, `mascaras.js`, `cofre.js` e `telas/lote/execucao.js`) não cita
   `document`, `window`, `localStorage` nem `sessionStorage`. O núcleo registra
   log por `js/registro.js`, e suas suítes rodam sem `document`.
 - Testes: esperas longas da aplicação com o relógio simulado do `node:test`;
@@ -797,6 +824,7 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
 | Sem limitador por IP no código do repasse; limite pelo WAF da Vercel | Aprovado na rodada 1; contador em memória não protege e barraria lotes da equipe no mesmo IP |
 | Nome, logo e favicon atuais, sem rodapé | Identidade definida pelo Hugo; o rodapé saiu a pedido dele em outubro de 2026 |
 | Perfis de API Key no `localStorage`; chave digitada sem perfil, perfil ativo e lista do Resolve só na aba, sem "Manter a chave" | Pedido do Hugo em 29/09/2026, revendo a rodada 1 (tudo só na aba, porque a API Key é informação Restrita pela política de dados): os perfis precisam durar entre aberturas do site. Governança atualizada em `docs/governanca/` |
+| Perfis cifrados com a senha do cofre, pedida a cada abertura do site, sem recuperação | Decisão delegada pelo Hugo em 14/12/2026: o Padrão Técnico (§9.3) exige criptografia em nível de campo com chave separada para credencial guardada, e a senha do cofre é a opção do plano de saída da E5 que mantém os perfis entre aberturas sem servidor. A E5 fica aberta até Segurança da Informação validar |
 | Repasse do Nacional só por POST e com certificado; a tela não consulta sem o A1 carregado | Decisão delegada pelo Hugo em 14/12/2026, revendo a que mantinha o GET: o Nacional recusa toda consulta sem certificado, o GET não leva certificado e deixava chave de acesso e CNPJ na URL e nos logs de acesso, e recusar antes de chamar o gov.br tira do site aberto um caminho até o Nacional (Padrão Técnico §7) |
 | Quicksand servida pelo próprio site | Um terceiro a menos recebendo o IP do consultor; CSP só `'self'` |
 | Padrão visual do design system da TecnoSpeed, com marca índigo e Quicksand | Aprovado em outubro de 2026: o design system prevê cor por produto; a Visby Round CF exigiria licença web para site aberto; menu colorido com o logo e cabeçalho branco; confirmação em amarelo para todas as ações sensíveis |
@@ -999,8 +1027,10 @@ exceção (11.6).
 3. Dado Confidencial ou Restrito trafega só por HTTPS, com TLS 1.2 ou superior
    no repasse, e não é guardado no servidor. Credencial guardada em repouso
    exige criptografia em nível de campo com chave separada ou exceção
-   registrada (hoje, E5 para os perfis de API Key). [Padrão §9.2 e §9.3;
-   Dados §4]
+   registrada: os perfis de API Key só se gravam pelo cofre (`js/cofre.js`),
+   e nada grava API Key, senha do cofre ou chave derivada sem cifra
+   (`teste-seguranca.mjs` cobra). Mudar algoritmo, iterações ou tamanho mínimo
+   da senha exige teste e registro na E5. [Padrão §9.2 e §9.3; Dados §4]
 4. Log sem segredo e sem dado pessoal desnecessário: o repasse registra só os
    campos da seção 5.5, e o teste cobra. [Padrão §7; Dados §3]
 

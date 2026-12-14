@@ -161,6 +161,34 @@ async function verificar(executavel) {
   await clicarBotao("Consultar");
   conferencias.push(["consulta à API PlugNotas saiu do navegador", await aguardar(`[...document.querySelectorAll(".cell-status")].some((celula) => /\\d/.test(celula.textContent))`, 20000)]);
 
+  const SENHA_DO_COFRE = "frase do cofre da verificacao no navegador";
+  const teclarEnter = async (seletor) => {
+    await avaliar(`document.querySelector(${JSON.stringify(seletor)}).focus()`);
+    await naPagina("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" });
+    await naPagina("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+  };
+  await preencher("#perfilNomeInput", "Perfil da verificação");
+  await clicarBotao("Salvar");
+  await aguardar(`!document.getElementById("cofrePerfis").hidden`);
+  await preencher("#senhaCofreInput", SENHA_DO_COFRE);
+  await preencher("#confirmacaoSenhaCofreInput", SENHA_DO_COFRE);
+  const inicioDaCriacao = Date.now();
+  await teclarEnter("#confirmacaoSenhaCofreInput");
+  const cofreCriado = await aguardar(`document.getElementById("perfilAtivoBadge").textContent === "Perfil ativo: Perfil da verificação"`);
+  const tempoDaCriacao = Date.now() - inicioDaCriacao;
+  conferencias.push([`cofre criado com Enter e WebCrypto do navegador (${tempoDaCriacao} ms)`, cofreCriado
+    && await avaliar(`(() => {
+      const gravado = localStorage.getItem("resolve-tools:perfis") || "";
+      return JSON.parse(gravado).versao === 1 && !gravado.includes("chave-ficticia-da-verificacao") && !gravado.includes("Perfil da verificação");
+    })()`)]);
+  await clicarBotao("Bloquear");
+  await aguardar(`document.getElementById("perfilSelect").disabled`);
+  await preencher("#senhaCofreInput", SENHA_DO_COFRE);
+  await teclarEnter("#senhaCofreInput");
+  conferencias.push(["cofre bloqueado e aberto de novo com a senha", await aguardar(`!document.getElementById("perfilSelect").disabled
+    && document.getElementById("senhaCofreInput").value === ""`)]);
+  await avaliar(`localStorage.removeItem("resolve-tools:perfis"); sessionStorage.removeItem("resolve-tools:perfilAtivo"); true`);
+
   await abrirTela("cnc");
   const campoArquivo = await naPagina("Runtime.evaluate", { expression: `document.querySelector('.tela input[type="file"], .card input[type="file"]')` });
   await naPagina("DOM.enable");

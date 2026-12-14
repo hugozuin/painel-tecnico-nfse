@@ -126,11 +126,11 @@ crítica.
 | Aprovação formal de Segurança da Informação | Pendente | |
 | Autenticação corporativa homologada | Pendente | Site sem login, em exceção; o SSO entra com a hospedagem corporativa |
 | Revisão técnica independente | Pendente | Falta revisor; a rodada 1 (versão 4.1.0) já entrou no main sem essa revisão, amparada na exceção E3, que ainda aguarda aceite formal (excecoes.md) |
-| Testes funcionais | OK | cerca de 900 verificações em 14 suítes (`npm test`), repetidas no GitHub Actions a cada push, e conferência das planilhas (`teste_fontes.py`) |
+| Testes funcionais | OK | cerca de 970 verificações em 15 suítes (`npm test`), repetidas no GitHub Actions a cada push, e conferência das planilhas (`teste_fontes.py`) |
 | Testes de segurança e desempenho | OK | `teste-seguranca.mjs`, `teste-historico.mjs`, `teste-desempenho.mjs`, `npm audit` no pipeline e `verificar-csp.mjs` no navegador real; o SAST entra com o GitLab (`.gitlab-ci.yml` pronto) |
 | Banco homologado ou justificativa | N/A | Não há banco nem persistência no servidor |
 | Criptografia em trânsito | OK | HTTPS em todos os destinos |
-| Criptografia em repouso | Pendente | Nada é gravado no servidor. No navegador, os perfis de API Key ficam no localStorage sem criptografia (pedido do Hugo em 29/09/2026), em exceção (E5) até a decisão de SI; a chave digitada sem perfil fica só na aba (sessionStorage) |
+| Criptografia em repouso | Parcial | Nada é gravado no servidor. No navegador, desde 14/12/2026, os perfis de API Key ficam no localStorage cifrados em nível de campo (AES-GCM com chave derivada da senha do cofre por PBKDF2, 600.000 iterações), e a senha não é gravada; falta a validação de SI (E5). A chave digitada sem perfil fica só na aba (sessionStorage) |
 | Segredos fora do código | OK | Sem segredo da aplicação; certificados de teste gerados na execução, fora do Git; varredura do código e de todo o histórico a cada `npm test`. Certificados de teste antigos, fictícios, ainda estão no histórico (dados-e-lgpd.md) |
 | CI/CD configurado | Parcial | GitHub Actions a cada push e pull request (`npm test` com a varredura do histórico, `npm audit` e testes Python); gancho `pre-push` ligado pelo `npm install`; `.gitlab-ci.yml` pronto, com SAST e detecção de segredos. Falta o deploy esperar o pipeline (Deployment Checks da Vercel, operacao.md) |
 | Aceite formal da área de negócio | Pendente | |

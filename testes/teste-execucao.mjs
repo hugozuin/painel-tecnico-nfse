@@ -543,6 +543,12 @@ await aguardarAte(() => contarChamadas("/nfse/xml/PERFIL") === 2);
 const tituloDoModal = () => document.getElementById("confirmModal").hidden ? "" : document.getElementById("confirmTitle").textContent;
 document.getElementById("perfilNomeInput").value = "Perfil da saída";
 document.getElementById("salvarPerfilBtn").click();
+await aguardarAte(() => !document.getElementById("cofrePerfis").hidden, 1000);
+const SENHA_DO_COFRE_DO_TESTE = "frase do cofre do teste de execucao";
+document.getElementById("senhaCofreInput").value = SENHA_DO_COFRE_DO_TESTE;
+document.getElementById("confirmacaoSenhaCofreInput").value = SENHA_DO_COFRE_DO_TESTE;
+document.getElementById("cofrePrincipalBtn").click();
+await aguardarAte(() => document.getElementById("perfilSelect").value === "Perfil da saída");
 document.getElementById("removerPerfilBtn").click();
 await aguardarAte(() => tituloDoModal() === "Remover perfil", 1000);
 location.hash = "#pdf";
@@ -552,6 +558,7 @@ conferir("com outra confirmação aberta e lote em andamento, o voltar não a su
   tituloDoModal() === "Remover perfil" && location.hash === "#xml" && telaAberta() === "xml" && emExecucao(), `${tituloDoModal()} ${location.hash}`);
 document.getElementById("confirmOk").click();
 await aguardarAte(() => document.getElementById("confirmModal").hidden, 1000);
+await aguardarAte(() => textoDosLogs().includes('Perfil de credencial "Perfil da saída" removido.'), 2000);
 conferir("a confirmação que ficou aberta continua respondendo",
   textoDosLogs().includes('Perfil de credencial "Perfil da saída" removido.') && emExecucao());
 await liberarAteTerminar();

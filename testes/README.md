@@ -1,6 +1,6 @@
 # Testes
 
-Suítes automatizadas do Painel Técnico NFS-e: cerca de 900 verificações em 14
+Suítes automatizadas do Painel Técnico NFS-e: cerca de 970 verificações em 15
 suítes Node, mais o teste das ferramentas do de-para, a conferência dos dados
 contra as planilhas dos anexos e a verificação de CSP num navegador real.
 
@@ -11,7 +11,7 @@ cd testes
 npm install                 # uma vez; também liga o gancho pre-push
 npm test                    # todas as suítes
 npm run test:detalhes       # cada verificação, uma por linha
-npm run verificar:csp       # CSP e SRI num Chrome ou Edge real (fora do npm test)
+npm run verificar:csp       # CSP, SRI e cofre dos perfis num Chrome ou Edge real (fora do npm test)
 ```
 
 ```bash
@@ -57,6 +57,7 @@ repositório, com `git config core.hooksPath .githooks`. Fora do pipeline,
 | `teste-execucao.mjs` | Execução das rotas no jsdom: lotes, Nacional pelo repasse, certificado, máscaras e exceção inesperada que não trava a tela de rota (item a item e de conjunto) nem a do Resolve, inclusive quando o lote lança antes de encerrar; ciclo de vida com chamadas pendentes: sair pelo menu ou pelo `hashchange` com execução em andamento (confirmação, recusa com o hash restaurado, cancelamento sem chamada nova e alerta no log, também no Resolve), navegação ignorada com a confirmação de saída ou outra confirmação aberta (sem substituí-la), confirmação de rota sensível ou do Resolve respondida depois de sair da tela sem chamada, sem pergunta quando não há execução, variantes, toggle e ambiente do Nacional travados durante o lote e URLs de um lote do Nacional com o ambiente trocado no meio; interrupção com 120 IDs (confirmação com o número de requisições, três POSTs, um bloco de Retorno por parte, cópia e partes não enviadas ao cancelar) |
 | `teste-atualizacao.mjs` | Leitura e conferência das definições |
 | `teste-certificado.mjs` | Leitura do A1 e conexão TLS com certificado de cliente |
+| `teste-cofre.mjs` | Cofre dos perfis de API Key (`js/cofre.js`), sem `document`: parâmetros (PBKDF2 com 600.000 iterações, sal de 16 bytes, IV de 12 bytes), criação e abertura, senha normalizada em NFKC, IV novo a cada gravação, integridade (cifra alterada, trocada entre perfis ou entre campos, verificador trocado), cofre recriado em outra aba, cofre vazio, reforço de cofre com menos iterações, leitura do conteúdo gravado (vazio, perfis antigos sem cifra e 13 formas de conteúdo ilegível) e política da senha (tamanho de 15 a 256 caracteres e senhas fáceis de adivinhar) |
 | `teste-seguranca.mjs` | Garantias de segurança (abaixo) |
 | `teste-historico.mjs` | Varredura de todas as versões de todos os arquivos do histórico do Git, em todos os branches: nenhum arquivo de chave e nenhum dado sensível novo, além das 11 versões antigas registradas em `HISTORICO_CONHECIDO` até o expurgo (`docs/governanca/dados-e-lgpd.md`). Varre também as mensagens de commit, aceitando só hashes de commits do histórico e os trailers do Claude Code. Confere o plano da ferramenta de expurgo: cada valor acusado entra nas substituições, modo `--sensitive-data-removal` sem `--force`, clone espelho novo em pasta temporária, nenhum push executado e relatório para o suporte do GitHub. A leitura do histórico fica em `historico.mjs`, que a ferramenta também usa. Falha em clone raso |
 | `teste-padroes.mjs` | Sem comentários em `js/`, `api/`, CSS, Python e pipelines; fronteiras: tela não importa tela (só o motor de rotas) e núcleo sem DOM nem armazenamento do navegador; gancho `pre-push` ligado fora do pipeline; pipelines do GitHub e do GitLab com actions fixadas por SHA, permissão só de leitura, histórico completo, `npm ci --ignore-scripts`, `npm test`, `npm audit`, testes Python e a versão do Node igual à do `package.json` |
@@ -78,6 +79,11 @@ certificado e reprova a suíte que passar de 180 s sem terminar.
 - entrada e saída do repasse, com o Nacional simulado e sem rede;
 - certificado A1 sem vestígio em armazenamentos, cookie, logs, DOM, campos,
   área de transferência e arquivos exportados;
+- perfis de API Key só cifrados no `localStorage`: criação da senha do cofre
+  ao salvar o primeiro perfil, senha curta, fácil ou com confirmação diferente
+  recusada, bloqueio, senha errada, troca de senha, apagar com o cofre
+  bloqueado, migração dos perfis antigos sem cifra, conteúdo ilegível e a
+  senha do cofre fora de armazenamentos, logs, DOM e campos;
 - varredura de dados sensíveis (IDs do Mongo, UUIDs, chaves de acesso, tokens,
   CNPJs, CPFs e e-mails) em tudo o que o Git versiona;
 - CSV exportado sem fórmula executável;
@@ -102,8 +108,9 @@ valor permitido precisa ter fonte pública.**
 
 `npm run verificar:csp` abre o Chrome ou o Edge em modo headless, serve o site
 com os cabeçalhos do `vercel.json`, percorre todas as telas, carrega o forge
-pelo fluxo real do certificado e falha se houver violação de CSP ou se o SRI
-barrar o forge.
+pelo fluxo real do certificado, cria, bloqueia e abre o cofre dos perfis com
+o Web Crypto do navegador e falha se houver violação de CSP, se o SRI barrar o
+forge ou se o cofre não abrir.
 
 - Exige internet: o repasse é simulado, mas a consulta de teste vai à API
   PlugNotas com uma chave fictícia e volta 401.
