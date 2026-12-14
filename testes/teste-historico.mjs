@@ -104,7 +104,7 @@ conferir(`nenhum ID, chave, token, CNPJ, CPF ou e-mail novo no histórico (${par
 const shasLidos = new Set(blobs.map(({ sha }) => curto(sha)));
 const conhecidosAusentes = [...HISTORICO_CONHECIDO.keys()].filter((sha) => !shasLidos.has(sha));
 const conhecidosPresentes = HISTORICO_CONHECIDO.size - conhecidosAusentes.length;
-console.log(`       ${conhecidosPresentes} versão(ões) antiga(s) com dado sensível ainda no histórico, à espera do expurgo (docs/governanca/excecoes.md).`);
+console.log(`       ${conhecidosPresentes} versão(ões) antiga(s) com dado sensível ainda no histórico, à espera do expurgo (plano em docs/governanca/dados-e-lgpd.md).`);
 if (conhecidosAusentes.length) console.log(`       Fora do histórico, podem sair de HISTORICO_CONHECIDO: ${conhecidosAusentes.join(", ")}.`);
 
 console.log(falhas === 0 ? "\nVarredura do histórico passou." : `\n${falhas} teste(s) falharam.`);

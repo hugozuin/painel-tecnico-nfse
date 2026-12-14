@@ -164,7 +164,7 @@ PlugNotas, e o repasse só fala com os domínios do Nacional.
 - **Conta:** pessoal, não corporativa, e a homologação da ferramenta não foi
   confirmada. Fica em exceção (E4, `excecoes.md`) até a conta corporativa.
 - **Declaração no código:** os commits feitos com o agente levam o trailer
-  `Co-Authored-By: Claude ...` (84 dos 95 commits em 13/12/2026, com os da
+  `Co-Authored-By: Claude ...` (85 dos 96 commits em 13/12/2026, com os da
   adequação de segurança).
 - **Origem e licença:** o código gerado é escrito para o projeto e passa pelas
   suítes de teste. Dependência nova só entra com aprovação, versão fixa e
