@@ -94,6 +94,18 @@
   licença com a mesma versão no nome.
 - Dependências dos testes sem vulnerabilidade conhecida no `npm audit`
   (undici e source-map-js atualizados no `package-lock.json`).
+- Repasse do Nacional restrito aos caminhos e parâmetros do catálogo
+  (`rotas-nacional.json`), com teste de contrato entre as duas listas; trecho
+  variável só com letras, números, `.`, `_`, `~` e `-` (sem barra
+  codificada). Outro caminho recebe 403 sem chamar o Nacional.
+- Repasse recusa pedido de outro site (`Sec-Fetch-Site`, 403) e POST fora de
+  JSON (415). A tela já enviava JSON da própria origem: nada muda nela.
+- Conexão com o Nacional exige TLS 1.2 ou superior, com teste de que a
+  validação do certificado do servidor continua no padrão do Node.
+- Respostas do repasse e da saúde com `frame-ancestors 'none'` na CSP e
+  `Cross-Origin-Resource-Policy: same-origin`.
+- Log do repasse com o motivo de cada recusa (`recusa`).
+- Duração máxima das funções no `vercel.json`: 40 s no repasse e 5 s na saúde.
 
 ### Ferramentas e testes
 

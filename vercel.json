@@ -2,6 +2,14 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "regions": ["gru1"],
+  "functions": {
+    "api/proxy.js": {
+      "maxDuration": 40
+    },
+    "api/saude.js": {
+      "maxDuration": 5
+    }
+  },
   "headers": [
     {
       "source": "/(.*)",

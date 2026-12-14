@@ -184,7 +184,7 @@ vercel.json             cabeçalhos HTTP
 ```
 
 Tamanho atual dos módulos maiores: `telas/resolve.js` 509 linhas, `fluxo-resolve.js`
-395, `shared.js` 309, `app.js` 278, `api/proxy.js` 230, `telas/lote/retorno.js` 230, `analise/retencoes.js` 111,
+395, `shared.js` 309, `app.js` 278, `api/proxy.js` 288, `telas/lote/retorno.js` 230, `analise/retencoes.js` 111,
 `styles.css` 1082.
 
 ## 5. Arquitetura e fluxos
@@ -417,6 +417,28 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
   senha na URL (o Node os transformaria em cabeçalho `Authorization`). Prazo
   total de 30 s por consulta, não só de ociosidade. Erros viram 502 com `erro`,
   `codigo`, `dica` e `certificadoEnviado`.
+- Caminhos liberados: só os do catálogo (`CAMINHOS_LIBERADOS`, por servidor),
+  com cada trecho variável em `[0-9A-Za-z._~-]` (sem `%`, então sem barra
+  codificada), e parâmetros de consulta só onde o catálogo usa
+  (`CONSULTAS_LIBERADAS`: `codMunicipio` e `inscricaoFederal` no CNC, sem
+  repetição). O caminho é conferido depois da normalização da URL, que é o que o
+  Node envia. Fora disso, 403 antes de conferir o PEM e sem chamar o Nacional.
+  `testes/teste-proxy.mjs` exige que a lista seja igual aos caminhos e
+  parâmetros do `rotas-nacional.json`: rota nova do Nacional entra nas duas
+  listas, com teste (Padrão Técnico, item 7: SSRF e Path Traversal).
+- Pedidos de outros sites: `Sec-Fetch-Site` diferente de `same-origin` ou
+  `none` recebe 403, por GET ou POST, antes de ler o corpo; cliente sem o
+  cabeçalho (curl, monitoramento) segue. O POST só aceita
+  `Content-Type: application/json` (415 em outro tipo), então um formulário
+  ou `fetch` sem CORS de outro site não consegue usar o repasse (a tela já
+  envia JSON).
+- TLS: a conexão com o Nacional exige TLS 1.2 ou superior (`minVersion`) e
+  deixa a validação do certificado do servidor no padrão do Node; há teste de
+  que nenhuma opção a desliga (`rejectUnauthorized`, `ca`,
+  `checkServerIdentity`) e de que a consulta é sempre GET, sem corpo.
+- Duração: `functions` do `vercel.json` limita o repasse a 40 s (o prazo
+  interno é de 30 s) e a saúde a 5 s, para uma função travada não ficar
+  cobrando até o padrão da plataforma.
 - Entrada: corpo do POST até 64 KB (`content-length` conferido antes de ler o
   corpo; 413 acima disso), objeto JSON com `url` em texto. A chave precisa ser
   PEM `RSA PRIVATE KEY`, `PRIVATE KEY` ou `EC PRIVATE KEY`, sem cifra, e a
@@ -426,7 +448,11 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
   da requisição nunca é registrado: o único `console` do repasse é o log
   estruturado, uma linha JSON por chamada com `evento`, `horario`, `metodo`,
   `status`, `dominio`, `rota` (trechos com número viram `{id}`),
-  `certificado`, `codigo` e `duracaoMs`; há teste de que nada mais entra. O
+  `certificado`, `codigo`, `recusa` e `duracaoMs`; há teste de que nada
+  mais entra. `recusa` é um código curto do motivo (`metodo`, `origem`,
+  `tipo`, `tamanho`, `corpo`, `url`, `dominio`, `porta`,
+  `credencial-na-url`, `caminho` ou `certificado`), para separar abuso de
+  erro de uso na investigação. O
   corpo gerado pela tela com os PFX de teste tem 2.930 e 4.114 bytes, e o teste
   exige que fique abaixo de 8 KB.
 - Saída: respostas do Nacional acima de 4 MB viram 502 com código
@@ -448,9 +474,10 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
   à função), começando na ação Log para medir e depois 429 com limite folgado.
   A regra fica no painel, fora do Git (ver seção 9).
 - Toda resposta do repasse, inclusive as de erro, sai com
-  `Content-Security-Policy: default-src 'none'; sandbox`,
-  `X-Content-Type-Options: nosniff` e `Cache-Control: no-store`
-  (`cabecalhosDaResposta`). HTML, XHTML e SVG do Nacional saem também com
+  `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'; sandbox`,
+  `X-Content-Type-Options: nosniff`, `Cache-Control: no-store` e
+  `Cross-Origin-Resource-Policy: same-origin` (`cabecalhosDaResposta`); a
+  saúde sai com os mesmos quatro. HTML, XHTML e SVG do Nacional saem também com
   `Content-Disposition: attachment`. Assim, quem abrir `/api/proxy?url=...` no
   navegador não executa conteúdo repassado na origem do painel, onde ficam os
   perfis com API Key. O app lê o repasse por `fetch`, então nada muda na tela.
@@ -633,9 +660,13 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
    usa o A1 de teste e varre armazenamentos, cookie, logs, DOM, campos, área de
    transferência e arquivos exportados.
 5. **Repasse.** Somente `https`, domínios exatos da lista na porta padrão, sem
-   usuário ou senha na URL, métodos GET e POST, corpo até 64 KB e certificado com
-   o formato PEM conferido. Toda resposta sai com CSP `sandbox`, `nosniff` e `no-store`.
-   Qualquer domínio novo exige alteração explícita da lista e teste.
+   usuário ou senha na URL, só os caminhos e parâmetros do catálogo do Nacional,
+   métodos GET e POST, POST só em JSON, pedido de outro site recusado
+   (`Sec-Fetch-Site`), corpo até 64 KB, certificado com o formato PEM conferido
+   e TLS 1.2 ou superior com a validação padrão do Node. Toda resposta sai com
+   CSP `sandbox` e `frame-ancestors 'none'`, `nosniff`, `no-store` e CORP
+   `same-origin`. Qualquer domínio ou caminho novo exige alteração explícita da
+   lista e teste.
 6. **DOM.** Proibido `innerHTML`, `outerHTML`, `insertAdjacentHTML`,
    `document.write`, `eval` e `new Function` com dados dinâmicos. Use `criar()`
    e `textContent`.

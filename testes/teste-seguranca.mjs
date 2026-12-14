@@ -172,20 +172,25 @@ const chamarRepasse = async (requisicao) => {
     send(corpo) { registro.corpo = corpo; return this; },
     setHeader(nome, valor) { registro.cabecalhos[nome] = valor; return this; }
   };
-  await repasse(Object.defineProperties({ headers: {}, query: {} }, Object.getOwnPropertyDescriptors(requisicao)), resposta);
+  const pedido = Object.defineProperties({ query: {} }, Object.getOwnPropertyDescriptors(requisicao));
+  pedido.headers = { ...(requisicao.method === "POST" ? { "content-type": "application/json" } : {}), ...requisicao.headers };
+  await repasse(pedido, resposta);
   return registro;
 };
 const protegeResposta = (cabecalhos) =>
-  cabecalhos["Content-Security-Policy"] === "default-src 'none'; sandbox"
+  cabecalhos["Content-Security-Policy"] === "default-src 'none'; frame-ancestors 'none'; sandbox"
   && cabecalhos["X-Content-Type-Options"] === "nosniff"
-  && cabecalhos["Cache-Control"] === "no-store";
+  && cabecalhos["Cache-Control"] === "no-store"
+  && cabecalhos["Cross-Origin-Resource-Policy"] === "same-origin";
+const consultaLiberada = "https://adn.nfse.gov.br/parametrizacao/4115200/convenio";
 const respostasDeErro = {
   "405": await chamarRepasse({ method: "PUT" }),
   "400": await chamarRepasse({ method: "GET" }),
-  "403": await chamarRepasse({ method: "GET", query: { url: "https://exemplo.invalid/x" } })
+  "403": await chamarRepasse({ method: "GET", query: { url: "https://exemplo.invalid/x" } }),
+  "415": await chamarRepasse({ method: "POST", headers: { "content-type": "text/plain" }, body: "{}" })
 };
 for (const [codigo, registro] of Object.entries(respostasDeErro)) {
-  conferir(`resposta ${codigo} do repasse sai com CSP sandbox, nosniff e no-store`, registro.status === Number(codigo) && protegeResposta(registro.cabecalhos), JSON.stringify(registro.cabecalhos));
+  conferir(`resposta ${codigo} do repasse sai com CSP sandbox, nosniff, no-store e CORP`, registro.status === Number(codigo) && protegeResposta(registro.cabecalhos), JSON.stringify(registro.cabecalhos));
 }
 const requestOriginal = https.request;
 const simularNacional = ({ status = 200, tipo, partes }) => {
@@ -210,18 +215,18 @@ const simularNacional = ({ status = 200, tipo, partes }) => {
   return pedidosAoNacional;
 };
 simularNacional({ tipo: "text/html; charset=utf-8", partes: [Buffer.from("<p>pagina</p>")] });
-const sucessoHtml = await chamarRepasse({ method: "GET", query: { url: "https://adn.nfse.gov.br/x" } });
+const sucessoHtml = await chamarRepasse({ method: "GET", query: { url: consultaLiberada } });
 conferir("resposta HTML do Nacional sai protegida e como download",
   sucessoHtml.status === 200 && protegeResposta(sucessoHtml.cabecalhos) && sucessoHtml.cabecalhos["Content-Disposition"] === "attachment" && sucessoHtml.cabecalhos["Content-Type"] === "text/html; charset=utf-8",
   JSON.stringify(sucessoHtml.cabecalhos));
 simularNacional({ tipo: "application/json", partes: [Buffer.from('{"ok":true}')] });
-const sucessoJson = await chamarRepasse({ method: "GET", query: { url: "https://adn.nfse.gov.br/x" } });
+const sucessoJson = await chamarRepasse({ method: "GET", query: { url: consultaLiberada } });
 conferir("resposta JSON do Nacional sai protegida e sem download forçado",
   sucessoJson.status === 200 && protegeResposta(sucessoJson.cabecalhos) && !sucessoJson.cabecalhos["Content-Disposition"] && String(sucessoJson.corpo) === '{"ok":true}');
 const pedidosPorta443 = simularNacional({ tipo: "application/json", partes: [Buffer.from("{}")] });
-const porta443 = await chamarRepasse({ method: "GET", query: { url: "https://adn.nfse.gov.br:443/x" } });
+const porta443 = await chamarRepasse({ method: "GET", query: { url: "https://adn.nfse.gov.br:443/parametrizacao/4115200/convenio" } });
 conferir("porta 443 explícita em domínio liberado segue para o Nacional",
-  porta443.status === 200 && pedidosPorta443.length === 1 && pedidosPorta443[0].endereco === "https://adn.nfse.gov.br/x", JSON.stringify(porta443.corpo));
+  porta443.status === 200 && pedidosPorta443.length === 1 && pedidosPorta443[0].endereco === consultaLiberada, JSON.stringify(porta443.corpo));
 for (const tipo of ["text/html", "TEXT/HTML; charset=utf-8", "application/xhtml+xml", "image/svg+xml"]) {
   const cabecalhos = cabecalhosDaResposta(tipo);
   conferir(`${tipo} do Nacional vira download`, cabecalhos["Content-Disposition"] === "attachment" && protegeResposta(cabecalhos));
@@ -312,7 +317,7 @@ https.request = (endereco, opcoes, aoResponder) => {
   return pedido;
 };
 mock.timers.enable({ apis: ["setTimeout"] });
-const consultaLenta = chamarRepasse({ method: "GET", query: { url: "https://adn.nfse.gov.br/x" } });
+const consultaLenta = chamarRepasse({ method: "GET", query: { url: consultaLiberada } });
 mock.timers.tick(20000);
 const respostaAosPoucos = new EventEmitter();
 respostaAosPoucos.statusCode = 200;
@@ -329,14 +334,15 @@ conferir("prazo total de 30 s conta desde o início, mesmo com dados chegando ao
   aindaAberta && pedidoLento?.destruido && respostaLenta?.status === 502 && respostaLenta?.corpo?.codigo === "ETIMEDOUT", JSON.stringify(respostaLenta?.corpo ?? "sem resposta no prazo"));
 
 console.log("\n== log estruturado do repasse ==");
-const CAMPOS_DO_LOG = ["evento", "horario", "metodo", "status", "dominio", "rota", "certificado", "codigo", "duracaoMs"];
+const CAMPOS_DO_LOG = ["evento", "horario", "metodo", "status", "dominio", "rota", "certificado", "codigo", "recusa", "duracaoMs"];
 const chaveDeAcessoFicticia = "3".repeat(50);
-const enderecoComIdentificadores = `https://adn.nfse.gov.br/contribuintes/nfse/${chaveDeAcessoFicticia}?inscricaoFederal=12345678000195`;
+const enderecoComIdentificadores = `https://sefin.nfse.gov.br/SefinNacional/nfse/${chaveDeAcessoFicticia}`;
+const consultaComIdentificadores = "https://adn.nfse.gov.br/cnc/consulta/cad?codMunicipio=4115200&inscricaoFederal=12345678000195";
 registrosDoRepasse.length = 0;
 simularNacional({ tipo: "application/json", partes: [Buffer.from("{}")] });
 await chamarRepasse({ method: "GET", query: { url: enderecoComIdentificadores } });
 simularNacional({ tipo: "application/json", partes: [Buffer.from("{}")] });
-await chamarRepasse({ method: "POST", body: { url: enderecoComIdentificadores, certificado: { chave: legado.chave, certificado: legado.certificado } } });
+await chamarRepasse({ method: "POST", body: { url: consultaComIdentificadores, certificado: { chave: legado.chave, certificado: legado.certificado } } });
 await chamarRepasse({ method: "POST", body: { url: enderecoComIdentificadores, certificado: { chave: "x", certificado: "y" } } });
 await chamarRepasse({ method: "PUT" });
 https.request = requestOriginal;
@@ -349,10 +355,11 @@ const vestigiosNoLog = [chaveDeAcessoFicticia, "12345678000195", "inscricaoFeder
 conferir("log sem chave de acesso, CNPJ, consulta da URL, chave ou certificado", vestigiosNoLog.length === 0, vestigiosNoLog.join(", "));
 const [registroGet, registroPost, registroPemInvalido, registroRecusa] = registrosLidos;
 conferir("log traz domínio, rota sem identificadores, status, método e se levou certificado",
-  registroGet?.dominio === "adn.nfse.gov.br" && registroGet.rota === "/contribuintes/nfse/{id}" && registroGet.status === 200
+  registroGet?.dominio === "sefin.nfse.gov.br" && registroGet.rota === "/SefinNacional/nfse/{id}" && registroGet.status === 200
   && registroGet.certificado === false && registroPost?.certificado === true && registroPost.metodo === "POST" && Number.isInteger(registroGet.duracaoMs),
   JSON.stringify(registrosLidos));
-conferir("recusas também ficam no log", registroPemInvalido?.status === 400 && registroRecusa?.status === 405 && registroRecusa.metodo === "PUT");
+conferir("recusas também ficam no log, com o motivo", registroPemInvalido?.status === 400 && registroPemInvalido.recusa === "certificado"
+  && registroRecusa?.status === 405 && registroRecusa.metodo === "PUT" && registroRecusa.recusa === "metodo");
 const registrosNoRepasse = procurar(["api/proxy.js"], /\bconsole\.|process\.std(?:out|err)/);
 conferir("repasse só escreve o log estruturado",
   registrosNoRepasse.length === 1 && readFileSync("api/proxy.js", "utf8").includes('console.log(JSON.stringify({ evento: "repasse-nacional"'), registrosNoRepasse.join(", "));

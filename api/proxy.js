@@ -7,19 +7,44 @@ export const DOMINIOS_LIBERADOS = [
   "sefin.producaorestrita.nfse.gov.br"
 ];
 
-const TEMPO_LIMITE_MS = 30000;
+export const CAMINHOS_LIBERADOS = {
+  adn: [
+    "/parametrizacao/{item}/convenio",
+    "/parametrizacao/{item}/{codigoTributacao}/{competencia}/aliquota",
+    "/parametrizacao/{item}/{inscricaoFederal}/{competencia}/beneficio",
+    "/cnc/consulta/cad",
+    "/danfse/{item}"
+  ],
+  sefin: [
+    "/SefinNacional/nfse/{item}",
+    "/SefinNacional/dps/{item}"
+  ]
+};
+
+export const CONSULTAS_LIBERADAS = {
+  "/cnc/consulta/cad": ["codMunicipio", "inscricaoFederal"]
+};
+
+export const TEMPO_LIMITE_MS = 30000;
 const LIMITE_CORPO_BYTES = 64 * 1024;
 const LIMITE_RESPOSTA_BYTES = 4 * 1024 * 1024;
 const MAXIMO_CERTIFICADOS_NA_CADEIA = 10;
+const VERSAO_MINIMA_TLS = "TLSv1.2";
+
+const TRECHO_LIBERADO = /^[0-9A-Za-z._~-]{1,100}$/;
+const VALOR_DE_CONSULTA_LIBERADO = /^[0-9A-Za-z./-]{1,100}$/;
+const SITES_ACEITOS = ["same-origin", "none"];
+const CORPO_EM_JSON = /^application\/json\s*(?:;|$)/i;
 
 const LINHAS_BASE64 = "(?:[A-Za-z0-9+/=]{1,76}\\r?\\n)+";
 const PEM_CHAVE = new RegExp(`^-----BEGIN ((?:RSA |EC )?)PRIVATE KEY-----\\r?\\n${LINHAS_BASE64}-----END \\1PRIVATE KEY-----(?:\\r?\\n)?$`);
 const PEM_CADEIA = new RegExp(`^(?:-----BEGIN CERTIFICATE-----\\r?\\n${LINHAS_BASE64}-----END CERTIFICATE-----(?:\\r?\\n)?){1,${MAXIMO_CERTIFICADOS_NA_CADEIA}}$`);
 
 const CABECALHOS_DO_REPASSE = {
-  "Content-Security-Policy": "default-src 'none'; sandbox",
+  "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'; sandbox",
   "X-Content-Type-Options": "nosniff",
-  "Cache-Control": "no-store"
+  "Cache-Control": "no-store",
+  "Cross-Origin-Resource-Policy": "same-origin"
 };
 
 const TIPOS_QUE_O_NAVEGADOR_EXECUTA = /^\s*(?:text\/html|application\/xhtml\+xml|image\/svg\+xml)\s*(?:;|$)/i;
@@ -59,6 +84,7 @@ export function consultarNacional(endereco, certificado) {
 
     const opcoes = {
       method: "GET",
+      minVersion: VERSAO_MINIMA_TLS,
       headers: { Accept: "application/json, application/xml, application/pdf, */*" }
     };
     if (certificado) {
@@ -128,12 +154,15 @@ function interpretarCorpo(bruto) {
 
 function lerConsultaGet(requisicao) {
   const destino = requisicao.query?.url || new URL(requisicao.url, "http://local").searchParams.get("url") || "";
-  if (typeof destino !== "string") return { status: 400, erro: "Informe uma única URL do Nacional" };
+  if (typeof destino !== "string") return { status: 400, erro: "Informe uma única URL do Nacional", recusa: "url" };
   return { destino, certificado: null };
 }
 
 function lerConsultaPost(requisicao) {
-  const corpoGrande = { status: 413, erro: `Corpo da requisição acima de ${LIMITE_CORPO_BYTES / 1024} KB` };
+  if (!CORPO_EM_JSON.test(requisicao.headers?.["content-type"] || "")) {
+    return { status: 415, erro: "Envie o corpo em JSON, com Content-Type: application/json", recusa: "tipo" };
+  }
+  const corpoGrande = { status: 413, erro: `Corpo da requisição acima de ${LIMITE_CORPO_BYTES / 1024} KB`, recusa: "tamanho" };
   if (Number(requisicao.headers?.["content-length"]) > LIMITE_CORPO_BYTES) return corpoGrande;
 
   let corpo;
@@ -142,46 +171,73 @@ function lerConsultaPost(requisicao) {
     if (tamanhoDoCorpo(bruto) > LIMITE_CORPO_BYTES) return corpoGrande;
     corpo = interpretarCorpo(bruto);
   } catch {
-    return { status: 400, erro: "Corpo da requisição não é um JSON válido" };
+    return { status: 400, erro: "Corpo da requisição não é um JSON válido", recusa: "corpo" };
   }
 
-  if (!corpo || typeof corpo !== "object" || Array.isArray(corpo)) return { status: 400, erro: "Corpo da requisição deve ser um objeto JSON" };
-  if (corpo.url !== undefined && typeof corpo.url !== "string") return { status: 400, erro: "Informe uma única URL do Nacional" };
+  if (!corpo || typeof corpo !== "object" || Array.isArray(corpo)) return { status: 400, erro: "Corpo da requisição deve ser um objeto JSON", recusa: "corpo" };
+  if (corpo.url !== undefined && typeof corpo.url !== "string") return { status: 400, erro: "Informe uma única URL do Nacional", recusa: "url" };
   if (!corpo.certificado) return { destino: corpo.url || "", certificado: null };
 
   const { chave, certificado } = corpo.certificado;
   if (typeof chave !== "string" || typeof certificado !== "string") {
-    return { status: 400, erro: "Certificado incompleto: envie chave e certificado em PEM" };
+    return { status: 400, erro: "Certificado incompleto: envie chave e certificado em PEM", recusa: "certificado" };
   }
   return { destino: corpo.url || "", certificado: { chave, certificado } };
 }
 
+function conferirOrigem(requisicao) {
+  const site = requisicao.headers?.["sec-fetch-site"];
+  if (site && !SITES_ACEITOS.includes(site)) return { status: 403, erro: "Pedido vindo de outro site não é aceito", recusa: "origem" };
+  return null;
+}
+
 function lerConsulta(requisicao) {
-  if (requisicao.method === "GET") return lerConsultaGet(requisicao);
-  if (requisicao.method === "POST") return lerConsultaPost(requisicao);
-  return { status: 405, erro: "Este endpoint aceita GET ou POST" };
+  if (requisicao.method !== "GET" && requisicao.method !== "POST") return { status: 405, erro: "Este endpoint aceita GET ou POST", recusa: "metodo" };
+  const origemRecusada = conferirOrigem(requisicao);
+  if (origemRecusada) return origemRecusada;
+  return requisicao.method === "GET" ? lerConsultaGet(requisicao) : lerConsultaPost(requisicao);
+}
+
+function trechosConferem(modelo, caminho) {
+  const partesDoModelo = modelo.split("/");
+  const partesDoCaminho = caminho.split("/");
+  return partesDoModelo.length === partesDoCaminho.length && partesDoModelo.every((parte, indice) =>
+    (/^\{\w+\}$/.test(parte) ? TRECHO_LIBERADO.test(partesDoCaminho[indice]) : parte === partesDoCaminho[indice]));
+}
+
+export function caminhoLiberado(endereco) {
+  const servidor = endereco.hostname.split(".")[0];
+  const modelo = (CAMINHOS_LIBERADOS[servidor] || []).find((caminho) => trechosConferem(caminho, endereco.pathname));
+  if (!modelo) return false;
+  const chaves = [...endereco.searchParams.keys()];
+  const aceitas = CONSULTAS_LIBERADAS[modelo] || [];
+  return new Set(chaves).size === chaves.length
+    && [...endereco.searchParams].every(([chave, valor]) => aceitas.includes(chave) && VALOR_DE_CONSULTA_LIBERADO.test(valor));
 }
 
 function conferirDestino(destino) {
-  if (!destino) return { status: 400, erro: "Informe a URL do Nacional" };
+  if (!destino) return { status: 400, erro: "Informe a URL do Nacional", recusa: "url" };
   let endereco;
   try {
     endereco = new URL(destino);
   } catch {
-    return { status: 400, erro: "URL inválida" };
+    return { status: 400, erro: "URL inválida", recusa: "url" };
   }
   if (endereco.protocol !== "https:" || !DOMINIOS_LIBERADOS.includes(endereco.hostname)) {
-    return { status: 403, erro: `Domínio não liberado: ${endereco.hostname}` };
+    return { status: 403, erro: `Domínio não liberado: ${endereco.hostname}`, recusa: "dominio" };
   }
-  if (endereco.port) return { status: 403, erro: `Porta não liberada: ${endereco.port}` };
-  if (endereco.username || endereco.password) return { status: 403, erro: "Endereço com usuário ou senha não é aceito" };
+  if (endereco.port) return { status: 403, erro: `Porta não liberada: ${endereco.port}`, recusa: "porta" };
+  if (endereco.username || endereco.password) return { status: 403, erro: "Endereço com usuário ou senha não é aceito", recusa: "credencial-na-url" };
+  if (!caminhoLiberado(endereco)) {
+    return { endereco, status: 403, erro: `Caminho ou parâmetros fora das consultas do painel: ${endereco.pathname}`, recusa: "caminho" };
+  }
   return { endereco };
 }
 
-function recusar(resposta, { status, erro }) {
+function recusar(resposta, { status, erro, recusa }) {
   if (status === 405) resposta.setHeader("Allow", "GET, POST");
   resposta.status(status).json({ erro });
-  return { status };
+  return { status, recusa };
 }
 
 export function rotaSemIdentificadores(caminho) {
@@ -197,12 +253,14 @@ async function atender(requisicao, resposta) {
   if (consulta.erro) return recusar(resposta, consulta);
 
   const alvo = conferirDestino(consulta.destino);
-  if (alvo.erro) return recusar(resposta, alvo);
-
   const { certificado } = consulta;
-  const destino = { dominio: alvo.endereco.hostname, rota: rotaSemIdentificadores(alvo.endereco.pathname), certificado: Boolean(certificado) };
+  const destino = alvo.endereco
+    ? { dominio: alvo.endereco.hostname, rota: rotaSemIdentificadores(alvo.endereco.pathname), certificado: Boolean(certificado) }
+    : {};
+  if (alvo.erro) return { ...destino, ...recusar(resposta, alvo) };
+
   const problema = certificado ? problemaNoCertificado(certificado) : "";
-  if (problema) return { ...destino, ...recusar(resposta, { status: 400, erro: problema }) };
+  if (problema) return { ...destino, ...recusar(resposta, { status: 400, erro: problema, recusa: "certificado" }) };
 
   try {
     const retorno = await consultarNacional(alvo.endereco.toString(), certificado);

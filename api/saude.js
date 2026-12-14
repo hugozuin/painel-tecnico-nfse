@@ -1,8 +1,14 @@
 export const VERSAO = "4.1.0";
 
+const CABECALHOS_DA_SAUDE = {
+  "Cache-Control": "no-store",
+  "X-Content-Type-Options": "nosniff",
+  "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'; sandbox",
+  "Cross-Origin-Resource-Policy": "same-origin"
+};
+
 export default function responderSaude(requisicao, resposta) {
-  resposta.setHeader("Cache-Control", "no-store");
-  resposta.setHeader("X-Content-Type-Options", "nosniff");
+  Object.entries(CABECALHOS_DA_SAUDE).forEach(([nome, valor]) => resposta.setHeader(nome, valor));
   if (requisicao.method !== "GET" && requisicao.method !== "HEAD") {
     resposta.setHeader("Allow", "GET, HEAD");
     return resposta.status(405).json({ erro: "Este endpoint aceita GET ou HEAD" });
