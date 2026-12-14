@@ -176,8 +176,8 @@ export function textosDoConteudo(conteudo) {
   return linhas;
 }
 
-export function extrairTextoPdf(caminho) {
-  const bruto = readFileSync(caminho).toString("latin1");
+export function extrairTextoPdf(origem) {
+  const bruto = (Buffer.isBuffer(origem) ? origem : readFileSync(origem)).toString("latin1");
   const linhas = [];
   let fluxos = 0;
   for (const [, dicionario, dados] of bruto.matchAll(/<<((?:(?!>>\s*stream)[\s\S])*?)>>\s*stream\r?\n([\s\S]*?)(?:\r?\n)?endstream/g)) {

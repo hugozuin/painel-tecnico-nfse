@@ -19,6 +19,7 @@ const suites = [
   "teste-atualizacao.mjs",
   "teste-certificado.mjs",
   "teste-seguranca.mjs",
+  "teste-historico.mjs",
   "teste-padroes.mjs",
   "teste-desempenho.mjs"
 ];

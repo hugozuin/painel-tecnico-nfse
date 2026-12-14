@@ -110,6 +110,22 @@
   `Cross-Origin-Resource-Policy: same-origin`.
 - Log do repasse com o motivo de cada recusa (`recusa`).
 - Duração máxima das funções no `vercel.json`: 40 s no repasse e 5 s na saúde.
+- Pipeline de verificação a cada push e pull request no GitHub Actions
+  (`.github/workflows/verificacao.yml`): `npm test` com o histórico completo,
+  `npm audit --audit-level=high` e os testes Python dos anexos e do gerador.
+  Actions fixadas pelo SHA do commit, token só de leitura, `npm ci` sem
+  scripts de instalação. O `.gitlab-ci.yml` deixa pronto o mesmo pipeline
+  para o GitLab corporativo, com SAST e detecção de segredos no histórico.
+  O deploy da Vercel ainda não espera o pipeline (ver
+  `docs/governanca/operacao.md`).
+- Varredura de dados sensíveis em todo o histórico do Git
+  (`testes/teste-historico.mjs`), no `npm test`: falha com chave, ID, CNPJ,
+  CPF ou e-mail novo em qualquer versão já commitada e lista as 11 versões
+  antigas conhecidas que esperam o expurgo. Recusa clone raso.
+- O `npm install` em `testes/` liga o gancho `pre-push` (script `prepare`),
+  e o `npm test` falha fora do CI se o gancho estiver desligado. Antes o
+  gancho dependia de um `git config` manual e estava desligado neste clone.
+- `.github`, `.gitlab-ci.yml` e `.claude` fora do deploy (`.vercelignore`).
 
 ### Ferramentas e testes
 

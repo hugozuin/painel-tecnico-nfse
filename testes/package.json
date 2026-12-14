@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks || exit 0",
     "test": "node executar.mjs",
     "test:detalhes": "node executar.mjs --detalhes",
     "verificar:csp": "node verificar-csp.mjs"

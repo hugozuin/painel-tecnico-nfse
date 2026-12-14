@@ -1,0 +1,76 @@
+name: Verificação
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verificacao-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    name: Testes e varredura do histórico (npm test)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Baixa o repositório com o histórico completo (actions/checkout v7.0.1)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepara o Node 24 (actions/setup-node v7.2.0)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "24"
+      - name: Instala as dependências de teste sem scripts de instalação
+        working-directory: testes
+        run: npm ci --ignore-scripts
+      - name: Roda as suítes
+        working-directory: testes
+        run: npm test
+
+  dependencias:
+    name: Vulnerabilidades nas dependências (npm audit)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Baixa o repositório (actions/checkout v7.0.1)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Prepara o Node 24 (actions/setup-node v7.2.0)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "24"
+      - name: Falha com vulnerabilidade alta ou crítica
+        working-directory: testes
+        run: npm audit --audit-level=high
+
+  fontes:
+    name: Dados contra os anexos e ferramentas do de-para (Python)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Baixa o repositório (actions/checkout v7.0.1)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Prepara o Python 3.12 (actions/setup-python v7.1.0)
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Prepara o Node 24 (actions/setup-node v7.2.0)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "24"
+      - name: Instala o openpyxl na versão fixa
+        run: python -m pip install openpyxl==3.1.5
+      - name: Confere os dados contra as planilhas dos anexos
+        run: python testes/teste_fontes.py
+      - name: Confere as ferramentas do de-para com fixtures sintéticas
+        run: python testes/teste_gerador.py

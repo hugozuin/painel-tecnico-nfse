@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 
 let falhas = 0;
 const conferir = (titulo, condicao, extra = "") => {
@@ -87,6 +87,41 @@ const modoDoGancho = execFileSync("git", ["ls-files", "-s", ".githooks/pre-push"
 conferir("gancho pre-push roda o npm test, com fim de linha LF e permissão de execução",
   gancho.startsWith("#!/bin/sh\n") && gancho.includes("npm test") && modoDoGancho.startsWith("100755")
   && /^\.githooks\/\*\* text eol=lf\r?$/m.test(readFileSync(".gitattributes", "utf8")), modoDoGancho);
+const scriptsDeTeste = JSON.parse(readFileSync("testes/package.json", "utf8")).scripts || {};
+conferir("npm install em testes/ liga o gancho pre-push (script prepare)", scriptsDeTeste.prepare === "git config core.hooksPath .githooks || exit 0", scriptsDeTeste.prepare);
+if (process.env.CI) console.log("  --   gancho pre-push não é conferido no CI");
+else {
+  const caminhoDosGanchos = spawnSync("git", ["config", "--get", "core.hooksPath"], { encoding: "utf8" }).stdout.trim();
+  conferir("gancho pre-push ligado neste clone (core.hooksPath .githooks)", caminhoDosGanchos === ".githooks",
+    `core.hooksPath: ${caminhoDosGanchos || "vazio"}. Rode npm install em testes/ ou git config core.hooksPath .githooks`);
+}
+
+console.log("\n== pipeline de verificação ==");
+const workflow = readFileSync(".github/workflows/verificacao.yml", "utf8").replace(/\r\n/g, "\n");
+const gitlab = readFileSync(".gitlab-ci.yml", "utf8").replace(/\r\n/g, "\n");
+const usosDeAction = [...workflow.matchAll(/^\s*(?:-\s+)?uses:\s*(\S+)/gm)].map((achado) => achado[1]);
+conferir("GitHub Actions: toda action fixada pelo SHA de 40 caracteres",
+  usosDeAction.length > 0 && usosDeAction.every((uso) => /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+@[0-9a-f]{40}$/.test(uso)), usosDeAction.join(", "));
+conferir("GitHub Actions: token só de leitura e sem credencial gravada no checkout",
+  /^permissions:\n  contents: read\n/m.test(workflow) && !/write/.test(workflow)
+  && (workflow.match(/actions\/checkout@/g) || []).length === (workflow.match(/persist-credentials: false/g) || []).length);
+conferir("GitHub Actions: testes com histórico completo, npm ci sem scripts e auditoria das dependências",
+  /fetch-depth: 0/.test(workflow) && /run: npm ci --ignore-scripts/.test(workflow) && /run: npm test$/m.test(workflow)
+  && /run: npm audit --audit-level=high/.test(workflow) && /teste_fontes\.py/.test(workflow) && /teste_gerador\.py/.test(workflow));
+const versaoDoNode = JSON.parse(readFileSync("package.json", "utf8")).engines.node.replace(".x", "");
+conferir("GitHub Actions e GitLab CI na mesma versão do Node do package.json",
+  [...workflow.matchAll(/node-version: "(\d+)"/g)].every((achado) => achado[1] === versaoDoNode)
+  && [...gitlab.matchAll(/image: node:(\d+)/g)].every((achado) => achado[1] === versaoDoNode), versaoDoNode);
+conferir("GitLab CI: SAST, detecção de segredos com histórico e as mesmas verificações",
+  gitlab.includes("template: Jobs/SAST.gitlab-ci.yml") && gitlab.includes("template: Jobs/Secret-Detection.gitlab-ci.yml")
+  && /SECRET_DETECTION_HISTORIC_SCAN: "true"/.test(gitlab) && /GIT_DEPTH: "0"/.test(gitlab)
+  && /- npm ci --ignore-scripts/.test(gitlab) && /- npm test$/m.test(gitlab) && /- npm audit --audit-level=high/.test(gitlab));
+const linhasComentadas = [[".github/workflows/verificacao.yml", workflow], [".gitlab-ci.yml", gitlab]]
+  .flatMap(([nome, conteudo]) => conteudo.split(/\r?\n/).flatMap((linha, indice) => (/^\s*#/.test(linha) ? [`${nome}:${indice + 1}`] : [])));
+conferir("sem comentários nos pipelines", linhasComentadas.length === 0, linhasComentadas.join(", "));
+const suitesDoExecutor = readFileSync("testes/executar.mjs", "utf8");
+conferir("varredura do histórico roda no npm test", /"teste-historico\.mjs"/.test(suitesDoExecutor));
+
 conferir("atributo hidden vence o display das classes", /\[hidden\]\s*\{\s*display:\s*none\s*!important;?\s*\}/.test(estilos));
 
 console.log("\n== fronteiras entre módulos ==");

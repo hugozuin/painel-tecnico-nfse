@@ -591,6 +591,14 @@ const permitidosDoForge = new Map([
   [SHA256_FORGE, "SHA-256 do forge vendorizado"],
   [BIBLIOTECA_FORGE.integridade, "SRI do forge vendorizado"]
 ]);
+const PASTA_DOS_WORKFLOWS = ".github/workflows";
+const PIN_DE_ACTION = /^\s*(?:-\s+)?uses: ([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)@([0-9a-f]{40})\s*$/gm;
+const workflows = existsSync(PASTA_DOS_WORKFLOWS)
+  ? readdirSync(PASTA_DOS_WORKFLOWS).filter((nome) => /\.ya?ml$/.test(nome)).map((nome) => `${PASTA_DOS_WORKFLOWS}/${nome}`)
+  : [];
+const permitidosDoPipeline = new Map(workflows.flatMap((arquivo) => [...readFileSync(arquivo, "utf8").matchAll(PIN_DE_ACTION)]
+  .map(([, action, sha]) => [sha, `commit fixado de ${action} em ${arquivo}`])));
+const permitidosPublicos = new Map([...permitidosDoForge, ...permitidosDoPipeline]);
 const completarDocumento = (base, valido) => Array.from({ length: 100 }, (_, dv) => `${base}${String(dv).padStart(2, "0")}`).find(valido);
 const cnpjSintetico = completarDocumento("112223330001", cnpjValido);
 const cnpjAlfanumericoSintetico = completarDocumento(["12ABC", "34501DE"].join(""), cnpjValido);
@@ -649,11 +657,12 @@ for (const texto of exemplosPublicos) {
   const achados = acharDadosSensiveis(texto);
   conferir(`controle: não acusa ${texto.length > 40 ? `${texto.slice(0, 40)}…` : texto}`, achados.length === 0, JSON.stringify(achados));
 }
+conferir("pins das actions do pipeline entram como permitidos, um por action fixada", workflows.length === 0 || permitidosDoPipeline.size > 0, workflows.join(", "));
 conferir("controle: hashes do forge só passam como permitidos",
   acharDadosSensiveis(`${SHA256_FORGE} ${BIBLIOTECA_FORGE.integridade}`).length === 2
   && acharDadosSensiveis(`${SHA256_FORGE} ${BIBLIOTECA_FORGE.integridade}`, permitidosDoForge).length === 0);
 
-const varredura = varrerSigilo(permitidosDoForge);
+const varredura = varrerSigilo(permitidosPublicos);
 const essenciais = [
   "js/telas/resolve.js", "api/proxy.js", "definicoes/de-para-nacional.json", "definicoes/ibscbs.json", "index.html",
   "CLAUDE.md", "README.md", "vercel.json", ".vercelignore", "ferramentas/gerar_manual.py", "testes/teste.mjs", "testes/sigilo.mjs",
@@ -661,8 +670,8 @@ const essenciais = [
 ];
 conferir("varredura cobre tudo o que o Git versiona ou vai versionar, inclusive a raiz", essenciais.every((arquivo) => varredura.arquivos.includes(arquivo)), essenciais.filter((arquivo) => !varredura.arquivos.includes(arquivo)).join(", "));
 const foraDoDeploy = readFileSync(".vercelignore", "utf8").split(/\r?\n/).map((linha) => linha.trim()).filter(Boolean);
-const internosNoDeploy = ["docs", "CHANGELOG.md", "CLAUDE.md", "README.md", "ferramentas", "fontes", "testes"].filter((caminho) => !foraDoDeploy.includes(caminho));
-conferir("documentação interna, ferramentas e testes fora do deploy", internosNoDeploy.length === 0, internosNoDeploy.join(", "));
+const internosNoDeploy = ["docs", "CHANGELOG.md", "CLAUDE.md", "README.md", "ferramentas", "fontes", "testes", ".githooks", ".github", ".gitlab-ci.yml", ".claude"].filter((caminho) => !foraDoDeploy.includes(caminho));
+conferir("documentação interna, ferramentas, testes, pipelines e configuração do agente fora do deploy", internosNoDeploy.length === 0, internosNoDeploy.join(", "));
 conferir("varredura fica fora só do forge e das dependências",
   !varredura.arquivos.some((arquivo) => arquivo === BIBLIOTECA_FORGE.endereco || /^testes\/node_modules\/|package-lock/.test(arquivo))
   && varredura.arquivos.includes(licencaForge));
