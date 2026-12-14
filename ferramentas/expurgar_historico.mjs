@@ -104,12 +104,26 @@ function mostrarProximosPassos(origem, espelho, pastaDeTrabalho, relatorio) {
   ].join("\n"));
 }
 
+export function naPastaDeTrabalho(acao, prefixo = "expurgo-") {
+  const pastaDeTrabalho = mkdtempSync(path.join(tmpdir(), prefixo));
+  let desfecho = { codigo: 1, manterPasta: false };
+  try {
+    desfecho = acao(pastaDeTrabalho);
+    return desfecho.codigo;
+  } finally {
+    if (!desfecho.manterPasta) rmSync(pastaDeTrabalho, { recursive: true, force: true });
+  }
+}
+
 function expurgar(origem) {
   if (!filterRepoDisponivel()) {
     console.log(`git filter-repo não encontrado. Instale com: python -m pip install git-filter-repo==${VERSAO_DO_FILTER_REPO}`);
     return 2;
   }
-  const pastaDeTrabalho = mkdtempSync(path.join(tmpdir(), "expurgo-"));
+  return naPastaDeTrabalho((pastaDeTrabalho) => expurgarNoEspelho(origem, pastaDeTrabalho));
+}
+
+function expurgarNoEspelho(origem, pastaDeTrabalho) {
   const espelho = path.join(pastaDeTrabalho, "espelho.git");
   execFileSync("git", argumentosDoClone(origem, espelho), { stdio: "inherit" });
 
@@ -117,12 +131,11 @@ function expurgar(origem) {
   const plano = planejarExpurgo(antes);
   if (plano.problemas.length) {
     console.log(`Expurgo interrompido; resolva à mão antes:\n- ${plano.problemas.join("\n- ")}`);
-    return 1;
+    return { codigo: 1, manterPasta: false };
   }
   if (!plano.removerPasta && plano.valores.length === 0) {
     console.log("Nada a expurgar: a varredura do histórico não acusa nada.");
-    rmSync(pastaDeTrabalho, { recursive: true, force: true });
-    return 0;
+    return { codigo: 0, manterPasta: false };
   }
 
   const shasMarcados = new Set([...antes.chaves, ...antes.achados].map(({ sha }) => sha));
@@ -154,14 +167,15 @@ function expurgar(origem) {
   conferencias.forEach(([titulo, ok, detalhe]) => console.log(`  ${ok ? "ok   " : "FALHA"} ${titulo}${ok ? "" : ` (${detalhe})`}`));
   if (conferencias.some(([, ok]) => !ok)) {
     console.log(`\nO espelho não passou na conferência e não deve ser publicado: ${espelho}`);
-    return 1;
+    console.log(`Examine e apague a pasta temporária: ${pastaDeTrabalho}`);
+    return { codigo: 1, manterPasta: true };
   }
 
   console.log(`\nEspelho expurgado e conferido: ${espelho}`);
   console.log(`Commits: ${commitsAntes} antes, ${contarCommits(espelho)} depois. Valores trocados: ${plano.valores.length}. Pasta removida: ${PASTA_REMOVIDA}`);
   console.log(`Branches e tags com dado acusado na versão atual, alterados como esperado: ${[...comDado].join(", ") || "nenhum"}.`);
   mostrarProximosPassos(origem, espelho, pastaDeTrabalho, relatorioDoFilterRepo(path.join(espelho, "filter-repo")));
-  return 0;
+  return { codigo: 0, manterPasta: true };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { acharDadosSensiveis } from "./sigilo.mjs";
@@ -97,7 +97,7 @@ conferir(`nenhum ID, chave, token, CNPJ, CPF ou e-mail nas mensagens de commit (
 
 console.log("\n== planejamento do expurgo (ferramentas/expurgar_historico.mjs) ==");
 const {
-  planejarExpurgo, textoDasSubstituicoes, argumentosDoClone, argumentosDoFilterRepo, relatorioDoFilterRepo, PASTA_REMOVIDA, SUBSTITUTO
+  planejarExpurgo, textoDasSubstituicoes, argumentosDoClone, argumentosDoFilterRepo, relatorioDoFilterRepo, naPastaDeTrabalho, PASTA_REMOVIDA, SUBSTITUTO
 } = await import("../ferramentas/expurgar_historico.mjs");
 const plano = planejarExpurgo({ chaves: chavesNoHistorico, achados, mensagens: mensagens.achados });
 conferir("expurgo do histórico atual sem pendência manual", plano.problemas.length === 0, plano.problemas.join(" | "));
@@ -124,6 +124,25 @@ const planoSintetico = planejarExpurgo({
 conferir("controle: chave fora da pasta, dado em PDF e achado sem posição (arquivo ou mensagem) viram pendência manual",
   planoSintetico.problemas.length === 4 && planoSintetico.problemas.some((problema) => problema.includes("mensagem do commit i")), planoSintetico.problemas.join(" | "));
 conferir("controle: valores de arquivos e mensagens, sem repetição e os mais longos primeiro", planoSintetico.valores.join() === "abcdef,wxyz,abc", planoSintetico.valores.join());
+const pastasUsadas = [];
+const usarPasta = (desfecho) => (pasta) => {
+  pastasUsadas.push(pasta);
+  writeFileSync(path.join(pasta, "espelho-parcial.txt"), "conteúdo do espelho");
+  if (desfecho instanceof Error) throw desfecho;
+  return desfecho;
+};
+let erroRepassado = false;
+try {
+  naPastaDeTrabalho(usarPasta(new Error("clone falhou")), "teste-expurgo-");
+} catch (erro) {
+  erroRepassado = erro.message === "clone falhou";
+}
+const codigoInterrompido = naPastaDeTrabalho(usarPasta({ codigo: 1, manterPasta: false }), "teste-expurgo-");
+const codigoPronto = naPastaDeTrabalho(usarPasta({ codigo: 0, manterPasta: true }), "teste-expurgo-");
+conferir("pasta temporária do expurgo some na falha e na interrupção, com o erro repassado, e fica só com o espelho pronto ou reprovado",
+  erroRepassado && codigoInterrompido === 1 && codigoPronto === 0 && !existsSync(pastasUsadas[0]) && !existsSync(pastasUsadas[1]) && existsSync(pastasUsadas[2]),
+  pastasUsadas.map((pasta) => `${pasta}: ${existsSync(pasta)}`).join(", "));
+rmSync(pastasUsadas[2], { recursive: true, force: true });
 const fonteDoExpurgo = readFileSync("ferramentas/expurgar_historico.mjs", "utf8");
 conferir("ferramenta de expurgo nunca executa push: só mostra o comando", !fonteDoExpurgo.includes('"push"') && /push --force --mirror origin/.test(fonteDoExpurgo));
 conferir("ferramenta de expurgo trabalha num clone espelho novo em pasta temporária",
