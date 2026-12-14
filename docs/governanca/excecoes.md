@@ -12,8 +12,8 @@ Segurança da Informação).
 | Requisitos | Código no GitLab corporativo (Padrão, seção 2); hospedagem em recurso autorizado, com responsável pelo custo (Dados, seção 5; Padrão, seção 12); identidade corporativa com SSO (Padrão, seção 7) |
 | Situação | Repositório privado no GitHub pessoal do responsável técnico; site e funções na Vercel em conta pessoal (plano Hobby); site sem login |
 | Justificativa | A ferramenta nasceu como apoio individual e passou a ser usada pela equipe antes das políticas; a migração depende de repositório, hospedagem e SSO fornecidos por Tecnologia |
-| Risco | Código proprietário e dados de consulta em conta pessoal; site e repasse acessíveis a qualquer pessoa; plano Hobby não é para uso comercial; perfis de API Key gravados no navegador de cada consultor |
-| Controles compensatórios | Repositório privado; nenhum segredo da aplicação no código; a API Key não passa pelo servidor, e no navegador só os perfis salvos pelo consultor ficam gravados (a chave digitada sem perfil fica só na aba); o repasse aceita só domínios do gov.br, sem guardar corpo nem certificado; CSP estrita; site não indexável; log estruturado sem dados sensíveis; varredura de dados sensíveis a cada teste; gancho `pre-push` que roda o `npm test` antes de publicar |
+| Risco | Código proprietário e dados de consulta em conta pessoal; site e repasse acessíveis a qualquer pessoa; plano Hobby não é para uso comercial; perfis de API Key gravados no navegador de cada consultor (E5); conteúdo proposto como Interna (lado PlugNotas do de-para, dados-e-lgpd.md) acessível sem login |
+| Controles compensatórios | Repositório privado; nenhum segredo da aplicação no código; a API Key não passa pelo servidor, e no navegador só os perfis salvos pelo consultor ficam gravados (a chave digitada sem perfil fica só na aba); o repasse aceita só domínios do gov.br, sem guardar corpo nem certificado; CSP estrita; site não indexável; log estruturado sem dados sensíveis; varredura de dados sensíveis no código e em todo o histórico do Git a cada teste; gancho `pre-push`, ligado pelo `npm install`, que roda o `npm test` antes de publicar; pipeline no GitHub Actions a cada push; repasse restrito às consultas do catálogo e a pedidos da própria origem |
 | Plano de saída | Onda 3 do plano de conformidade: GitLab corporativo com pipeline, hospedagem corporativa com SSO e WAF (OCI São Paulo, preferência da política, ou conta corporativa da Vercel) |
 | Responsável pelo aceite | A definir |
 | Prazo proposto | 90 dias a partir do aceite |
@@ -34,7 +34,7 @@ Segurança da Informação).
 |---|---|
 | Requisito | Na aplicação crítica, quem altera não aprova (Padrão, seção 4) |
 | Situação | Um único mantenedor; revisão por testes automatizados e apoio de IA |
-| Controles compensatórios | Mais de 600 verificações automatizadas, incluindo segurança e desempenho; commits pequenos, com mensagem descritiva |
+| Controles compensatórios | Cerca de 900 verificações automatizadas em 14 suítes, incluindo segurança, desempenho e a varredura do histórico, repetidas no GitHub Actions a cada push; commits pequenos, com mensagem descritiva |
 | Plano de saída | Indicar revisor e passar a integrar por Merge Request no GitLab |
 | Responsável pelo aceite | A definir |
 | Prazo proposto | Até a migração para o GitLab (E1) |
@@ -52,3 +52,16 @@ Segurança da Informação).
 | Plano de saída | Tecnologia confirma a homologação e fornece conta corporativa; revogar o aplicativo do GitHub ligado à conta pessoal |
 | Responsável pelo aceite | A definir (Gerente ou Diretor, com Segurança da Informação) |
 | Prazo proposto | Até a conta corporativa, no máximo 90 dias a partir do aceite |
+
+## E5: perfis de API Key sem criptografia em repouso
+
+| Campo | Conteúdo |
+|---|---|
+| Requisito | Credencial guardada com criptografia em repouso, em nível de campo e com chave separada (Padrão, seção 9.3); a API Key é informação Restrita (dados-e-lgpd.md) |
+| Situação | Os perfis de API Key (apelido e chave) ficam no localStorage do navegador do consultor, sem criptografia, até serem apagados na tela ou até a limpeza dos dados do navegador. Decisão do Hugo em 29/09/2026 (`CLAUDE.md`, seção 8) |
+| Justificativa | Os perfis precisam durar entre aberturas do site. Cifrar no navegador com a chave guardada no mesmo navegador não protege contra quem consegue ler os dados dele; a proteção real exige uma senha digitada a cada abertura, o que muda o uso da tela |
+| Risco | Quem tiver acesso ao perfil do navegador (computador compartilhado, malware, extensão maliciosa) ou conseguir executar script na origem do site lê as API Keys salvas, que dão acesso às contas dos clientes no PlugNotas, inclusive a cancelamento de nota |
+| Controles compensatórios | CSP estrita, sem script inline nem de terceiros, e nenhum `innerHTML` com dado dinâmico (contra XSS); a chave só vai para a origem fixa da API PlugNotas; respostas do repasse com CSP `sandbox`; popup "Como a API Key fica guardada", que orienta a não salvar perfis em computador compartilhado; botão "Apagar todos os perfis"; a chave digitada sem perfil, o perfil ativo e a lista do Resolve ficam só na aba |
+| Plano de saída | Segurança da Informação escolhe entre: senha pedida a cada abertura, com os perfis cifrados no navegador (Web Crypto, AES-GCM com chave derivada da senha por PBKDF2); guardar só o apelido e pedir a chave a cada sessão; ou cofre corporativo com o SSO da hospedagem corporativa. Qualquer opção muda a tela e precisa da aprovação do Hugo (`CLAUDE.md`, seção 8) |
+| Responsável pelo aceite | A definir (Gerente ou Diretor, com Segurança da Informação) |
+| Prazo proposto | Até a decisão de Segurança da Informação, no máximo 90 dias a partir do aceite |

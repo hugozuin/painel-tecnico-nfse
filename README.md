@@ -200,9 +200,12 @@ abre o navegador.
 ### Preparar o ambiente de desenvolvimento
 
 ```bash
-cd testes && npm install        # dependências dos testes, uma vez
-git config core.hooksPath .githooks   # roda o npm test antes de cada push
+cd testes && npm install        # dependências dos testes e gancho pre-push, uma vez
 ```
+
+O `npm install` também liga o gancho `.githooks/pre-push` (script `prepare`),
+que roda o `npm test` antes de cada push. Quem instalar com `--ignore-scripts`
+liga à mão com `git config core.hooksPath .githooks`.
 
 ## Testes
 
@@ -217,15 +220,20 @@ npm run verificar:csp     # CSP e SRI num Chrome ou Edge real
 python testes/teste_fontes.py   # de-para conferido contra as planilhas dos anexos
 ```
 
-São 13 suítes Node, com cerca de 810 verificações, entre elas:
+São 14 suítes Node, com cerca de 900 verificações, entre elas:
 
 | Área | O que é garantido |
 |---|---|
-| Segurança | Destino da API Key, cabeçalhos, entrada e saída do repasse, A1 sem vestígio no navegador, varredura de dados sensíveis |
+| Segurança | Destino da API Key, cabeçalhos, entrada e saída do repasse, A1 sem vestígio no navegador, CSV sem fórmula, varredura de dados sensíveis no código e em todo o histórico do Git, limites do assistente de IA |
 | Contrato | Rotas conferidas na documentação do PlugNotas e todo o catálogo conferido por teste genérico |
 | Interface | A aplicação montada no jsdom, tela a tela |
-| Padrões | Sem comentários no código, sem `innerHTML` e afins, tela sem importar outra tela, núcleo sem DOM |
+| Padrões | Sem comentários no código, sem `innerHTML` e afins, tela sem importar outra tela, núcleo sem DOM, gancho `pre-push` ligado, pipelines com actions fixadas por SHA e só leitura |
 | Desempenho | JS da abertura até 49 KB com gzip; buscas e validação dentro do orçamento |
+
+O GitHub Actions (`.github/workflows/verificacao.yml`) roda o `npm test`, o
+`npm audit` e os testes Python a cada push e pull request. O `.gitlab-ci.yml`
+deixa o mesmo pipeline pronto para o GitLab corporativo, com SAST e detecção
+de segredos.
 
 O guia completo das suítes está em [`testes/README.md`](testes/README.md).
 
@@ -318,14 +326,17 @@ O procedimento de recuperação está em
 |---|---|
 | **API Key** | Vai só para `https://api.plugnotas.com.br`; outro destino é recusado antes do `fetch`. Os perfis ficam no `localStorage` até serem apagados na tela ou até a limpeza dos dados do navegador; a chave digitada sem perfil fica só no `sessionStorage` da aba |
 | **Certificado A1** | Lido no navegador; a senha nunca sai dele e é apagada do campo depois de cada leitura. Nada é persistido |
-| **Repasse** | Só `https`, só os domínios do ADN e da Sefin na porta padrão, corpo até 64 KB, PEM conferido, prazo de 30 s, resposta até 4 MB. Toda resposta sai com CSP `sandbox`, `nosniff` e `no-store` |
-| **Log** | Uma linha JSON por consulta ao repasse, sem corpo, identificadores, chave ou certificado |
+| **Repasse** | Só `https`, só os domínios do ADN e da Sefin na porta padrão, só os caminhos e parâmetros do catálogo do Nacional, só pedidos da própria origem e em JSON, corpo até 64 KB, PEM conferido, TLS 1.2 ou superior, prazo de 30 s, resposta até 4 MB. Toda resposta sai com CSP `sandbox`, `nosniff`, `no-store` e CORP `same-origin` |
+| **Log** | Uma linha JSON por consulta ao repasse, sem corpo, identificadores, chave ou certificado; no log da sessão, o CPF do e-CPF sai mascarado |
+| **Exportação** | No CSV, texto que começa com `=`, `+`, `-` ou `@` (também na largura total), tabulação ou retorno de carro ganha um apóstrofo, para a planilha não executar fórmula; números saem como estão |
 | **Cabeçalhos** | CSP estrita (tudo do próprio site, conexões só com o site e a API PlugNotas), Permissions-Policy, COOP e `X-Robots-Tag: noindex, nofollow` |
 | **DOM** | Sem `innerHTML`, `eval` e afins; tudo por `textContent` |
 | **Dependências** | Nada de CDN; bibliotecas vendorizadas com versão fixa, licença e SRI |
-| **Sigilo** | Varredura automática de IDs, CNPJs, CPFs, chaves e tokens em todo o repositório |
+| **Sigilo** | Varredura automática de IDs, CNPJs, CPFs, chaves e tokens em todo o repositório e em todas as versões do histórico do Git |
+| **Pipeline** | GitHub Actions com actions fixadas por SHA, permissão só de leitura e `npm audit`; gancho `pre-push` ligado pelo `npm install` |
+| **Assistente de IA** | `.claude/settings.json` nega ao Claude Code a leitura de certificados, chaves e insumos internos, a publicação externa, o push no `main`, o push forçado e o deploy pela CLI, e pede confirmação para todo push |
 
-Os requisitos completos estão na seção 6 do [`CLAUDE.md`](CLAUDE.md).
+Os requisitos completos estão nas seções 6 e 11 do [`CLAUDE.md`](CLAUDE.md).
 
 > [!NOTE]
 > Não há limitador por IP no código do repasse. A proteção recomendada é uma
@@ -365,6 +376,10 @@ operação e as exceções em aberto estão em
 ├── ferramentas/          gerador das definições e do manual
 ├── testes/               suítes Node, conferência das planilhas e verificação no navegador
 ├── docs/governanca/      ficha, checklist, dados e LGPD, operação e exceções
+├── .github/workflows/    pipeline de verificação (GitHub Actions)
+├── .gitlab-ci.yml        o mesmo pipeline para o GitLab, com SAST e detecção de segredos
+├── .githooks/pre-push    roda o npm test antes de cada push
+├── .claude/settings.json limites do assistente de IA neste repositório
 ├── CHANGELOG.md          histórico de versões
 └── documentacao.pdf      manual de uso
 ```
@@ -394,6 +409,8 @@ operação e as exceções em aberto estão em
 5. Rota nova ou alterada é conferida antes na
    [documentação do PlugNotas](https://docs.plugnotas.com.br) e entra no teste
    de contrato.
+6. Siga as regras permanentes de segurança e uso de IA da seção 11 do
+   [`CLAUDE.md`](CLAUDE.md).
 
 > [!WARNING]
 > Todo commit no `main` vai ao ar. Nunca use IDs, CNPJs, chaves de acesso ou

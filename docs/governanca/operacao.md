@@ -14,8 +14,9 @@ Navegador do consultor
 - A API Key nunca passa pelo servidor da ferramenta: o navegador chama a API
   PlugNotas direto, e o código recusa enviar a chave a qualquer outra origem.
 - O navegador não chama o gov.br direto (sem CORS). O repasse aceita só
-  `https`, os domínios da lista e a porta padrão, com corpo até 64 KB, prazo de
-  30 s e resposta até 4 MB.
+  `https`, os domínios da lista e a porta padrão, só os caminhos e parâmetros
+  do catálogo do Nacional e só pedidos da própria origem, com corpo JSON até
+  64 KB, prazo de 30 s e resposta até 4 MB.
 - O certificado A1 é lido no navegador (node-forge, com SRI). A senha não sai
   do navegador; a chave e a cadeia seguem ao repasse só durante a consulta, e a
   conexão com certificado é fechada ao fim.
@@ -54,20 +55,31 @@ homologada.
 | Integração | Uso | Autenticação |
 |---|---|---|
 | API PlugNotas | Todas as telas do PlugNotas | API Key do consultor, direto do navegador |
-| ADN e Sefin do Nacional (produção e produção restrita) | Telas do Nacional | Sem autenticação, ou A1 do consultor |
+| ADN e Sefin do Nacional (produção e produção restrita) | Telas do Nacional | A1 do consultor, exigido pelo Nacional em todas as consultas |
 | Vercel | Hospedagem do site e das funções | Conta do responsável técnico (em exceção) |
-| GitHub | Repositório (deploy automático a cada commit no main) | Conta do responsável técnico (em exceção) |
+| GitHub | Repositório (deploy automático a cada commit no main) e pipeline de verificação (GitHub Actions) | Conta do responsável técnico (em exceção); o pipeline só lê o repositório (`permissions: contents: read`) |
 
 ## Implantação
 
 1. Commit no branch `main` gera deploy automático na Vercel, em geral em
-   cerca de um minuto. A Vercel não roda os testes: até existir pipeline, o
-   gancho `.githooks/pre-push` roda o `npm test` antes de cada push (ative uma
-   vez por clone com `git config core.hooksPath .githooks`).
+   cerca de um minuto. A Vercel não roda os testes. Antes do push, o gancho
+   `.githooks/pre-push` roda o `npm test`; o `npm install` em `testes/` o liga
+   pelo script `prepare`. Depois do push, o GitHub Actions
+   (`.github/workflows/verificacao.yml`) roda o `npm test` com a varredura do
+   histórico, o `npm audit` e os testes Python, mas o deploy não espera por
+   ele. Para o domínio de produção só mudar com o pipeline verde, ligue as
+   Deployment Checks nas configurações do projeto na Vercel, exigindo o job
+   "Testes e varredura do histórico (npm test)" (disponibilidade no plano
+   Hobby a confirmar). Não publique pela CLI da Vercel: o deploy sai só do
+   `main`.
 2. Depois do deploy, confira `GET /api/saude` (versão esperada) e os
    cabeçalhos com `curl -sI` na produção.
 3. Configuração da Vercel: Framework Preset "Other", sem comando de build e
    sem variáveis de ambiente; região das funções em `vercel.json`.
+4. Correção urgente (hotfix): branch `hotfix/<assunto>` a partir do `main`,
+   `npm test` verde, entrada no `CHANGELOG.md` com o motivo e a urgência, e
+   integração no `main` pelo responsável técnico. Com o GitLab, o Merge Request
+   do hotfix passa pela revisão depois da publicação (Padrão, seção 5).
 
 ## Recuperação
 
@@ -79,14 +91,45 @@ homologada.
 - **RTO e RPO:** não definidos formalmente. Proposta: RTO de 1 hora (tempo de
   um rollback) e RPO zero, porque não há dado.
 
+### Interrupção do repasse e do site
+
+Pelo painel da Vercel, sem deploy (documentação da Vercel consultada em
+13/12/2026):
+
+| Situação | Ação |
+|---|---|
+| Abuso ou falha do repasse | Regra personalizada do Firewall com a ação Deny para o caminho `/api/proxy`; vale em segundos, sem deploy, e o resto do site continua no ar. O plano Hobby permite 3 regras personalizadas |
+| Ataque ao site | Attack Challenge Mode no Firewall: o visitante passa por um desafio antes de chegar ao site |
+| Tirar tudo do ar | Pause Project nas configurações do projeto: o domínio passa a responder 503 até o Resume |
+| Versão com defeito | Instant Rollback para o deploy anterior |
+
+Depois da interrupção, registre o motivo no `CHANGELOG.md` e, se envolver dado
+pessoal ou credencial, comunique Segurança da Informação (Dados, seção 8).
+
 ## Guia de operação
 
 | Sinal | Onde ver | O que fazer |
 |---|---|---|
 | Saúde da função | `GET /api/saude` responde 200 com a versão | Se falhar, conferir o deploy e os logs da função |
 | Consultas ao Nacional | Log da função: uma linha JSON por consulta (`evento: "repasse-nacional"`) | Muitos 502 com `ETIMEDOUT`: instabilidade do Nacional; muitos 403: alguém tentando usar o repasse para outros destinos |
-| Abuso do repasse | Log da função e regra de rate limit no WAF da Vercel (pendente) | Ajustar o limite da regra |
+| Abuso do repasse | Log da função (campo `recusa`) e regra de rate limit no Firewall da Vercel (a criar, abaixo) | Ajustar o limite da regra; se não bastar, bloquear o repasse (Interrupção) |
 | Erros de tela | Painel de logs da sessão (botão Logs) e exportação em TXT | Anexar o log exportado ao chamado |
+
+Os logs de função ficam 1 hora no plano Hobby, que não envia logs para fora
+(Log Drains só nos planos pagos): um incidente precisa ser investigado na hora,
+e a integração ao monitoramento centralizado depende da hospedagem corporativa.
+
+### Regra de rate limit do repasse (a criar)
+
+No Firewall da Vercel, que no plano Hobby permite 1 regra de rate limit, com
+janela fixa de 10 s a 10 min, chave por IP ou JA4 e ações Log, Deny, Challenge
+ou 429:
+
+1. condição: caminho igual a `/api/proxy`; chave: IP;
+2. começar com a ação Log por uma semana, para medir o pico por IP nos lotes da
+   equipe (os consultores podem sair pelo mesmo IP da empresa);
+3. trocar para 429 com limite folgado acima do pico medido;
+4. registrar a janela, o limite e a ação na seção 9 do `CLAUDE.md`.
 
 ## Sustentação (proposta, a confirmar pelo responsável de negócio)
 
@@ -121,7 +164,8 @@ PlugNotas, e o repasse só fala com os domínios do Nacional.
 - **Conta:** pessoal, não corporativa, e a homologação da ferramenta não foi
   confirmada. Fica em exceção (E4, `excecoes.md`) até a conta corporativa.
 - **Declaração no código:** os commits feitos com o agente levam o trailer
-  `Co-Authored-By: Claude ...` (82 dos 93 commits em 13/12/2026).
+  `Co-Authored-By: Claude ...` (84 dos 95 commits em 13/12/2026, com os da
+  adequação de segurança).
 - **Origem e licença:** o código gerado é escrito para o projeto e passa pelas
   suítes de teste. Dependência nova só entra com aprovação, versão fixa e
   licença no repositório (`CLAUDE.md`, seção 6).

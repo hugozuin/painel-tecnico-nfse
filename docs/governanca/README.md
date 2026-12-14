@@ -38,9 +38,9 @@ Segurança da Informação.
 | 1. Descobrir | 0 | 0 | 0 | 2 | 0 |
 | 2. Experimentar | 2 | 0 | 0 | 2 | 0 |
 | 3. Compartilhar | 3 | 3 | 0 | 2 | 0 |
-| 4. Homologar | 6 | 1 | 1 | 6 | 2 |
+| 4. Homologar | 6 | 1 | 1 | 7 | 1 |
 | 5. Operar | 1 | 1 | 1 | 4 | 1 |
-| **Total** | **12** | **5** | **2** | **16** | **3** |
+| **Total** | **12** | **5** | **2** | **17** | **2** |
 
 A maior parte das pendências não depende de código: depende do registro no
 TecnoApps, da indicação do responsável de negócio e do revisor, do aceite das
@@ -98,7 +98,7 @@ crítica.
 |---|---|---|
 | Objetivo e problema descritos | OK | README, seção de telas; CLAUDE.md, seção 1 |
 | Público-alvo estimado | OK | Consultores da Consultoria Técnica NFS-e |
-| Construção em ambiente autorizado, sem dado real em teste | Pendente | Testes e exemplos só com dados fictícios (varredura no `npm test`); repositório e hospedagem pessoais em exceção (excecoes.md) |
+| Construção em ambiente autorizado, sem dado real em teste | Pendente | Testes e exemplos só com dados fictícios (varredura do código e do histórico no `npm test`); o histórico do Git ainda guarda versões antigas com dados sem fonte, a expurgar (dados-e-lgpd.md); repositório, hospedagem e assistente de IA pessoais em exceção (excecoes.md) |
 | Limites de custo verificados | Pendente | Hospedagem em plano pessoal; definir centro de custo |
 
 ### Etapa 3: Compartilhar
@@ -122,29 +122,29 @@ crítica.
 | README com instalação e execução | OK | README.md |
 | Arquitetura documentada | OK | operacao.md |
 | Arquitetura aprovada por Arquitetura | Pendente | Enviar operacao.md e a justificativa da stack |
-| Requisitos de segurança e LGPD avaliados | OK, a validar por SI | CLAUDE.md, seção 6; dados-e-lgpd.md; relatório de conformidade |
+| Requisitos de segurança e LGPD avaliados | OK, a validar por SI | CLAUDE.md, seções 6 e 11; dados-e-lgpd.md; relatório de conformidade |
 | Aprovação formal de Segurança da Informação | Pendente | |
 | Autenticação corporativa homologada | Pendente | Site sem login, em exceção; o SSO entra com a hospedagem corporativa |
 | Revisão técnica independente | Pendente | Falta revisor; a rodada 1 (versão 4.1.0) já entrou no main sem essa revisão, amparada na exceção E3, que ainda aguarda aceite formal (excecoes.md) |
-| Testes funcionais | OK | mais de 600 verificações em 13 suítes (`npm test`) e conferência das planilhas (`teste_fontes.py`) |
-| Testes de segurança e desempenho | OK | `teste-seguranca.mjs`, `teste-desempenho.mjs` e `verificar-csp.mjs` no navegador real |
+| Testes funcionais | OK | cerca de 900 verificações em 14 suítes (`npm test`), repetidas no GitHub Actions a cada push, e conferência das planilhas (`teste_fontes.py`) |
+| Testes de segurança e desempenho | OK | `teste-seguranca.mjs`, `teste-historico.mjs`, `teste-desempenho.mjs`, `npm audit` no pipeline e `verificar-csp.mjs` no navegador real; o SAST entra com o GitLab (`.gitlab-ci.yml` pronto) |
 | Banco homologado ou justificativa | N/A | Não há banco nem persistência no servidor |
 | Criptografia em trânsito | OK | HTTPS em todos os destinos |
-| Criptografia em repouso | A avaliar por SI | Nada é gravado no servidor. No navegador, os perfis de API Key ficam no localStorage sem criptografia (pedido do Hugo em 29/09/2026); a chave digitada sem perfil fica só na aba (sessionStorage) |
-| Segredos fora do código | OK | Sem segredo da aplicação; certificados de teste gerados na execução, fora do Git |
-| CI/CD configurado | Parcial | Gancho `pre-push` versionado roda o `npm test` antes de cada push (controle compensatório); o pipeline entra com o GitLab |
+| Criptografia em repouso | Pendente | Nada é gravado no servidor. No navegador, os perfis de API Key ficam no localStorage sem criptografia (pedido do Hugo em 29/09/2026), em exceção (E5) até a decisão de SI; a chave digitada sem perfil fica só na aba (sessionStorage) |
+| Segredos fora do código | OK | Sem segredo da aplicação; certificados de teste gerados na execução, fora do Git; varredura do código e de todo o histórico a cada `npm test`. Certificados de teste antigos, fictícios, ainda estão no histórico (dados-e-lgpd.md) |
+| CI/CD configurado | Parcial | GitHub Actions a cada push e pull request (`npm test` com a varredura do histórico, `npm audit` e testes Python); gancho `pre-push` ligado pelo `npm install`; `.gitlab-ci.yml` pronto, com SAST e detecção de segredos. Falta o deploy esperar o pipeline (Deployment Checks da Vercel, operacao.md) |
 | Aceite formal da área de negócio | Pendente | |
 
 ### Etapa 5: Operar
 
 | Item | Situação | Evidência ou ação |
 |---|---|---|
-| Monitoramento (logs, métricas, health check) | Parcial | `GET /api/saude` e log estruturado do repasse; falta integrar ao monitoramento centralizado |
+| Monitoramento (logs, métricas, health check) | Parcial | `GET /api/saude` e log estruturado do repasse; falta integrar ao monitoramento centralizado, o que o plano Hobby não permite (logs de função por 1 hora, sem envio para fora) |
 | Backup e recuperação | N/A com justificativa | Sem dado persistido; o código e as definições estão no Git; recuperação por redeploy (operacao.md) |
 | Responsável e modelo de sustentação | OK, a confirmar | operacao.md |
 | Canal de suporte | Pendente | Definir o canal na área |
 | Cadastro atualizado no TecnoApps | Pendente | |
-| Revisão periódica de acessos | Pendente | Depende do SSO; hoje não há usuários cadastrados |
+| Revisão periódica de acessos | Pendente | Depende do SSO; hoje não há usuários cadastrados. Revisão trimestral do repositório, da Vercel, dos aplicativos do GitHub e dos tokens proposta em operacao.md |
 | Responsável pelo custo | Pendente | Plano pessoal da Vercel |
 | Retenção e descarte de dados | OK | dados-e-lgpd.md |
 
@@ -164,7 +164,12 @@ Plano de conformidade aprovado na rodada 1 (detalhes na seção 9 do
 
 - [ ] Registrar no TecnoApps como Aplicação crítica.
 - [ ] Formalizar o responsável de negócio e o revisor independente.
-- [ ] Obter o aceite das exceções E1 a E4.
+- [ ] Obter o aceite das exceções E1 a E5.
+- [ ] Decidir com Segurança da Informação o expurgo das versões antigas do
+      histórico do Git (dados-e-lgpd.md).
+- [ ] Ligar as Deployment Checks da Vercel com o job de testes do GitHub
+      Actions e criar a regra de rate limit do Firewall para `/api/proxy`
+      (operacao.md).
 - [ ] Pedir à Tecnologia GitLab, hospedagem corporativa com SSO e a
       confirmação de que o Claude Code é homologado, com conta corporativa.
 - [ ] Confirmar a classificação da informação.

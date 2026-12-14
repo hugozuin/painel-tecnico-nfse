@@ -1,6 +1,6 @@
 # Testes
 
-Suítes automatizadas do Painel Técnico NFS-e: cerca de 810 verificações em 13
+Suítes automatizadas do Painel Técnico NFS-e: cerca de 900 verificações em 14
 suítes Node, mais o teste das ferramentas do de-para, a conferência dos dados
 contra as planilhas dos anexos e a verificação de CSP num navegador real.
 
@@ -8,7 +8,7 @@ contra as planilhas dos anexos e a verificação de CSP num navegador real.
 
 ```bash
 cd testes
-npm install                 # uma vez
+npm install                 # uma vez; também liga o gancho pre-push
 npm test                    # todas as suítes
 npm run test:detalhes       # cada verificação, uma por linha
 npm run verificar:csp       # CSP e SRI num Chrome ou Edge real (fora do npm test)
@@ -30,16 +30,18 @@ significativa das fixtures aparecer nos insumos (inclusive dentro dos zips) ou
 se algum valor das notas reais aparecer nelas, e mostra só o arquivo e a linha
 da fixture.
 
-Para o `git push` rodar o `npm test` antes de enviar, ative o gancho uma vez por
-clone, na raiz do repositório:
-
-```bash
-git config core.hooksPath .githooks
-```
+O `npm install` liga o gancho `.githooks/pre-push` pelo script `prepare`
+(`git config core.hooksPath .githooks`): o `git push` roda o `npm test` antes
+de enviar. Quem instalar com `--ignore-scripts` liga à mão, na raiz do
+repositório, com `git config core.hooksPath .githooks`. Fora do pipeline,
+`teste-padroes.mjs` falha se o gancho estiver desligado.
 
 > [!NOTE]
 > O deploy da Vercel não roda os testes, e todo commit no `main` vai ao ar.
-> O `npm test` verde antes de cada commit é obrigatório.
+> O `npm test` verde antes de cada commit é obrigatório. O GitHub Actions
+> (`.github/workflows/verificacao.yml`) repete o `npm test`, o `npm audit` e os
+> testes Python a cada push, mas o deploy só espera por ele com as Deployment
+> Checks da Vercel ligadas (`docs/governanca/operacao.md`).
 
 ## Suítes
 
@@ -56,7 +58,8 @@ git config core.hooksPath .githooks
 | `teste-atualizacao.mjs` | Leitura e conferência das definições |
 | `teste-certificado.mjs` | Leitura do A1 e conexão TLS com certificado de cliente |
 | `teste-seguranca.mjs` | Garantias de segurança (abaixo) |
-| `teste-padroes.mjs` | Sem comentários em `js/`, `api/`, CSS e Python; fronteiras: tela não importa tela (só o motor de rotas) e núcleo sem DOM nem armazenamento do navegador |
+| `teste-historico.mjs` | Varredura de todas as versões de todos os arquivos do histórico do Git, em todos os branches: nenhum arquivo de chave e nenhum dado sensível novo, além das 11 versões antigas registradas em `HISTORICO_CONHECIDO` até o expurgo (`docs/governanca/dados-e-lgpd.md`). Falha em clone raso |
+| `teste-padroes.mjs` | Sem comentários em `js/`, `api/`, CSS, Python e pipelines; fronteiras: tela não importa tela (só o motor de rotas) e núcleo sem DOM nem armazenamento do navegador; gancho `pre-push` ligado fora do pipeline; pipelines do GitHub e do GitLab com actions fixadas por SHA, permissão só de leitura, histórico completo, `npm ci --ignore-scripts`, `npm test`, `npm audit`, testes Python e a versão do Node igual à do `package.json` |
 | `teste-desempenho.mjs` | Orçamentos de desempenho (abaixo) e a tela de IBS e CBS sem os módulos do de-para |
 
 O `executar.mjs` roda as suítes com a raiz do repositório como pasta de
@@ -76,7 +79,12 @@ certificado e reprova a suíte que passar de 180 s sem terminar.
 - certificado A1 sem vestígio em armazenamentos, cookie, logs, DOM, campos,
   área de transferência e arquivos exportados;
 - varredura de dados sensíveis (IDs do Mongo, UUIDs, chaves de acesso, tokens,
-  CNPJs, CPFs e e-mails) em tudo o que o Git versiona.
+  CNPJs, CPFs e e-mails) em tudo o que o Git versiona;
+- CSV exportado sem fórmula executável;
+- limites do assistente de IA em `.claude/settings.json`: nenhuma regra
+  `allow`, artifacts e conectores negados, leitura negada de certificados,
+  chaves e insumos internos, e 25 comandos de exemplo no Bash e no PowerShell
+  (push no `main`, push forçado e deploy pela CLI negados; todo push pergunta).
 
 Os padrões e a lista de permitidos da varredura ficam em `sigilo.mjs`. **Cada
 valor permitido precisa ter fonte pública.**

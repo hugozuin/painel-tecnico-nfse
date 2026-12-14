@@ -11,8 +11,8 @@ responsável técnico; quem atribui a classificação é o responsável de negó
 | API Key do PlugNotas | Campo da tela; localStorage do navegador (perfis salvos); sessionStorage da aba (chave digitada) | Restrita |
 | Chave privada e senha do A1 | Memória do navegador; chave e cadeia seguem ao repasse a cada consulta com certificado | Restrita |
 | Conteúdo das notas (tomador, CPF ou CNPJ, endereço, e-mail, valores) | Cartão Retorno, arquivos baixados e CSV exportado | Confidencial, com dados pessoais |
-| IDs de nota, chaves de acesso, protocolos, CNPJs | Listas das telas, sessionStorage do Resolve, corpo das consultas do Nacional, log da sessão | Confidencial |
-| CN do certificado (nome e CPF do consultor) e nome declarado | Log da sessão e exportação do log | Dado pessoal, Interna |
+| IDs de nota, chaves de acesso, protocolos, CNPJs e CPFs digitados como item | Listas das telas, sessionStorage do Resolve, corpo das consultas do Nacional, log da sessão (o item que falhou ou foi baixado) | Confidencial |
+| CN do certificado (nome e CPF do titular) e nome declarado | Cartão do certificado na tela, com o CN completo; log da sessão e exportação do log, com o CPF do e-CPF mascarado (`***.456.789-**`) | Dado pessoal, Interna |
 | Lado PlugNotas do de-para (nomes de campo do TX2, linhas do script) | Site | Interna, a confirmar |
 | Anexos VI, VII e VIII e o lado Nacional do de-para | Site | Pública |
 
@@ -21,7 +21,8 @@ responsável técnico; quem atribui a classificação é o responsável de negó
 | Lugar | O que guarda | Retenção |
 |---|---|---|
 | Servidor (função do repasse) | Nada. A chave e a cadeia do A1 existem só durante a conexão, que é fechada ao fim da consulta | Não há |
-| Log do repasse (plataforma de hospedagem) | Método, status, domínio, rota sem identificadores, se levou certificado, código de erro e duração. Nunca corpo, URL com identificadores, chave ou certificado | Retenção da plataforma |
+| Log do repasse (plataforma de hospedagem) | Método, status, domínio, rota sem identificadores, se levou certificado, código de erro, motivo da recusa e duração. Nunca corpo, URL com identificadores, chave ou certificado | Retenção da plataforma: 1 hora nos logs de função do plano Hobby, sem envio para fora |
+| Logs de acesso da plataforma | Caminho de cada pedido às funções. Pela tela, a consulta ao Nacional vai no corpo do POST e o caminho é só `/api/proxy`; um GET `?url=` feito fora da tela deixa nesse log a URL do Nacional, com chave de acesso ou CNPJ | Retenção da plataforma |
 | sessionStorage da aba | API Key digitada sem perfil, perfil ativo e lista de IDs do Resolve | Até fechar a aba |
 | localStorage do navegador | Perfis de API Key (apelido e chave), sem criptografia. Preferências: tema, ambiente do Nacional, escolhas de tela, configuração do Resolve e nome declarado | Até o consultor apagar os perfis na tela ou limpar os dados do navegador |
 | Memória da aba | Log da sessão, certificado carregado, resultados na tela | Até recarregar ou fechar |
@@ -48,8 +49,42 @@ cartão da credencial orienta a não salvar perfis em computador compartilhado.
   que a API PlugNotas e o Nacional devolvem para a consulta feita pelo
   consultor e não grava nada no servidor.
 - **Testes e exemplos:** só dados fictícios ou públicos. O `npm test` varre o
-  repositório e o manual em PDF atrás de CNPJ, CPF, chave de acesso, token e
-  e-mail fora da lista de permitidos.
+  repositório, o manual em PDF e todas as versões do histórico do Git
+  (`teste-historico.mjs`) atrás de CNPJ, CPF, chave de acesso, token e e-mail
+  fora da lista de permitidos.
+- **Ambiente de teste:** não há ambiente separado. A prévia de um branch e o
+  servidor local chamam a API PlugNotas de produção (origem fixa) e o
+  Nacional, com a API Key e o certificado do consultor. Usar um ambiente de
+  testes do PlugNotas exigiria liberar outra origem na CSP e na guarda da API
+  Key, o que é decisão do Hugo com Segurança da Informação.
+
+## Histórico do Git
+
+`testes/teste-historico.mjs` lê todas as versões de todos os arquivos, em
+todos os branches, e falha com qualquer dado sensível ou arquivo de chave que
+não esteja na lista abaixo. Onze versões antigas, de 23 a 26/09/2026, ficam
+registradas como conhecidas até o expurgo:
+
+| Versões | Conteúdo | Situação |
+|---|---|---|
+| 5 | Certificados, chave e PFX de teste em `testes/certificados/` (commits 6c89d7b a ee89fec) | Fictícios, gerados na máquina do responsável; hoje são gerados na execução, fora do Git |
+| 1 | Dois IDs no formato do Mongo no exemplo do campo do Resolve (008cec0 a 9923e37) | Origem a confirmar |
+| 1 | CNPJ em `testes/teste-certificado.mjs` | Sem fonte pública; origem a confirmar |
+| 2 | CNPJ e dois e-mails em `testes/teste-execucao.mjs` | Sem fonte pública; origem a confirmar |
+| 2 | CPF em `testes/teste.mjs` | Sem fonte registrada; origem a confirmar |
+
+Se algum desses dados for real, o repositório guarda dado de cliente ou dado
+pessoal sem necessidade (Dados, seção 6; Padrão, seção 9.6). O expurgo
+reescreve o histórico e é decisão do Hugo com Segurança da Informação:
+
+1. confirmar a origem de cada dado;
+2. numa cópia nova do repositório, trocar os valores ou apagar as versões com
+   o `git filter-repo` e publicar com push forçado, feito por uma pessoa (o
+   agente de IA tem o push forçado negado);
+3. pedir a quem tiver clone que clone de novo e, se o GitHub ainda mostrar as
+   versões antigas em pull requests ou em cache, pedir a remoção ao suporte do
+   GitHub;
+4. tirar as entradas de `HISTORICO_CONHECIDO` em `testes/teste-historico.mjs`.
 
 ## Descarte
 

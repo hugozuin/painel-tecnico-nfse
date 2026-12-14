@@ -204,6 +204,19 @@
 - READMEs reescritos: principal, definições, ferramentas, testes e governança.
 - Validação da produção registrada no CLAUDE.md.
 - Padrão visual, tokens novos e a decisão registrados no CLAUDE.md.
+- Regras permanentes de segurança e uso de IA na seção 11 do CLAUDE.md, cada
+  uma com a política de origem (Dados, IA, Padrão Técnico, Checklist e
+  Governança).
+- Exceção E5 (perfis de API Key sem criptografia em repouso) e E1 e E3
+  atualizadas em `docs/governanca/excecoes.md`.
+- Operação: Deployment Checks da Vercel, hotfix, interrupção do repasse e do
+  site sem deploy, regra de rate limit do Firewall e retenção de 1 hora dos
+  logs no plano Hobby (`docs/governanca/operacao.md`).
+- Dados: CPF do e-CPF mascarado no log, logs de acesso da plataforma, ausência
+  de ambiente de teste separado e plano de expurgo das versões antigas do
+  histórico do Git (`docs/governanca/dados-e-lgpd.md`).
+- Checklist de governança, README e guia de testes com o pipeline, o gancho
+  ligado pelo `npm install`, a varredura do histórico e as 14 suítes.
 
 ## 4.1.0 (setembro de 2026): rodada 1 de revisão, refatoração e testes
 
