@@ -145,6 +145,15 @@
   aberto deixa de expor o nome do repositório privado e a conta pessoal.
   Religar um dos dois exige preencher `repositorio`; o teste de segurança
   cobra.
+- Ferramenta de expurgo do histórico (`ferramentas/expurgar_historico.mjs`):
+  prepara num espelho temporário a remoção das 11 versões antigas com dado
+  sensível, com o `git filter-repo` 2.47.0 no modo `--sensitive-data-removal`,
+  confere o resultado e mostra o push forçado para uma pessoa fazer. Ensaiada
+  contra uma cópia local. A varredura do histórico passou a ler também as
+  mensagens de commit, aceitando só hashes de commits do próprio histórico e os
+  trailers do Claude Code (`Co-Authored-By` e `Claude-Session`). Decisão de
+  expurgar sem esperar a origem dos dados e roteiro em
+  `docs/governanca/dados-e-lgpd.md`.
 
 ### Ferramentas e testes
 

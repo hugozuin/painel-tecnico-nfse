@@ -68,6 +68,11 @@ python testes/teste_gerador.py
 # prova de que as fixtures não copiam os insumos internos (só na máquina com os insumos)
 python testes/conferir_fixtures.py --insumos <pasta dos insumos>
 
+# expurgo do histórico do Git num espelho temporário (só o Hugo, com o endereço do GitHub;
+# roteiro em docs/governanca/dados-e-lgpd.md; com a pasta de um clone, serve de ensaio)
+python -m pip install git-filter-repo==2.47.0
+node ferramentas/expurgar_historico.mjs <endereço do repositório>
+
 # servidor local estático (as consultas do Nacional não funcionam: dependem da função api/proxy)
 npx serve -l 3500 .
 
@@ -177,11 +182,13 @@ fontes/nacional/        anexos VI (v1.04, NT009, e v1.03, NT007, o leiaute do XM
                         VIII (v1.01) e a NT 009, públicos
 ferramentas/            gerar_definicoes.py, documentacao_api.py, sondar_lib.py, executar_lib.cjs,
                         leitura_getrps.py, conferir_notas.py, gerar_manual.py, relatorio-geracao.json,
-                        conferencia-notas.json (só nomes e contagens), README.md (cadeia e regras do gerador)
+                        conferencia-notas.json (só nomes e contagens), README.md (cadeia e regras do gerador),
+                        expurgar_historico.mjs (expurgo do histórico num espelho temporário, sem publicar)
 testes/                 suítes Node (guia em testes/README.md), executar.mjs, teste_fontes.py, teste_gerador.py,
                         conferir_fixtures.py, fixtures/gerador/ (fixtures sintéticas do gerador), sigilo.mjs
-                        (varredura de dados sensíveis), teste-historico.mjs (a mesma varredura em todas as versões
-                        do histórico do Git), verificar-csp.mjs (CSP e SRI no navegador, fora do npm test),
+                        (varredura de dados sensíveis), historico.mjs (a mesma varredura nas versões e mensagens
+                        do histórico do Git, usada pelo teste-historico.mjs e pela ferramenta de expurgo),
+                        verificar-csp.mjs (CSP e SRI no navegador, fora do npm test),
                         gerar-certificados.mjs (certificados de teste em testes/certificados/, fora do Git)
 docs/governanca/        ficha, checklist, dados e LGPD, operação e exceções (políticas corporativas)
 CHANGELOG.md            histórico de versões
@@ -807,6 +814,7 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
 | Tags sem campo próprio no JSON indicadas como enviáveis por `camposPrefeitura` (linhas `@` do TX2) | Confirmação do Hugo em 29/09/2026; o formato do campo no JSON não está documentado |
 | Anexo VI 1.03 e NT 009 em `fontes/nacional`, com a equivalência de caminhos pelos itens da NT | Aprovado em 29/09/2026; o XML gerado hoje segue o 1.03 |
 | `versaoEsquema` RTC007 vem da tag do JSON | Informação do Hugo em 29/09/2026 (em outros produtos, o cliente preenche no TX2) |
+| Expurgo das 11 versões antigas do histórico sem esperar a origem dos dados, feito pelo Hugo com `ferramentas/expurgar_historico.mjs` | Decisão delegada pelo Hugo em 14/12/2026: na dúvida vale a classificação mais restritiva (Dados §4), e o guia do GitHub recomenda reescrever o histórico quando o dado não pode ser revogado |
 
 As três primeiras decisões da tabela (repositório pessoal, site aberto na
 Vercel e Standard Protection sem login) conflitam com as políticas
@@ -847,12 +855,13 @@ GET  /certificado   GET /certificado/{idCertificadoOrCpfCnpj}
   registrar aqui a janela, o limite e a ação.
 - Deployment Checks da Vercel não ligadas: o deploy do `main` não espera o
   GitHub Actions (`docs/governanca/operacao.md`). O pipeline ainda não rodou no
-  GitHub; a primeira execução confirma também os jobs Python, que não rodaram
-  na adequação de dezembro de 2026 (máquina sem Python).
+  GitHub; os testes Python passaram na máquina do Hugo em 14/12/2026.
 - O histórico do Git guarda 11 versões antigas registradas em
   `HISTORICO_CONHECIDO` (`testes/teste-historico.mjs`): certificados de teste
-  fictícios e dados sem fonte. O expurgo reescreve o histórico e é decisão do
-  Hugo com Segurança da Informação (`docs/governanca/dados-e-lgpd.md`).
+  fictícios e dados sem fonte. O expurgo foi decidido em 14/12/2026 (seção 8) e
+  está pronto em `ferramentas/expurgar_historico.mjs`, ensaiado numa cópia;
+  falta o Hugo rodar com o endereço do GitHub, publicar com push forçado e
+  seguir o roteiro de `docs/governanca/dados-e-lgpd.md`.
 - A documentação traz status de sincronização e de interrupção por protocolo e
   regeração de PDF por idIntegracao; oferecidos, ainda não decididos.
 - O anexo VI tem regras com código provisório (`EXXX`); são exibidas como estão.

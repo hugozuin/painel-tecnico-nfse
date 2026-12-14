@@ -74,17 +74,57 @@ registradas como conhecidas até o expurgo:
 | 2 | CPF em `testes/teste.mjs` | Sem fonte registrada; origem a confirmar |
 
 Se algum desses dados for real, o repositório guarda dado de cliente ou dado
-pessoal sem necessidade (Dados, seção 6; Padrão, seção 9.6). O expurgo
-reescreve o histórico e é decisão do Hugo com Segurança da Informação:
+pessoal sem necessidade (Dados, seção 6; Padrão, seção 9.6).
 
-1. confirmar a origem de cada dado;
-2. numa cópia nova do repositório, trocar os valores ou apagar as versões com
-   o `git filter-repo` e publicar com push forçado, feito por uma pessoa (o
-   agente de IA tem o push forçado negado);
-3. pedir a quem tiver clone que clone de novo e, se o GitHub ainda mostrar as
-   versões antigas em pull requests ou em cache, pedir a remoção ao suporte do
-   GitHub;
-4. tirar as entradas de `HISTORICO_CONHECIDO` em `testes/teste-historico.mjs`.
+**Decisão (14/12/2026, delegada pelo Hugo):** expurgar as onze versões sem
+esperar a confirmação da origem. Na dúvida vale a classificação mais
+restritiva (Dados, seção 4), e o guia do GitHub para remover dado sensível
+recomenda reescrever o histórico quando o dado não pode ser revogado, como
+dado pessoal ou de cliente. Os certificados de teste são fictícios e, sozinhos,
+não exigiriam reescrita; saem na mesma passada.
+
+`ferramentas/expurgar_historico.mjs` prepara o expurgo e não publica nada:
+
+- faz um clone espelho novo numa pasta temporária;
+- acha os valores com a mesma varredura do `teste-historico.mjs`, nos arquivos
+  e nas mensagens de commit, sem mostrá-los;
+- grava as substituições num arquivo temporário fora do repositório, apagado
+  no fim;
+- roda o `git filter-repo` no modo `--sensitive-data-removal`, que tira a
+  pasta `testes/certificados/` de todas as versões e troca cada valor por
+  `VALOR_REMOVIDO`;
+- confere que nada sobrou, que nenhum branch ou tag sumiu e que a versão atual
+  dos branches sem dado acusado ficou igual;
+- mostra o comando de publicação e os dados do chamado ao suporte.
+
+Ensaio em 14/12/2026, contra uma cópia local: 98 commits antes e depois, 6
+valores trocados, pasta removida e conferências ok.
+
+Roteiro, feito pelo Hugo (o agente de IA não reescreve o histórico do
+repositório e tem o push forçado negado):
+
+1. Mesclar ou fechar os pull requests abertos e parar pushes e sessões na
+   nuvem até o fim.
+2. Instalar o filter-repo, que exige git 2.24 ou superior:
+   `python -m pip install git-filter-repo==2.47.0`. Depois rodar
+   `node ferramentas/expurgar_historico.mjs <endereço do repositório no GitHub>`.
+3. Publicar com o comando que a ferramenta mostra
+   (`git -C <espelho> push --force --mirror origin`). Repetir até só falharem
+   as `refs/pull/*`, que o GitHub não deixa reescrever. A árvore atual do
+   `main` não muda, então o deploy automático publica o mesmo site.
+4. Se pull requests ou o cache do GitHub ainda mostrarem as versões antigas,
+   abrir chamado no suporte do GitHub. Informar dono e nome do repositório, o
+   número de pull requests afetados, os primeiros commits alterados (a
+   ferramenta mostra os dois) e o tipo do dado, sem os valores.
+5. Apagar e clonar de novo todo clone, nas máquinas e nas sessões na nuvem.
+   Branch criado sobre o histórico antigo é refeito com rebase, nunca com
+   merge. Clones e forks de terceiros não são alcançados.
+6. Na Vercel, apagar os deployments de 23 a 25/09/2026, que publicaram o
+   `js/telas/resolve.js` com os dois IDs. A pasta `testes/` já ficava fora da
+   publicação pelo `.vercelignore` desde que os testes entraram no Git.
+7. No clone novo, tirar as entradas de `HISTORICO_CONHECIDO`, trocar por datas
+   as referências a commits desta seção (os hashes mudam), rodar o `npm test`
+   e registrar aqui a data do expurgo.
 
 ## Descarte
 

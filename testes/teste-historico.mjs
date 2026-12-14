@@ -1,5 +1,10 @@
-import { execFileSync } from "node:child_process";
-import { acharDadosSensiveis, arquivosDeChave, arquivosDoEscopo, extrairTextoPdf } from "./sigilo.mjs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { acharDadosSensiveis } from "./sigilo.mjs";
+import {
+  PADROES_DE_HASH, LINHA_DE_HASH_PUBLICO, git, historicoRaso, contarCommits, varrerHistorico, varrerMensagens, achadosNaMensagem
+} from "./historico.mjs";
 
 let falhas = 0;
 const conferir = (titulo, condicao, extra = "") => {
@@ -20,37 +25,6 @@ const HISTORICO_CONHECIDO = new Map([
   ["c0d223f2ff4b", "testes/teste.mjs: CPF sem fonte registrada, de 6c89d7b a ce20f08 (25/09/2026)"],
   ["7cbeef76f3d4", "testes/teste.mjs: CPF sem fonte registrada, de ce20f08 a 9923e37 (25/09/2026)"]
 ]);
-
-const PADROES_DE_HASH = ["hexadecimal longo", "base64 longo"];
-const LINHA_DE_HASH_PUBLICO = /^\s*(?:integridade: "sha384-[A-Za-z0-9+/]{64}",?|const SHA256_FORGE = "[0-9a-f]{64}";|(?:-\s+)?uses: [A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+@[0-9a-f]{40})\s*$/;
-
-const git = (argumentos, entrada) => execFileSync("git", argumentos, { input: entrada, maxBuffer: 1 << 30 });
-
-function objetosDoHistorico() {
-  const caminhos = new Map();
-  for (const linha of git(["rev-list", "--all", "--objects"]).toString("utf8").split("\n")) {
-    const separador = linha.indexOf(" ");
-    if (separador > 0 && !caminhos.has(linha.slice(0, separador))) caminhos.set(linha.slice(0, separador), linha.slice(separador + 1).trim());
-  }
-  const tipos = git(["cat-file", "--batch-check"], [...caminhos.keys()].join("\n")).toString("utf8").split("\n").filter(Boolean);
-  return tipos.map((linha) => linha.split(" ")).filter(([, tipo]) => tipo === "blob").map(([sha]) => ({ sha, caminho: caminhos.get(sha) }));
-}
-
-function lerConteudos(blobs) {
-  const saida = git(["cat-file", "--batch"], blobs.map((blob) => blob.sha).join("\n"));
-  const conteudos = new Map();
-  let posicao = 0;
-  while (posicao < saida.length) {
-    const fimDoCabecalho = saida.indexOf(10, posicao);
-    const [sha, , tamanho] = saida.subarray(posicao, fimDoCabecalho).toString("utf8").split(" ");
-    const inicio = fimDoCabecalho + 1;
-    conteudos.set(sha, saida.subarray(inicio, inicio + Number(tamanho)));
-    posicao = inicio + Number(tamanho) + 1;
-  }
-  return conteudos;
-}
-
-const ehManualEmPdf = (caminho) => /\.pdf$/i.test(caminho) && !caminho.startsWith("fontes/");
 
 console.log("\n== dados sensíveis em todo o histórico do Git ==");
 const hexadecimalSintetico = "0123456789abcdef".repeat(4);
@@ -74,29 +48,18 @@ conferir("controle: exceção de hash aceita só as linhas do forge e dos pins d
 conferir("controle: a varredura acusa o hexadecimal fora das linhas de exceção",
   linhasComSegredo.every((linha) => acharDadosSensiveis(linha).some((achado) => PADROES_DE_HASH.includes(achado.padrao))));
 
-const raso = git(["rev-parse", "--is-shallow-repository"]).toString("utf8").trim();
-conferir("histórico completo, sem clone raso (no CI, fetch-depth 0 ou GIT_DEPTH 0)", raso === "false", `is-shallow-repository: ${raso}`);
-const blobs = objetosDoHistorico();
-const commits = Number(git(["rev-list", "--all", "--count"]).toString("utf8").trim());
+const raso = historicoRaso();
+conferir("histórico completo, sem clone raso (no CI, fetch-depth 0 ou GIT_DEPTH 0)", !raso, `clone raso: ${raso}`);
+const { blobs, chaves: chavesNoHistorico, lidos: paraLer, achados } = varrerHistorico();
+const commits = contarCommits();
 conferir(`histórico lido (${commits} commits, ${blobs.length} versões de arquivo)`, commits > 0 && blobs.length > 0);
 
 const curto = (sha) => sha.slice(0, 12);
 const conhecido = (sha) => HISTORICO_CONHECIDO.has(curto(sha));
-const chavesNoHistorico = blobs.filter(({ caminho }) => arquivosDeChave([caminho]).length > 0);
 const chavesNovas = chavesNoHistorico.filter(({ sha }) => !conhecido(sha));
 conferir("nenhum .pfx, .p12, .key ou .pem novo no histórico", chavesNovas.length === 0,
   chavesNovas.map(({ sha, caminho }) => `${caminho} (${curto(sha)})`).join(", "));
 
-const paraLer = blobs.filter(({ caminho }) => ehManualEmPdf(caminho) || arquivosDoEscopo([caminho]).length > 0);
-const conteudos = lerConteudos(paraLer);
-const achados = paraLer.flatMap(({ sha, caminho }) => {
-  const conteudo = conteudos.get(sha) || Buffer.alloc(0);
-  const texto = ehManualEmPdf(caminho) ? extrairTextoPdf(conteudo).texto : conteudo.toString("utf8");
-  const linhas = texto.split(/\r?\n/);
-  return acharDadosSensiveis(texto)
-    .filter((achado) => !(PADROES_DE_HASH.includes(achado.padrao) && LINHA_DE_HASH_PUBLICO.test(linhas[achado.linha - 1] || "")))
-    .map((achado) => ({ sha, caminho, ...achado }));
-});
 const achadosNovos = achados.filter(({ sha }) => !conhecido(sha));
 conferir(`nenhum ID, chave, token, CNPJ, CPF ou e-mail novo no histórico (${paraLer.length} versões lidas)`, achadosNovos.length === 0,
   achadosNovos.map(({ caminho, sha, linha, padrao, valor }) => `\n       ${caminho}:${linha} (${curto(sha)}) ${padrao} ${valor}`).join(""));
@@ -106,6 +69,78 @@ const conhecidosAusentes = [...HISTORICO_CONHECIDO.keys()].filter((sha) => !shas
 const conhecidosPresentes = HISTORICO_CONHECIDO.size - conhecidosAusentes.length;
 console.log(`       ${conhecidosPresentes} versão(ões) antiga(s) com dado sensível ainda no histórico, à espera do expurgo (plano em docs/governanca/dados-e-lgpd.md).`);
 if (conhecidosAusentes.length) console.log(`       Fora do histórico, podem sair de HISTORICO_CONHECIDO: ${conhecidosAusentes.join(", ")}.`);
+
+console.log("\n== dados sensíveis nas mensagens de commit ==");
+const commitAtual = git(".", ["rev-parse", "HEAD"]).toString("utf8").trim();
+const emailSintetico = ["contato", "empresa.com.br"].join("@");
+const mensagemSintetica = [
+  "Corrige o exemplo do campo",
+  "",
+  `Pedido de ${emailSintetico}.`,
+  `This reverts commit ${commitAtual}.`,
+  `Referência solta ${"0123456789abcdef".repeat(3)}.`,
+  `Co-Authored-By: Claude Opus 5.5 <${["noreply", "anthropic.com"].join("@")}>`,
+  `Claude-Session: https://claude.ai/code/session_${"01AbCdEfGh".repeat(3)}`
+].join("\n");
+const achadosSinteticos = achadosNaMensagem(mensagemSintetica, new Set([commitAtual]));
+conferir("controle: a varredura das mensagens acusa e-mail e hexadecimal solto, e aceita hash de commit e trailers da IA",
+  achadosSinteticos.map(({ padrao }) => padrao).sort().join() === "e-mail,hexadecimal longo"
+    && achadosSinteticos.find(({ padrao }) => padrao === "e-mail").bruto() === emailSintetico,
+  achadosSinteticos.map(({ linha, padrao }) => `${linha} ${padrao}`).join("; "));
+const mensagens = varrerMensagens();
+conferir(`nenhum ID, chave, token, CNPJ, CPF ou e-mail nas mensagens de commit (${mensagens.lidas} mensagens)`, mensagens.achados.length === 0,
+  mensagens.achados.map(({ sha, linha, padrao, valor }) => `\n       ${curto(sha)}:${linha} ${padrao} ${valor}`).join(""));
+
+console.log("\n== planejamento do expurgo (ferramentas/expurgar_historico.mjs) ==");
+const {
+  planejarExpurgo, textoDasSubstituicoes, argumentosDoClone, argumentosDoFilterRepo, relatorioDoFilterRepo, PASTA_REMOVIDA, SUBSTITUTO
+} = await import("../ferramentas/expurgar_historico.mjs");
+const plano = planejarExpurgo({ chaves: chavesNoHistorico, achados, mensagens: mensagens.achados });
+conferir("expurgo do histórico atual sem pendência manual", plano.problemas.length === 0, plano.problemas.join(" | "));
+const substituicoes = textoDasSubstituicoes(plano.valores);
+const achadosForaDaPasta = achados.filter(({ caminho }) => !caminho.startsWith(PASTA_REMOVIDA));
+conferir("cada dado acusado fora da pasta removida entra nas substituições",
+  achadosForaDaPasta.every((achado) => substituicoes.includes(`literal:${achado.bruto()}==>${SUBSTITUTO}\n`)), `${achadosForaDaPasta.length} achado(s)`);
+conferir("arquivos de chave do histórico só na pasta removida", chavesNoHistorico.every(({ caminho }) => caminho.startsWith(PASTA_REMOVIDA)));
+const planoSintetico = planejarExpurgo({
+  chaves: [{ sha: "a", caminho: "outra/chave.pem" }],
+  achados: [
+    { sha: "b", caminho: "docs/manual.pdf", emPdf: true, tamanho: 5, padrao: "CPF", bruto: () => "valor" },
+    { sha: "c", caminho: "js/curto.js", emPdf: false, tamanho: 3, padrao: "e-mail", bruto: () => "abc" },
+    { sha: "d", caminho: "js/longo.js", emPdf: false, tamanho: 6, padrao: "e-mail", bruto: () => "abcdef" },
+    { sha: "e", caminho: "js/repetido.js", emPdf: false, tamanho: 3, padrao: "e-mail", bruto: () => "abc" },
+    { sha: "f", caminho: "js/pem.js", emPdf: false, tamanho: 0, padrao: "chave privada PEM", bruto: () => "" }
+  ],
+  mensagens: [
+    { sha: "g", tamanho: 4, padrao: "e-mail", bruto: () => "wxyz" },
+    { sha: "h", tamanho: 3, padrao: "e-mail", bruto: () => "abc" },
+    { sha: "i", tamanho: 0, padrao: "chave privada PEM", bruto: () => "" }
+  ]
+});
+conferir("controle: chave fora da pasta, dado em PDF e achado sem posição (arquivo ou mensagem) viram pendência manual",
+  planoSintetico.problemas.length === 4 && planoSintetico.problemas.some((problema) => problema.includes("mensagem do commit i")), planoSintetico.problemas.join(" | "));
+conferir("controle: valores de arquivos e mensagens, sem repetição e os mais longos primeiro", planoSintetico.valores.join() === "abcdef,wxyz,abc", planoSintetico.valores.join());
+const fonteDoExpurgo = readFileSync("ferramentas/expurgar_historico.mjs", "utf8");
+conferir("ferramenta de expurgo nunca executa push: só mostra o comando", !fonteDoExpurgo.includes('"push"') && /push --force --mirror origin/.test(fonteDoExpurgo));
+conferir("ferramenta de expurgo trabalha num clone espelho novo em pasta temporária",
+  argumentosDoClone("origem", "destino").join(" ") === "clone --quiet --no-local --mirror origem destino" && /mkdtempSync\(path\.join\(tmpdir\(\)/.test(fonteDoExpurgo));
+const argumentosDoExpurgo = argumentosDoFilterRepo("substituicoes.txt");
+conferir("ferramenta de expurgo usa o modo de remoção de dado sensível, troca também nas mensagens e mantém a trava de clone novo (sem --force)",
+  ["--sensitive-data-removal", "--invert-paths", "--replace-text", "--replace-message"].every((opcao) => argumentosDoExpurgo.includes(opcao))
+    && !argumentosDoExpurgo.includes("--force") && argumentosDoExpurgo[argumentosDoExpurgo.indexOf("--path") + 1] === PASTA_REMOVIDA,
+  argumentosDoExpurgo.join(" "));
+const pastaDoRelatorio = mkdtempSync(path.join(tmpdir(), "relatorio-filter-repo-"));
+try {
+  writeFileSync(path.join(pastaDoRelatorio, "changed-refs"), "refs/heads/main\nrefs/pull/1/head\nrefs/pull/1/merge\nrefs/pull/12/head\n");
+  writeFileSync(path.join(pastaDoRelatorio, "first-changed-commits"), "aaa111 bbb222\r\nccc333 ddd444\n");
+  const relatorio = relatorioDoFilterRepo(pastaDoRelatorio);
+  conferir("relatório para o suporte do GitHub: pull requests afetados e primeiros commits alterados (antigos)",
+    relatorio.pullRequestsAfetados === 2 && relatorio.primeirosCommitsAlterados.join() === "aaa111,ccc333", JSON.stringify(relatorio));
+  const vazio = relatorioDoFilterRepo(path.join(pastaDoRelatorio, "inexistente"));
+  conferir("relatório sem arquivos do filter-repo não quebra", vazio.pullRequestsAfetados === 0 && vazio.primeirosCommitsAlterados.length === 0);
+} finally {
+  rmSync(pastaDoRelatorio, { recursive: true, force: true });
+}
 
 console.log(falhas === 0 ? "\nVarredura do histórico passou." : `\n${falhas} teste(s) falharam.`);
 process.exit(falhas === 0 ? 0 : 1);

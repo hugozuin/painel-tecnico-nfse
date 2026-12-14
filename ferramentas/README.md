@@ -12,6 +12,7 @@ inteira fica fora do deploy (`.vercelignore`).
 | [`leitura_getrps.py`](leitura_getrps.py) | Lê o `getRps.js` sem executá-lo (fonte secundária) | Python |
 | [`conferir_notas.py`](conferir_notas.py) | Compara pares de JSON e XML de notas reais com o de-para | Python, Node |
 | [`gerar_manual.py`](gerar_manual.py) | Gera o manual de uso `documentacao.pdf` | Python 3.10+, reportlab, svglib |
+| [`expurgar_historico.mjs`](expurgar_historico.mjs) | Prepara, num espelho temporário, o expurgo das versões antigas com dado sensível do histórico do Git; não publica nada | Node, git 2.24+, git-filter-repo 2.47.0 |
 | `relatorio-geracao.json` | Cobertura e lacunas da última geração do de-para | Gerado |
 | `conferencia-notas.json` | Resultado agregado da última conferência de notas (só nomes e contagens) | Gerado |
 
@@ -161,3 +162,34 @@ python ferramentas/gerar_manual.py
 Regrava o `documentacao.pdf` na raiz. O texto do manual fica no próprio script;
 ao mudar um comportamento visível, atualize o texto e gere de novo. A varredura
 de dados sensíveis também lê o texto do PDF.
+
+## Expurgar o histórico do Git
+
+```bash
+python -m pip install git-filter-repo==2.47.0
+node ferramentas/expurgar_historico.mjs <endereço do repositório no GitHub>
+```
+
+Só o Hugo roda com o endereço do GitHub, porque o passo seguinte é um push
+forçado. O roteiro completo, com o que fazer antes e depois, fica em
+`docs/governanca/dados-e-lgpd.md` (seção "Histórico do Git"). A ferramenta:
+
+1. faz um clone espelho novo (`--no-local --mirror`) numa pasta temporária;
+2. varre arquivos e mensagens de commit com `testes/historico.mjs`, a mesma
+   varredura do `teste-historico.mjs`, e para se houver dado num PDF, arquivo
+   de chave fora de `testes/certificados/` ou achado sem posição exata;
+3. grava as substituições (`literal:<valor>==>VALOR_REMOVIDO`) num arquivo
+   temporário com permissão só do dono, fora do repositório, apagado no fim;
+4. roda `git filter-repo --sensitive-data-removal`, que remove
+   `testes/certificados/` e troca os valores nos arquivos (`--replace-text`) e
+   nas mensagens (`--replace-message`), sem `--force`: a trava de clone novo
+   do filter-repo continua valendo;
+5. confere o espelho: nenhum achado nem arquivo de chave, nenhum branch ou tag
+   a menos, e a mesma árvore nos branches que não tinham dado na versão atual;
+6. mostra o comando `push --force --mirror` e os dados do chamado ao suporte
+   do GitHub (pull requests afetados e primeiros commits alterados).
+
+Com a pasta de um clone no lugar do endereço, serve de ensaio: o espelho fica
+sem o remote `origin`, para nenhum push voltar ao clone de origem. A nota do
+filter-repo sobre apagar branches fora de `refs/remotes` não vale para o
+espelho, em que esses branches são os que vão para o GitHub.

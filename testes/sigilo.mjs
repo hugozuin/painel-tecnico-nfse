@@ -106,7 +106,7 @@ export function acharDadosSensiveis(texto, permitidosExtras = new Map()) {
       for (const encontrado of linha.matchAll(expressao)) {
         const valor = encontrado[0];
         if ((confirma && !confirma(valor)) || permitido(valor)) continue;
-        achados.push({ linha: indice + 1, coluna: encontrado.index + 1, padrao: nome, valor: mascarar(valor) });
+        achados.push({ linha: indice + 1, coluna: encontrado.index + 1, tamanho: valor.length, padrao: nome, valor: mascarar(valor) });
       }
     }
   });
