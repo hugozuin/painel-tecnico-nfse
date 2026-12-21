@@ -125,6 +125,9 @@ const linhasComMensagemDaApi = codigoDoSite.flatMap((arquivo) => readFileSync(ar
   .filter((linha) => /\bregistrarLog\s*\(/.test(linha) && /mascararDadosPessoais\(resposta\.mensagem\)/.test(linha)));
 conferir("controle: a conferência encontra as linhas do Resolve e dos eventos que registram a mensagem da API", linhasComMensagemDaApi.length === 3,
   String(linhasComMensagemDaApi.length));
+const logsDoTitular = readFileSync("js/certificado.js", "utf8").split("\n").filter((linha) => /\bregistrarLog\s*\(/.test(linha) && /\btitular\b/.test(linha));
+conferir("o titular do certificado só vai para o log por titularParaLog, que mascara o CPF do e-CPF",
+  logsDoTitular.length === 1 && logsDoTitular.every((linha) => linha.includes("${titularParaLog(carregado.titular)}")), logsDoTitular.join(" | "));
 
 console.log("\n== CSV sem fórmula (OWASP, CSV Injection) ==");
 const { montarCsv, textoSeguroParaPlanilha } = await import("../js/shared.js");
@@ -641,6 +644,24 @@ conferir("senha certa abre o cofre na aba e devolve ao campo a chave do perfil a
   [...seletorDePerfis.options].map((opcao) => opcao.value).join() === ",Perfil A,Perfil B" && seletorDePerfis.value === "Perfil A"
   && campoApiKey.value === "chave-do-perfil-a" && chavesDePerfilNaAba().length === 0
   && textoDosLogs().includes("Cofre de perfis desbloqueado nesta aba."), campoApiKey.value);
+let decifracaoAtrasada = false;
+const decifrarDeVerdade = crypto.subtle.decrypt;
+crypto.subtle.decrypt = async function (...argumentos) {
+  delete crypto.subtle.decrypt;
+  await esperar(150);
+  decifracaoAtrasada = true;
+  return decifrarDeVerdade.apply(this, argumentos);
+};
+limparAvisos();
+escolherPerfil("Perfil B");
+doCartao("bloquearCofreBtn").click();
+await aguardarAte(() => decifracaoAtrasada && seletorDePerfis.disabled);
+await esperar(100);
+conferir("bloquear enquanto o perfil escolhido ainda é decifrado não deixa a chave no campo",
+  campoApiKey.value === "" && seletorDePerfis.disabled && !avisosNaTela().includes("Perfil Perfil B carregado."), `${campoApiKey.value} | ${avisosNaTela()}`);
+enviarSenhaDoCofre(SENHA_DO_COFRE);
+await aguardarAte(() => !seletorDePerfis.disabled && !doCartao("bloquearCofreBtn").disabled);
+
 doCartao("bloquearCofreBtn").click();
 await aguardarAte(() => seletorDePerfis.disabled);
 salvarPerfil("Perfil Z", "chave-do-perfil-z");
@@ -743,6 +764,20 @@ conferir("Apagar todos os perfis limpa o cofre, o perfil ativo, o campo e a chav
   localStorage.getItem(CHAVES_ARMAZENAMENTO.cofrePerfis) === null && gravadoSemCifra() === null && sessionStorage.getItem(CHAVES_ARMAZENAMENTO.perfilAtivo) === null
   && campoApiKey.value === "" && !chaveGuardada().includes("chave-do-perfil-b") && botaoApagarPerfis.disabled && !formularioDoCofreVisivel());
 
+salvarPerfil("Perfil F", "chave-do-perfil-f");
+await aguardarAte(() => formularioDoCofreVisivel() && !botaoPrincipalDoCofre().disabled);
+limparAvisos();
+mudarNaOutraAbaDuranteACifra();
+enviarSenhaDoCofre(SENHA_DO_COFRE);
+await aguardarAte(() => avisosNaTela().includes("Os perfis mudaram em outra aba") && seletorDePerfis.disabled && !botaoApagarPerfis.disabled);
+conferir("criar não sobrescreve o cofre que outra aba gravou durante a cifra e avisa",
+  gravadoNosPerfis() === gravadoPelaOutraAba && avisosNaTela().includes("Os perfis mudaram em outra aba") && !textoDosLogs().includes('"Perfil F" salvo'), avisosNaTela());
+document.getElementById("perfilNomeInput").value = "";
+digitarChave("");
+botaoApagarPerfis.click();
+await confirmarModal();
+await aguardarAte(() => gravadoNosPerfis() === "" && botaoApagarPerfis.disabled && !formularioDoCofreVisivel());
+
 salvarPerfil("Perfil C", "chave-do-perfil-c");
 await aguardarAte(formularioDoCofreVisivel);
 enviarSenhaDoCofre(SENHA_DO_COFRE);
@@ -758,8 +793,34 @@ salvarPerfil("Perfil D", "chave-do-perfil-d");
 await aguardarAte(formularioDoCofreVisivel);
 enviarSenhaDoCofre(SENHA_DO_COFRE);
 await aguardarAte(() => distintivoDoPerfil() === "Perfil ativo: Perfil D");
-doCartao("trocarSenhaCofreBtn").click();
-await aguardarAte(() => botaoPrincipalDoCofre().textContent === "Trocar a senha" && !botaoPrincipalDoCofre().hidden);
+const pedirTrocaDaSenha = async () => {
+  await aguardarAte(() => !doCartao("trocarSenhaCofreBtn").disabled && !doCartao("trocarSenhaCofreBtn").hidden);
+  doCartao("trocarSenhaCofreBtn").click();
+  await aguardarAte(() => botaoPrincipalDoCofre().textContent === "Trocar a senha" && !botaoPrincipalDoCofre().hidden && !botaoPrincipalDoCofre().disabled);
+};
+await pedirTrocaDaSenha();
+doCartao("senhaCofreInput").value = OUTRA_SENHA_DO_COFRE;
+doCartao("confirmacaoSenhaCofreInput").value = OUTRA_SENHA_DO_COFRE;
+botaoApagarPerfis.click();
+await confirmarModal();
+await aguardarAte(() => gravadoNosPerfis() === "" && botaoApagarPerfis.disabled && !formularioDoCofreVisivel());
+salvarPerfil("Perfil D", "chave-do-perfil-d");
+await aguardarAte(() => formularioDoCofreVisivel() && !botaoPrincipalDoCofre().disabled);
+conferir("senha digitada e não enviada sai dos campos quando o formulário do cofre muda de modo",
+  botaoPrincipalDoCofre().textContent === "Criar cofre" && doCartao("senhaCofreInput").value === "" && doCartao("confirmacaoSenhaCofreInput").value === "");
+enviarSenhaDoCofre(SENHA_DO_COFRE);
+await aguardarAte(() => distintivoDoPerfil() === "Perfil ativo: Perfil D");
+const cofreComPerfilD = gravadoNosPerfis();
+await pedirTrocaDaSenha();
+limparAvisos();
+mudarNaOutraAbaDuranteACifra();
+enviarSenhaDoCofre(OUTRA_SENHA_DO_COFRE);
+await aguardarAte(() => avisosNaTela().includes("Os perfis mudaram em outra aba") && seletorDePerfis.disabled);
+conferir("trocar a senha não sobrescreve o cofre que outra aba gravou durante a cifra e avisa",
+  gravadoNosPerfis() === gravadoPelaOutraAba && avisosNaTela().includes("Os perfis mudaram em outra aba")
+  && !textoDosLogs().includes("Senha do cofre de perfis trocada."), avisosNaTela());
+await voltarAoCofre(cofreComPerfilD);
+await pedirTrocaDaSenha();
 enviarSenhaDoCofre(OUTRA_SENHA_DO_COFRE);
 await aguardarAte(() => textoDosLogs().includes("Senha do cofre de perfis trocada."));
 conferir("trocar a senha cifra de novo: a senha antiga deixa de abrir e a nova abre",
@@ -781,6 +842,17 @@ doCartao("bloquearCofreBtn").click();
 await aguardarAte(() => seletorDePerfis.disabled);
 conferir("bloqueado, o cofre avisa que o perfil sem cifra entra nele ao desbloquear",
   textoDoCofre().includes("1 perfil salvo sem cifra por versão anterior entra no cofre ao desbloquear"), textoDoCofre());
+const cofreComPendente = gravadoNosPerfis();
+const desbloqueiosAntesDaMudanca = vezesNoLog("Cofre de perfis desbloqueado nesta aba.");
+await aguardarAte(() => !botaoPrincipalDoCofre().disabled);
+limparAvisos();
+mudarNaOutraAbaDuranteACifra();
+enviarSenhaDoCofre(OUTRA_SENHA_DO_COFRE);
+await aguardarAte(() => avisosNaTela().includes("Os perfis mudaram em outra aba") && !botaoPrincipalDoCofre().disabled);
+conferir("desbloquear com perfil pendente não sobrescreve o cofre que outra aba gravou, não abre e mantém a lista antiga",
+  gravadoNosPerfis() === gravadoPelaOutraAba && gravadoSemCifra() !== null && seletorDePerfis.disabled
+  && vezesNoLog("Cofre de perfis desbloqueado nesta aba.") === desbloqueiosAntesDaMudanca, avisosNaTela());
+localStorage.setItem(CHAVES_ARMAZENAMENTO.cofrePerfis, cofreComPendente);
 enviarSenhaDoCofre(OUTRA_SENHA_DO_COFRE);
 await aguardarAte(() => !seletorDePerfis.disabled);
 conferir("ao desbloquear, o perfil da versão anterior é cifrado no cofre e a lista sem cifra sai do navegador",
@@ -834,6 +906,15 @@ await aguardarAte(formularioDoCofreVisivel);
 conferir("perfis sem cifra de versão anterior ficam indisponíveis até a criação da senha do cofre",
   botaoPrincipalDoCofre().textContent === "Proteger perfis" && doCartao("cofreCancelarBtn").hidden && doCartao("perfilSelect").disabled
   && distintivoDoPerfil() === "Perfis sem proteção" && textoDoCofre().includes("1 perfil salvo por versão anterior está sem proteção"), textoDoCofre());
+limparAvisos();
+mudarNaOutraAbaDuranteACifra();
+enviarSenhaDoCofre(SENHA_DO_COFRE);
+await aguardarAte(() => avisosNaTela().includes("Os perfis mudaram em outra aba") && !botaoPrincipalDoCofre().disabled);
+conferir("proteger não sobrescreve o cofre que outra aba gravou durante a cifra e mantém a lista antiga",
+  gravadoNosPerfis() === gravadoPelaOutraAba && gravadoSemCifra() !== null && !textoDosLogs().includes("Perfis antigos cifrados no cofre"), avisosNaTela());
+localStorage.removeItem(CHAVES_ARMAZENAMENTO.cofrePerfis);
+await reabrirCredencial();
+await aguardarAte(() => botaoPrincipalDoCofre().textContent === "Proteger perfis" && !botaoPrincipalDoCofre().disabled);
 enviarSenhaDoCofre(SENHA_DO_COFRE);
 await aguardarAte(() => !doCartao("perfilSelect").disabled);
 conferir("proteger cifra os perfis antigos no cofre e apaga a lista sem cifra",
@@ -1068,6 +1149,7 @@ conferir("agente sem regra de liberação, sem modo padrão definido e sem o mod
 conferir("agente sem publicação externa: artifacts e conectores do claude.ai negados",
   negadasAoAgente.has("mcp__claude-artifacts__*") && negadasAoAgente.has("mcp__claude_ai_*")
   && configuracaoDoAgente.enableArtifact === false && configuracaoDoAgente.disableClaudeAiConnectors === true);
+const nasDuasShells = (comandos) => ["Bash", "PowerShell"].flatMap((ferramenta) => comandos.map((comando) => `${ferramenta}(${comando})`));
 const LEITURAS_NEGADAS_AO_AGENTE = ["*.pfx", "*.p12", "*.key", "*.pem", ".env", ".env.*", "LoadEnvio.txt", "Mapping.txt", "getRps.js", "*.postman_collection.json", "buildTx2/**"];
 const leiturasLiberadas = LEITURAS_NEGADAS_AO_AGENTE.filter((padrao) => !negadasAoAgente.has(`Read(//**/${padrao})`));
 conferir("agente não lê certificado, chave, .env nem insumo interno do PlugNotas, em nenhuma pasta", leiturasLiberadas.length === 0, leiturasLiberadas.join(", "));
@@ -1127,6 +1209,27 @@ const regrasSoNumaShell = [...negadasAoAgente, ...perguntadasAoAgente].filter((r
     return !negadasAoAgente.has(espelho) && !perguntadasAoAgente.has(espelho);
   });
 conferir("regras de shell iguais no Bash e no PowerShell", regrasSoNumaShell.length === 0, regrasSoNumaShell.join(", "));
+const COMANDOS_NEGADOS_APROVADOS = [
+  "git push --force*", "git push * --force*", "git push -f*", "git push * -f*", "git push *+*", "git push * main", "git push * main *",
+  "git push *:main", "git push *:main *", "git push *refs/heads/main*",
+  ...["", "npx "].flatMap((prefixo) => ["vercel", "vercel -*", "vercel * --prod*", "vercel deploy*", "vercel redeploy*", "vercel promote*",
+    "vercel rollback*", "vercel remove*", "vercel rm *", "vercel env*", "vercel pull*"].map((comando) => `${prefixo}${comando}`)),
+  "gh pr merge*", "gh repo edit*", "gh repo delete*", "gh repo rename*", "gh repo archive*", "gh secret *"
+];
+const COMANDOS_PERGUNTADOS_APROVADOS = [
+  "git push *", "git remote add *", "git remote set-url *", "git reset --hard*", "git clean *", "git branch -D *", "git filter-repo*",
+  "git filter-branch*", "vercel *", "npx vercel *", "gh *"
+];
+const diferencaDaLista = (atuais, aprovadas) => [
+  ...aprovadas.filter((regra) => !atuais.has(regra)).map((regra) => `falta ${regra}`),
+  ...[...atuais].filter((regra) => !aprovadas.includes(regra)).map((regra) => `sobra ${regra}`)
+];
+const diferencaNasNegadas = diferencaDaLista(negadasAoAgente, ["mcp__claude-artifacts__*", "mcp__claude_ai_*",
+  ...LEITURAS_NEGADAS_AO_AGENTE.map((padrao) => `Read(//**/${padrao})`), ...nasDuasShells(COMANDOS_NEGADOS_APROVADOS)]);
+conferir("regras deny iguais à lista aprovada: nenhuma sai nem entra sem mudar o teste", diferencaNasNegadas.length === 0, diferencaNasNegadas.join(", "));
+const diferencaNasPerguntadas = diferencaDaLista(perguntadasAoAgente, [...nasDuasShells(COMANDOS_PERGUNTADOS_APROVADOS),
+  "Edit(/.claude/**)", "Edit(/.githooks/**)", "Edit(/.github/**)", "Edit(/.gitlab-ci.yml)"]);
+conferir("regras ask iguais à lista aprovada: nenhuma sai nem entra sem mudar o teste", diferencaNasPerguntadas.length === 0, diferencaNasPerguntadas.join(", "));
 conferir("agente pede confirmação para mudar a própria configuração, os ganchos e os pipelines",
   ["Edit(/.claude/**)", "Edit(/.githooks/**)", "Edit(/.github/**)", "Edit(/.gitlab-ci.yml)"].every((regra) => perguntadasAoAgente.has(regra)));
 

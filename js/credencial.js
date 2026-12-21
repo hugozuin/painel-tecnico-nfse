@@ -39,6 +39,7 @@ let criacaoPedida = false;
 let trocaPedida = false;
 let ocupado = false;
 let ultimoDesenho = 0;
+let ultimoModo = "";
 
 let campoChave;
 let seletorPerfil;
@@ -203,6 +204,8 @@ const controlesDoCofre = () => [campoSenha, campoConfirmacao, botaoPrincipal, bo
 function desenharCofre(situacao) {
   const modo = modoDoCofre(situacao);
   const comSenha = MODOS_COM_SENHA[modo];
+  if (MODOS_COM_SENHA[ultimoModo] && ultimoModo !== modo) lerSenhasDoFormulario();
+  ultimoModo = modo;
   formularioDoCofre.hidden = modo === "";
   textoDoCofre.textContent = modo ? explicarModo(modo, situacao) : "";
   camposDoCofre.hidden = !comSenha;
@@ -433,7 +436,7 @@ async function escolherPerfil() {
   }
   const situacao = await lerSituacao();
   if (perfilAtivo() !== escolhido) return;
-  const perfil = situacao.estado === "aberto" ? situacao.perfis.find(({ nome }) => nome === escolhido) : undefined;
+  const perfil = cofreAberto && situacao.estado === "aberto" ? situacao.perfis.find(({ nome }) => nome === escolhido) : undefined;
   if (!perfil) {
     await desenharCredencial();
     return;
