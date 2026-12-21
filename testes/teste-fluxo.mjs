@@ -398,6 +398,21 @@ const semDadoPessoal = [
 ];
 conferir("CNPJ, chave de acesso, ID, valor e texto sem dado pessoal saem como estão",
   semDadoPessoal.every((texto) => mascararDadosPessoais(texto) === texto), semDadoPessoal.map(mascararDadosPessoais).join(" | "));
+const idComOnzeDigitos = `5f1a2b3c4d5e${"66778899001"}a`;
+const uuidComOnzeDigitos = ["8f14e45f", "ceea", "467a", "9b7d", `${cpfSemPontuacao}a`].join("-");
+conferir("ID e UUID com 11 dígitos seguidos entre letras saem inteiros",
+  [idComOnzeDigitos, uuidComOnzeDigitos].every((id) => mascararDadosPessoais(`nota ${id} recusada`) === `nota ${id} recusada`),
+  mascararDadosPessoais(`${idComOnzeDigitos} ${uuidComOnzeDigitos}`));
+conferir("CPF colado ao rótulo ou entre aspas continua mascarado",
+  mascararDadosPessoais(`CPF${cpfSemPontuacao} CPF${cpfDeExemplo} "${cpfSemPontuacao}"`) === 'CPF***.456.789-** CPF***.456.789-** "***.456.789-**"',
+  mascararDadosPessoais(`CPF${cpfSemPontuacao} CPF${cpfDeExemplo} "${cpfSemPontuacao}"`));
+conferir("e-mails em sequência saem todos mascarados",
+  mascararDadosPessoais(`${emailDeExemplo},${emailDeExemplo};<${emailDeExemplo}>`) === "p***@exemplo.com.br,p***@exemplo.com.br;<p***@exemplo.com.br>");
+const trechoSemArroba = "a".repeat(60000);
+const inicioDaMascara = performance.now();
+const trechoMascarado = mascararDadosPessoais(trechoSemArroba);
+const duracaoDaMascara = performance.now() - inicioDaMascara;
+conferir("trecho longo sem espaço nem arroba não trava a máscara", trechoMascarado === trechoSemArroba && duracaoDaMascara < 500, `${Math.round(duracaoDaMascara)} ms`);
 conferir("valor que não é texto vira texto, como na linha do log", mascararDadosPessoais(undefined) === "undefined" && mascararDadosPessoais(null) === "null");
 
 limparLogs();

@@ -1,12 +1,15 @@
 const historicoLogs = [];
 const ouvintes = [];
-const EMAIL_NO_TEXTO = /([\p{L}\p{N}._%+-])[\p{L}\p{N}._%+-]*@([\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+)/gu;
-const CPF_NO_TEXTO = /(^|\D)\d{3}\.?(\d{3})\.?(\d{3})-?\d{2}(?!\d)/g;
+const EMAIL_NO_TEXTO = /(^|[^\p{L}\p{N}._%+-])([\p{L}\p{N}._%+-])[\p{L}\p{N}._%+-]*@([\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+)/gu;
+const CPF_PONTUADO = /(^|\D)\d{3}\.(\d{3})\.(\d{3})-?\d{2}(?!\d)/g;
+const CPF_SEM_PONTOS = /(^|[^\p{L}\p{N}]|cpf)\d{3}(\d{3})(\d{3})-?\d{2}(?![\p{L}\p{N}])/giu;
+const mascararCpf = (cpf, antes, meio, fim) => `${antes}***.${meio}.${fim}-**`;
 
 export function mascararDadosPessoais(texto) {
   return String(texto)
-    .replace(EMAIL_NO_TEXTO, (email, inicial, dominio) => `${inicial}***@${dominio}`)
-    .replace(CPF_NO_TEXTO, (cpf, antes, meio, fim) => `${antes}***.${meio}.${fim}-**`);
+    .replace(EMAIL_NO_TEXTO, (email, antes, inicial, dominio) => `${antes}${inicial}***@${dominio}`)
+    .replace(CPF_PONTUADO, mascararCpf)
+    .replace(CPF_SEM_PONTOS, mascararCpf);
 }
 
 export function registrarLog(mensagem, nivel = "info") {
