@@ -149,8 +149,8 @@ js/app.js               catálogo de telas, menu, título e legenda de cada tela
                         carrega o código de cada tela com import() só quando ela é aberta (mapa TELAS), monta o
                         contexto da rota e confirma a saída de uma tela com execução em andamento
 js/registro.js          histórico de logs da sessão, sem DOM: registrarLog, limparLogs, textoDosLogs, ouvirLogs e
-                        mascararDadosPessoais (CPF e e-mail das mensagens da API antes de irem para o log)
-                        (quem assina recebe o histórico já existente)
+                        mascararDadosPessoais (CPF e e-mail das mensagens da API antes de irem para o log);
+                        quem assina recebe o histórico já existente
 js/definicoes.js        leitura de definicoes/ com conferência de formato; de-para e ibscbs sob demanda
 js/shared.js            criar(), avisos, confirmação, reexporta o registro da sessão, pool de concorrência, busca sem acento, CSV, cópia, arquivos
 js/plugnotas.js         cliente HTTP, só transporte: tempo limite, Retry-After, sessão cancelável, guarda da API Key, consulta
@@ -205,7 +205,7 @@ vercel.json             cabeçalhos HTTP
 .claude/settings.json   limites do Claude Code neste repositório (seção 11); o resto de .claude/ fica fora do Git
 ```
 
-Tamanho atual dos módulos maiores: `credencial.js` 612 linhas, `telas/resolve.js` 509,
+Tamanho atual dos módulos maiores: `credencial.js` 615 linhas, `telas/resolve.js` 509,
 `fluxo-resolve.js` 395, `shared.js` 318, `app.js` 278, `api/proxy.js` 279, `telas/lote/retorno.js` 230,
 `cofre.js` 208, `analise/retencoes.js` 111, `styles.css` 1087.
 
@@ -440,8 +440,9 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
   Sefin conecta e responde 403. Por isso a tela não consulta sem o A1 carregado
   (`impedimento`: aviso e nenhuma chamada), e o repasse recusa consulta sem
   certificado com 400 e o motivo `sem-certificado`, depois de conferir domínio e
-  caminho e sem chamar o Nacional. Assim o site aberto não oferece a quem não
-  tem certificado um caminho até o gov.br.
+  caminho e sem chamar o Nacional. O repasse confere só o formato PEM, não a
+  cadeia ICP-Brasil: um par autoassinado chega ao Nacional, que o recusa. O
+  risco do repasse aberto fica na E1 e na regra de rate limit.
 - O repasse só aceita `https` e os domínios exatos de `DOMINIOS_LIBERADOS`
   (adn e sefin, produção e produção restrita), na porta padrão e sem usuário ou
   senha na URL (o Node os transformaria em cabeçalho `Authorization`). Prazo
@@ -474,8 +475,9 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
   PEM `RSA PRIVATE KEY`, `PRIVATE KEY` ou `EC PRIVATE KEY`, sem cifra, e a
   cadeia de 1 a 10 blocos `CERTIFICATE`, com fim de linha LF ou CRLF
   (`problemaNoCertificado`, que confere só o formato; conteúdo inválido cai no
-  502 com a dica de par inválido). Domínio e caminho são conferidos antes do
-  certificado. O corpo
+  502 com a dica de par inválido). Domínio e caminho são conferidos antes da
+  falta de certificado e do PEM; a forma do objeto (chave e certificado em
+  texto) é conferida antes, na leitura do corpo. O corpo
   da requisição nunca é registrado: o único `console` do repasse é o log
   estruturado, uma linha JSON por chamada com `evento`, `horario`, `metodo`,
   `status`, `dominio`, `rota` (trechos com número viram `{id}`),
@@ -626,7 +628,8 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
   e desenha o painel e os contadores, inclusive o que foi registrado antes. A
   mensagem de erro da API que o Resolve e a consulta de eventos registram
   passa por `mascararDadosPessoais`: CPF, com ou sem pontuação, vira
-  `***.456.789-**` e e-mail vira `p***@dominio`. A tabela do Resolve continua
+  `***.456.789-**` e e-mail vira `p***@dominio`; 11 dígitos no meio de um ID
+  ou UUID ficam como estão. A tabela do Resolve continua
   com a mensagem inteira.
 - Identificação: nome declarado, só para rastreabilidade nos logs exportados.
   Não há login.
@@ -672,7 +675,7 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
   - Senha: de 15 a 256 caracteres após NFKC, sem regra de composição (NIST SP
     800-63B-4); recusa repetição, sequência de teclas e só números com o nome
     do produto. Nunca é gravada nem registrada; os dois campos são limpos a
-    cada envio, com ou sem sucesso.
+    cada envio, com ou sem sucesso, e quando o formulário muda de modo.
   - A chave derivada não é extraível e fica só na memória do módulo: recarregar
     ou fechar a aba bloqueia. Estados: sem cofre (salvar pede a criação da
     senha e grava o perfil pendente), perfis antigos sem cifra (indisponíveis
@@ -1007,7 +1010,7 @@ exceção (11.6).
 
 1. Privilégio mínimo: `.claude/settings.json` não tem regra `allow` nem
    `defaultMode`, e nenhuma regra `deny` ou `ask` sai sem aprovação do Hugo
-   (`teste-seguranca.mjs` cobra). Nada de `.claude/settings.local.json`,
+   (`teste-seguranca.mjs` compara as listas inteiras com a aprovada). Nada de `.claude/settings.local.json`,
    servidor MCP ou conector novo para contornar essas regras. [Padrão §14;
    IA §6]
 2. Confirmação humana em ação crítica ou irreversível: o agente nunca faz push
@@ -1053,11 +1056,12 @@ exceção (11.6).
    servidor entra sem aprovação de Segurança da Informação. [Padrão §8]
 2. Teste, exemplo, fixture e documentação usam só dado fictício ou público com
    fonte (`testes/sigilo.mjs`); dado de produção não é copiado para teste,
-   fixture, exemplo, documentação nem para o histórico do Git. O log da sessão
-   só mostra dado pessoal digitado pelo consultor como item; o resto sai
-   mascarado, como o CPF do titular do e-CPF e o CPF e o e-mail das mensagens
-   da API (`mascararDadosPessoais`; `teste-seguranca.mjs` cobra que toda
-   mensagem da API registrada passe por ela). [Dados §6; Padrão §9.6]
+   fixture, exemplo, documentação nem para o histórico do Git. No log da
+   sessão saem mascarados o CPF do titular do e-CPF (`titularParaLog`) e o CPF
+   e o e-mail das mensagens da API (`mascararDadosPessoais`), e
+   `teste-seguranca.mjs` cobra que as linhas do log passem por elas. O item
+   digitado, o nome declarado, o nome do titular do certificado e os demais
+   dados das mensagens ficam como vieram (`dados-e-lgpd.md`). [Dados §6; Padrão §9.6]
 3. Dado Confidencial ou Restrito trafega só por HTTPS, com TLS 1.2 ou superior
    no repasse, e não é guardado no servidor. Credencial guardada em repouso
    exige criptografia em nível de campo com chave separada ou exceção

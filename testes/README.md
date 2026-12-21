@@ -1,6 +1,6 @@
 # Testes
 
-Suítes automatizadas do Painel Técnico NFS-e: cerca de 970 verificações em 15
+Suítes automatizadas do Painel Técnico NFS-e: cerca de 1.000 verificações em 15
 suítes Node, mais o teste das ferramentas do de-para, a conferência dos dados
 contra as planilhas dos anexos e a verificação de CSP num navegador real.
 
@@ -91,8 +91,9 @@ certificado e reprova a suíte que passar de 180 s sem terminar.
 - CSV exportado sem fórmula executável;
 - mensagem de erro da API só entra no log da sessão pela máscara de CPF e e-mail;
 - limites do assistente de IA em `.claude/settings.json`: nenhuma regra
-  `allow`, artifacts e conectores negados, leitura negada de certificados,
-  chaves e insumos internos, e 25 comandos de exemplo no Bash e no PowerShell
+  `allow`, listas `deny` e `ask` iguais à lista aprovada, artifacts e
+  conectores negados, leitura negada de certificados, chaves e insumos
+  internos, e 25 comandos de exemplo no Bash e no PowerShell
   (push no `main`, push forçado e deploy pela CLI negados; todo push pergunta).
 
 Os padrões e a lista de permitidos da varredura ficam em `sigilo.mjs`. **Cada

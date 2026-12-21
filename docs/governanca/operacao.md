@@ -15,9 +15,11 @@ Navegador do consultor
   PlugNotas direto, e o código recusa enviar a chave a qualquer outra origem.
 - O navegador não chama o gov.br direto (sem CORS). O repasse aceita só
   `https`, os domínios da lista e a porta padrão, só os caminhos e parâmetros
-  do catálogo do Nacional e só pedidos POST da própria origem, com corpo JSON
-  até 64 KB e certificado, prazo de 30 s e resposta até 4 MB. Sem certificado,
-  recusa antes de chamar o Nacional, que exige certificado em toda consulta.
+  do catálogo do Nacional e só pedidos POST, com corpo JSON até 64 KB e
+  certificado, prazo de 30 s e resposta até 4 MB. Pedido de navegador vindo de
+  outro site é recusado; cliente fora do navegador, como curl, passa. Sem
+  certificado, recusa antes de chamar o Nacional, que exige certificado em
+  toda consulta.
 - O certificado A1 é lido no navegador (node-forge, com SRI). A senha não sai
   do navegador; a chave e a cadeia seguem ao repasse só durante a consulta, e a
   conexão é fechada ao fim.
@@ -250,8 +252,8 @@ PlugNotas, e o repasse só fala com os domínios do Nacional.
 - **Conta:** pessoal, não corporativa, e a homologação da ferramenta não foi
   confirmada. Fica em exceção (E4, `excecoes.md`) até a conta corporativa.
 - **Declaração no código:** os commits feitos com o agente levam o trailer
-  `Co-Authored-By: Claude ...` (88 dos 99 commits do branch
-  `adequacao/seguranca-politicas-corporativas` em 14/12/2026, com os da
+  `Co-Authored-By: Claude ...` (99 dos 110 commits do branch
+  `adequacao/seguranca-politicas-corporativas` em 21/12/2026, com os da
   adequação de segurança).
 - **Origem e licença:** o código gerado é escrito para o projeto e passa pelas
   suítes de teste. Dependência nova só entra com aprovação, versão fixa e
@@ -260,8 +262,9 @@ PlugNotas, e o repasse só fala com os domínios do Nacional.
 ### Permissões e limites do agente
 
 Ficam em `.claude/settings.json`, versionado, e valem para quem usar o Claude
-Code neste repositório. `testes/teste-seguranca.mjs` cobra cada regra, inclusive
-com comandos de exemplo.
+Code neste repositório. `testes/teste-seguranca.mjs` compara as listas `deny` e
+`ask` inteiras com a lista aprovada, então nenhuma regra sai nem entra sem
+mudar o teste, e simula comandos de exemplo.
 
 | Regra | O que faz | Por quê |
 |---|---|---|

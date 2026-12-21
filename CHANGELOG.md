@@ -185,6 +185,9 @@
   montado é lido de volta antes de gravar, para nenhum perfil deixar o cofre
   ilegível. Salvar e remover perfil também conferem se outra aba mudou os
   perfis durante a cifra.
+- Bloquear o cofre logo depois de escolher um perfil não deixa mais a chave no
+  campo, e a senha digitada e não enviada sai dos campos quando o formulário
+  do cofre muda de modo (antes, voltava preenchida em "Criar cofre").
 - Log da sessão: CPF (com ou sem pontuação) e e-mail que vierem na mensagem
   de erro da API, no Resolve e na consulta de eventos, saem mascarados
   (`***.456.789-**` e `p***@dominio`), porque o log é exportado e anexado a
@@ -204,11 +207,15 @@
 - Testes do cofre para a chave própria (aba da versão anterior gravando sem
   cifra), os limites de tamanho, a chave do perfil fora do armazenamento da
   aba (também no Chrome real) e a mudança feita por outra aba durante a cifra
-  ao salvar e remover. Falhavam no código anterior.
+  em toda gravação (criar, proteger, desbloquear, trocar a senha, salvar e
+  remover). Falhavam no código anterior.
 - Testes da máscara de CPF e e-mail no log (`teste-fluxo.mjs`, com o Resolve e
   a consulta de eventos) e conferência de que toda mensagem da API registrada
   no log passa pela máscara (`teste-seguranca.mjs`). Falhavam no código
-  anterior.
+  anterior. IDs e UUIDs com 11 dígitos seguidos entre letras saem inteiros, e
+  mensagem longa não trava a máscara.
+- As listas `deny` e `ask` de `.claude/settings.json` são comparadas inteiras
+  com a lista aprovada; antes, 30 regras podiam sair sem nenhum teste falhar.
 - O índice de tags (`js/tags.js`) acompanha a troca do de-para carregado;
   `reiniciarIndiceTags` saiu, com teste do índice velho.
 - Campo `entrada.limitePorRequisicao` no catálogo, conferido pelo teste
@@ -280,8 +287,9 @@
 - Regras permanentes de segurança e uso de IA na seção 11 do CLAUDE.md, cada
   uma com a política de origem (Dados, IA, Padrão Técnico, Checklist e
   Governança).
-- Exceção E5 (perfis de API Key sem criptografia em repouso) e E1 e E3
-  atualizadas em `docs/governanca/excecoes.md`.
+- Exceções E4 (assistente de IA com conta pessoal) e E5 (perfis de API Key
+  cifrados no navegador, a validar) novas, e E1 e E3 atualizadas, em
+  `docs/governanca/excecoes.md`.
 - Operação: Deployment Checks da Vercel, hotfix, interrupção do repasse e do
   site sem deploy, regra de rate limit do Firewall e retenção de 1 hora dos
   logs no plano Hobby (`docs/governanca/operacao.md`).
