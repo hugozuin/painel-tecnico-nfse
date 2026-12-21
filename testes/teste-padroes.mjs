@@ -144,7 +144,8 @@ const NUCLEO_SEM_DOM = [
   "js/analise.js",
   ...listarArquivos("js/analise", ".js"),
   "js/mascaras.js",
-  "js/cofre.js",
+  "js/perfis.js",
+  "js/chave-dos-perfis.js",
   "js/telas/lote/execucao.js"
 ];
 const APIS_DO_NAVEGADOR = /\b(?:document|window|localStorage|sessionStorage)\b/;

@@ -1,63 +1,49 @@
 import { criar, elemento, CHAVES_ARMAZENAMENTO, mostrarAviso, pedirConfirmacao, registrarLog } from "./shared.js";
 import { iconeInfo, conteudoDoPopup, secaoDoPopup } from "./info.js";
 import {
-  MINIMO_DE_CARACTERES_DA_SENHA, ErroSenhaDoCofre, ErroCofreIlegivel, ErroCofreTrocado, ErroPerfisForaDoLimite,
-  lerConteudoGuardado, juntarPerfis, conferirPendentes, problemaNaSenhaDoCofre, problemaNosPerfis, criarCofre, abrirCofre, lerPerfisDoCofre, regravarCofre
-} from "./cofre.js";
+  ErroPerfisIlegiveis, lerConteudoGuardado, apelidosComOutraChave, juntarPerfis, problemaNoPerfil, cifrarPerfis, decifrarPerfis
+} from "./perfis.js";
+import { ErroChaveIndisponivel, lerChave, obterOuCriarChave, apagarChave } from "./chave-dos-perfis.js";
+
+class ErroPerfisMudaram extends Error {}
 
 const TITULO_DA_GUARDA = "Como a API Key fica guardada";
-const ORIENTACAO_DA_SENHA = `Use pelo menos ${MINIMO_DE_CARACTERES_DA_SENHA} caracteres; uma frase com espaços serve. Sem a senha, os perfis não podem ser recuperados.`;
+const MAXIMO_DE_APELIDOS_LISTADOS = 10;
+const CHAVES_DOS_PERFIS = [CHAVES_ARMAZENAMENTO.perfisCifrados, CHAVES_ARMAZENAMENTO.perfisSemCifra];
+
+const PERFIS_INDISPONIVEIS = {
+  distintivo: "Perfis indisponíveis",
+  explicacao: "O navegador não deu acesso à chave que cifra os perfis, que continuam gravados. Recarregue a página para tentar de novo. A API Key digitada no campo funciona normalmente.",
+  aviso: "O navegador não deu acesso à chave que cifra os perfis. Nada foi alterado."
+};
+const SITUACOES_SEM_USO = {
+  ilegivel: {
+    distintivo: "Perfis ilegíveis",
+    explicacao: "Os perfis gravados neste navegador não puderam ser lidos: a chave que os cifra não está mais aqui ou o conteúdo foi alterado fora do painel. Apague todos os perfis para salvar de novo.",
+    aviso: "Os perfis gravados não puderam ser lidos. Apague todos os perfis para salvar de novo."
+  },
+  indisponivel: PERFIS_INDISPONIVEIS,
+  semCifra: PERFIS_INDISPONIVEIS
+};
 
 function explicarGuardaDaChave() {
   return conteudoDoPopup(TITULO_DA_GUARDA, [
-    ...secaoDoPopup("Perfis", "Ficam cifrados neste navegador (localStorage) com a senha do cofre, que não é gravada em lugar nenhum. Duram até serem apagados aqui ou até a limpeza dos dados do navegador. Mesmo cifrados, não salve perfis em computador compartilhado."),
-    ...secaoDoPopup("Senha do cofre", `Abre os perfis só nesta aba: recarregar ou fechar a aba bloqueia de novo. ${ORIENTACAO_DA_SENHA} Se esquecer, apague todos os perfis e salve de novo.`),
-    ...secaoDoPopup("Chave de um perfil", "Carregada no campo, fica só na memória desta aba, sem ser gravada. Bloquear o cofre ou recarregar a página tira a chave do campo; ao desbloquear, a do perfil ativo volta."),
+    ...secaoDoPopup("Perfis", "Ficam cifrados neste navegador (localStorage), mesmo depois de fechar o site, até serem apagados aqui ou até a limpeza dos dados do navegador."),
+    ...secaoDoPopup("Cifra", "É automática, sem senha: o próprio navegador cria a chave que cifra os perfis e a guarda separada deles. A API Key do perfil não fica em texto aberto, mas quem usa este navegador consegue usar os perfis. Não salve perfis em computador compartilhado."),
+    ...secaoDoPopup("Chave de um perfil", "Carregada no campo, fica só na memória desta aba."),
     ...secaoDoPopup("Chave digitada sem perfil", "Fica só nesta aba (sessionStorage) e some quando ela é fechada."),
     ...secaoDoPopup("Envio", "A chave nunca passa pelo servidor desta ferramenta: vai direto do seu navegador para a API PlugNotas.")
   ]);
 }
 
-const MODOS_COM_SENHA = {
-  criacao: { rotulo: "Crie a senha do cofre", principal: "Criar cofre", confirmacao: true, cancelar: true, preenchimento: "new-password" },
-  antigo: { rotulo: "Crie a senha do cofre", principal: "Proteger perfis", confirmacao: true, cancelar: false, preenchimento: "new-password" },
-  bloqueado: { rotulo: "Senha do cofre", principal: "Desbloquear", confirmacao: false, cancelar: false, preenchimento: "current-password" },
-  troca: { rotulo: "Nova senha do cofre", principal: "Trocar a senha", confirmacao: true, cancelar: true, preenchimento: "new-password" }
-};
-
-const AVISOS_DE_COFRE_FECHADO = {
-  antigo: "Proteja antes os perfis antigos com a senha do cofre.",
-  bloqueado: "Desbloqueie o cofre para usar os perfis.",
-  ilegivel: "Os perfis gravados não puderam ser lidos. Apague todos os perfis para salvar de novo."
-};
-
-const AVISO_DE_COFRE_OCUPADO = "Aguarde a operação do cofre de perfis terminar.";
-const AVISO_DE_OUTRA_CHAVE = "Cofre bloqueado: há perfil com outra API Key gravada fora dele. Desbloqueie para escolher qual fica.";
-const MAXIMO_DE_APELIDOS_LISTADOS = 10;
-
-let cofreAberto = null;
 let chaveDoPerfil = "";
-let criacaoPedida = false;
-let trocaPedida = false;
-let ocupado = false;
-let ultimoDesenho = 0;
-let ultimoModo = "";
+let fila = Promise.resolve();
 
 let campoChave;
 let seletorPerfil;
 let campoApelido;
 let distintivoPerfil;
-let formularioDoCofre;
-let textoDoCofre;
-let camposDoCofre;
-let rotuloDaSenha;
-let campoSenha;
-let areaDaConfirmacao;
-let campoConfirmacao;
-let botaoPrincipal;
-let botaoCancelar;
-let botaoBloquear;
-let botaoTrocar;
+let avisoDosPerfis;
 let botaoApagar;
 
 function lerApiKey() {
@@ -75,229 +61,28 @@ export function exigirApiKey() {
 }
 
 const perfilAtivo = () => sessionStorage.getItem(CHAVES_ARMAZENAMENTO.perfilAtivo) || "";
-const CHAVES_DOS_PERFIS = [CHAVES_ARMAZENAMENTO.cofrePerfis, CHAVES_ARMAZENAMENTO.perfisSemCifra];
-const lerGravado = () => JSON.stringify(CHAVES_DOS_PERFIS.map((chave) => localStorage.getItem(chave)));
-const lerGuardados = () => lerConteudoGuardado(...CHAVES_DOS_PERFIS.map((chave) => localStorage.getItem(chave)));
-
-function gravarCofre(cofre, { manterSemCifra = false } = {}) {
-  const conteudo = JSON.stringify(cofre);
-  if (lerConteudoGuardado(conteudo).tipo !== "cofre") throw new ErroCofreIlegivel("O cofre montado não seria lido de volta; nada foi gravado.");
-  localStorage.setItem(CHAVES_ARMAZENAMENTO.cofrePerfis, conteudo);
-  if (!manterSemCifra) localStorage.removeItem(CHAVES_ARMAZENAMENTO.perfisSemCifra);
-}
-
-function avisarCofreMudou() {
-  mostrarAviso("Os perfis mudaram em outra aba deste navegador. Nada foi alterado aqui; confira e tente de novo.", "info");
-}
-
-function semMudancaDesde(gravadoAntes) {
-  if (lerGravado() === gravadoAntes) return true;
-  avisarCofreMudou();
-  return false;
-}
-
-function tirarChaveDoPerfilDoCampo() {
-  const estavaNoCampo = Boolean(chaveDoPerfil) && campoChave?.value === chaveDoPerfil;
-  if (estavaNoCampo) campoChave.value = "";
-  chaveDoPerfil = "";
-  return estavaNoCampo;
-}
-
-function fecharCofre() {
-  cofreAberto = null;
-  trocaPedida = false;
-  return tirarChaveDoPerfilDoCampo();
-}
-
-function avisarFalhaNoCofre(erro) {
-  if (erro instanceof ErroPerfisForaDoLimite) {
-    mostrarAviso(`${erro.message} Nada foi gravado.`, "error");
-    return;
-  }
-  registrarLog(`Cofre de perfis: erro inesperado: ${erro?.message || erro}`, "error");
-  mostrarAviso("Não foi possível concluir a operação no cofre de perfis.", "error");
-}
-
-const protegido = (acao) => (...argumentos) => acao(...argumentos).catch(avisarFalhaNoCofre);
-
-function bloquearPorMudancaExterna(aberto, motivo) {
-  if (cofreAberto !== aberto) return false;
-  fecharCofre();
-  registrarLog(`Cofre de perfis bloqueado nesta aba: ${motivo}`, "warn");
-  return true;
-}
+const lerGravado = () => CHAVES_DOS_PERFIS.map((chave) => localStorage.getItem(chave));
 
 async function lerSituacao() {
-  const guardado = lerGuardados();
-  if (guardado.tipo !== "cofre") {
-    fecharCofre();
-    return { ...guardado, estado: guardado.tipo };
-  }
-  const bloqueado = { ...guardado, estado: "bloqueado" };
-  const aberto = cofreAberto;
-  if (!aberto) return bloqueado;
+  const gravado = lerGravado();
+  const { tipo, cifrados, semCifra } = lerConteudoGuardado(...gravado);
+  const situacao = (estado, perfis = []) => ({ estado, perfis, semCifra, gravado });
+  if (tipo !== "cifrado") return situacao(tipo);
   try {
-    const doCofre = await lerPerfisDoCofre(guardado.cofre, aberto);
-    if (conferirPendentes(doCofre, guardado.pendentes).trocas.length === 0) {
-      return { ...guardado, estado: "aberto", perfis: juntarPerfis(doCofre, guardado.pendentes) };
-    }
-    if (bloquearPorMudancaExterna(aberto, "há perfil com outra API Key gravada fora dele.")) mostrarAviso(AVISO_DE_OUTRA_CHAVE, "info");
+    return situacao("aberto", await decifrarPerfis(cifrados, await lerChave()));
   } catch (erro) {
-    if (!(erro instanceof ErroCofreTrocado || erro instanceof ErroCofreIlegivel)) throw erro;
-    bloquearPorMudancaExterna(aberto, erro instanceof ErroCofreTrocado
-      ? "ele foi recriado ou teve a senha trocada em outra aba."
-      : "o conteúdo gravado foi alterado fora do painel.");
-  }
-  return bloqueado;
-}
-
-function quantidadeDePerfis(situacao) {
-  return situacao.estado === "bloqueado" ? situacao.cofre.perfis.length + situacao.pendentes.length : situacao.perfis.length;
-}
-
-const contarPerfis = (quantidade) => (quantidade === 1 ? "1 perfil" : `${quantidade} perfis`);
-
-function modoDoCofre(situacao) {
-  if (situacao.estado === "vazio") return criacaoPedida ? "criacao" : "";
-  if (situacao.estado === "aberto") return trocaPedida ? "troca" : "aberto";
-  return situacao.estado;
-}
-
-function explicarPendentes(quantidade) {
-  if (quantidade === 0) return "";
-  return quantidade === 1
-    ? " 1 perfil salvo sem cifra por versão anterior entra no cofre ao desbloquear."
-    : ` ${quantidade} perfis salvos sem cifra por versão anterior entram no cofre ao desbloquear.`;
-}
-
-function explicarModo(modo, situacao) {
-  if (modo === "criacao") return `Os perfis ficam cifrados neste navegador com uma senha só sua, que não é gravada. ${ORIENTACAO_DA_SENHA}`;
-  if (modo === "antigo") {
-    const quantidade = situacao.perfis.length;
-    const sujeito = quantidade === 1 ? "1 perfil salvo por versão anterior está" : `${quantidade} perfis salvos por versão anterior estão`;
-    return `${sujeito} sem proteção neste navegador. Crie a senha do cofre para cifrar e voltar a usar. ${ORIENTACAO_DA_SENHA}`;
-  }
-  if (modo === "bloqueado") {
-    const quantidade = situacao.cofre.perfis.length;
-    const conteudo = quantidade === 0
-      ? "Cofre sem perfis neste navegador."
-      : `${contarPerfis(quantidade)} ${quantidade === 1 ? "cifrado" : "cifrados"} neste navegador.`;
-    return `${conteudo}${explicarPendentes(situacao.pendentes.length)} Digite a senha do cofre para usar nesta aba.`;
-  }
-  if (modo === "aberto") return "Cofre aberto nesta aba. Recarregar ou fechar a aba bloqueia de novo.";
-  if (modo === "troca") return `Os perfis serão cifrados de novo com a nova senha. ${ORIENTACAO_DA_SENHA}`;
-  return "Os perfis gravados neste navegador não puderam ser lidos: formato desconhecido ou alterado fora do painel. Apague todos os perfis para salvar de novo.";
-}
-
-function desenharSeletor(situacao, selecionado) {
-  const nomes = situacao.estado === "aberto"
-    ? situacao.perfis.map(({ nome }) => nome)
-    : ["antigo", "bloqueado"].includes(situacao.estado) && selecionado ? [selecionado] : [];
-  seletorPerfil.replaceChildren(criar("option", { value: "", texto: "Chave digitada agora" }), ...nomes.map((nome) => criar("option", { value: nome, texto: nome })));
-  seletorPerfil.value = nomes.includes(selecionado) ? selecionado : "";
-  seletorPerfil.disabled = ["antigo", "bloqueado", "ilegivel"].includes(situacao.estado);
-}
-
-function textoDoDistintivo(situacao, selecionado) {
-  if (situacao.estado === "vazio") return "Nenhum perfil neste navegador";
-  if (situacao.estado === "antigo") return "Perfis sem proteção";
-  if (situacao.estado === "ilegivel") return "Perfis ilegíveis";
-  const ativo = selecionado && (situacao.estado === "bloqueado" || situacao.perfis.some(({ nome }) => nome === selecionado));
-  if (ativo) return `Perfil ativo: ${selecionado}`;
-  if (situacao.estado === "bloqueado") return "Cofre bloqueado";
-  const quantidade = quantidadeDePerfis(situacao);
-  return quantidade === 0 ? "Cofre sem perfis" : `${contarPerfis(quantidade)} no cofre`;
-}
-
-const controlesDoCofre = () => [campoSenha, campoConfirmacao, botaoPrincipal, botaoCancelar, botaoBloquear, botaoTrocar, botaoApagar];
-
-function desenharCofre(situacao) {
-  const modo = modoDoCofre(situacao);
-  const comSenha = MODOS_COM_SENHA[modo];
-  if (MODOS_COM_SENHA[ultimoModo] && ultimoModo !== modo) lerSenhasDoFormulario();
-  ultimoModo = modo;
-  formularioDoCofre.hidden = modo === "";
-  textoDoCofre.textContent = modo ? explicarModo(modo, situacao) : "";
-  camposDoCofre.hidden = !comSenha;
-  botaoPrincipal.hidden = !comSenha;
-  botaoCancelar.hidden = !comSenha?.cancelar;
-  botaoBloquear.hidden = modo !== "aberto";
-  botaoTrocar.hidden = modo !== "aberto";
-  if (comSenha) {
-    rotuloDaSenha.textContent = comSenha.rotulo;
-    areaDaConfirmacao.hidden = !comSenha.confirmacao;
-    campoSenha.setAttribute("autocomplete", comSenha.preenchimento);
-    botaoPrincipal.textContent = comSenha.principal;
-  }
-  controlesDoCofre().forEach((controle) => {
-    controle.disabled = ocupado;
-  });
-  botaoApagar.disabled = ocupado || situacao.estado === "vazio";
-}
-
-async function desenharCredencial(selecionado = perfilAtivo()) {
-  const desenho = ++ultimoDesenho;
-  const situacao = await lerSituacao();
-  if (desenho !== ultimoDesenho) return;
-  desenharSeletor(situacao, selecionado);
-  distintivoPerfil.textContent = textoDoDistintivo(situacao, selecionado);
-  desenharCofre(situacao);
-}
-
-function devolverFoco() {
-  if (!campoSenha.closest("[hidden]")) campoSenha.focus();
-  else if (!seletorPerfil.disabled) seletorPerfil.focus();
-  else campoApelido.focus();
-}
-
-async function comCofreOcupado(acao) {
-  if (ocupado) {
-    mostrarAviso(AVISO_DE_COFRE_OCUPADO, "info");
-    return;
-  }
-  ocupado = true;
-  controlesDoCofre().forEach((controle) => {
-    controle.disabled = true;
-  });
-  try {
-    await acao();
-  } catch (erro) {
-    avisarFalhaNoCofre(erro);
-  } finally {
-    ocupado = false;
-    await desenharCredencial();
+    if (erro instanceof ErroPerfisIlegiveis) return situacao("ilegivel");
+    if (erro instanceof ErroChaveIndisponivel) return situacao("indisponivel");
+    throw erro;
   }
 }
 
-function lerSenhasDoFormulario() {
-  const senhas = { senha: campoSenha.value, confirmacao: campoConfirmacao.value };
-  campoSenha.value = "";
-  campoConfirmacao.value = "";
-  return senhas;
-}
-
-const problemaNaSenhaNova = ({ senha, confirmacao }) => problemaNaSenhaDoCofre(senha) || (senha === confirmacao ? "" : "A confirmação não confere com a senha.");
-
-function apagarChaveDoCampo() {
-  campoChave.value = "";
-  chaveDoPerfil = "";
-  sessionStorage.removeItem(CHAVES_ARMAZENAMENTO.apiKey);
-}
-
-function apagarChavesDosPerfis(perfisApagados, perfisRestantes) {
-  const aindaEmUso = new Set(perfisRestantes.map((perfil) => perfil.chave));
-  const chavesApagadas = new Set(perfisApagados.map((perfil) => perfil.chave).filter((chave) => !aindaEmUso.has(chave)));
-  if (chavesApagadas.has(lerApiKey())) campoChave.value = "";
-  if (chavesApagadas.has(chaveDoPerfil)) chaveDoPerfil = "";
-  if (chavesApagadas.has(sessionStorage.getItem(CHAVES_ARMAZENAMENTO.apiKey))) sessionStorage.removeItem(CHAVES_ARMAZENAMENTO.apiKey);
-}
-
-function guardarChaveDigitada() {
-  sessionStorage.setItem(CHAVES_ARMAZENAMENTO.apiKey, lerApiKey());
-  chaveDoPerfil = "";
-  if (!perfilAtivo()) return;
-  sessionStorage.removeItem(CHAVES_ARMAZENAMENTO.perfilAtivo);
-  desenharCredencial().catch(avisarFalhaNoCofre);
+async function gravarPerfis(perfis, gravadoAntes) {
+  const conteudo = perfis.length > 0 ? await cifrarPerfis(perfis, await obterOuCriarChave()) : null;
+  if (JSON.stringify(lerGravado()) !== JSON.stringify(gravadoAntes)) throw new ErroPerfisMudaram("os perfis mudaram em outra aba");
+  if (conteudo) localStorage.setItem(CHAVES_ARMAZENAMENTO.perfisCifrados, conteudo);
+  else localStorage.removeItem(CHAVES_ARMAZENAMENTO.perfisCifrados);
+  localStorage.removeItem(CHAVES_ARMAZENAMENTO.perfisSemCifra);
 }
 
 function usarChaveDoPerfil(nome, chave) {
@@ -307,65 +92,74 @@ function usarChaveDoPerfil(nome, chave) {
   chaveDoPerfil = chave;
 }
 
-function restaurarChaveDoPerfilAtivo(perfis) {
+function deixarPerfilAtivo() {
+  sessionStorage.removeItem(CHAVES_ARMAZENAMENTO.perfilAtivo);
+  if (chaveDoPerfil && campoChave.value === chaveDoPerfil) campoChave.value = "";
+  chaveDoPerfil = "";
+}
+
+function apagarChavesDosPerfis(perfisApagados, perfisRestantes) {
+  const aindaEmUso = new Set(perfisRestantes.map(({ chave }) => chave));
+  const chavesApagadas = new Set(perfisApagados.map(({ chave }) => chave).filter((chave) => !aindaEmUso.has(chave)));
+  if (chavesApagadas.has(lerApiKey())) campoChave.value = "";
+  if (chavesApagadas.has(chaveDoPerfil)) chaveDoPerfil = "";
+  if (chavesApagadas.has(sessionStorage.getItem(CHAVES_ARMAZENAMENTO.apiKey))) sessionStorage.removeItem(CHAVES_ARMAZENAMENTO.apiKey);
+}
+
+function alinharPerfilAtivo(perfis) {
+  if (!perfilAtivo()) return;
   const perfil = perfis.find(({ nome }) => nome === perfilAtivo());
-  if (perfil && ["", perfil.chave].includes(lerApiKey())) usarChaveDoPerfil(perfil.nome, perfil.chave);
+  const digitada = sessionStorage.getItem(CHAVES_ARMAZENAMENTO.apiKey);
+  if (perfil && (!digitada || digitada === perfil.chave)) usarChaveDoPerfil(perfil.nome, perfil.chave);
+  else deixarPerfilAtivo();
 }
 
-function concluirSalvamento(nome, chave) {
-  usarChaveDoPerfil(nome, chave);
-  campoApelido.value = "";
-  registrarLog(`Perfil de credencial "${nome}" salvo neste navegador.`);
-  mostrarAviso("Perfil salvo neste navegador.", "success");
+function textoDoDistintivo(quantidade, ativo) {
+  if (quantidade === 0) return "Nenhum perfil neste navegador";
+  return ativo ? `Perfil ativo: ${ativo}` : `${quantidade} perfil(is) neste navegador`;
 }
 
-async function criarCofreNovo(senhas) {
-  const problema = problemaNaSenhaNova(senhas);
-  if (problema) {
-    mostrarAviso(problema, "error");
-    return;
-  }
-  const gravadoAntes = lerGravado();
-  if (lerGuardados().tipo !== "vazio") {
-    avisarCofreMudou();
-    return;
-  }
-  const nome = campoApelido.value.trim();
-  const apiKey = lerApiKey();
-  const perfis = nome && apiKey ? [{ nome, chave: apiKey }] : [];
-  const { cofre, aberto } = await criarCofre(senhas.senha, perfis);
-  criacaoPedida = false;
-  if (!semMudancaDesde(gravadoAntes)) return;
-  gravarCofre(cofre);
-  cofreAberto = aberto;
-  registrarLog("Cofre de perfis criado neste navegador.");
-  if (perfis.length) concluirSalvamento(nome, apiKey);
-  else mostrarAviso("Cofre de perfis criado.", "success");
+function desenharCartao(estado, apelidos, quantidade = apelidos.length) {
+  const semUso = SITUACOES_SEM_USO[estado];
+  const ativo = apelidos.includes(perfilAtivo()) ? perfilAtivo() : "";
+  seletorPerfil.replaceChildren(
+    criar("option", { value: "", texto: "Chave digitada agora" }),
+    ...apelidos.map((apelido) => criar("option", { value: apelido, texto: apelido }))
+  );
+  seletorPerfil.value = ativo;
+  seletorPerfil.disabled = Boolean(semUso);
+  distintivoPerfil.textContent = semUso?.distintivo ?? textoDoDistintivo(quantidade, ativo);
+  avisoDosPerfis.textContent = semUso?.explicacao ?? "";
+  avisoDosPerfis.hidden = !semUso;
+  botaoApagar.disabled = !semUso && quantidade === 0;
 }
 
-async function protegerPerfisAntigos(senhas) {
-  const problema = problemaNaSenhaNova(senhas);
-  if (problema) {
-    mostrarAviso(problema, "error");
+function desenharAntesDeLer() {
+  const { tipo, cifrados, semCifra } = lerConteudoGuardado(...lerGravado());
+  const quantidade = cifrados.length + semCifra.length;
+  desenharCartao(tipo === "ilegivel" ? tipo : "aberto", quantidade > 0 && perfilAtivo() ? [perfilAtivo()] : [], quantidade);
+}
+
+async function atualizarCartao() {
+  const { estado, perfis } = await lerSituacao();
+  if (!SITUACOES_SEM_USO[estado]) alinharPerfilAtivo(perfis);
+  desenharCartao(estado, perfis.map(({ nome }) => nome));
+}
+
+const registrarFalha = (erro) => registrarLog(`Perfis de credencial: ${erro?.message || erro}`, "error");
+
+function avisarFalha(erro) {
+  if (erro instanceof ErroPerfisMudaram) {
+    mostrarAviso("Os perfis mudaram em outra aba deste navegador. Nada foi alterado aqui; confira e tente de novo.", "info");
     return;
   }
-  const gravadoAntes = lerGravado();
-  const antigo = lerGuardados();
-  if (antigo.tipo !== "antigo") {
-    avisarCofreMudou();
-    return;
-  }
-  const { cofre, aberto } = await criarCofre(senhas.senha, antigo.perfis);
-  const conferidos = await lerPerfisDoCofre(cofre, aberto);
-  const iguais = conferidos.length === antigo.perfis.length
-    && conferidos.every((perfil, indice) => perfil.nome === antigo.perfis[indice].nome && perfil.chave === antigo.perfis[indice].chave);
-  if (!iguais) throw new ErroCofreIlegivel("A conferência dos perfis cifrados falhou; nada foi gravado.");
-  if (!semMudancaDesde(gravadoAntes)) return;
-  gravarCofre(cofre);
-  cofreAberto = aberto;
-  restaurarChaveDoPerfilAtivo(conferidos);
-  registrarLog(`Perfis antigos cifrados no cofre deste navegador (${antigo.perfis.length}).`);
-  mostrarAviso("Perfis protegidos com a senha do cofre.", "success");
+  registrarFalha(erro);
+  mostrarAviso(erro instanceof ErroChaveIndisponivel ? PERFIS_INDISPONIVEIS.aviso : "Não foi possível concluir a operação com os perfis.", "error");
+}
+
+function naFila(acao) {
+  fila = fila.then(acao).catch(avisarFalha).then(atualizarCartao).catch(avisarFalha);
+  return fila;
 }
 
 function listarApelidos(apelidos) {
@@ -377,146 +171,106 @@ function listarApelidos(apelidos) {
 function confirmarTrocaDeChaves(apelidos) {
   const nomes = listarApelidos(apelidos);
   const mensagem = apelidos.length === 1
-    ? `O perfil ${nomes} tem outra API Key gravada neste navegador fora do cofre, como faz a versão anterior do painel. Confirme só se você salvou essa chave: ela substitui a do cofre. Se cancelar, a chave do cofre continua e a outra é apagada.`
-    : `Os perfis ${nomes} têm outra API Key gravada neste navegador fora do cofre, como faz a versão anterior do painel. Confirme só se você salvou todas essas chaves: elas substituem as do cofre. Se cancelar, as chaves do cofre continuam e as outras são apagadas.`;
-  return pedirConfirmacao("Trocar a API Key do cofre", mensagem, { focarCancelar: true });
+    ? `O perfil ${nomes} tem outra API Key gravada neste navegador sem cifra, como fazia a versão anterior do painel. Confirme só se você salvou essa chave: ela substitui a atual. Se cancelar, a chave atual continua e a outra é apagada.`
+    : `Os perfis ${nomes} têm outra API Key gravada neste navegador sem cifra, como fazia a versão anterior do painel. Confirme só se você salvou todas essas chaves: elas substituem as atuais. Se cancelar, as chaves atuais continuam e as outras são apagadas.`;
+  return pedirConfirmacao("Trocar a API Key do perfil", mensagem, { focarCancelar: true });
 }
 
-function registrarPendentesNoCofre(incluidos, trocas, trocarChaves) {
-  if (incluidos > 0) registrarLog(`Perfis salvos sem cifra por versão anterior incluídos no cofre (${incluidos}).`);
-  if (trocas.length === 0) return;
+function informarTroca(apelidos, trocarChaves) {
   const resultado = trocarChaves
-    ? `API Key do cofre trocada pela gravada fora dele: ${listarApelidos(trocas)}.`
-    : `API Key do cofre mantida e a gravada fora dele apagada: ${listarApelidos(trocas)}.`;
+    ? `API Key trocada pela que estava gravada sem cifra: ${listarApelidos(apelidos)}.`
+    : `API Key mantida, e a que estava gravada sem cifra foi apagada: ${listarApelidos(apelidos)}.`;
   registrarLog(resultado, "warn");
   mostrarAviso(resultado, "info");
 }
 
-async function desbloquearCofre({ senha }) {
-  if (!senha) {
-    mostrarAviso("Digite a senha do cofre.", "error");
-    return;
-  }
-  const gravadoAntes = lerGravado();
-  const guardado = lerGuardados();
-  if (guardado.tipo !== "cofre") return;
+async function incluirPerfisSemCifra({ perfis, semCifra, gravado }) {
+  const comOutraChave = apelidosComOutraChave(perfis, semCifra);
+  const trocarChaves = comOutraChave.length > 0 && await confirmarTrocaDeChaves(comOutraChave);
+  const juntos = juntarPerfis(perfis, semCifra, { trocarChaves });
   try {
-    const { aberto, perfis, cofreReforcado } = await abrirCofre(guardado.cofre, senha);
-    const { problema, trocas } = conferirPendentes(perfis, guardado.pendentes);
-    const trocarChaves = trocas.length > 0 && await confirmarTrocaDeChaves(trocas);
-    const juntos = juntarPerfis(perfis, guardado.pendentes, { trocarChaves });
-    const incluirPendentes = guardado.pendentes.length > 0 && problema === "";
-    const cofreNovo = incluirPendentes ? await regravarCofre(cofreReforcado || guardado.cofre, aberto, juntos) : cofreReforcado;
-    if (!semMudancaDesde(gravadoAntes)) return;
-    if (cofreNovo) gravarCofre(cofreNovo, { manterSemCifra: problema !== "" });
-    cofreAberto = aberto;
-    if (cofreReforcado) registrarLog("Cofre de perfis cifrado de novo com a proteção atual.");
-    if (problema) registrarLog(`Perfis salvos sem cifra por versão anterior ficaram fora do cofre: ${problema}`, "warn");
-    else registrarPendentesNoCofre(juntos.length - perfis.length, trocas, trocarChaves);
-    restaurarChaveDoPerfilAtivo(juntos);
-    registrarLog("Cofre de perfis desbloqueado nesta aba.");
-    mostrarAviso("Cofre desbloqueado nesta aba.", "success");
+    await gravarPerfis(juntos, gravado);
   } catch (erro) {
-    if (erro instanceof ErroSenhaDoCofre) {
-      registrarLog("Senha do cofre de perfis incorreta.", "warn");
-      mostrarAviso("Senha do cofre incorreta.", "error");
-      return;
-    }
-    if (erro instanceof ErroCofreIlegivel) {
-      registrarLog("Cofre de perfis com conteúdo ilegível.", "warn");
-      mostrarAviso(AVISOS_DE_COFRE_FECHADO.ilegivel, "error");
-      return;
-    }
+    if (erro instanceof ErroPerfisMudaram && comOutraChave.length === 0) return;
     throw erro;
   }
+  if (juntos.length > perfis.length) registrarLog(`Perfis salvos por versão anterior cifrados neste navegador (${juntos.length - perfis.length}).`);
+  if (comOutraChave.length > 0) informarTroca(comOutraChave, trocarChaves);
 }
 
-async function trocarSenhaDoCofre(senhas) {
-  const problema = problemaNaSenhaNova(senhas);
-  if (problema) {
-    mostrarAviso(problema, "error");
-    return;
+async function lerPerfis() {
+  let situacao = await lerSituacao();
+  while (situacao.semCifra.length > 0 && ["aberto", "semCifra"].includes(situacao.estado)) {
+    await incluirPerfisSemCifra(situacao);
+    situacao = await lerSituacao();
   }
-  const gravadoAntes = lerGravado();
-  const situacao = await lerSituacao();
-  if (situacao.estado !== "aberto") return;
-  const { cofre, aberto } = await criarCofre(senhas.senha, situacao.perfis);
-  if (!semMudancaDesde(gravadoAntes)) return;
-  gravarCofre(cofre);
-  cofreAberto = aberto;
-  trocaPedida = false;
-  registrarLog("Senha do cofre de perfis trocada.");
-  mostrarAviso("Senha do cofre trocada.", "success");
+  return situacao;
 }
 
-const ACOES_DO_FORMULARIO = { criacao: criarCofreNovo, antigo: protegerPerfisAntigos, bloqueado: desbloquearCofre, troca: trocarSenhaDoCofre };
+const comPerfis = (acao) => naFila(async () => acao(await lerPerfis()));
 
-async function enviarFormularioDoCofre(evento) {
-  evento.preventDefault();
-  const senhas = lerSenhasDoFormulario();
-  await comCofreOcupado(async () => {
-    const acao = ACOES_DO_FORMULARIO[modoDoCofre(await lerSituacao())];
-    if (acao) await acao(senhas);
-  });
-  devolverFoco();
+async function abrirPerfis() {
+  try {
+    await lerPerfis();
+  } catch (erro) {
+    if (!(erro instanceof ErroChaveIndisponivel)) throw erro;
+    registrarFalha(erro);
+  }
 }
 
-async function escolherPerfil() {
+function guardarChaveDigitada() {
+  sessionStorage.setItem(CHAVES_ARMAZENAMENTO.apiKey, lerApiKey());
+  chaveDoPerfil = "";
+  if (!perfilAtivo()) return;
+  sessionStorage.removeItem(CHAVES_ARMAZENAMENTO.perfilAtivo);
+  naFila(() => {});
+}
+
+const avisarPerfilAusente = (estado) => mostrarAviso(SITUACOES_SEM_USO[estado]?.aviso ?? "O perfil não está mais neste navegador.", "info");
+
+function escolherPerfil() {
   const escolhido = seletorPerfil.value;
-  sessionStorage.setItem(CHAVES_ARMAZENAMENTO.perfilAtivo, escolhido);
-  if (!escolhido) {
-    tirarChaveDoPerfilDoCampo();
-    await desenharCredencial("");
-    return;
-  }
-  const situacao = await lerSituacao();
-  if (perfilAtivo() !== escolhido) return;
-  const perfil = cofreAberto && situacao.estado === "aberto" ? situacao.perfis.find(({ nome }) => nome === escolhido) : undefined;
-  if (!perfil) {
-    await desenharCredencial();
-    return;
-  }
-  usarChaveDoPerfil(escolhido, perfil.chave);
-  await desenharCredencial(escolhido);
-  registrarLog(`Perfil de credencial "${escolhido}" carregado.`);
-  mostrarAviso(`Perfil ${escolhido} carregado.`, "success");
+  return comPerfis(({ estado, perfis }) => {
+    if (!escolhido) {
+      deixarPerfilAtivo();
+      return;
+    }
+    const perfil = perfis.find(({ nome }) => nome === escolhido);
+    if (!perfil) {
+      avisarPerfilAusente(estado);
+      return;
+    }
+    usarChaveDoPerfil(escolhido, perfil.chave);
+    registrarLog(`Perfil de credencial "${escolhido}" carregado.`);
+    mostrarAviso(`Perfil ${escolhido} carregado.`, "success");
+  });
+}
+
+function problemaParaSalvar(nome, chave) {
+  if (!nome) return "Informe um apelido para o perfil.";
+  if (!chave) return "Preencha a API Key antes de salvar o perfil.";
+  return problemaNoPerfil({ nome, chave });
 }
 
 async function salvarPerfil() {
   const nome = campoApelido.value.trim();
-  const apiKey = lerApiKey();
-  if (!nome) {
-    mostrarAviso("Informe um apelido para o perfil.", "error");
+  const chave = lerApiKey();
+  const problema = problemaParaSalvar(nome, chave);
+  if (problema) {
+    mostrarAviso(problema, "error");
     return;
   }
-  if (!apiKey) {
-    mostrarAviso("Preencha a API Key antes de salvar o perfil.", "error");
-    return;
-  }
-  const problemaNoPerfil = problemaNosPerfis([{ nome, chave: apiKey }]);
-  if (problemaNoPerfil) {
-    mostrarAviso(problemaNoPerfil, "error");
-    return;
-  }
-  await comCofreOcupado(async () => {
-    const gravadoAntes = lerGravado();
-    const situacao = await lerSituacao();
-    if (situacao.estado === "vazio") {
-      criacaoPedida = true;
-      mostrarAviso("Crie a senha do cofre para salvar o perfil.", "info");
+  await comPerfis(async ({ estado, perfis, gravado }) => {
+    if (SITUACOES_SEM_USO[estado]) {
+      mostrarAviso(SITUACOES_SEM_USO[estado].aviso, "error");
       return;
     }
-    if (situacao.estado !== "aberto") {
-      mostrarAviso(AVISOS_DE_COFRE_FECHADO[situacao.estado], "info");
-      return;
-    }
-    const perfis = [...situacao.perfis.filter((perfil) => perfil.nome !== nome), { nome, chave: apiKey }];
-    const cofre = await regravarCofre(situacao.cofre, cofreAberto, perfis);
-    if (!semMudancaDesde(gravadoAntes)) return;
-    gravarCofre(cofre);
-    concluirSalvamento(nome, apiKey);
+    await gravarPerfis([...perfis.filter((perfil) => perfil.nome !== nome), { nome, chave }], gravado);
+    usarChaveDoPerfil(nome, chave);
+    campoApelido.value = "";
+    registrarLog(`Perfil de credencial "${nome}" salvo neste navegador.`);
+    mostrarAviso("Perfil salvo neste navegador.", "success");
   });
-  if (!campoSenha.closest("[hidden]")) campoSenha.focus();
 }
 
 async function removerPerfil() {
@@ -525,41 +279,29 @@ async function removerPerfil() {
     mostrarAviso("Selecione um perfil salvo para remover.", "info");
     return;
   }
-  const antes = await lerSituacao();
-  if (antes.estado !== "aberto") {
-    mostrarAviso(AVISOS_DE_COFRE_FECHADO[antes.estado] || "Selecione um perfil salvo para remover.", "info");
-    return;
-  }
   const confirmou = await pedirConfirmacao("Remover perfil",
     `O perfil ${escolhido} será apagado deste navegador. Se a chave dele estiver no campo, ela também será apagada. Deseja continuar?`);
   if (!confirmou) return;
-  await comCofreOcupado(async () => {
-    const gravadoAntes = lerGravado();
-    const situacao = await lerSituacao();
-    if (situacao.estado !== "aberto") {
-      mostrarAviso(AVISOS_DE_COFRE_FECHADO[situacao.estado] || "O perfil não está mais neste navegador.", "info");
+  await comPerfis(async ({ estado, perfis, gravado }) => {
+    const removidos = perfis.filter(({ nome }) => nome === escolhido);
+    const restantes = perfis.filter(({ nome }) => nome !== escolhido);
+    if (removidos.length === 0) {
+      avisarPerfilAusente(estado);
       return;
     }
-    const restantes = situacao.perfis.filter((perfil) => perfil.nome !== escolhido);
-    const cofre = await regravarCofre(situacao.cofre, cofreAberto, restantes);
-    if (!semMudancaDesde(gravadoAntes)) return;
-    gravarCofre(cofre);
+    await gravarPerfis(restantes, gravado);
     sessionStorage.removeItem(CHAVES_ARMAZENAMENTO.perfilAtivo);
-    apagarChavesDosPerfis(situacao.perfis.filter((perfil) => perfil.nome === escolhido), restantes);
+    apagarChavesDosPerfis(removidos, restantes);
     registrarLog(`Perfil de credencial "${escolhido}" removido.`, "warn");
     mostrarAviso("Perfil removido.", "success");
   });
 }
 
-function confirmacaoDeApagarTodos(situacao) {
-  const quantidade = quantidadeDePerfis(situacao);
-  const chaveDoAtivo = "A chave no campo também será apagada se for a do perfil ativo.";
-  if (situacao.estado === "ilegivel") return `Os perfis ilegíveis deste navegador serão apagados. ${chaveDoAtivo} Deseja continuar?`;
-  if (quantidade === 0) return "O cofre deste navegador, sem perfis, será apagado com a senha. Para salvar perfis de novo, crie outra senha. Deseja continuar?";
-  if (situacao.estado === "bloqueado") {
-    const sujeito = quantidade === 1 ? "O perfil cifrado deste navegador será apagado" : `Os ${quantidade} perfis cifrados deste navegador serão apagados`;
-    return `${sujeito}, com o cofre. Use esta opção também se esqueceu a senha: sem ela, os perfis não podem ser recuperados. ${chaveDoAtivo} Deseja continuar?`;
+function confirmacaoDeApagarTodos({ estado, perfis, semCifra }) {
+  if (SITUACOES_SEM_USO[estado]) {
+    return "Os perfis gravados neste navegador serão apagados. A chave no campo também será apagada se for a do perfil ativo. Deseja continuar?";
   }
+  const quantidade = juntarPerfis(perfis, semCifra).length;
   const descricao = quantidade === 1
     ? "O perfil deste navegador será apagado, com a API Key dele."
     : `Os ${quantidade} perfis deste navegador serão apagados, com as API Keys deles.`;
@@ -567,50 +309,23 @@ function confirmacaoDeApagarTodos(situacao) {
 }
 
 async function apagarTodosOsPerfis() {
-  if (ocupado) {
-    mostrarAviso(AVISO_DE_COFRE_OCUPADO, "info");
-    return;
-  }
-  const situacao = await lerSituacao();
-  if (situacao.estado === "vazio") {
+  const antes = await lerSituacao();
+  if (antes.estado === "vazio") {
     mostrarAviso("Não há perfis neste navegador.", "info");
     return;
   }
-  const confirmou = await pedirConfirmacao("Apagar todos os perfis", confirmacaoDeApagarTodos(situacao));
+  const confirmou = await pedirConfirmacao("Apagar todos os perfis", confirmacaoDeApagarTodos(antes));
   if (!confirmou) return;
-  await comCofreOcupado(async () => {
-    const atual = await lerSituacao();
+  await naFila(async () => {
+    const { estado, perfis, semCifra } = await lerSituacao();
+    await apagarChave().catch(registrarFalha);
     CHAVES_DOS_PERFIS.forEach((chave) => localStorage.removeItem(chave));
-    apagarChavesDosPerfis([...atual.perfis, ...atual.pendentes], []);
-    if (["bloqueado", "ilegivel"].includes(atual.estado) && perfilAtivo()) apagarChaveDoCampo();
-    sessionStorage.removeItem(CHAVES_ARMAZENAMENTO.perfilAtivo);
-    fecharCofre();
-    criacaoPedida = false;
-    registrarLog(`Todos os perfis de credencial apagados deste navegador (${quantidadeDePerfis(atual)}).`, "warn");
+    deixarPerfilAtivo();
+    apagarChavesDosPerfis([...perfis, ...semCifra], []);
+    const contagem = SITUACOES_SEM_USO[estado] ? "" : ` (${juntarPerfis(perfis, semCifra).length})`;
+    registrarLog(`Todos os perfis de credencial apagados deste navegador${contagem}.`, "warn");
     mostrarAviso("Perfis apagados deste navegador.", "success");
   });
-}
-
-async function bloquearCofre() {
-  const chaveSaiuDoCampo = fecharCofre();
-  registrarLog("Cofre de perfis bloqueado nesta aba.");
-  mostrarAviso(chaveSaiuDoCampo ? "Cofre bloqueado. A chave do perfil saiu do campo." : "Cofre bloqueado.", "info");
-  await desenharCredencial();
-  devolverFoco();
-}
-
-async function cancelarSenhaDoCofre() {
-  lerSenhasDoFormulario();
-  criacaoPedida = false;
-  trocaPedida = false;
-  await desenharCredencial();
-  devolverFoco();
-}
-
-async function pedirTrocaDeSenha() {
-  trocaPedida = true;
-  await desenharCredencial();
-  devolverFoco();
 }
 
 export function iniciarCredencial() {
@@ -618,33 +333,20 @@ export function iniciarCredencial() {
   seletorPerfil = elemento("perfilSelect");
   campoApelido = elemento("perfilNomeInput");
   distintivoPerfil = elemento("perfilAtivoBadge");
-  formularioDoCofre = elemento("cofrePerfis");
-  textoDoCofre = elemento("cofreTexto");
-  camposDoCofre = elemento("cofreCampos");
-  rotuloDaSenha = elemento("rotuloSenhaCofre");
-  campoSenha = elemento("senhaCofreInput");
-  areaDaConfirmacao = elemento("campoConfirmacaoCofre");
-  campoConfirmacao = elemento("confirmacaoSenhaCofreInput");
-  botaoPrincipal = elemento("cofrePrincipalBtn");
-  botaoCancelar = elemento("cofreCancelarBtn");
-  botaoBloquear = elemento("bloquearCofreBtn");
-  botaoTrocar = elemento("trocarSenhaCofreBtn");
+  avisoDosPerfis = elemento("avisoDosPerfis");
   botaoApagar = elemento("apagarPerfisBtn");
   elemento("rotuloPerfis").appendChild(iconeInfo("guarda-api-key", explicarGuardaDaChave, TITULO_DA_GUARDA, "", "?"));
 
   campoChave.value = chaveDoPerfil || sessionStorage.getItem(CHAVES_ARMAZENAMENTO.apiKey) || "";
-  desenharCredencial().catch(avisarFalhaNoCofre);
+  desenharAntesDeLer();
+  naFila(abrirPerfis);
 
   elemento("toggleApiKey").addEventListener("click", () => {
     campoChave.type = campoChave.type === "password" ? "text" : "password";
   });
   campoChave.addEventListener("input", guardarChaveDigitada);
-  seletorPerfil.addEventListener("change", protegido(escolherPerfil));
-  elemento("salvarPerfilBtn").addEventListener("click", protegido(salvarPerfil));
-  elemento("removerPerfilBtn").addEventListener("click", protegido(removerPerfil));
-  botaoApagar.addEventListener("click", protegido(apagarTodosOsPerfis));
-  formularioDoCofre.addEventListener("submit", protegido(enviarFormularioDoCofre));
-  botaoCancelar.addEventListener("click", protegido(cancelarSenhaDoCofre));
-  botaoBloquear.addEventListener("click", protegido(bloquearCofre));
-  botaoTrocar.addEventListener("click", protegido(pedirTrocaDeSenha));
+  seletorPerfil.addEventListener("change", escolherPerfil);
+  elemento("salvarPerfilBtn").addEventListener("click", salvarPerfil);
+  elemento("removerPerfilBtn").addEventListener("click", removerPerfil);
+  botaoApagar.addEventListener("click", () => apagarTodosOsPerfis().catch(avisarFalha));
 }

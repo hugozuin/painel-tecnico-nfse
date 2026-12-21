@@ -1,6 +1,7 @@
 import { JSDOM } from "jsdom";
 import forge from "node-forge";
 import { readFileSync } from "node:fs";
+import { criarIndexedDbFalso } from "./indexeddb-falso.mjs";
 
 const dom = new JSDOM(readFileSync("./index.html", "utf8"), { url: "https://demo.local/" });
 global.window = dom.window;
@@ -12,6 +13,7 @@ global.location = dom.window.location;
 global.history = dom.window.history;
 global.Blob = dom.window.Blob;
 global.FileReader = dom.window.FileReader;
+global.indexedDB = criarIndexedDbFalso().indexedDB;
 const baixados = [];
 global.URL.createObjectURL = (blob) => { baixados.push(blob); return "blob:teste"; };
 global.URL.revokeObjectURL = () => {};
@@ -543,11 +545,6 @@ await aguardarAte(() => contarChamadas("/nfse/xml/PERFIL") === 2);
 const tituloDoModal = () => document.getElementById("confirmModal").hidden ? "" : document.getElementById("confirmTitle").textContent;
 document.getElementById("perfilNomeInput").value = "Perfil da saída";
 document.getElementById("salvarPerfilBtn").click();
-await aguardarAte(() => !document.getElementById("cofrePerfis").hidden, 1000);
-const SENHA_DO_COFRE_DO_TESTE = "frase do cofre do teste de execucao";
-document.getElementById("senhaCofreInput").value = SENHA_DO_COFRE_DO_TESTE;
-document.getElementById("confirmacaoSenhaCofreInput").value = SENHA_DO_COFRE_DO_TESTE;
-document.getElementById("cofrePrincipalBtn").click();
 await aguardarAte(() => document.getElementById("perfilSelect").value === "Perfil da saída");
 document.getElementById("removerPerfilBtn").click();
 await aguardarAte(() => tituloDoModal() === "Remover perfil", 1000);

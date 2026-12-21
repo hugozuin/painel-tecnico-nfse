@@ -161,50 +161,62 @@ async function verificar(executavel) {
   await clicarBotao("Consultar");
   conferencias.push(["consulta à API PlugNotas saiu do navegador", await aguardar(`[...document.querySelectorAll(".cell-status")].some((celula) => /\\d/.test(celula.textContent))`, 20000)]);
 
-  const SENHA_DO_COFRE = "frase do cofre da verificacao no navegador";
+  const NOME_DO_PERFIL = "Perfil da verificação";
+  const CHAVE_DO_PERFIL = "chave-ficticia-da-verificacao";
+  const perfilNoCampo = (chave) => `document.getElementById("perfilAtivoBadge")?.textContent === ${JSON.stringify(`Perfil ativo: ${NOME_DO_PERFIL}`)}
+    && document.getElementById("apiKeyInput").value === ${JSON.stringify(chave)} && !Object.values(sessionStorage).includes(${JSON.stringify(chave)})`;
+  const soCifrado = `(() => {
+    const gravado = localStorage.getItem("resolve-tools:perfisCifrados") || "{}";
+    return JSON.parse(gravado).versao === 1 && !/chave-ficticia|Perfil da/.test(gravado) && localStorage.getItem("resolve-tools:perfis") === null;
+  })()`;
+  const gravarComoVersaoAnterior = (chave) => avaliar(`localStorage.setItem("resolve-tools:perfis", ${JSON.stringify(JSON.stringify([{ nome: NOME_DO_PERFIL, chave }]))}); true`);
+  const recarregar = async () => {
+    await naPagina("Page.reload");
+    await aguardar(`document.readyState === "complete" && document.querySelector('.tela[data-rota="consulta"]') !== null`);
+  };
   const apertarEnter = async () => {
     await naPagina("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" });
     await naPagina("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
   };
-  const teclarEnter = async (seletor) => {
-    await avaliar(`document.querySelector(${JSON.stringify(seletor)}).focus()`);
-    await apertarEnter();
-  };
-  await preencher("#perfilNomeInput", "Perfil da verificação");
+  await preencher("#perfilNomeInput", NOME_DO_PERFIL);
+  const inicioDoSalvamento = Date.now();
   await clicarBotao("Salvar");
-  await aguardar(`!document.getElementById("cofrePerfis").hidden`);
-  await preencher("#senhaCofreInput", SENHA_DO_COFRE);
-  await preencher("#confirmacaoSenhaCofreInput", SENHA_DO_COFRE);
-  const inicioDaCriacao = Date.now();
-  await teclarEnter("#confirmacaoSenhaCofreInput");
-  const cofreCriado = await aguardar(`document.getElementById("perfilAtivoBadge").textContent === "Perfil ativo: Perfil da verificação"`);
-  const tempoDaCriacao = Date.now() - inicioDaCriacao;
-  conferencias.push([`cofre criado com Enter e WebCrypto do navegador (${tempoDaCriacao} ms)`, cofreCriado
-    && await avaliar(`(() => {
-      const gravado = localStorage.getItem("resolve-tools:cofrePerfis") || "";
-      return JSON.parse(gravado).versao === 1 && !gravado.includes("chave-ficticia-da-verificacao") && !gravado.includes("Perfil da verificação");
-    })()`)]);
-  const chaveForaDaAba = `!Object.values(sessionStorage).includes("chave-ficticia-da-verificacao")`;
-  await clicarBotao("Bloquear");
-  await aguardar(`document.getElementById("perfilSelect").disabled`);
-  const chaveSaiuAoBloquear = await avaliar(`document.getElementById("apiKeyInput").value === "" && ${chaveForaDaAba}`);
-  await preencher("#senhaCofreInput", SENHA_DO_COFRE);
-  await teclarEnter("#senhaCofreInput");
-  conferencias.push(["cofre bloqueado e aberto de novo com a senha; a chave do perfil sai do campo e volta só na memória", chaveSaiuAoBloquear
-    && await aguardar(`!document.getElementById("perfilSelect").disabled && document.getElementById("senhaCofreInput").value === ""
-      && document.getElementById("apiKeyInput").value === "chave-ficticia-da-verificacao" && ${chaveForaDaAba}`)]);
-  await clicarBotao("Bloquear");
-  await aguardar(`document.getElementById("perfilSelect").disabled`);
-  await avaliar(`localStorage.setItem("resolve-tools:perfis", JSON.stringify([{ nome: "Perfil da verificação", chave: "chave-ficticia-gravada-por-fora" }])); true`);
-  await preencher("#senhaCofreInput", SENHA_DO_COFRE);
-  await teclarEnter("#senhaCofreInput");
-  const perguntouAntesDaTroca = await aguardar(`!document.getElementById("confirmModal").hidden && document.getElementById("perfilSelect").disabled
-    && document.getElementById("confirmMessage").textContent.includes("O perfil Perfil da verificação tem outra API Key")`);
+  const perfilSalvo = await aguardar(perfilNoCampo(CHAVE_DO_PERFIL));
+  const tempoDoSalvamento = Date.now() - inicioDoSalvamento;
+  conferencias.push([`perfil salvo sem senha e cifrado com o WebCrypto do navegador (até ${tempoDoSalvamento} ms)`, perfilSalvo && await avaliar(soCifrado)]);
+  conferencias.push(["chave que cifra os perfis fica no IndexedDB e não pode ser exportada", await avaliar(`new Promise((pronto) => {
+    const pedido = indexedDB.open("resolve-tools");
+    pedido.onsuccess = () => {
+      const consulta = pedido.result.transaction("chaves").objectStore("chaves").getAll();
+      consulta.onsuccess = async () => {
+        pedido.result.close();
+        const [chave] = consulta.result;
+        const exportada = await crypto.subtle.exportKey("raw", chave).then(() => true, () => false);
+        pronto(consulta.result.length === 1 && chave instanceof CryptoKey && !chave.extractable && !exportada);
+      };
+    };
+  })`)]);
+  await recarregar();
+  conferencias.push(["ao recarregar, o perfil ativo volta sozinho ao campo, sem ir para a aba", await aguardar(perfilNoCampo(CHAVE_DO_PERFIL))]);
+  await gravarComoVersaoAnterior("chave-ficticia-gravada-por-fora");
+  await recarregar();
+  const perguntouAntesDaTroca = await aguardar(`!document.getElementById("confirmModal").hidden && document.activeElement.id === "confirmCancel"
+    && document.getElementById("confirmMessage").textContent.includes(${JSON.stringify(`O perfil ${NOME_DO_PERFIL} tem outra API Key`)})`);
   await apertarEnter();
-  conferencias.push(["outra chave gravada fora do cofre só entra com confirmação, e Enter por inércia mantém a do cofre", perguntouAntesDaTroca
-    && await aguardar(`!document.getElementById("perfilSelect").disabled && document.getElementById("confirmModal").hidden
-      && document.getElementById("apiKeyInput").value === "chave-ficticia-da-verificacao" && localStorage.getItem("resolve-tools:perfis") === null`)]);
-  await avaliar(`localStorage.removeItem("resolve-tools:cofrePerfis"); sessionStorage.removeItem("resolve-tools:perfilAtivo"); true`);
+  conferencias.push(["outra chave gravada sem cifra só entra com confirmação, e Enter por inércia mantém a atual", perguntouAntesDaTroca
+    && await aguardar(`document.getElementById("confirmModal").hidden && ${perfilNoCampo(CHAVE_DO_PERFIL)}`) && await avaliar(soCifrado)]);
+  await clicarBotao("Apagar todos os perfis");
+  await aguardar(`!document.getElementById("confirmModal").hidden`);
+  await avaliar(`document.getElementById("confirmOk").click()`);
+  conferencias.push(["apagar todos tira do navegador os perfis e a chave que os cifrava", await aguardar(`document.getElementById("apagarPerfisBtn").disabled
+    && document.getElementById("apiKeyInput").value === "" && localStorage.getItem("resolve-tools:perfisCifrados") === null`)
+    && await avaliar(`indexedDB.databases().then((bancos) => bancos.length === 0)`)]);
+  await gravarComoVersaoAnterior(CHAVE_DO_PERFIL);
+  await avaliar(`sessionStorage.setItem("resolve-tools:perfilAtivo", ${JSON.stringify(NOME_DO_PERFIL)}); true`);
+  await recarregar();
+  conferencias.push(["perfil de versão anterior é cifrado na abertura, sem perguntar nada", await aguardar(perfilNoCampo(CHAVE_DO_PERFIL))
+    && await avaliar(`${soCifrado} && document.getElementById("confirmModal").hidden`)]);
+  await avaliar(`localStorage.removeItem("resolve-tools:perfisCifrados"); sessionStorage.removeItem("resolve-tools:perfilAtivo"); true`);
 
   await abrirTela("cnc");
   const campoArquivo = await naPagina("Runtime.evaluate", { expression: `document.querySelector('.tela input[type="file"], .card input[type="file"]')` });

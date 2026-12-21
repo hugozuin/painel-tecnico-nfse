@@ -29,7 +29,7 @@ export const CHAVES_ARMAZENAMENTO = {
   apiKey: `${PREFIXO_ARMAZENAMENTO}apiKey`,
   lembrarApiKey: `${PREFIXO_ARMAZENAMENTO}lembrarApiKey`,
   perfisSemCifra: `${PREFIXO_ARMAZENAMENTO}perfis`,
-  cofrePerfis: `${PREFIXO_ARMAZENAMENTO}cofrePerfis`,
+  perfisCifrados: `${PREFIXO_ARMAZENAMENTO}perfisCifrados`,
   perfilAtivo: `${PREFIXO_ARMAZENAMENTO}perfilAtivo`,
   idsResolve: `${PREFIXO_ARMAZENAMENTO}ids`,
   modoIdentificacao: `${PREFIXO_ARMAZENAMENTO}modo`,
