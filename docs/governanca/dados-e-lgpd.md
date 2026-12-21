@@ -43,9 +43,12 @@ senha não é gravada e não há recuperação: esquecida, o consultor apaga os
 perfis e salva de novo. O cofre fica numa chave própria do navegador; perfis
 gravados sem cifra por versão anterior, na chave antiga, ficam indisponíveis
 até o consultor criar a senha (ou desbloquear o cofre, se ele já existir), e
-então entram no cofre e a lista sem cifra é apagada. A chave de um perfil
-carregado fica só na memória da aba: bloquear o cofre ou recarregar a página
-a tira do campo. Parâmetros e riscos residuais em excecoes.md, E5.
+então entram no cofre e a lista sem cifra é apagada. Se um deles tiver o
+apelido de um perfil do cofre com outra API Key, o painel pergunta antes de
+trocar; recusada a troca, a chave do cofre continua e a outra é apagada. A
+chave de um perfil carregado fica só na memória da aba: bloquear o cofre ou
+recarregar a página a tira do campo. Parâmetros e riscos residuais em
+excecoes.md, E5.
 
 ## Dados pessoais
 

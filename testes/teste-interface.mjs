@@ -93,6 +93,23 @@ avisoComFechar?.querySelector(".toast-fechar")?.click();
 await aguardarAte(() => !avisoComFechar?.isConnected, 2000);
 conferir("botão fecha o aviso", avisoComFechar && !avisoComFechar.isConnected);
 
+console.log("\n== confirmação ==");
+const { pedirConfirmacao } = await import("../js/shared.js");
+const perguntaNaTela = () => (document.getElementById("confirmModal").hidden ? "" : document.getElementById("confirmTitle").textContent);
+const respostas = [];
+pedirConfirmacao("Primeira", "Mensagem da primeira").then((resposta) => respostas.push(`primeira ${resposta}`));
+conferir("confirmação abre na hora, com o foco em Confirmar", perguntaNaTela() === "Primeira" && document.activeElement.id === "confirmOk", document.activeElement.id);
+pedirConfirmacao("Segunda", "Mensagem da segunda", { focarCancelar: true }).then((resposta) => respostas.push(`segunda ${resposta}`));
+await esperar(20);
+conferir("confirmação pedida com outra aberta espera, sem trocar a pergunta que está na tela", perguntaNaTela() === "Primeira" && respostas.length === 0, perguntaNaTela());
+document.getElementById("confirmOk").click();
+await aguardarAte(() => perguntaNaTela() === "Segunda" && respostas.length === 1, 1000);
+conferir("a segunda abre depois da resposta da primeira, com o foco em Cancelar quando pedido",
+  perguntaNaTela() === "Segunda" && respostas.join() === "primeira true" && document.activeElement.id === "confirmCancel", `${perguntaNaTela()} | ${respostas.join()}`);
+tecla("Escape");
+await aguardarAte(() => respostas.length === 2, 1000);
+conferir("cada confirmação recebe a própria resposta, e Esc recusa", respostas.join() === "primeira true,segunda false" && perguntaNaTela() === "", respostas.join());
+
 console.log("\n== título de cada tela ==");
 await abrir("xml");
 const cabecalho = document.querySelector(".cabecalho-pagina");

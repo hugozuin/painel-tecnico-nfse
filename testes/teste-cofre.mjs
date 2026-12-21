@@ -2,7 +2,7 @@ const {
   VERSAO_DO_COFRE, ITERACOES_DO_COFRE, ITERACOES_ACEITAS, BYTES_DO_SAL, BYTES_DO_IV, MINIMO_DE_CARACTERES_DA_SENHA, MAXIMO_DE_CARACTERES_DA_SENHA,
   MAXIMO_DE_PERFIS, MAXIMO_DE_CARACTERES_DO_APELIDO, MAXIMO_DE_CARACTERES_DA_CHAVE,
   ErroSenhaDoCofre, ErroCofreIlegivel, ErroCofreTrocado, ErroPerfisForaDoLimite,
-  lerConteudoGuardado, juntarPerfis, problemaNaSenhaDoCofre, problemaNosPerfis, criarCofre, abrirCofre, lerPerfisDoCofre, regravarCofre
+  lerConteudoGuardado, juntarPerfis, conferirPendentes, problemaNaSenhaDoCofre, problemaNosPerfis, criarCofre, abrirCofre, lerPerfisDoCofre, regravarCofre
 } = await import("../js/cofre.js");
 
 let falhas = 0;
@@ -142,14 +142,28 @@ const naoRecusados = Object.entries(ILEGIVEIS).filter(([, bruto]) => lerConteudo
 conferir("formato desconhecido ou alterado é recusado antes de derivar a chave", naoRecusados.length === 0, naoRecusados.join(", "));
 
 console.log("\n== perfis pendentes e limites ==");
-const juntos = juntarPerfis(
-  [{ id: "id-do-perfil-a", nome: "A", chave: "chave-ficticia-a" }, { id: "id-do-perfil-b", nome: "B", chave: "chave-ficticia-b" }],
-  [{ nome: "B", chave: "chave-ficticia-b-nova" }, { nome: "C", chave: "chave-ficticia-c" }, { nome: "C", chave: "chave-ficticia-c-ultima" }]
-);
-conferir("pendentes entram no cofre: o mesmo apelido recebe a chave pendente e mantém o id, e o apelido novo entra uma vez só",
-  JSON.stringify(juntos) === JSON.stringify([
-    { id: "id-do-perfil-a", nome: "A", chave: "chave-ficticia-a" }, { id: "id-do-perfil-b", nome: "B", chave: "chave-ficticia-b-nova" }, { nome: "C", chave: "chave-ficticia-c-ultima" }
-  ]), JSON.stringify(juntos));
+const NO_COFRE = [{ id: "id-do-perfil-a", nome: "A", chave: "chave-ficticia-a" }, { id: "id-do-perfil-b", nome: "B", chave: "chave-ficticia-b" }];
+const PENDENTES = [{ nome: "B", chave: "chave-ficticia-b-nova" }, { nome: "C", chave: "chave-ficticia-c" }, { nome: "C", chave: "chave-ficticia-c-ultima" }];
+const juntos = juntarPerfis(NO_COFRE, PENDENTES);
+conferir("pendentes entram no cofre sem trocar a chave de quem já está nele, e o apelido novo entra uma vez só",
+  JSON.stringify(juntos) === JSON.stringify([...NO_COFRE, { nome: "C", chave: "chave-ficticia-c-ultima" }]), JSON.stringify(juntos));
+const juntosComTroca = juntarPerfis(NO_COFRE, PENDENTES, { trocarChaves: true });
+conferir("com a troca confirmada, o mesmo apelido recebe a chave pendente e mantém o id",
+  JSON.stringify(juntosComTroca) === JSON.stringify([NO_COFRE[0], { ...NO_COFRE[1], chave: "chave-ficticia-b-nova" }, { nome: "C", chave: "chave-ficticia-c-ultima" }]),
+  JSON.stringify(juntosComTroca));
+const trocasDe = (pendentes) => conferirPendentes(NO_COFRE, pendentes).trocas.join();
+conferir("troca pendente é só de apelido que já está no cofre com outra chave",
+  trocasDe(PENDENTES) === "B" && trocasDe([{ nome: "A", chave: "chave-ficticia-a" }, { nome: "C", chave: "chave-ficticia-c" }]) === "" && trocasDe([]) === ""
+  && trocasDe([{ nome: "A", chave: "outra" }, { nome: "B", chave: "outra" }]) === "A,B");
+conferir("apelido repetido na lista pendente é conferido pela última chave, a mesma que entraria no cofre",
+  trocasDe([{ nome: "A", chave: "outra" }, { nome: "A", chave: "chave-ficticia-a" }]) === "" && trocasDe([{ nome: "A", chave: "chave-ficticia-a" }, { nome: "A", chave: "outra" }]) === "A");
+const foraDoLimite = [
+  [{ nome: "A", chave: "k".repeat(MAXIMO_DE_CARACTERES_DA_CHAVE + 1) }],
+  [{ nome: "A", chave: "outra" }, { nome: "C", chave: "k".repeat(MAXIMO_DE_CARACTERES_DA_CHAVE + 1) }]
+].map((pendentes) => conferirPendentes(NO_COFRE, pendentes));
+conferir("lista pendente que não cabe no cofre diz o problema e não troca nada",
+  foraDoLimite.every(({ problema, trocas }) => problema.includes("até 512 caracteres") && trocas.length === 0) && conferirPendentes(NO_COFRE, PENDENTES).problema === "",
+  JSON.stringify(foraDoLimite));
 conferir("limites: até 500 perfis, apelido com até 200 caracteres e API Key com até 512",
   MAXIMO_DE_PERFIS === 500 && MAXIMO_DE_CARACTERES_DO_APELIDO === 200 && MAXIMO_DE_CARACTERES_DA_CHAVE === 512);
 const perfilNoLimite = { nome: "🦉".repeat(MAXIMO_DE_CARACTERES_DO_APELIDO), chave: "🦉".repeat(MAXIMO_DE_CARACTERES_DA_CHAVE) };

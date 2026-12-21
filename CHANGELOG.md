@@ -42,6 +42,11 @@
   Digitar no campo troca o perfil ativo pela chave digitada. Perfil com apelido
   acima de 200 caracteres, API Key acima de 512 ou além de 500 perfis é
   recusado com aviso.
+- Se uma aba ainda aberta com a versão anterior gravar outra API Key para um
+  perfil que já está no cofre, o painel pergunta antes de trocar. A pergunta vem
+  ao desbloquear, com o apelido: confirmar troca a chave; cancelar mantém a do
+  cofre e apaga a outra. Se isso acontecer com o cofre aberto, a aba bloqueia,
+  avisa e pergunta depois da senha.
 - A explicação "Como a API Key fica guardada" deixou de ficar sempre visível
   no cartão da credencial e abre ao passar o mouse no ícone "?" ao lado de
   "Perfis salvos".
@@ -185,6 +190,12 @@
   montado é lido de volta antes de gravar, para nenhum perfil deixar o cofre
   ilegível. Salvar e remover perfil também conferem se outra aba mudou os
   perfis durante a cifra.
+- A lista sem cifra de versão anterior não troca mais sozinha a API Key de um
+  perfil do cofre: quem gravasse no localStorage, sem a senha, trocava a chave
+  de um perfil sem aviso. A confirmação abre com o foco em Cancelar, para um
+  Enter repetido depois da senha não trocar a chave, e a decisão fica no log.
+- Confirmação pedida com outra aberta espera a resposta da primeira, em vez de
+  tomar o lugar dela na tela.
 - Bloquear o cofre logo depois de escolher um perfil não deixa mais a chave no
   campo, e a senha digitada e não enviada sai dos campos quando o formulário
   do cofre muda de modo (antes, voltava preenchida em "Criar cofre").
@@ -209,6 +220,12 @@
   aba (também no Chrome real) e a mudança feita por outra aba durante a cifra
   em toda gravação (criar, proteger, desbloquear, trocar a senha, salvar e
   remover). Falhavam no código anterior.
+- Testes da troca de API Key pela lista de versão anterior: com o cofre aberto,
+  recusada, confirmada, com o cofre mudado por outra aba durante a pergunta, com
+  a mesma chave, com lista fora dos limites e com vários perfis; e da
+  confirmação que espera a anterior. Falhavam no código anterior.
+  `verificar-csp.mjs` confere num Chrome real que Enter por inércia mantém a
+  chave do cofre.
 - Testes da máscara de CPF e e-mail no log (`teste-fluxo.mjs`, com o Resolve e
   a consulta de eventos) e conferência de que toda mensagem da API registrada
   no log passa pela máscara (`teste-seguranca.mjs`). Falhavam no código

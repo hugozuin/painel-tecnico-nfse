@@ -84,14 +84,24 @@ export function lerConteudoGuardado(brutoDoCofre, brutoSemCifra = null) {
   return { tipo: "cofre", cofre: valor, perfis: [], pendentes: semCifra.perfis };
 }
 
-export function juntarPerfis(doCofre, pendentes) {
-  const pendentesPorNome = new Map(pendentes.map(({ nome, chave }) => [nome, chave]));
-  const juntos = doCofre.map((perfil) => (pendentesPorNome.has(perfil.nome) ? { ...perfil, chave: pendentesPorNome.get(perfil.nome) } : perfil));
+const chavesPorApelido = (perfis) => new Map(perfis.map(({ nome, chave }) => [nome, chave]));
+
+export function juntarPerfis(doCofre, pendentes, { trocarChaves = false } = {}) {
+  const chavesPendentes = chavesPorApelido(pendentes);
+  const juntos = doCofre.map((perfil) => (trocarChaves && chavesPendentes.has(perfil.nome) ? { ...perfil, chave: chavesPendentes.get(perfil.nome) } : perfil));
   const nomesDoCofre = new Set(doCofre.map(({ nome }) => nome));
-  pendentesPorNome.forEach((chave, nome) => {
+  chavesPendentes.forEach((chave, nome) => {
     if (!nomesDoCofre.has(nome)) juntos.push({ nome, chave });
   });
   return juntos;
+}
+
+export function conferirPendentes(doCofre, pendentes) {
+  const problema = pendentes.length === 0 ? "" : problemaNosPerfis(juntarPerfis(doCofre, pendentes, { trocarChaves: true }));
+  if (problema) return { problema, trocas: [] };
+  const chavesPendentes = chavesPorApelido(pendentes);
+  const trocas = doCofre.filter(({ nome, chave }) => chavesPendentes.has(nome) && chavesPendentes.get(nome) !== chave).map(({ nome }) => nome);
+  return { problema, trocas };
 }
 
 export function problemaNosPerfis(perfis) {

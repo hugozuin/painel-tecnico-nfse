@@ -205,9 +205,9 @@ vercel.json             cabeçalhos HTTP
 .claude/settings.json   limites do Claude Code neste repositório (seção 11); o resto de .claude/ fica fora do Git
 ```
 
-Tamanho atual dos módulos maiores: `credencial.js` 615 linhas, `telas/resolve.js` 509,
-`fluxo-resolve.js` 395, `shared.js` 318, `app.js` 278, `api/proxy.js` 279, `telas/lote/retorno.js` 230,
-`cofre.js` 208, `analise/retencoes.js` 111, `styles.css` 1087.
+Tamanho atual dos módulos maiores: `credencial.js` 650 linhas, `telas/resolve.js` 509,
+`fluxo-resolve.js` 395, `shared.js` 330, `app.js` 278, `api/proxy.js` 279, `telas/lote/retorno.js` 230,
+`cofre.js` 218, `analise/retencoes.js` 111, `styles.css` 1087.
 
 ## 5. Arquitetura e fluxos
 
@@ -664,10 +664,16 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
     `resolve-tools:perfis` só é lida e apagada (há teste de que nenhum código
     grava nela): a lista sem cifra que uma versão anterior gravou ali, inclusive
     numa aba antiga ainda aberta depois do deploy, entra no cofre na migração
-    ou ao desbloquear (`juntarPerfis`, o apelido repetido fica com a chave da
-    lista) e então é apagada. Conteúdo do cofre fora do formato vira
-    "ilegível" e só oferece "Apagar todos os perfis"; lista antiga ilegível ao
-    lado de um cofre é ignorada.
+    ou ao desbloquear (`juntarPerfis`) e então é apagada. Conteúdo do cofre
+    fora do formato vira "ilegível" e só oferece "Apagar todos os perfis";
+    lista antiga ilegível ao lado de um cofre é ignorada.
+  - A lista antiga inclui apelido novo sem perguntar, mas só troca a API Key de
+    um perfil que já está no cofre com confirmação (`conferirPendentes`),
+    pedida ao desbloquear, depois da senha e com o foco em Cancelar. Recusar
+    mantém a chave do cofre e apaga a outra. Com o cofre aberto, a chave
+    divergente não é usada: a aba bloqueia, avisa, e a pergunta vem no
+    desbloqueio. Lista que passa dos limites fica fora do cofre e não troca
+    nada.
   - Limites (`problemaNosPerfis`): até 500 perfis, apelido com até 200
     caracteres e API Key com até 512, conferidos antes de cifrar, para nenhum
     perfil deixar o cofre ilegível; antes de gravar, o cofre montado é lido de
@@ -695,7 +701,9 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
 - Tema: interruptor com sol e lua; `aria-pressed` informa se o escuro está
   ligado e os ícones alternam pelo atributo `hidden`.
 - Confirmação de ação sensível: modal de alerta, Confirmar em amarelo com texto
-  escuro e antes de Cancelar.
+  escuro e antes de Cancelar. O foco abre em Confirmar, ou em Cancelar com
+  `focarCancelar` (hoje só na troca da API Key do cofre). Confirmação pedida
+  com outra aberta espera a resposta da primeira (`pedirConfirmacao`).
 - Avisos (`mostrarAviso`): canto superior direito, erro em vermelho sólido,
   botão de fechar. Saem pelo tempo, sem depender do fim da animação, que a
   regra de movimento reduzido anula.
@@ -848,6 +856,7 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
 | Nome, logo e favicon atuais, sem rodapé | Identidade definida pelo Hugo; o rodapé saiu a pedido dele em outubro de 2026 |
 | Perfis de API Key no `localStorage`; chave digitada sem perfil, perfil ativo e lista do Resolve só na aba, sem "Manter a chave" | Pedido do Hugo em 29/09/2026, revendo a rodada 1 (tudo só na aba, porque a API Key é informação Restrita pela política de dados): os perfis precisam durar entre aberturas do site. Governança atualizada em `docs/governanca/` |
 | Perfis cifrados com a senha do cofre, pedida a cada abertura do site, sem recuperação | Decisão delegada pelo Hugo em 14/12/2026: o Padrão Técnico (§9.3) exige criptografia em nível de campo com chave separada para credencial guardada, e a senha do cofre é a opção do plano de saída da E5 que mantém os perfis entre aberturas sem servidor. A E5 fica aberta até Segurança da Informação validar |
+| A lista sem cifra de versão anterior só troca a API Key de um perfil do cofre com confirmação, pedida ao desbloquear | Aprovado pelo Hugo em 21/12/2026: quem gravasse no `localStorage`, sem a senha do cofre, trocava a chave de um perfil sem aviso (E5). Com o cofre aberto, a chave divergente bloqueia a aba, para haver um lugar só de pergunta, depois da senha |
 | Repasse do Nacional só por POST e com certificado; a tela não consulta sem o A1 carregado | Decisão delegada pelo Hugo em 14/12/2026, revendo a que mantinha o GET: o Nacional recusa toda consulta sem certificado, o GET não leva certificado e deixava chave de acesso e CNPJ na URL e nos logs de acesso, e recusar antes de chamar o gov.br tira do site aberto um caminho até o Nacional (Padrão Técnico §7) |
 | Quicksand servida pelo próprio site | Um terceiro a menos recebendo o IP do consultor; CSP só `'self'` |
 | Padrão visual do design system da TecnoSpeed, com marca índigo e Quicksand | Aprovado em outubro de 2026: o design system prevê cor por produto; a Visby Round CF exigiria licença web para site aberto; menu colorido com o logo e cabeçalho branco; confirmação em amarelo para todas as ações sensíveis |

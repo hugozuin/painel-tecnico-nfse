@@ -110,7 +110,9 @@ export function mostrarAviso(mensagem, tipo = "info", duracao = 4000) {
   setTimeout(fechar, duracao);
 }
 
-export function pedirConfirmacao(titulo, mensagem) {
+let confirmacaoAberta = null;
+
+function abrirConfirmacao(titulo, mensagem, focarCancelar) {
   return new Promise((resolve) => {
     const modal = elemento("confirmModal");
     const botaoOk = elemento("confirmOk");
@@ -133,8 +135,18 @@ export function pedirConfirmacao(titulo, mensagem) {
     botaoCancelar.onclick = () => encerrar(false);
     modal.onclick = (evento) => { if (evento.target === modal) encerrar(false); };
     document.addEventListener("keydown", aoTeclar);
-    botaoOk.focus();
+    (focarCancelar ? botaoCancelar : botaoOk).focus();
   });
+}
+
+export async function pedirConfirmacao(titulo, mensagem, { focarCancelar = false } = {}) {
+  while (confirmacaoAberta) await confirmacaoAberta;
+  confirmacaoAberta = abrirConfirmacao(titulo, mensagem, focarCancelar);
+  try {
+    return await confirmacaoAberta;
+  } finally {
+    confirmacaoAberta = null;
+  }
 }
 
 export function iniciarTema() {

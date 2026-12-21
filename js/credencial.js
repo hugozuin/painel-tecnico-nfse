@@ -2,7 +2,7 @@ import { criar, elemento, CHAVES_ARMAZENAMENTO, mostrarAviso, pedirConfirmacao, 
 import { iconeInfo, conteudoDoPopup, secaoDoPopup } from "./info.js";
 import {
   MINIMO_DE_CARACTERES_DA_SENHA, ErroSenhaDoCofre, ErroCofreIlegivel, ErroCofreTrocado, ErroPerfisForaDoLimite,
-  lerConteudoGuardado, juntarPerfis, problemaNaSenhaDoCofre, problemaNosPerfis, criarCofre, abrirCofre, lerPerfisDoCofre, regravarCofre
+  lerConteudoGuardado, juntarPerfis, conferirPendentes, problemaNaSenhaDoCofre, problemaNosPerfis, criarCofre, abrirCofre, lerPerfisDoCofre, regravarCofre
 } from "./cofre.js";
 
 const TITULO_DA_GUARDA = "Como a API Key fica guardada";
@@ -32,6 +32,8 @@ const AVISOS_DE_COFRE_FECHADO = {
 };
 
 const AVISO_DE_COFRE_OCUPADO = "Aguarde a operação do cofre de perfis terminar.";
+const AVISO_DE_OUTRA_CHAVE = "Cofre bloqueado: há perfil com outra API Key gravada fora dele. Desbloqueie para escolher qual fica.";
+const MAXIMO_DE_APELIDOS_LISTADOS = 10;
 
 let cofreAberto = null;
 let chaveDoPerfil = "";
@@ -118,27 +120,35 @@ function avisarFalhaNoCofre(erro) {
 
 const protegido = (acao) => (...argumentos) => acao(...argumentos).catch(avisarFalhaNoCofre);
 
+function bloquearPorMudancaExterna(aberto, motivo) {
+  if (cofreAberto !== aberto) return false;
+  fecharCofre();
+  registrarLog(`Cofre de perfis bloqueado nesta aba: ${motivo}`, "warn");
+  return true;
+}
+
 async function lerSituacao() {
   const guardado = lerGuardados();
   if (guardado.tipo !== "cofre") {
     fecharCofre();
     return { ...guardado, estado: guardado.tipo };
   }
+  const bloqueado = { ...guardado, estado: "bloqueado" };
   const aberto = cofreAberto;
-  if (!aberto) return { ...guardado, estado: "bloqueado" };
+  if (!aberto) return bloqueado;
   try {
     const doCofre = await lerPerfisDoCofre(guardado.cofre, aberto);
-    return { ...guardado, estado: "aberto", perfis: juntarPerfis(doCofre, guardado.pendentes) };
+    if (conferirPendentes(doCofre, guardado.pendentes).trocas.length === 0) {
+      return { ...guardado, estado: "aberto", perfis: juntarPerfis(doCofre, guardado.pendentes) };
+    }
+    if (bloquearPorMudancaExterna(aberto, "há perfil com outra API Key gravada fora dele.")) mostrarAviso(AVISO_DE_OUTRA_CHAVE, "info");
   } catch (erro) {
     if (!(erro instanceof ErroCofreTrocado || erro instanceof ErroCofreIlegivel)) throw erro;
-    if (cofreAberto === aberto) {
-      fecharCofre();
-      registrarLog(erro instanceof ErroCofreTrocado
-        ? "Cofre de perfis bloqueado nesta aba: ele foi recriado ou teve a senha trocada em outra aba."
-        : "Cofre de perfis bloqueado nesta aba: o conteúdo gravado foi alterado fora do painel.", "warn");
-    }
-    return { ...guardado, estado: "bloqueado" };
+    bloquearPorMudancaExterna(aberto, erro instanceof ErroCofreTrocado
+      ? "ele foi recriado ou teve a senha trocada em outra aba."
+      : "o conteúdo gravado foi alterado fora do painel.");
   }
+  return bloqueado;
 }
 
 function quantidadeDePerfis(situacao) {
@@ -358,6 +368,30 @@ async function protegerPerfisAntigos(senhas) {
   mostrarAviso("Perfis protegidos com a senha do cofre.", "success");
 }
 
+function listarApelidos(apelidos) {
+  const listados = apelidos.slice(0, MAXIMO_DE_APELIDOS_LISTADOS);
+  const restantes = apelidos.length - listados.length;
+  return new Intl.ListFormat("pt-BR").format(restantes > 0 ? [...listados, `mais ${restantes}`] : listados);
+}
+
+function confirmarTrocaDeChaves(apelidos) {
+  const nomes = listarApelidos(apelidos);
+  const mensagem = apelidos.length === 1
+    ? `O perfil ${nomes} tem outra API Key gravada neste navegador fora do cofre, como faz a versão anterior do painel. Confirme só se você salvou essa chave: ela substitui a do cofre. Se cancelar, a chave do cofre continua e a outra é apagada.`
+    : `Os perfis ${nomes} têm outra API Key gravada neste navegador fora do cofre, como faz a versão anterior do painel. Confirme só se você salvou todas essas chaves: elas substituem as do cofre. Se cancelar, as chaves do cofre continuam e as outras são apagadas.`;
+  return pedirConfirmacao("Trocar a API Key do cofre", mensagem, { focarCancelar: true });
+}
+
+function registrarPendentesNoCofre(incluidos, trocas, trocarChaves) {
+  if (incluidos > 0) registrarLog(`Perfis salvos sem cifra por versão anterior incluídos no cofre (${incluidos}).`);
+  if (trocas.length === 0) return;
+  const resultado = trocarChaves
+    ? `API Key do cofre trocada pela gravada fora dele: ${listarApelidos(trocas)}.`
+    : `API Key do cofre mantida e a gravada fora dele apagada: ${listarApelidos(trocas)}.`;
+  registrarLog(resultado, "warn");
+  mostrarAviso(resultado, "info");
+}
+
 async function desbloquearCofre({ senha }) {
   if (!senha) {
     mostrarAviso("Digite a senha do cofre.", "error");
@@ -368,16 +402,17 @@ async function desbloquearCofre({ senha }) {
   if (guardado.tipo !== "cofre") return;
   try {
     const { aberto, perfis, cofreReforcado } = await abrirCofre(guardado.cofre, senha);
-    const juntos = juntarPerfis(perfis, guardado.pendentes);
-    const pendentesForaDoCofre = guardado.pendentes.length > 0 && problemaNosPerfis(juntos) !== "";
-    const incluirPendentes = guardado.pendentes.length > 0 && !pendentesForaDoCofre;
+    const { problema, trocas } = conferirPendentes(perfis, guardado.pendentes);
+    const trocarChaves = trocas.length > 0 && await confirmarTrocaDeChaves(trocas);
+    const juntos = juntarPerfis(perfis, guardado.pendentes, { trocarChaves });
+    const incluirPendentes = guardado.pendentes.length > 0 && problema === "";
     const cofreNovo = incluirPendentes ? await regravarCofre(cofreReforcado || guardado.cofre, aberto, juntos) : cofreReforcado;
     if (!semMudancaDesde(gravadoAntes)) return;
-    if (cofreNovo) gravarCofre(cofreNovo, { manterSemCifra: pendentesForaDoCofre });
+    if (cofreNovo) gravarCofre(cofreNovo, { manterSemCifra: problema !== "" });
     cofreAberto = aberto;
     if (cofreReforcado) registrarLog("Cofre de perfis cifrado de novo com a proteção atual.");
-    if (incluirPendentes) registrarLog(`Perfis salvos sem cifra por versão anterior incluídos no cofre (${guardado.pendentes.length}).`);
-    if (pendentesForaDoCofre) registrarLog(`Perfis salvos sem cifra por versão anterior ficaram fora do cofre: ${problemaNosPerfis(juntos)}`, "warn");
+    if (problema) registrarLog(`Perfis salvos sem cifra por versão anterior ficaram fora do cofre: ${problema}`, "warn");
+    else registrarPendentesNoCofre(juntos.length - perfis.length, trocas, trocarChaves);
     restaurarChaveDoPerfilAtivo(juntos);
     registrarLog("Cofre de perfis desbloqueado nesta aba.");
     mostrarAviso("Cofre desbloqueado nesta aba.", "success");

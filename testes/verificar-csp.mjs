@@ -162,10 +162,13 @@ async function verificar(executavel) {
   conferencias.push(["consulta à API PlugNotas saiu do navegador", await aguardar(`[...document.querySelectorAll(".cell-status")].some((celula) => /\\d/.test(celula.textContent))`, 20000)]);
 
   const SENHA_DO_COFRE = "frase do cofre da verificacao no navegador";
-  const teclarEnter = async (seletor) => {
-    await avaliar(`document.querySelector(${JSON.stringify(seletor)}).focus()`);
+  const apertarEnter = async () => {
     await naPagina("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" });
     await naPagina("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+  };
+  const teclarEnter = async (seletor) => {
+    await avaliar(`document.querySelector(${JSON.stringify(seletor)}).focus()`);
+    await apertarEnter();
   };
   await preencher("#perfilNomeInput", "Perfil da verificação");
   await clicarBotao("Salvar");
@@ -190,6 +193,17 @@ async function verificar(executavel) {
   conferencias.push(["cofre bloqueado e aberto de novo com a senha; a chave do perfil sai do campo e volta só na memória", chaveSaiuAoBloquear
     && await aguardar(`!document.getElementById("perfilSelect").disabled && document.getElementById("senhaCofreInput").value === ""
       && document.getElementById("apiKeyInput").value === "chave-ficticia-da-verificacao" && ${chaveForaDaAba}`)]);
+  await clicarBotao("Bloquear");
+  await aguardar(`document.getElementById("perfilSelect").disabled`);
+  await avaliar(`localStorage.setItem("resolve-tools:perfis", JSON.stringify([{ nome: "Perfil da verificação", chave: "chave-ficticia-gravada-por-fora" }])); true`);
+  await preencher("#senhaCofreInput", SENHA_DO_COFRE);
+  await teclarEnter("#senhaCofreInput");
+  const perguntouAntesDaTroca = await aguardar(`!document.getElementById("confirmModal").hidden && document.getElementById("perfilSelect").disabled
+    && document.getElementById("confirmMessage").textContent.includes("O perfil Perfil da verificação tem outra API Key")`);
+  await apertarEnter();
+  conferencias.push(["outra chave gravada fora do cofre só entra com confirmação, e Enter por inércia mantém a do cofre", perguntouAntesDaTroca
+    && await aguardar(`!document.getElementById("perfilSelect").disabled && document.getElementById("confirmModal").hidden
+      && document.getElementById("apiKeyInput").value === "chave-ficticia-da-verificacao" && localStorage.getItem("resolve-tools:perfis") === null`)]);
   await avaliar(`localStorage.removeItem("resolve-tools:cofrePerfis"); sessionStorage.removeItem("resolve-tools:perfilAtivo"); true`);
 
   await abrirTela("cnc");
