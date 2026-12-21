@@ -8,8 +8,8 @@ responsável técnico; quem atribui a classificação é o responsável de negó
 
 | Informação | Onde aparece | Classe proposta |
 |---|---|---|
-| API Key do PlugNotas | Campo da tela; localStorage do navegador (perfis salvos, cifrados com a senha do cofre); memória da aba (chave do perfil carregado); sessionStorage da aba (chave digitada sem perfil) | Restrita |
-| Senha do cofre dos perfis | Só nos campos de senha durante o envio, limpos em seguida; a chave derivada dela fica na memória da aba, não extraível | Restrita |
+| API Key do PlugNotas | Campo da tela; localStorage do navegador (perfis salvos, cifrados com uma chave que o navegador guarda no IndexedDB); memória da aba (chave do perfil carregado); sessionStorage da aba (chave digitada sem perfil) | Restrita |
+| Chave que cifra os perfis | IndexedDB do navegador, não exportável, separada dos perfis | Restrita |
 | Chave privada e senha do A1 | Memória do navegador; chave e cadeia seguem ao repasse a cada consulta do Nacional | Restrita |
 | Conteúdo das notas (tomador, CPF ou CNPJ, endereço, e-mail, valores) | Cartão Retorno, tabela do Resolve, arquivos baixados e CSV exportado; no log da sessão, só a mensagem de erro da API, com CPF e e-mail mascarados (`***.456.789-**`, `p***@dominio`) | Confidencial, com dados pessoais |
 | IDs de nota, chaves de acesso, protocolos, CNPJs e CPFs digitados como item | Listas das telas, sessionStorage do Resolve, corpo das consultas do Nacional, log da sessão (no Resolve e na consulta de eventos, todos os IDs do lote; nas telas de rota, o item que falhou ou foi baixado) | Confidencial |
@@ -26,8 +26,9 @@ responsável técnico; quem atribui a classificação é o responsável de negó
 | Log do repasse (plataforma de hospedagem) | Método, status, domínio, rota sem identificadores, se levou certificado, código de erro, motivo da recusa e duração. Nunca corpo, URL com identificadores, chave ou certificado | Retenção da plataforma: 1 hora nos logs de função do plano Hobby, sem envio para fora |
 | Logs de acesso da plataforma | Caminho de cada pedido às funções. A consulta ao Nacional vai sempre no corpo do POST e o caminho é só `/api/proxy`; o repasse recusa GET desde 14/12/2026, e um GET `?url=` feito fora da tela recebe 405 sem chamar o Nacional, mas a URL que a pessoa digitou ainda fica nesse log | Retenção da plataforma |
 | sessionStorage da aba | API Key digitada sem perfil, apelido do perfil ativo e lista de IDs do Resolve | Até fechar a aba |
-| localStorage do navegador | Perfis de API Key (apelido e chave), cifrados com AES-GCM e chave derivada da senha do cofre, que não é gravada (excecoes.md, E5). Preferências: tema, ambiente do Nacional, escolhas de tela, configuração do Resolve e nome declarado | Até o consultor apagar os perfis na tela ou limpar os dados do navegador |
-| Memória da aba | Log da sessão, certificado carregado, chave derivada da senha do cofre (não extraível), API Key do perfil carregado, resultados na tela | Até recarregar ou fechar; o cofre também bloqueia pelo botão Bloquear |
+| localStorage do navegador | Perfis de API Key (apelido e chave), cifrados com AES-GCM (excecoes.md, E5). Preferências: tema, ambiente do Nacional, escolhas de tela, configuração do Resolve e nome declarado | Até o consultor apagar os perfis na tela ou limpar os dados do navegador |
+| IndexedDB do navegador | Só a chave que cifra os perfis, não exportável | Até o consultor apagar os perfis na tela ou limpar os dados do navegador; o navegador pode descartá-la quando falta espaço em disco |
+| Memória da aba | Log da sessão, certificado carregado, API Key do perfil carregado, resultados na tela | Até recarregar ou fechar |
 | Computador do consultor | Arquivos que ele baixa (XML, PDF, CSV, log exportado) | Responsabilidade do consultor, pela política de dados |
 
 Desde 29/09/2026, a pedido do Hugo, os perfis de API Key ficam no localStorage
@@ -37,17 +38,15 @@ continuam só na aba: se uma versão anterior os gravou no localStorage, a
 aplicação os move para a aba na abertura e os apaga do navegador. O aviso do
 cartão da credencial orienta a não salvar perfis em computador compartilhado.
 
-Desde 14/12/2026, os perfis ficam cifrados com a senha do cofre, criada pelo
-consultor ao salvar o primeiro perfil e pedida a cada abertura do site. A
-senha não é gravada e não há recuperação: esquecida, o consultor apaga os
-perfis e salva de novo. O cofre fica numa chave própria do navegador; perfis
-gravados sem cifra por versão anterior, na chave antiga, ficam indisponíveis
-até o consultor criar a senha (ou desbloquear o cofre, se ele já existir), e
-então entram no cofre e a lista sem cifra é apagada. Se um deles tiver o
-apelido de um perfil do cofre com outra API Key, o painel pergunta antes de
-trocar; recusada a troca, a chave do cofre continua e a outra é apagada. A
-chave de um perfil carregado fica só na memória da aba: bloquear o cofre ou
-recarregar a página a tira do campo. Parâmetros e riscos residuais em
+Pela decisão do Hugo de 21/12/2026, os perfis ficam cifrados automaticamente,
+sem senha: o navegador cria a chave que os cifra, que não pode ser exportada,
+e a guarda no IndexedDB, separada dos perfis. Perfis gravados sem cifra por
+versão anterior, na chave antiga, são cifrados ao abrir a tela ou na próxima
+operação com os perfis, e a lista sem cifra é apagada. Se um deles tiver o
+apelido de um perfil já cifrado com outra API Key, o painel pergunta antes de
+trocar; recusada a troca, a chave cifrada continua e a outra é apagada. A
+chave de um perfil carregado fica só na memória da aba. Quem usa o mesmo
+navegador consegue usar os perfis: parâmetros e riscos residuais em
 excecoes.md, E5.
 
 ## Dados pessoais
@@ -153,4 +152,4 @@ Não há base de dados. Na descontinuação: apagar o projeto da hospedagem e os
 logs da plataforma, arquivar o repositório e revogar tokens de deploy. O que
 fica no navegador de cada consultor some ao fechar a aba (chave digitada e
 lista do Resolve), ao apagar os perfis na tela ou ao limpar os dados do site
-(perfis e preferências).
+(perfis, a chave que os cifra e preferências).

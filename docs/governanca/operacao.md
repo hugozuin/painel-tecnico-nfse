@@ -159,6 +159,10 @@ cadastrar pagamento.
   (vercel.com/docs/instant-rollback, lida em 14/12/2026).
 - **Dados:** não há dado persistido para restaurar. Código, definições e
   manual estão no Git.
+- **Perfis cifrados:** voltar para uma versão anterior à cifra automática
+  dos perfis (4.1.0 ou o `main` antes dela) não apaga os perfis cifrados, mas
+  eles somem do cartão até a versão nova voltar. Perfis salvos nesse meio
+  tempo ficam sem cifra e são cifrados quando ela voltar.
 - **RTO e RPO:** não definidos formalmente. Proposta: RTO de 1 hora (tempo de
   um rollback) e RPO zero, porque não há dado.
 
@@ -252,7 +256,7 @@ PlugNotas, e o repasse só fala com os domínios do Nacional.
 - **Conta:** pessoal, não corporativa, e a homologação da ferramenta não foi
   confirmada. Fica em exceção (E4, `excecoes.md`) até a conta corporativa.
 - **Declaração no código:** os commits feitos com o agente levam o trailer
-  `Co-Authored-By: Claude ...` (101 dos 112 commits do branch
+  `Co-Authored-By: Claude ...` (104 dos 115 commits do branch
   `adequacao/seguranca-politicas-corporativas` em 21/12/2026, com os da
   adequação de segurança).
 - **Origem e licença:** o código gerado é escrito para o projeto e passa pelas

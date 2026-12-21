@@ -122,24 +122,22 @@ def construir():
 
     h.append(Paragraph("2. Credencial", secao))
     h.append(Paragraph("A API Key fica no topo das telas do PlugNotas. Os perfis guardam chaves por apelido e ficam "
-                       "gravados no navegador, cifrados com a senha do cofre, mesmo depois de fechar o site, até serem "
+                       "gravados no navegador, cifrados, mesmo depois de fechar o site, até serem "
                        "apagados na tela ou até a limpeza dos dados do navegador; isso ajuda a alternar entre contas sem "
                        "rodar um lote na conta errada. Não salve perfis em computador compartilhado. A chave digitada sem "
                        "perfil fica só na aba e some quando ela é fechada. Passar o mouse no ícone ? ao lado de Perfis "
                        "salvos mostra esse resumo. O botão Apagar todos os perfis limpa todos de uma vez, com "
                        "confirmação. A chave só segue para a API PlugNotas. As telas do Nacional não usam a API Key: "
                        "passam pelo repasse da aplicação e exigem certificado digital.", corpo))
-    h.append(Paragraph("Ao salvar o primeiro perfil, o painel pede a criação da senha do cofre, com pelo menos 15 "
-                       "caracteres; uma frase com espaços serve. A senha não é gravada em lugar nenhum: a cada abertura "
-                       "do site, os perfis ficam bloqueados até você digitá-la, e o botão Bloquear fecha o cofre antes "
-                       "disso. Trocar a senha cifra os perfis de novo. Sem a senha, os perfis não podem ser recuperados: "
-                       "use Apagar todos os perfis, que funciona com o cofre bloqueado, e salve de novo. Perfis salvos "
-                       "por versões anteriores, sem cifra, ficam indisponíveis até você criar a senha do cofre. Se uma "
-                       "versão anterior, ainda aberta em outra aba, gravar outra chave para um perfil do cofre, o painel "
-                       "pergunta ao desbloquear: confirme só se foi você que salvou essa chave. A chave "
-                       "de um perfil carregado fica só na memória da aba: Bloquear ou recarregar a página tira a chave "
-                       "do campo, e ela volta ao desbloquear. Digitar outra chave no campo troca o perfil ativo pela "
-                       "chave digitada.", corpo))
+    h.append(Paragraph("A cifra é automática e não pede senha: o próprio navegador cria a chave que cifra os perfis e a "
+                       "guarda separada deles. A API Key do perfil não fica em texto aberto, mas quem usa o mesmo "
+                       "navegador consegue usar os perfis. Perfis salvos por versões anteriores, sem cifra, são cifrados "
+                       "na primeira abertura. Se uma versão anterior, ainda aberta em outra aba, gravar outra chave para "
+                       "um perfil já salvo, o painel pergunta antes de trocar: confirme só se foi você que salvou essa "
+                       "chave. A chave de um perfil carregado fica só na memória da aba e volta sozinha ao campo ao "
+                       "recarregar a página. Digitar outra chave no campo troca o perfil ativo pela chave digitada. Se o "
+                       "cartão mostrar Perfis ilegíveis, a chave que cifrava os perfis não está mais no navegador: use "
+                       "Apagar todos os perfis e salve de novo.", corpo))
 
     h.append(Paragraph("3. Resolve em lote", secao))
     h.append(Paragraph("A rota de resolve confirma apenas que a solicitação foi recebida. Por isso o painel lê a "

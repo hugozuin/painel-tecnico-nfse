@@ -11,7 +11,7 @@ cd testes
 npm install                 # uma vez; também liga o gancho pre-push
 npm test                    # todas as suítes
 npm run test:detalhes       # cada verificação, uma por linha
-npm run verificar:csp       # CSP, SRI e cofre dos perfis num Chrome ou Edge real (fora do npm test)
+npm run verificar:csp       # CSP, SRI e cifra dos perfis num Chrome ou Edge real (fora do npm test)
 ```
 
 ```bash
@@ -57,7 +57,7 @@ repositório, com `git config core.hooksPath .githooks`. Fora do pipeline,
 | `teste-execucao.mjs` | Execução das rotas no jsdom: lotes, Nacional pelo repasse, certificado, máscaras e exceção inesperada que não trava a tela de rota (item a item e de conjunto) nem a do Resolve, inclusive quando o lote lança antes de encerrar; ciclo de vida com chamadas pendentes: sair pelo menu ou pelo `hashchange` com execução em andamento (confirmação, recusa com o hash restaurado, cancelamento sem chamada nova e alerta no log, também no Resolve), navegação ignorada com a confirmação de saída ou outra confirmação aberta (sem substituí-la), confirmação de rota sensível ou do Resolve respondida depois de sair da tela sem chamada, sem pergunta quando não há execução, variantes, toggle e ambiente do Nacional travados durante o lote e URLs de um lote do Nacional com o ambiente trocado no meio; interrupção com 120 IDs (confirmação com o número de requisições, três POSTs, um bloco de Retorno por parte, cópia e partes não enviadas ao cancelar) |
 | `teste-atualizacao.mjs` | Leitura e conferência das definições |
 | `teste-certificado.mjs` | Leitura do A1 e conexão TLS com certificado de cliente |
-| `teste-cofre.mjs` | Cofre dos perfis de API Key (`js/cofre.js`), sem `document`: parâmetros (PBKDF2 com 600.000 iterações, sal de 16 bytes, IV de 12 bytes), criação e abertura, senha normalizada em NFKC, IV novo a cada gravação, integridade (cifra alterada, trocada entre perfis ou entre campos, verificador trocado), cofre recriado em outra aba, cofre vazio, reforço de cofre com menos iterações, leitura das duas chaves gravadas (vazio, perfis antigos sem cifra, lista da versão anterior pendente ao lado do cofre e conteúdo ilegível nas duas), entrada dos pendentes no cofre, troca de API Key só quando confirmada e nunca com lista fora dos limites, limites de tamanho (500 perfis, apelido com até 200 caracteres e API Key com até 512, recusados antes de cifrar e lidos de volta no limite) e política da senha (tamanho de 15 a 256 caracteres e senhas fáceis de adivinhar) |
+| `teste-perfis.mjs` | Cifra dos perfis de API Key (`js/perfis.js` e `js/chave-dos-perfis.js`), sem `document`: formato gravado sem texto em claro, IV de 12 bytes novo em cada campo e a cada gravação, integridade (cifra alterada, trocada entre perfis ou entre campos, outra chave), cifra conferida antes de gravar, leitura do que está gravado (vazio, lista de versão anterior, lista pendente ao lado dos perfis cifrados e conteúdo ilegível), junção da lista antiga com a troca de API Key só quando confirmada, limites de um perfil novo e a chave que cifra: AES-GCM de 256 bits, não exportável, uma só mesmo com duas abas criando ao mesmo tempo, gravada com durabilidade `strict`, conexão fechada, valor inesperado tratado como ausente, banco apagado inteiro e falha do navegador tratada como chave indisponível. Usa o IndexedDB simulado de `indexeddb-falso.mjs` |
 | `teste-seguranca.mjs` | Garantias de segurança (abaixo) |
 | `teste-historico.mjs` | Varredura de todas as versões de todos os arquivos do histórico do Git, em todos os branches: nenhum arquivo de chave e nenhum dado sensível novo, além das 11 versões antigas registradas em `HISTORICO_CONHECIDO` até o expurgo (`docs/governanca/dados-e-lgpd.md`). Varre também as mensagens de commit, aceitando só hashes de commits do histórico e os trailers do Claude Code. Confere o plano da ferramenta de expurgo: cada valor acusado entra nas substituições, modo `--sensitive-data-removal` sem `--force`, clone espelho novo em pasta temporária, nenhum push executado e relatório para o suporte do GitHub. A leitura do histórico fica em `historico.mjs`, que a ferramenta também usa. Falha em clone raso |
 | `teste-padroes.mjs` | Sem comentários em `js/`, `api/`, CSS, Python e pipelines; fronteiras: tela não importa tela (só o motor de rotas) e núcleo sem DOM nem armazenamento do navegador; gancho `pre-push` ligado fora do pipeline; pipelines do GitHub e do GitLab com actions fixadas por SHA, permissão só de leitura, histórico completo, `npm ci --ignore-scripts`, `npm test`, `npm audit`, testes Python e a versão do Node igual à do `package.json` |
@@ -79,15 +79,15 @@ certificado e reprova a suíte que passar de 180 s sem terminar.
 - entrada e saída do repasse, com o Nacional simulado e sem rede;
 - certificado A1 sem vestígio em armazenamentos, cookie, logs, DOM, campos,
   área de transferência e arquivos exportados;
-- perfis de API Key só cifrados no `localStorage`: criação da senha do cofre
-  ao salvar o primeiro perfil, senha curta, fácil ou com confirmação diferente
-  recusada, bloqueio, senha errada, troca de senha, apagar com o cofre
-  bloqueado, migração dos perfis antigos sem cifra, aba da versão anterior
-  gravando sem cifra, outra API Key gravada fora do cofre para o mesmo apelido
-  (não usada com o cofre aberto e trocada só com confirmação ao desbloquear),
+- perfis de API Key só cifrados no `localStorage`, sem senha: salvar,
+  escolher, remover e apagar, a chave que cifra só no IndexedDB e não
+  exportável, perfis de versão anterior cifrados na abertura, sem pergunta,
+  aba da versão anterior gravando sem cifra, outra API Key gravada sem cifra
+  para o mesmo apelido (trocada só com confirmação, com o foco em Cancelar),
   limites de tamanho, mudança feita por outra aba durante a cifra ou a
-  pergunta, conteúdo ilegível, a chave do perfil fora do armazenamento da aba e
-  a senha do cofre fora de armazenamentos, logs, DOM e campos;
+  pergunta, chave do perfil ativo trocada em outra aba, operações seguidas na
+  fila, perfis ilegíveis (formato alterado ou chave apagada), IndexedDB
+  indisponível e a chave do perfil fora do armazenamento da aba e dos logs;
 - varredura de dados sensíveis (IDs do Mongo, UUIDs, chaves de acesso, tokens,
   CNPJs, CPFs e e-mails) em tudo o que o Git versiona;
 - CSV exportado sem fórmula executável;
@@ -114,10 +114,11 @@ valor permitido precisa ter fonte pública.**
 
 `npm run verificar:csp` abre o Chrome ou o Edge em modo headless, serve o site
 com os cabeçalhos do `vercel.json`, percorre todas as telas, carrega o forge
-pelo fluxo real do certificado, cria, bloqueia e abre o cofre dos perfis com
-o Web Crypto do navegador e falha se houver violação de CSP, se o SRI barrar o
-forge, se o cofre não abrir ou se um Enter por inércia trocar a API Key de um
-perfil pela gravada fora do cofre.
+pelo fluxo real do certificado, salva, recarrega, migra e apaga perfis com o
+Web Crypto e o IndexedDB do navegador e falha se houver violação de CSP, se o
+SRI barrar o forge, se a chave que cifra puder ser exportada, se o perfil não
+voltar depois de recarregar ou se um Enter por inércia trocar a API Key de um
+perfil pela gravada sem cifra.
 
 - Exige internet: o repasse é simulado, mas a consulta de teste vai à API
   PlugNotas com uma chave fictícia e volta 401.
@@ -143,7 +144,10 @@ chamam o gerador; para rodar uma suíte sozinha pela primeira vez, use
 
 - **Esperas:** prefira o relógio simulado do `node:test` (`mock.timers`) para
   esperas longas da aplicação e o `aguardarAte(condicao)` das suítes de
-  interface e execução para esperar uma tela ou uma chamada. Espera fixa só
+  interface e execução para esperar uma tela ou uma chamada. No cartão da
+  credencial, que enfileira as operações com os perfis, espere o fim da
+  operação (`ateRedesenharOuPerguntar` em `teste-seguranca.mjs`), não um
+  valor que muda no meio dela. Espera fixa só
   para debounce de digitação e para conferir que algo não aconteceu.
 - **Defeitos:** todo defeito corrigido ganha um teste que falha no código
   antigo.

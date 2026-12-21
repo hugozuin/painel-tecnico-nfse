@@ -49,7 +49,7 @@ Público: consultores internos. Não é produto para cliente final.
 cd testes && npm test
 cd testes && npm run test:detalhes
 
-# CSP, SRI e cofre dos perfis num Chrome ou Edge real, com os cabeçalhos do vercel.json (fora do npm test;
+# CSP, SRI e cifra dos perfis num Chrome ou Edge real, com os cabeçalhos do vercel.json (fora do npm test;
 # exige internet: faz uma consulta à API PlugNotas com chave fictícia, que volta 401)
 cd testes && npm run verificar:csp
 
@@ -154,8 +154,9 @@ js/registro.js          histórico de logs da sessão, sem DOM: registrarLog, li
 js/definicoes.js        leitura de definicoes/ com conferência de formato; de-para e ibscbs sob demanda
 js/shared.js            criar(), avisos, confirmação, reexporta o registro da sessão, pool de concorrência, busca sem acento, CSV, cópia, arquivos
 js/plugnotas.js         cliente HTTP, só transporte: tempo limite, Retry-After, sessão cancelável, guarda da API Key, consulta
-js/credencial.js        API Key, perfis salvos e a tela do cofre (criar, desbloquear, bloquear, trocar a senha, apagar)
-js/cofre.js             cofre dos perfis, sem DOM: formato gravado, cifra (Web Crypto) e política da senha do cofre
+js/credencial.js        API Key e perfis salvos: salvar, escolher, remover e apagar, com a cifra automática
+js/perfis.js            perfis cifrados, sem DOM: formato gravado, cifra de cada campo (Web Crypto) e lista de versão anterior
+js/chave-dos-perfis.js  chave que cifra os perfis: criada pelo navegador, não exportável, guardada no IndexedDB
 js/certificado.js       leitura do A1 no navegador (forge) e cartão do certificado
 js/mascaras.js          máscaras dos campos do catálogo (campos[].mascara): formatação, tamanho e preenchimento completo
 js/info.js              ícone de informação com popup (passar o mouse, Shift ou clique fixa, Esc fecha)
@@ -190,7 +191,8 @@ testes/                 suítes Node (guia em testes/README.md), executar.mjs, t
                         conferir_fixtures.py, fixtures/gerador/ (fixtures sintéticas do gerador), sigilo.mjs
                         (varredura de dados sensíveis), historico.mjs (a mesma varredura nas versões e mensagens
                         do histórico do Git, usada pelo teste-historico.mjs e pela ferramenta de expurgo),
-                        verificar-csp.mjs (CSP, SRI e cofre no navegador, fora do npm test),
+                        verificar-csp.mjs (CSP, SRI e cifra dos perfis no navegador, fora do npm test),
+                        indexeddb-falso.mjs (IndexedDB simulado nas suítes, onde fica a chave que cifra os perfis),
                         gerar-certificados.mjs (certificados de teste em testes/certificados/, fora do Git)
 docs/governanca/        ficha, checklist, dados e LGPD, operação e exceções (políticas corporativas)
 CHANGELOG.md            histórico de versões
@@ -205,9 +207,9 @@ vercel.json             cabeçalhos HTTP
 .claude/settings.json   limites do Claude Code neste repositório (seção 11); o resto de .claude/ fica fora do Git
 ```
 
-Tamanho atual dos módulos maiores: `credencial.js` 650 linhas, `telas/resolve.js` 509,
-`fluxo-resolve.js` 395, `shared.js` 330, `app.js` 278, `api/proxy.js` 279, `telas/lote/retorno.js` 230,
-`cofre.js` 218, `analise/retencoes.js` 111, `styles.css` 1087.
+Tamanho atual dos módulos maiores: `telas/resolve.js` 509 linhas, `fluxo-resolve.js` 395,
+`credencial.js` 352, `shared.js` 330, `api/proxy.js` 279, `app.js` 278, `telas/lote/retorno.js` 230,
+`perfis.js` 113, `analise/retencoes.js` 111, `styles.css` 1082.
 
 ## 5. Arquitetura e fluxos
 
@@ -633,66 +635,68 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
   com a mensagem inteira.
 - Identificação: nome declarado, só para rastreabilidade nos logs exportados.
   Não há login.
-- API Key: os perfis (apelido e chave) ficam no `localStorage`, cifrados com a
-  senha do cofre, e duram até o consultor apagá-los na tela ou limpar os dados
-  do navegador. A chave de um perfil carregado fica só no campo e na memória do
-  módulo, nunca em armazenamento: bloquear o cofre ou recarregar tira a chave
-  do campo, e desbloquear devolve a do perfil ativo. A chave digitada sem
-  perfil, o perfil ativo (só o apelido) e a lista de IDs do Resolve ficam só no
-  `sessionStorage` da aba e somem ao fechá-la; digitar no campo troca o perfil
-  ativo pela chave digitada, e não há opção de manter a chave digitada no
-  navegador. Na abertura,
+- API Key: os perfis (apelido e chave) ficam no `localStorage`, cifrados pela
+  cifra automática (abaixo), e duram até o consultor apagá-los na tela ou
+  limpar os dados do navegador. A chave de um perfil carregado fica só no campo
+  e na memória do módulo, nunca em armazenamento: ao recarregar, o perfil ativo
+  aparece na hora e a chave dele volta ao campo depois de decifrada. A chave
+  digitada sem perfil, o perfil ativo (só o apelido) e a lista de IDs do
+  Resolve ficam só no `sessionStorage` da aba e somem ao fechá-la; digitar no
+  campo troca o perfil ativo pela chave digitada, escolher "Chave digitada
+  agora" tira do campo a chave do perfil, e não há opção de manter a chave
+  digitada no navegador. Na abertura,
   `levarDadosSensiveisParaAba` (`js/shared.js`) move para a aba e apaga do
   `localStorage` a chave, o perfil ativo e a lista que versões anteriores
   gravaram; os perfis ficam. A chave vai direto do navegador para a API
   PlugNotas e nunca passa pelo servidor da ferramenta. No cartão da
   credencial, o ícone "?" ao lado de "Perfis salvos" abre o popup "Como a API
-  Key fica guardada" (com a orientação de não salvar perfis em computador
-  compartilhado), e o botão "Apagar todos os perfis" pede confirmação. Apagar
+  Key fica guardada" (com o que a cifra não protege e a orientação de não
+  salvar perfis em computador compartilhado), e o botão "Apagar todos os
+  perfis" pede confirmação. Apagar
   ou remover perfil também tira do campo e da aba a chave que for de um perfil
   apagado; chave digitada que não é de perfil fica.
-- Cofre dos perfis (`js/cofre.js`, sem DOM; tela em `js/credencial.js`):
-  - Cifra: AES-GCM 256 com chave derivada da senha por PBKDF2-HMAC-SHA-256
-    com 600.000 iterações (OWASP) e sal aleatório de 16 bytes; IV aleatório
-    de 12 bytes por campo; dados adicionais `painel-perfis-v1:<id>:<campo>`
-    ligam cada cifra ao perfil e ao campo, então trocar cifras entre perfis
-    falha. Um verificador cifrado confere a senha mesmo com o cofre vazio. Na
-    leitura, aceita de 100.000 a 10.000.000 iterações; abaixo de 600.000, o
-    cofre é cifrado de novo ao abrir.
-  - Gravado na chave própria `resolve-tools:cofrePerfis`, com `versao`, `kdf`,
-    `verificador` e `perfis` (id, apelido e chave cifrados). A chave antiga
-    `resolve-tools:perfis` só é lida e apagada (há teste de que nenhum código
-    grava nela): a lista sem cifra que uma versão anterior gravou ali, inclusive
-    numa aba antiga ainda aberta depois do deploy, entra no cofre na migração
-    ou ao desbloquear (`juntarPerfis`) e então é apagada. Conteúdo do cofre
-    fora do formato vira "ilegível" e só oferece "Apagar todos os perfis";
-    lista antiga ilegível ao lado de um cofre é ignorada.
+- Cifra automática dos perfis, sem senha (`js/perfis.js` e
+  `js/chave-dos-perfis.js`, sem DOM; cartão em `js/credencial.js`):
+  - Chave: AES-GCM 256 gerada pelo navegador (`crypto.subtle.generateKey`),
+    não exportável, guardada como `CryptoKey` no IndexedDB (banco
+    `resolve-tools`, loja `chaves`, id `perfis`), separada dos perfis, que
+    ficam no `localStorage`. `js/chave-dos-perfis.js` é o único código que usa
+    o IndexedDB. A criação lê e grava numa só transação `readwrite` com
+    durabilidade `strict`, para a chave estar em disco antes de a lista sem
+    cifra sair, e a aba que chega atrasada fica com a chave já gravada. A
+    chave é lida de volta antes do uso, e valor que não é a chave esperada
+    conta como ausente.
+  - Cifra: IV aleatório de 12 bytes por campo; dados adicionais
+    `painel-perfis-v1:<id>:<campo>` ligam cada cifra ao perfil e ao campo,
+    então trocar cifras entre perfis falha. Antes de gravar, o conteúdo
+    cifrado é decifrado e conferido.
+  - Gravado na chave `resolve-tools:perfisCifrados`, com `versao` e `perfis`
+    (id, apelido e chave cifrados). A chave antiga `resolve-tools:perfis` só é
+    lida e apagada (há teste de que nenhum código grava nela): a lista sem
+    cifra das versões anteriores, inclusive de uma aba antiga ainda aberta
+    depois do deploy, é cifrada ao abrir a tela ou na próxima operação com os
+    perfis, sem perguntar, e então apagada. Lista antiga ilegível ao lado dos
+    perfis cifrados é ignorada.
   - A lista antiga inclui apelido novo sem perguntar, mas só troca a API Key de
-    um perfil que já está no cofre com confirmação (`conferirPendentes`),
-    pedida ao desbloquear, depois da senha e com o foco em Cancelar. Recusar
-    mantém a chave do cofre e apaga a outra. Com o cofre aberto, a chave
-    divergente não é usada: a aba bloqueia, avisa, e a pergunta vem no
-    desbloqueio. Lista que passa dos limites fica fora do cofre e não troca
-    nada.
-  - Limites (`problemaNosPerfis`): até 500 perfis, apelido com até 200
-    caracteres e API Key com até 512, conferidos antes de cifrar, para nenhum
-    perfil deixar o cofre ilegível; antes de gravar, o cofre montado é lido de
-    volta.
-  - Senha: de 15 a 256 caracteres após NFKC, sem regra de composição (NIST SP
-    800-63B-4); recusa repetição, sequência de teclas e só números com o nome
-    do produto. Nunca é gravada nem registrada; os dois campos são limpos a
-    cada envio, com ou sem sucesso, e quando o formulário muda de modo.
-  - A chave derivada não é extraível e fica só na memória do módulo: recarregar
-    ou fechar a aba bloqueia. Estados: sem cofre (salvar pede a criação da
-    senha e grava o perfil pendente), perfis antigos sem cifra (indisponíveis
-    até criar a senha; a migração confere a decifração antes de sobrescrever),
-    bloqueado, aberto (Bloquear e Trocar a senha) e ilegível. Bloquear tira
-    do campo a chave do perfil; a chave digitada fica.
-  - Sem recuperação: esquecida a senha, "Apagar todos os perfis" funciona com
-    o cofre bloqueado e tira do campo a chave se houver perfil ativo.
-  - Toda gravação (criar, proteger, desbloquear, trocar a senha, salvar e
-    remover) confere se as duas chaves mudaram em outra aba durante a cifra e,
-    se mudaram, não grava e avisa.
+    um perfil já cifrado com confirmação (`apelidosComOutraChave` e
+    `juntarPerfis`), pedida ao abrir a tela ou na próxima operação, com o foco
+    em Cancelar. Recusar mantém a chave cifrada e apaga a outra; a decisão vai
+    para o log.
+  - Limites de um perfil novo (`problemaNoPerfil`): apelido com até 200
+    caracteres e API Key com até 512. A lista de versão anterior não tem
+    limite, para a migração não falhar.
+  - Estados do cartão: sem perfis, com perfis, "Perfis ilegíveis" (conteúdo
+    fora do formato ou alterado, ou chave que o cifrava ausente: só oferece
+    "Apagar todos os perfis", e nada é gravado por cima) e "Perfis
+    indisponíveis" (o navegador não deu acesso ao IndexedDB: nada é apagado, a
+    lista antiga continua gravada e a chave digitada funciona).
+  - "Apagar todos os perfis" apaga os perfis, a lista antiga e o banco da
+    chave (se o navegador negar o banco, apaga o resto e registra a falha) e
+    tira do campo a chave do perfil ativo.
+  - As operações com os perfis (abrir, salvar, escolher, remover e apagar)
+    entram numa fila, e cada uma termina redesenhando o cartão. Toda gravação
+    confere se as duas chaves do `localStorage` mudaram em outra aba durante a
+    cifra e, se mudaram, não grava e avisa.
 - Sem rodapé: o nome do painel fica no cabeçalho.
 - Estrutura: menu lateral fixo com o gradiente da marca e o logo no topo (no
   tema escuro mantém as cores do claro) e cabeçalho branco com linha da marca.
@@ -702,7 +706,7 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
   ligado e os ícones alternam pelo atributo `hidden`.
 - Confirmação de ação sensível: modal de alerta, Confirmar em amarelo com texto
   escuro e antes de Cancelar. O foco abre em Confirmar, ou em Cancelar com
-  `focarCancelar` (hoje só na troca da API Key do cofre). Confirmação pedida
+  `focarCancelar` (hoje só na troca da API Key de um perfil já cifrado). Confirmação pedida
   com outra aberta espera a resposta da primeira (`pedirConfirmacao`).
 - Avisos (`mostrarAviso`): canto superior direito, erro em vermelho sólido,
   botão de fechar. Saem pelo tempo, sem depender do fim da animação, que a
@@ -735,10 +739,11 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
    fonte pública; valor novo só entra com fonte.
 3. **API Key.** Nunca enviar ao servidor da ferramenta, nunca registrar em log,
    nunca incluir em exportação. No `localStorage`, só os perfis salvos pelo
-   consultor, cifrados com a senha do cofre (`js/cofre.js`) e gravados só por
-   `js/credencial.js`; a senha do cofre nunca é gravada; a chave de um perfil
-   carregado fica só na memória da aba; a chave digitada sem perfil, o perfil
-   ativo e a lista do Resolve ficam só no `sessionStorage` da aba (há teste). `X-API-KEY` só pode ir para a origem fixa
+   consultor, cifrados pela cifra automática (`js/perfis.js`, com a chave não
+   exportável de `js/chave-dos-perfis.js` no IndexedDB) e gravados só por
+   `js/credencial.js`; a chave de um perfil carregado fica só na memória da
+   aba; a chave digitada sem perfil, o perfil ativo e a lista do Resolve ficam
+   só no `sessionStorage` da aba (há teste). `X-API-KEY` só pode ir para a origem fixa
    `ORIGEM_PLUGNOTAS` (`js/plugnotas.js`): `requisitar` recusa, sem chamar o
    `fetch`, qualquer outro destino com chave, e a `base` do `rotas.json` tem de
    ser igual a ela (teste de contrato). Nenhum código envia a chave por fora de
@@ -813,7 +818,7 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
   (`telas/lote.js` e `telas/lote/`). Função usada por mais de uma tela vai para
   um módulo de apoio (ex.: `normalizarBusca` em `shared.js`). O núcleo
   (`NUCLEO_SEM_DOM`: `registro.js`, `fluxo-resolve.js`, `plugnotas.js`,
-  `analise.js`, `analise/`, `mascaras.js`, `cofre.js` e `telas/lote/execucao.js`) não cita
+  `analise.js`, `analise/`, `mascaras.js`, `perfis.js`, `chave-dos-perfis.js` e `telas/lote/execucao.js`) não cita
   `document`, `window`, `localStorage` nem `sessionStorage`. O núcleo registra
   log por `js/registro.js`, e suas suítes rodam sem `document`.
 - Testes: esperas longas da aplicação com o relógio simulado do `node:test`;
@@ -855,8 +860,8 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
 | Sem limitador por IP no código do repasse; limite pelo WAF da Vercel | Aprovado na rodada 1; contador em memória não protege e barraria lotes da equipe no mesmo IP |
 | Nome, logo e favicon atuais, sem rodapé | Identidade definida pelo Hugo; o rodapé saiu a pedido dele em outubro de 2026 |
 | Perfis de API Key no `localStorage`; chave digitada sem perfil, perfil ativo e lista do Resolve só na aba, sem "Manter a chave" | Pedido do Hugo em 29/09/2026, revendo a rodada 1 (tudo só na aba, porque a API Key é informação Restrita pela política de dados): os perfis precisam durar entre aberturas do site. Governança atualizada em `docs/governanca/` |
-| Perfis cifrados com a senha do cofre, pedida a cada abertura do site, sem recuperação | Decisão delegada pelo Hugo em 14/12/2026: o Padrão Técnico (§9.3) exige criptografia em nível de campo com chave separada para credencial guardada, e a senha do cofre é a opção do plano de saída da E5 que mantém os perfis entre aberturas sem servidor. A E5 fica aberta até Segurança da Informação validar |
-| A lista sem cifra de versão anterior só troca a API Key de um perfil do cofre com confirmação, pedida ao desbloquear | Aprovado pelo Hugo em 21/12/2026: quem gravasse no `localStorage`, sem a senha do cofre, trocava a chave de um perfil sem aviso (E5). Com o cofre aberto, a chave divergente bloqueia a aba, para haver um lugar só de pergunta, depois da senha |
+| Perfis cifrados automaticamente, sem senha: o navegador cria a chave (AES-GCM, não exportável) e a guarda no IndexedDB, separada dos perfis | Pedido do Hugo em 21/12/2026, revendo a decisão de 14/12/2026 (cofre com senha, que não chegou ao `main`): a senha a cada abertura era complexa demais para o dia a dia. A API Key não fica em texto aberto, mas quem usa o mesmo navegador consegue usar os perfis, e quem copiar a pasta inteira do navegador pode decifrá-los: atende em parte ao Padrão Técnico (§9.3). O risco fica na E5; se Segurança da Informação não aceitar, a volta é a senha |
+| A lista sem cifra de versão anterior só troca a API Key de um perfil já cifrado com confirmação, pedida ao abrir a tela ou na próxima operação com os perfis | Aprovado pelo Hugo em 21/12/2026: quem gravasse no `localStorage` trocava a chave de um perfil sem aviso. Com a cifra automática, a pergunta protege sobretudo contra a aba de versão anterior ainda aberta, porque um script na origem do painel também consegue usar a chave que cifra (E5) |
 | Repasse do Nacional só por POST e com certificado; a tela não consulta sem o A1 carregado | Decisão delegada pelo Hugo em 14/12/2026, revendo a que mantinha o GET: o Nacional recusa toda consulta sem certificado, o GET não leva certificado e deixava chave de acesso e CNPJ na URL e nos logs de acesso, e recusar antes de chamar o gov.br impede que o site aberto leve ao Nacional consulta sem certificado (Padrão Técnico §7). O repasse confere só o formato PEM: um par autoassinado ainda chega ao Nacional, que o recusa, e o risco fica na E1 (motivo ajustado em 21/12/2026, com aprovação do Hugo) |
 | Quicksand servida pelo próprio site | Um terceiro a menos recebendo o IP do consultor; CSP só `'self'` |
 | Padrão visual do design system da TecnoSpeed, com marca índigo e Quicksand | Aprovado em outubro de 2026: o design system prevê cor por produto; a Visby Round CF exigiria licença web para site aberto; menu colorido com o logo e cabeçalho branco; confirmação em amarelo para todas as ações sensíveis |
@@ -1074,13 +1079,15 @@ exceção (11.6).
 3. Dado Confidencial ou Restrito trafega só por HTTPS, com TLS 1.2 ou superior
    no repasse, e não é guardado no servidor. Credencial guardada em repouso
    exige criptografia em nível de campo com chave separada ou exceção
-   registrada: os perfis de API Key só se gravam pelo cofre (`js/cofre.js`),
-   nada grava no `localStorage` API Key, senha do cofre ou chave derivada sem
-   cifra, e a chave de um perfil carregado não vai para nenhum armazenamento
-   (`teste-seguranca.mjs` cobra). A chave digitada sem perfil fica no
-   `sessionStorage` da aba pela decisão de 29/09/2026 (seção 8), registrada
-   como risco residual na E5. Mudar algoritmo, iterações, limites ou tamanho
-   mínimo da senha exige teste e registro na E5. [Padrão §9.2 e §9.3; Dados §4]
+   registrada: os perfis de API Key só se gravam cifrados (`js/perfis.js`), com
+   a chave não exportável guardada no IndexedDB, separada deles
+   (`js/chave-dos-perfis.js`); nada grava no `localStorage` API Key sem cifra,
+   e a chave de um perfil carregado não vai para nenhum armazenamento
+   (`teste-seguranca.mjs` cobra). Chave e perfis ficam no mesmo navegador, o
+   que atende só em parte e está registrado na E5, assim como a chave digitada
+   sem perfil no `sessionStorage` da aba (decisão de 29/09/2026, seção 8).
+   Mudar o algoritmo, o lugar da chave, os limites ou voltar à senha exige
+   teste e registro na E5. [Padrão §9.2 e §9.3; Dados §4]
 4. Log sem segredo e sem dado pessoal desnecessário: o repasse registra só os
    campos da seção 5.5, e o teste cobra. [Padrão §7; Dados §3]
 

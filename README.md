@@ -65,8 +65,9 @@ cliente final.
 **Princípios do projeto**
 
 - **A API Key não passa pelo servidor.** O navegador chama a API PlugNotas
-  direto. Só os perfis salvos ficam gravados no navegador, cifrados com a
-  senha do cofre; a chave digitada sem perfil fica só na aba aberta.
+  direto. Só os perfis salvos ficam gravados no navegador, cifrados com uma
+  chave que o próprio navegador cria; a chave digitada sem perfil fica só na
+  aba aberta.
 - **Nada é afirmado sem fonte.** Toda regra, limite ou mensagem vem de um
   documento: anexos do Nacional, documentação do PlugNotas, lib, script ou
   cálculo sobre o JSON.
@@ -123,9 +124,9 @@ cliente final.
   da marca. No celular, o menu vira gaveta aberta por um botão flutuante.
 - Painel de **Logs** da sessão, com identificação do consultor e exportação em
   TXT.
-- Perfis de API Key por apelido, gravados no navegador e cifrados com a senha
-  do cofre (pedida a cada abertura do site), para alternar entre contas sem
-  digitar a chave de novo.
+- Perfis de API Key por apelido, gravados no navegador e cifrados
+  automaticamente, sem senha, para alternar entre contas sem digitar a chave
+  de novo.
 - Manual de uso em PDF no botão **Documentação**.
 
 ## Arquitetura
@@ -215,7 +216,7 @@ liga à mão com `git config core.hooksPath .githooks`.
 cd testes
 npm test                  # todas as suítes
 npm run test:detalhes     # cada verificação, uma por linha
-npm run verificar:csp     # CSP, SRI e cofre dos perfis num Chrome ou Edge real
+npm run verificar:csp     # CSP, SRI e cifra dos perfis num Chrome ou Edge real
 ```
 
 ```bash
@@ -226,7 +227,7 @@ São 15 suítes Node, com cerca de 1.000 verificações, entre elas:
 
 | Área | O que é garantido |
 |---|---|
-| Segurança | Destino da API Key, perfis só cifrados no navegador e senha do cofre sem vestígio, cabeçalhos, entrada e saída do repasse, A1 sem vestígio no navegador, CSV sem fórmula, varredura de dados sensíveis no código e em todo o histórico do Git, limites do assistente de IA |
+| Segurança | Destino da API Key, perfis só cifrados no navegador, com a chave não exportável e separada deles, cabeçalhos, entrada e saída do repasse, A1 sem vestígio no navegador, CSV sem fórmula, varredura de dados sensíveis no código e em todo o histórico do Git, limites do assistente de IA |
 | Contrato | Rotas conferidas na documentação do PlugNotas e todo o catálogo conferido por teste genérico |
 | Interface | A aplicação montada no jsdom, tela a tela |
 | Padrões | Sem comentários no código, sem `innerHTML` e afins, tela sem importar outra tela, núcleo sem DOM, gancho `pre-push` ligado, pipelines com actions fixadas por SHA e só leitura |
@@ -326,7 +327,7 @@ O procedimento de recuperação está em
 
 | Tema | Controle |
 |---|---|
-| **API Key** | Vai só para `https://api.plugnotas.com.br`; outro destino é recusado antes do `fetch`. Os perfis ficam no `localStorage`, cifrados com AES-GCM e chave derivada da senha do cofre por PBKDF2 (600.000 iterações), até serem apagados na tela ou até a limpeza dos dados do navegador; a senha não é gravada e a chave derivada fica só na memória da aba. A chave de um perfil carregado fica só na memória da aba e sai do campo ao bloquear; a digitada sem perfil fica só no `sessionStorage` da aba |
+| **API Key** | Vai só para `https://api.plugnotas.com.br`; outro destino é recusado antes do `fetch`. Os perfis ficam no `localStorage`, cifrados com AES-GCM por uma chave que o navegador cria, não exportável e guardada no IndexedDB, até serem apagados na tela ou até a limpeza dos dados do navegador. Quem usa o mesmo navegador consegue usar os perfis (exceção E5). A chave de um perfil carregado fica só na memória da aba; a digitada sem perfil fica só no `sessionStorage` da aba |
 | **Certificado A1** | Lido no navegador; a senha nunca sai dele e é apagada do campo depois de cada leitura. Nada é persistido |
 | **Repasse** | Só `https`, só os domínios do ADN e da Sefin na porta padrão, só os caminhos e parâmetros do catálogo do Nacional, só POST em JSON, pedido de navegador vindo de outro site recusado (cliente fora do navegador, como curl, passa), corpo até 64 KB, certificado obrigatório com o PEM conferido, TLS 1.2 ou superior, prazo de 30 s, resposta até 4 MB. Toda resposta sai com CSP `sandbox`, `nosniff`, `no-store` e CORP `same-origin` |
 | **Log** | Uma linha JSON por consulta ao repasse, sem corpo, identificadores, chave ou certificado; no log da sessão, o CPF do e-CPF e o CPF e o e-mail das mensagens de erro da API saem mascarados |
@@ -366,8 +367,9 @@ operação e as exceções em aberto estão em
 │   ├── plugnotas.js      cliente HTTP da API PlugNotas
 │   ├── fluxo-resolve.js  regras, tentativas e orquestração do Resolve
 │   ├── registro.js       histórico de logs da sessão, sem DOM
-│   ├── credencial.js     API Key, perfis salvos e a tela do cofre
-│   ├── cofre.js          cifra dos perfis com a senha do cofre (Web Crypto), sem DOM
+│   ├── credencial.js     API Key e perfis salvos
+│   ├── perfis.js         cifra dos perfis (Web Crypto), sem DOM
+│   ├── chave-dos-perfis.js  chave que cifra os perfis, guardada no IndexedDB
 │   ├── certificado.js    leitura do A1 no navegador
 │   ├── mascaras.js       máscaras dos campos do catálogo
 │   ├── analise/          uma conferência do validador por módulo
