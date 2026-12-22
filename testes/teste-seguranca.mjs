@@ -323,10 +323,10 @@ conferir("toda consulta abre conexão própria com o certificado, fora do pool",
 console.log("\n== saída do repasse: tamanho e prazo ==");
 const megabyte = Buffer.alloc(1024 * 1024, 65);
 simularNacional({ tipo: "application/pdf", partes: [megabyte, megabyte, megabyte, megabyte, megabyte] });
-const respostaGrande = await consultarComCertificado("https://adn.nfse.gov.br/danfse/x");
+const respostaGrande = await consultarComCertificado("https://adn.nfse.gov.br/parametrizacao/4115200/convenio");
 conferir("resposta acima de 4 MB vira 502 explicado", respostaGrande.status === 502 && respostaGrande.corpo?.codigo === "ERESPOSTAGRANDE" && respostaGrande.corpo?.dica !== "" && protegeResposta(respostaGrande.cabecalhos), JSON.stringify(respostaGrande.corpo));
 simularNacional({ tipo: "application/pdf", partes: [megabyte, megabyte, megabyte, megabyte] });
-const respostaNoLimite = await consultarComCertificado("https://adn.nfse.gov.br/danfse/x");
+const respostaNoLimite = await consultarComCertificado("https://adn.nfse.gov.br/parametrizacao/4115200/convenio");
 conferir("resposta de 4 MB ainda é entregue", respostaNoLimite.status === 200 && respostaNoLimite.corpo.length === 4 * 1024 * 1024);
 
 const { mock } = await import("node:test");

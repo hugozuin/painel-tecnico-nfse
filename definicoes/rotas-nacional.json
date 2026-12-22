@@ -172,26 +172,6 @@
         "tipo": "json"
       },
       "ordem": 6
-    },
-    {
-      "id": "danfse",
-      "grupo": "Nacional",
-      "titulo": "DANFSe em PDF",
-      "resumo": "Baixa o DANFSe pela chave de acesso.",
-      "metodo": "GET",
-      "servidor": "adn",
-      "caminho": "/danfse/{item}",
-      "entrada": {
-        "tipo": "lote",
-        "rotulo": "Chaves de acesso",
-        "exemplo": "Chave de acesso, uma por linha"
-      },
-      "resultado": {
-        "tipo": "arquivo",
-        "extensao": "pdf",
-        "prefixo": "danfse"
-      },
-      "ordem": 7
     }
   ]
 }

@@ -100,7 +100,9 @@ cliente final.
 ### Ambiente Nacional
 
 - Consultas ao ADN e à Sefin: convênio, alíquota, benefício, CNC, NFS-e por
-  chave, DPS e DANFSe, em produção ou produção restrita.
+  chave e DPS, em produção ou produção restrita. O DANFSe saiu porque o
+  Nacional desativou essa API em 03/08/2026; o documento sai pela Consulta
+  Pública, pelo Portal do Contribuinte ou pelo Painel Municipal.
 - **As consultas exigem certificado digital.** O consultor carrega um A1
   ICP-Brasil (`.pfx` ou `.p12`), de qualquer CNPJ, e a senha na tela. O arquivo
   e a senha são lidos no navegador; só a chave e a cadeia seguem para o

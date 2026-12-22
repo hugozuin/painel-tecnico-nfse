@@ -165,8 +165,9 @@ def construir():
                        "notificação ao endpoint configurado e pede confirmação antes.", corpo))
     h.append(Paragraph("Download de XML e de PDF salvam um arquivo por linha da lista. Regerar PDF, e-mail, cancelamento, "
                        "status do cancelamento, eventos, sincronização e interrupção seguem o catálogo de rotas. As telas "
-                       "do Nacional consultam convênio, alíquota, benefício, cadastro do contribuinte, NFSe por chave, DPS "
-                       "e DANFSe, com escolha entre produção e produção restrita.", corpo))
+                       "do Nacional consultam convênio, alíquota, benefício, cadastro do contribuinte, NFSe por chave e DPS, "
+                       "com escolha entre produção e produção restrita. O DANFSe sai pela Consulta Pública, pelo Portal do "
+                       "Contribuinte ou pelo Painel Municipal, porque o Nacional desativou essa API em 03/08/2026.", corpo))
     h.append(Paragraph("As consultas do Nacional passam por um repasse da própria aplicação, porque os servidores do "
                        "gov.br não aceitam chamadas direto do navegador. Rodando o painel localmente essas telas não funcionam.", nota))
 

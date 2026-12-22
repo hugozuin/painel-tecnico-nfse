@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## 4.3.0 (em preparação): adequação à Nota Técnica 009
+
+### Mudanças visíveis
+
+- A consulta **DANFSe em PDF** saiu do menu do Nacional. O Nacional desativou
+  essa API do ADN em 03/08/2026, e a consulta não respondia mais em produção.
+  O documento sai pela Consulta Pública, pelo Portal do Contribuinte ou pelo
+  Painel Municipal. O repasse passa a recusar o caminho com 403.
+
 ## 4.2.0 (dezembro de 2026): adequação às políticas corporativas
 
 ### Mudanças visíveis
