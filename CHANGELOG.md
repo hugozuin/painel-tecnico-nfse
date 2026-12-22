@@ -51,6 +51,9 @@
   geração. `ibscbs.json` passa à versão 2, e o anexo VIII 1.01.00 sai de
   `fontes/nacional`. Os cartões da tela ficam em `js/cartoes-ibscbs.js`, e as
   buscas, sem DOM, em `js/relacao-ibscbs.js`.
+- `ferramentas/documentacao_api.py` lê nas descrições do `api.json`, sem lista
+  digitada, o nome do campo no XML e o que muda na NT 009: ainda não aceito, já
+  liberado, só com RTC009 ou recusado com RTC009, com o substituto.
 
 ## 4.2.0 (dezembro de 2026): adequação às políticas corporativas
 

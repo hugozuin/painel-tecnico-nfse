@@ -1,0 +1,69 @@
+{
+ "openapi": "3.1.0",
+ "info": { "version": "9.9.9-nt009" },
+ "components": { "schemas": {
+  "endereco": { "type": "object", "properties": {
+   "cep": { "type": "string" },
+   "logradouro": { "type": "string" }
+  } },
+  "dadosNfseNacional": { "type": "object", "properties": {
+   "versaoEsquema": { "type": "string", "description": "Esquema do teste. Preenche `vTeste` no XML e `vOutro` no XML." },
+   "reducao": {
+    "type": "array",
+    "description": "Reduções do teste (grupo `vRedTeste` no XML).\n\n* **Não é aceito com `RTC009`**: os grupos `vRedTeste` e `gTeste` viraram `vAjusteTeste`. Os domínios mudaram.\n* Informe os documentos em `servico[].ibscbs.ajuste` e o ajuste em `servico[].ibscbs.percentualAjuste` / `valorAjuste`.\n* Sem `versaoEsquema=RTC009` nada muda: o campo segue no `servico[].ibscbs.moveis`.",
+    "items": { "type": "object", "properties": {
+     "tipo": { "type": "string" },
+     "referencia": { "type": "object", "properties": {
+      "email": { "type": "string" },
+      "endereco": { "$ref": "#/components/schemas/endereco" }
+     } }
+    } }
+   },
+   "servico": { "type": "array", "items": { "type": "object", "properties": {
+    "valor": { "type": "object", "properties": {
+     "reducoes": { "type": "number", "description": "Valor das reduções.\n\n* **Não é aceito com `RTC009`** (valor maior que zero): use `servico[].ibscbs.valorAjuste`.\n* Sem `versaoEsquema=RTC009` nada muda." }
+    } },
+    "exterior": { "type": "object", "properties": {
+     "valorMoeda": { "type": "number", "description": "Valor na moeda. Enviado como `vMoedaTeste`.\n\n* Com `RTC009`, o `vMoedaTeste` saiu do leiaute (item 2.12, aceita na homologação desde 24/11/2026): a API rejeita o campo (400) quando informado com valor diferente de zero. Informe o valor em `valorFatura`.\n* Sem `versaoEsquema=RTC009` o campo continua obrigatório." },
+     "numeroAntigo": { "type": "string", "description": "Declaração antiga — `nAntigo` no XML.\n\nÉ diferente de `valorFatura`. Com `versaoEsquema=RTC009` o campo é **rejeitado** desde o item 2.12: informe `numeroNovo`. Sem `RTC009` ele continua aceito." },
+     "numeroNovo": { "type": "string", "description": "✅ Release 2 da Sefin (NT009 item 2.12): aceito na homologação (produção restrita) desde 24/11/2026 e na produção desde 08/12/2026, na versão 1.02.\n\nDeclaração nova. Enviado como `nNovo`.\n\n* Substitui o `numeroAntigo`: com `versaoEsquema=RTC009` o `numeroAntigo` é rejeitado.\n* Sem `versaoEsquema=RTC009` o campo é ignorado (a nota segue sem ele)." },
+     "valorFatura": { "type": "number", "description": "✅ NT009 v1.02 (item 2.12, Release 2 da Sefin): aceito na homologação (produção restrita) desde 24/11/2026.\n\nValor da fatura. Enviado como `vFatura`.\n\n* Sem `versaoEsquema=RTC009` o campo é ignorado." },
+     "modo": { "type": "number", "description": "Modo do teste:\n * `1` - Um\n * `5` - Cinco\n\n* O valor `5` é novo e **só é aceito com `RTC009`**; sem `versaoEsquema=RTC009` a validação recusa a nota." }
+    } },
+    "ibscbs": { "type": "object", "properties": {
+     "finalidade": { "type": "number", "description": "⚠️ Ainda não aceito pelo ambiente nacional (NT009 item 2.2, sem data de implantação). Até a liberação, a API retorna erro.\n\nHoje só `0` (Normal) é aceito: `1` retorna erro.\n\n* `0` - Normal;\n* `1` - Crédito;\n\n* Enviado no XML como `finTeste`." },
+     "pagamentos": {
+      "type": "array",
+      "description": "⚠️ Ainda não aceito pelo ambiente nacional (NT009 item 2.8, Release 9, prevista para 24/12/2026 nos dois ambientes). Até a liberação, a API retorna erro.\n\nPagamentos do teste (`gPagTeste` no XML).\n\n* Cada item vira um `pagTeste` dentro de `gPagTeste`.\n* Sem `versaoEsquema=RTC009` o campo é ignorado.",
+      "items": { "type": "object", "properties": { "numero": { "type": "string" } } }
+     },
+     "moveis": {
+      "type": "array",
+      "description": "Bens do teste.\n\n* Sem `versaoEsquema=RTC009` o grupo inteiro é ignorado.",
+      "items": { "type": "object", "properties": { "descricao": { "type": "string" } } }
+     },
+     "imovel": { "type": "object", "description": "Imóvel do teste. Sem `versaoEsquema=RTC009`, `municipio` é ignorado.", "properties": {
+      "municipio": { "type": "number", "description": "Município. Enviado como `cMun` em `imovel`.\n\n* Sem `versaoEsquema=RTC009` o campo é ignorado." },
+      "endereco": {
+       "description": "Endereço.\n\n* O campo **não é aceito** na raiz de `imovel` (item 2.6). Informe `municipio`.\n* Sem `versaoEsquema=RTC009` nada muda.",
+       "allOf": [{ "$ref": "#/components/schemas/endereco" }]
+      }
+     } },
+     "percentualAjuste": { "type": "number", "description": "Percentual. Sem `versaoEsquema=RTC009` o campo é ignorado." },
+     "valorAjuste": { "type": "number", "description": "Valor. Sem `versaoEsquema=RTC009` o campo é ignorado." },
+     "ajuste": {
+      "type": "array",
+      "description": "Ajustes do teste (`docTeste` no XML).\n\n* Sem `versaoEsquema=RTC009` o campo é ignorado.",
+      "items": { "type": "object", "properties": {
+       "tipoAjuste": { "type": "string", "description": "Tipo. Enviado como `tpTeste`." },
+       "fornecedor": { "type": "object", "description": "Fornecedor. Enviado como `fornec`.", "properties": {
+        "email": { "type": "string" },
+        "endereco": { "$ref": "#/components/schemas/endereco" }
+       } }
+      } }
+     }
+    } }
+   } } }
+  } }
+ } }
+}

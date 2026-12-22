@@ -23,7 +23,7 @@ import gerar_definicoes as gerador
 import leiaute_nacional
 import tabelas_ibscbs
 from conferir_notas import comparar, conferir, dependencias_da_sondagem, formas, ler_pares
-from documentacao_api import ler_documentacao, tags_citadas, valores_da_descricao
+from documentacao_api import ler_documentacao, nomes_no_xml, valores_da_descricao
 from leitura_getrps import ler_getrps
 from leitura_planilhas import abrir_planilha, ler_leiaute, ler_regras
 from leitura_xsd import ler_xsd
@@ -56,9 +56,53 @@ conferir_caso("referência resolvida", "prestador.telefone.ddd" in campos)
 conferir_caso("valores tirados da descrição", campos["prestador.regime"]["valores"] == ["1", "2"])
 conferir_caso("valores do enum", campos["servico[].modo"]["valores"] == ["1", "2"])
 conferir_caso("padrão booleano", campos["servico[].retido.ativo"]["padrao"] == "false")
-conferir_caso("tag citada com no XML", tags_citadas(campos["servico[].codigo"]["descricao"], {"cTeste", "xNome"}) == ["cTeste"])
-conferir_caso("sem citação quando não fala do XML", tags_citadas("Código do cTeste.", {"cTeste"}) == [])
+conferir_caso("nome citado com no XML", nomes_no_xml(campos["servico[].codigo"]["descricao"]) == [("cTeste", "")])
+conferir_caso("sem nome quando a descrição não fala do XML", nomes_no_xml("Código do `cTeste`.") == [])
 conferir_caso("valores com traço longo", valores_da_descricao(" * `01` – Um\n * 2 - Dois") == ["01", "2"])
+conferir_caso("grupos e listas à parte dos campos", documentacao["grupos"]["servico"]["tipo"] == "array"
+              and documentacao["grupos"]["servico[].valor"]["tipo"] == "object" and "servico[].valor" not in campos)
+
+print("\n== o que a documentação diz da NT 009 ==")
+documentacao_nt009 = ler_documentacao(FIXTURES / "api-nt009.json")
+marcados = {**documentacao_nt009["grupos"], **documentacao_nt009["campos"]}
+
+
+def marcas_de(caminho):
+    return {marca: valor for marca, valor in marcados[caminho].items()
+            if marca in ("naoAceito", "liberado", "soComRtc009", "valoresSoComRtc009", "recusadoComRtc009")}
+
+
+def conferir_marcas(titulo, caminho, esperadas):
+    conferir_caso(titulo, marcas_de(caminho) == esperadas, str(marcas_de(caminho)))
+
+
+PAGAMENTO_NAO_ACEITO = {"naoAceito": {"item": "2.8", "detalhe": "Release 9, prevista para 24/12/2026 nos dois ambientes"}, "soComRtc009": True}
+TROCA_DA_REDUCAO = {"recusadoComRtc009": {"quando": "", "substitutos": [
+    "servico[].ibscbs.ajuste", "servico[].ibscbs.percentualAjuste", "servico[].ibscbs.valorAjuste"]}}
+conferir_marcas("grupo ainda não aceito, com o item e o detalhe", "servico[].ibscbs.pagamentos", PAGAMENTO_NAO_ACEITO)
+conferir_marcas("campo dentro do grupo herda a marca", "servico[].ibscbs.pagamentos[].numero", PAGAMENTO_NAO_ACEITO)
+conferir_marcas("valor que já é aceito num campo não aceito", "servico[].ibscbs.finalidade",
+                {"naoAceito": {"item": "2.2", "detalhe": "sem data de implantação", "exceto": ["0"]}})
+conferir_marcas("grupo inteiro ignorado sem RTC009", "servico[].ibscbs.moveis[].descricao", {"soComRtc009": True})
+conferir_marcas("recusado com RTC009, com os três substitutos", "reducao", TROCA_DA_REDUCAO)
+conferir_marcas("a recusa do grupo vale para o que está dentro dele", "reducao[].referencia.endereco.cep", TROCA_DA_REDUCAO)
+conferir_marcas("recusado só acima de zero", "servico[].valor.reducoes",
+                {"recusadoComRtc009": {"quando": "maiorQueZero", "substitutos": ["servico[].ibscbs.valorAjuste"]}})
+conferir_marcas("recusado só com valor diferente de zero, com substituto vizinho", "servico[].exterior.valorMoeda",
+                {"recusadoComRtc009": {"quando": "diferenteDeZero", "substitutos": ["servico[].exterior.valorFatura"]}})
+conferir_marcas("substituto citado depois da recusa, não antes", "servico[].exterior.numeroAntigo",
+                {"recusadoComRtc009": {"quando": "", "substitutos": ["servico[].exterior.numeroNovo"]}})
+conferir_marcas("liberado, com as duas datas", "servico[].exterior.numeroNovo",
+                {"liberado": {"item": "2.12", "homologacao": "2026-11-24", "producao": "2026-12-08"}, "soComRtc009": True})
+conferir_marcas("liberado só na homologação", "servico[].exterior.valorFatura",
+                {"liberado": {"item": "2.12", "homologacao": "2026-11-24", "producao": ""}, "soComRtc009": True})
+conferir_marcas("valor que só vale com RTC009", "servico[].exterior.modo", {"valoresSoComRtc009": ["5"]})
+conferir_marcas("texto de um grupo sobre outro campo não marca o grupo", "servico[].ibscbs.imovel", {})
+conferir_marcas("descrição ao lado da referência do esquema", "servico[].ibscbs.imovel.endereco.cep",
+                {"recusadoComRtc009": {"quando": "", "substitutos": ["servico[].ibscbs.imovel.municipio"]}})
+conferir_caso("nome no XML com o grupo em que fica", nomes_no_xml(marcados["servico[].ibscbs.imovel.municipio"]["descricao"]) == [("cMun", "imovel")])
+conferir_caso("lista que vira um grupo e um item", nomes_no_xml(marcados["servico[].ibscbs.pagamentos"]["descricao"]) == [("gPagTeste", ""), ("pagTeste", "")])
+conferir_caso("enviado no XML como", nomes_no_xml(marcados["servico[].ibscbs.finalidade"]["descricao"]) == [("finTeste", "")])
 
 print("\n== sondagem das props ==")
 sondagem = sondar(FIXTURES / "props", campos)

@@ -47,7 +47,7 @@ from pathlib import Path
 import openpyxl
 
 from conferir_notas import conferir, dependencias_da_sondagem, ler_pares
-from documentacao_api import ler_documentacao, tags_citadas
+from documentacao_api import ler_documentacao, nomes_no_xml
 from leiaute_nacional import gerar_leiautes, titulo_da_descricao
 from leitura_getrps import ler_getrps
 from leitura_planilhas import caminho_normalizado, texto, vazio
@@ -750,7 +750,7 @@ def propor(entradas, componente, sondagem, getrps, documentacao):
     folhas_da_dps = [e for e in entradas if "/DPS/" in e["caminho"] + e["tag"] and e["elemento"] in ("E", "CE")]
     nomes = {e["tag"] for e in folhas_da_dps}
     for campo, info in documentacao["campos"].items():
-        citadas = tags_citadas(info.get("descricao", ""), nomes)
+        citadas = [nome for nome, _ in nomes_no_xml(info.get("descricao", "")) if nome in nomes]
         if len(citadas) > 2:
             continue
         prefixo = next((p for raiz, p in PREFIXOS_POR_RAIZ.items() if campo.startswith(raiz)), None)

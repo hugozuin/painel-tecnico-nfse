@@ -11,7 +11,7 @@ inteira fica fora do deploy (`.vercelignore`).
 | [`atualizar_fontes.py`](atualizar_fontes.py) | Confere se os arquivos de `fontes/nacional` mudaram na origem e, com `--gravar`, baixa a versão nova | Python |
 | [`leitura_xsd.py`](leitura_xsd.py) | Lê os esquemas XSD da NFS-e direto do zip do Portal | Python |
 | [`leitura_planilhas.py`](leitura_planilhas.py) | Lê o leiaute e as regras do Anexo I e do Anexo VI pelo título das colunas, sem o texto tachado | Python, openpyxl |
-| [`documentacao_api.py`](documentacao_api.py) | Lê o `api.json` público da documentação da API e achata o esquema do Nacional | Python |
+| [`documentacao_api.py`](documentacao_api.py) | Lê o `api.json` público da documentação da API: achata o esquema do Nacional e tira das descrições o nome no XML e o que muda na NT 009 | Python |
 | [`sondar_lib.py`](sondar_lib.py) | Executa as props da lib com notas sintéticas e descobre o que cada chave faz | Python, Node |
 | [`executar_lib.cjs`](executar_lib.cjs) | Carrega as props da lib no Node, com substitutos para as utilidades ausentes | Node |
 | [`leitura_getrps.py`](leitura_getrps.py) | Lê o `getRps.js` sem executá-lo (fonte secundária) | Python |
@@ -144,7 +144,17 @@ flowchart LR
 
 1. **Documentação da API** (`documentacao_api.py`). Achata o esquema
    `dadosNfseNacional` em caminhos (`servico[].iss.aliquota`), com tipo,
-   tamanho, valores aceitos, padrão e as tags que a descrição cita.
+   tamanho, valores aceitos, padrão e o nome no XML que a descrição cita. Da
+   descrição saem também as marcas da NT 009, sem lista digitada, e a marca de
+   um grupo vale para tudo o que está dentro dele:
+
+   | Marca | O que a documentação diz |
+   |---|---|
+   | `naoAceito` | Ainda não aceito pelo ambiente nacional, com o item, a previsão e, em `exceto`, os valores que já são aceitos |
+   | `liberado` | Aceito, com o item e as datas na homologação e na produção |
+   | `soComRtc009` | Sem RTC009, a API ignora o campo, sem erro |
+   | `valoresSoComRtc009` | Valores que a API recusa sem RTC009 |
+   | `recusadoComRtc009` | Com RTC009, a API recusa o campo: em `quando`, só acima de zero ou diferente de zero; em `substitutos`, os campos que o texto manda usar |
 2. **Sondagem das props** (`sondar_lib.py` e `executar_lib.cjs`). Monta notas
    sintéticas com um valor sentinela em cada campo documentado, varia um campo
    por vez, sem e com `versaoEsquema` RTC007, e observa a saída de cada chave.
