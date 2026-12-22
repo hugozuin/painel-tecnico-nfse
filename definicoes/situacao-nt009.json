@@ -93,6 +93,18 @@
       "atualizadaEm": "2026-10-01",
       "conferidaEm": "2026-12-22"
     },
+    "anexo-vii-anterior": {
+      "titulo": "Anexo VII 1.02.00, tabela cIndOp",
+      "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/anexovii-indop_ibscbs_v1-02-00.xlsx",
+      "atualizadaEm": "",
+      "conferidaEm": "2026-12-22"
+    },
+    "anexo-c": {
+      "titulo": "Anexo C 1.01, tabela cIndOp da documentação de produção",
+      "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/anexo-c-indop-ibscbs-snnfse-v1.01.xlsx",
+      "atualizadaEm": "2026-08-14",
+      "conferidaEm": "2026-12-22"
+    },
     "plugnotas": {
       "titulo": "Documentação da API PlugNotas, versão 2.4.2",
       "url": "https://docs.plugnotas.com.br",
@@ -584,9 +596,10 @@
         "situacao": "aceito",
         "detalhe": "Campo codigoOperacao em servico[].ibscbs. A API não confere o código com a tabela."
       },
-      "observacao": "Vigência a partir de 01/11/2026. No ambiente 1, não confirmado: a documentação de produção ainda lista o Anexo C 1.01, com 26 códigos.",
-      "fontes": ["cronograma", "implantacoes", "anexo-vii", "plugnotas"],
-      "tags": []
+      "observacao": "Vigência a partir de 01/11/2026. No ambiente 2, a regra E0901 aponta as tabelas da página da NT 009. No ambiente 1, a E0901 aponta o Anexo C, que na documentação de produção ainda é o 1.01, com 26 códigos: não está confirmado se a tabela nova já vale ali.",
+      "fontes": ["cronograma", "implantacoes", "anexo-vii", "anexo-c", "anexo-i-1.01", "anexo-i-1.02", "plugnotas"],
+      "tags": [],
+      "tabelas": ["indOp"]
     },
     {
       "id": "parametros-municipais",

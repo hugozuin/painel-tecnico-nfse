@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import path from "node:path";
 import { analisarEmissao } from "../js/analise.js";
-import { buscarItens, buscarIndOp, agruparRelacoes } from "../js/telas/ibscbs.js";
+import { buscarItens, buscarIndOp, agruparRelacoes } from "../js/relacao-ibscbs.js";
 import { filtrarDePara, prepararItensDePara } from "../js/telas/depara.js";
 
 const ORCAMENTOS = {

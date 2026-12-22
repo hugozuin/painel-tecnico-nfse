@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { analisarEmissao, derivarTipoRetencao, documentoValido, arredondar, truncar, resolverCaminho, significadoDoCodigo, CHAVES } from "../js/analise.js";
-import { normalizarItem, normalizarIndOp, buscarItens, buscarIndOp, agruparRelacoes } from "../js/telas/ibscbs.js";
+import { normalizarItem, normalizarIndOp, buscarItens, buscarIndOp, agruparRelacoes, indicadorDe, mudancaDoIndOp, todosOsIndOp } from "../js/relacao-ibscbs.js";
 import { filtrarDePara, prepararItensDePara, grupoDoCaminho, FILTROS_DO_PLUGNOTAS } from "../js/telas/depara.js";
 import { ORIGEM_PLUGNOTAS } from "../js/plugnotas.js";
 import { varianteEscolhida } from "../js/telas/variantes.js";
@@ -102,8 +102,16 @@ conferir("tag de item não liberado só no 1.02 e com a situação", noLeiaute("
   && noLeiaute("1.02", "IBSCBS/gPgtoVinc").item === "2.8" && !noLeiaute("1.01", "IBSCBS/gPgtoVinc"));
 
 console.log("\n== IBS e CBS: anexos VII e VIII ==");
-conferir("39 indOp", Object.keys(ibscbs.indOp).length === 39);
 conferir("100301 com o tipo do anexo VII", ibscbs.indOp["100301"].tipoOperacao === "Demais serviços, em operações onerosas");
+conferir("código novo do anexo VII marcado", mudancaDoIndOp(ibscbs, "020102").tipo === "novo");
+const mudanca100501 = mudancaDoIndOp(ibscbs, "100501");
+conferir("código que mudou diz em qual coluna e o valor anterior", mudanca100501.tipo === "mudou"
+  && mudanca100501.campos.length === 1 && mudanca100501.campos[0].rotulo === "indNFSe" && mudanca100501.campos[0].antes === "", JSON.stringify(mudanca100501));
+conferir("código igual nas duas versões", mudancaDoIndOp(ibscbs, "100301").tipo === "igual");
+conferir("código que só está no Anexo C fica fora da tabela, com a descrição de lá", !ibscbs.indOp["030103"]
+  && mudancaDoIndOp(ibscbs, "030103").tipo === "fora" && indicadorDe(ibscbs, "030103").noAnexoC && indicadorDe(ibscbs, "030103").tipoOperacao.length > 0);
+conferir("lista completa em ordem, com os códigos fora da tabela", todosOsIndOp(ibscbs).map(([codigo]) => codigo).join()
+  === [...Object.keys(ibscbs.indOp), ...Object.keys(ibscbs.indOpForaDaTabela)].sort().join());
 conferir("descrição do item 01.01", ibscbs.itens["01.01"] === "Análise E Desenvolvimento De Sistemas.");
 const cct = (item, nbs) => new Set(ibscbs.relacoes.filter((r) => r[0] === item && r[1] === nbs).map((r) => r[6]));
 conferir("NBS mesclado com três cClassTrib", [...cct("01.01", "1.1502.90.00")].sort().join() === "000001,200043,200044");
@@ -114,6 +122,7 @@ conferir("buscar item por código", JSON.stringify(buscarItens(ibscbs, "01.01"))
 conferir("buscar item por descrição sem acento", buscarItens(ibscbs, "analise sistemas").includes("01.01"));
 conferir("buscar indOp por código", JSON.stringify(buscarIndOp(ibscbs, "100301")) === '["100301"]');
 conferir("buscar indOp por descrição", buscarIndOp(ibscbs, "transporte de carga").includes("070101"));
+conferir("buscar indOp que só está no Anexo C", buscarIndOp(ibscbs, "50103").join() === "050103" && buscarIndOp(ibscbs, "999999").length === 0);
 const grupos = agruparRelacoes(ibscbs.relacoes.filter((r) => r[0] === "01.01"), (r) => r.slice(1, 6).join("|"));
 conferir("agrupamento junta cClassTrib", grupos.find((g) => g.relacao[1] === "1.1502.90.00").classificacoes.length === 3);
 

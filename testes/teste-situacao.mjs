@@ -32,7 +32,8 @@ conferir("toda fonte com título, endereço e data da conferência", fontesInval
 const fontesUsadas = new Set([
   ...itens.flatMap((item) => [...item.fontes, ...(item.mudancas || []).map((mudanca) => mudanca.fonte)]),
   ...catalogo.regrasDesligadas.map((registro) => registro.fonte),
-  ...["nacional-101", "nacional-102"].flatMap((leiaute) => ler(leiaute).fontes)
+  ...["nacional-101", "nacional-102"].flatMap((leiaute) => ler(leiaute).fontes),
+  ...Object.values(ler("ibscbs").fontes)
 ]);
 const fontesSemUso = Object.keys(fontes).filter((fonte) => !fontesUsadas.has(fonte));
 conferir("nenhuma fonte sem uso", fontesSemUso.length === 0, fontesSemUso.join(", "));
@@ -84,6 +85,10 @@ conferir("regra desligada com leiaute, códigos, data e fonte", desligadasInvali
 const rotasDoNacional = new Set(ler("rotas-nacional").rotas.map((rota) => rota.id));
 const rotasInexistentes = itens.flatMap((item) => item.rotas || []).filter((rota) => !rotasDoNacional.has(rota));
 conferir("rotas citadas existem no catálogo do Nacional", rotasInexistentes.length === 0, rotasInexistentes.join(", "));
+const TABELAS_COM_SITUACAO = ["indOp"];
+const tabelasCitadas = itens.flatMap((item) => item.tabelas || []);
+conferir("tabelas do IBS e da CBS ligadas a um item, com observação para a tela", TABELAS_COM_SITUACAO.every((tabela) => tabelasCitadas.includes(tabela))
+  && tabelasCitadas.every((tabela) => TABELAS_COM_SITUACAO.includes(tabela)) && itens.every((item) => !item.tabelas || item.observacao), tabelasCitadas.join(", "));
 
 console.log(falhas === 0 ? "\nTodos os testes passaram." : `\n${falhas} teste(s) falharam.`);
 process.exit(falhas === 0 ? 0 : 1);

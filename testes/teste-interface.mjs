@@ -309,7 +309,20 @@ await digitar(document.querySelector('.tela input[type="search"]'), "100301");
 const cartaoIndOp = document.querySelector(".ibscbs-resultado .card");
 conferir("indOp com o tipo do anexo VII", cartaoIndOp?.textContent.includes("Demais serviços, em operações onerosas"));
 conferir("itens que usam o indOp", cartaoIndOp?.textContent.includes("01.01"));
-conferir("regra do inciso X disponível", document.querySelector(".regra-inciso")?.textContent.includes("100301"));
+conferir("indOp diz em que lista oficial aparece", cartaoIndOp?.textContent.includes("Anexo C 1.01") && cartaoIndOp?.textContent.includes("Vale antes e depois na troca da tabela"));
+await digitar(document.querySelector('.tela input[type="search"]'), "100501");
+const cartaoMudou = document.querySelector(".ibscbs-resultado .card");
+conferir("indOp que mudou mostra o selo e o valor anterior", cartaoMudou?.querySelector(".card-header .badge")?.textContent === "Mudou no anexo VII"
+  && cartaoMudou.textContent.includes("indNFSe, na versão anterior"));
+await digitar(document.querySelector('.tela input[type="search"]'), "030103");
+conferir("indOp só do Anexo C aparece com o aviso", document.querySelector(".ibscbs-resultado .card-header .badge")?.textContent === "Fora do anexo VII");
+const linhaDoIndOp = (codigo) => document.querySelector(`.recolhido tr[data-indop="${codigo}"]`)?.textContent || "";
+conferir("tabela completa marca o código novo e o que sai", linhaDoIndOp("020102").includes("Novo no anexo VII") && linhaDoIndOp("050201").endsWith("Sai"));
+conferir("situação da tabela com vigência e fontes no popup", document.querySelector(".tela .situacao .badge")?.textContent === "Em produção"
+  && document.querySelector(".tela").textContent.includes("Vigência a partir de 01/11/2026"));
+conferir("fontes da tela com endereço oficial", document.querySelectorAll('.tela .lista-de-fontes a[href^="https://www.gov.br/nfse/"]').length >= 4);
+await digitar(document.querySelector('.tela input[type="search"]'), "100301");
+conferir("regra do inciso X disponível", [...document.querySelectorAll(".recolhido")].at(-1)?.textContent.includes("100301"));
 
 console.log("\n== validador ==");
 await abrir("validador");

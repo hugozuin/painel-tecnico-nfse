@@ -253,7 +253,7 @@ O comportamento das telas vem dos arquivos de `definicoes/`:
 | `regras-validacao.json` | Regras declarativas do validador, cada uma com fonte | Escrito à mão |
 | `config.json` | Leitura remota e botão Repositório | Escrito à mão |
 | `de-para-nacional.json` | De-para do anexo VI | Gerado |
-| `ibscbs.json` | Anexos VII e VIII | Gerado |
+| `ibscbs.json` | Tabelas do IBS e da CBS (anexos VII e VIII, Anexo C e Anexo I) | Gerado |
 
 Uma rota nova entra no catálogo, sem código novo:
 

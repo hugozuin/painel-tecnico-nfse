@@ -33,7 +33,7 @@ sem mexer no código.
 | `config.json` | Leitura remota e botão Repositório | À mão |
 | `nacional-101.json`, `nacional-102.json` | Leiautes 1.01 e 1.02 do Nacional: tags, posições, regras e situação | **Gerado**, não editar |
 | `de-para-nacional.json` | De-para do anexo VI | **Gerado**, não editar |
-| `ibscbs.json` | Anexos VII e VIII (indOp, itens, NBS, cClassTrib) | **Gerado**, não editar |
+| `ibscbs.json` | Tabelas do IBS e da CBS: indOp do anexo VII, com o que mudou e onde cada código aparece, e correlação do anexo VIII | **Gerado**, não editar |
 
 Todo arquivo passa por uma conferência de formato ao abrir o painel. Se falhar,
 o problema aparece no painel de Logs.
@@ -272,6 +272,7 @@ itens da nota no projeto.
 | `tags` | Tags ligadas ao item. Caminho completo vale só para a tag; terminado em `/`, vale para o grupo inteiro; nome sem barra vale para toda tag com esse nome. Entre dois itens, vale o caminho mais específico |
 | `regras` | Códigos de regra do item cuja tag não pertence a ele |
 | `rotas` | Ids de `rotas-nacional.json` afetadas |
+| `tabelas` | Tabelas da tela Relação IBS e CBS que o item explica: `indOp`. A tela mostra a situação e a `observacao` do item |
 | `mudancas` | Tags que mudaram de lugar ou de nome, com o caminho no leiaute 1.01 (`de`) e no 1.02 (`para`). Num grupo, as tags de dentro acompanham quando existem no destino com o mesmo nome. `para` vazio é tag que saiu, e aí `detalhe` explica. `fonte` só quando não for a nota técnica |
 
 `regrasDesligadas` lista as regras que o Portal desligou depois de publicar o
@@ -289,7 +290,8 @@ Quando o Portal publicar um release, uma versão da nota ou um anexo novo:
    as páginas de documentação de produção e de produção restrita e o campo
    `versaoEsquema` da documentação da API.
 2. **Fontes.** Em `fontes/nacional/fontes.json`, troque `arquivo`, `url`,
-   `titulo` e `publicadoEm` do papel que mudou e apague o arquivo antigo.
+   `titulo` e `publicadoEm` do papel que mudou e apague o arquivo antigo. No
+   anexo VII, o arquivo atual passa ao papel `anexo-vii-anterior`.
    Depois rode, na raiz:
 
    ```bash

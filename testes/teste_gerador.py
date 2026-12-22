@@ -21,6 +21,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 import atualizar_fontes
 import gerar_definicoes as gerador
 import leiaute_nacional
+import tabelas_ibscbs
 from conferir_notas import comparar, conferir, dependencias_da_sondagem, formas, ler_pares
 from documentacao_api import ler_documentacao, tags_citadas, valores_da_descricao
 from leitura_getrps import ler_getrps
@@ -298,6 +299,48 @@ try:
         conferir_caso("duas abas de leiaute param a leitura", "achei 2" in str(erro), str(erro))
 finally:
     shutil.rmtree(pasta_da_planilha)
+
+print("\n== tabelas do IBS e da CBS ==")
+CABECALHO_DO_INDOP = list(tabelas_ibscbs.COLUNAS_DO_INDOP.values())
+
+
+def livro_com(nome_da_aba, linhas):
+    livro = openpyxl.Workbook()
+    livro.active.title = nome_da_aba
+    for linha in linhas:
+        livro.active.append(linha)
+    return livro
+
+
+def erro_de(chamada):
+    try:
+        chamada()
+    except ValueError as erro:
+        return str(erro)
+    return ""
+
+
+atuais, rotulos = tabelas_ibscbs.ler_indop(livro_com("cIndOp Teste", [
+    ["Nota no topo"], CABECALHO_DO_INDOP[::-1], ["S", "", "Obs", "Art. 1", "Local novo", "Fruição", "Tipo A", 10101],
+    ["", "", "", "", "Local", "Fruição", "Tipo B", "10102"], ["", "", "", "", "", "", "Título de grupo", "Grupo"],
+]), "cIndOp", tabelas_ibscbs.COLUNAS_DO_INDOP)
+conferir_caso("indOp lido pelo título, com seis dígitos e em qualquer ordem de coluna",
+              list(atuais) == ["010101", "010102"] and atuais["010101"]["local"] == "Local novo" and atuais["010101"]["indNFSe"] == "S", str(atuais))
+conferir_caso("rótulos saem da planilha", rotulos["dispositivoLegal"] == "Dispositivo Legal: LC 214/2025" and "codigo" not in rotulos)
+conferir_caso("coluna que some do anexo VII para a geração", "Observação" in erro_de(lambda: tabelas_ibscbs.ler_indop(
+    livro_com("cIndOp Teste", [[titulo for titulo in CABECALHO_DO_INDOP if titulo != "Observação"]]), "cIndOp", tabelas_ibscbs.COLUNAS_DO_INDOP)))
+conferir_caso("anexo VII sem nenhum código para a geração", "nenhum código" in erro_de(
+    lambda: tabelas_ibscbs.ler_indop(livro_com("cIndOp Teste", [CABECALHO_DO_INDOP]), "cIndOp", tabelas_ibscbs.COLUNAS_DO_INDOP)))
+tabelas_ibscbs.comparar_indop(atuais, {"010101": {**atuais["010101"], "local": "Local antigo", "tipoOperacao": "TIPO  A"}})
+conferir_caso("só a célula que mudou entra em antes, sem diferenciar maiúscula nem espaço", atuais["010101"].get("antes") == {"local": "Local antigo"}, str(atuais["010101"]))
+conferir_caso("código sem versão anterior é novo", atuais["010102"].get("novo") is True and "novo" not in atuais["010101"])
+TROCA = [["01/01/2026 até 31/12/2026", "à partir de 01/01/2027", "Código indOp"], ["V", "V", "010101"], ["X", "V", "010102"], ["V", "X", "010103"], ["", "", "Grupo"]]
+conferir_caso("troca da tabela com a data de corte", tabelas_ibscbs.ler_troca_da_tabela(livro_com("CÓDIGO_INDICADOR_OPERAÇÃO_X", TROCA))
+              == ({"010101": "mantido", "010102": "entra", "010103": "sai"}, "2027-01-01"))
+TROCA_SEM_DATA = [["01/01/2026 até DD/MM/AAAA", "à partir de DD/MM/AAAA", "Código indOp"], *TROCA[1:]]
+conferir_caso("data de corte em branco fica vazia", tabelas_ibscbs.ler_troca_da_tabela(livro_com("CÓDIGO_INDICADOR_OPERAÇÃO_X", TROCA_SEM_DATA))[1] == "")
+conferir_caso("troca sem as colunas de vigência para a geração", "antes e de depois" in erro_de(
+    lambda: tabelas_ibscbs.ler_troca_da_tabela(livro_com("CÓDIGO_INDICADOR_OPERAÇÃO_X", [["Antes", "Depois", "Código indOp"], *TROCA[1:]]))))
 
 print("\n== montagem dos leiautes ==")
 RAIZ_FICTICIA = "NFSe/infNFSe/"

@@ -37,10 +37,9 @@ const validadores = {
     return invalida ? `lado do PlugNotas fora do formato em ${invalida.tag}` : "";
   },
   ibscbs: (dados) => {
-    if (!dados || typeof dados.indOp !== "object" || typeof dados.itens !== "object" || !Array.isArray(dados.relacoes)) {
-      return "estrutura fora do formato";
-    }
-    return "";
+    const tabelas = ["fontes", "rotulosIndOp", "indOp", "indOpForaDaTabela", "itens"];
+    return !dados || tabelas.some((tabela) => !dados[tabela] || typeof dados[tabela] !== "object") || !Array.isArray(dados.relacoes)
+      ? "estrutura fora do formato" : "";
   },
   "situacao-nt009": (dados) => {
     if (!dados?.situacoes || !dados.situacoesNoPlugNotas || !dados.fontes || !Array.isArray(dados.itens)) return "estrutura fora do formato";

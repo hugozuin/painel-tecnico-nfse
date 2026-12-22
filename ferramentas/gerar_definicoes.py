@@ -6,7 +6,8 @@ escrito à mão:
   XSD, Anexo I  leiautes 1.01 e 1.02 em produção, com as regras de negócio
                 (leiaute_nacional.py, a partir de fontes/nacional/fontes.json)
   Anexo VI      leiaute da DPS/NFS-e e regras de negócio
-  Anexo VII     tabela de indicadores de operação (indOp)
+  Anexo VII     tabela de indicadores de operação (indOp), com o que mudou e
+                onde cada código aparece (tabelas_ibscbs.py)
   Anexo VIII    correlação entre item da LC 116, NBS, indOp e cClassTrib
   api.json      documentação pública da API do PlugNotas (campos do JSON)
   lib props     buildTx2/padrao-NACIONAL: o que cada chave faz com o JSON
@@ -50,11 +51,11 @@ from leiaute_nacional import gerar_leiautes, titulo_da_descricao
 from leitura_getrps import ler_getrps
 from leitura_planilhas import caminho_normalizado, texto, vazio
 from sondar_lib import sondar
+from tabelas_ibscbs import gerar_tabelas
 
 ANEXO_VI = "anexovi-leiautesrn_rtc_ibscbs-v1-04-00-2013-nt009.xlsx"
 ANEXO_VI_ANTERIOR = "anexovi-leiautesrn_rtc_ibscbs-v1-03-00-2013-nt007.xlsx"
 NOTA_TECNICA_009 = "nt-009-se-cgnfse-v1-0-1.pdf"
-ANEXO_VII = "anexovii-indop_ibscbs_v1-02-00.xlsx"
 ANEXO_VIII = "anexoviii-correlacaoitemnbsindopcclasstrib_ibscbs_v1-01-00.xlsx"
 PREFIXO_NFSE = "NFSe/infNFSe/"
 RELATORIO_DA_CONFERENCIA = Path(__file__).with_name("conferencia-notas.json")
@@ -1079,26 +1080,6 @@ def cobertura(entradas):
     return contagem
 
 
-def ler_indop(pasta_anexos):
-    livro = openpyxl.load_workbook(pasta_anexos / ANEXO_VII, data_only=True)
-    grade = grade_com_mesclagens(livro["cIndOp Public"])
-    indicadores = {}
-    for linha in grade[1:]:
-        codigo = texto(linha[0])
-        if not codigo:
-            continue
-        indicadores[codigo.zfill(6)] = {
-            "tipoOperacao": texto(linha[1]),
-            "caracteristica": texto(linha[2]),
-            "local": texto(linha[3]),
-            "dispositivoLegal": texto(linha[4]),
-            "observacao": texto(linha[5]),
-            "indNFe": texto(linha[6]),
-            "indNFSe": texto(linha[7]),
-        }
-    return indicadores, [texto(valor) for valor in grade[0]]
-
-
 def ler_correlacao(pasta_anexos):
     livro = openpyxl.load_workbook(pasta_anexos / ANEXO_VIII, data_only=True)
     grade = grade_com_mesclagens(livro["tabela geral"])
@@ -1214,21 +1195,22 @@ def gravar_de_para(argumentos, agora):
 
 
 def gravar_ibscbs(argumentos, agora):
-    indicadores, cabecalho = ler_indop(argumentos.anexos)
+    tabelas, relatorio = gerar_tabelas(argumentos.anexos)
+    indicadores = {**tabelas["indOp"], **tabelas["indOpForaDaTabela"]}
     correlacao, divergencias = ler_correlacao(argumentos.anexos)
     ibscbs = {
-        "versao": 1,
+        "versao": 2,
         "geradoEm": agora,
-        "fontes": {"indOp": ANEXO_VII, "correlacao": ANEXO_VIII},
-        "cabecalhoIndOp": cabecalho,
-        "indOp": indicadores,
+        **tabelas,
+        "fontes": {**tabelas["fontes"], "correlacao": ANEXO_VIII},
         **correlacao,
         "regraIncisoX": ler_regra_inciso_x(argumentos.anexos),
     }
     gravar_json(argumentos.saida / "ibscbs.json", ibscbs)
-    print(f"ibscbs:  {len(indicadores)} indOp, {len(correlacao['itens'])} itens, {len(correlacao['nbs'])} NBS, "
+    print(f"ibscbs:  {len(tabelas['indOp'])} indOp, {len(correlacao['itens'])} itens, {len(correlacao['nbs'])} NBS, "
           f"{len(correlacao['cClassTrib'])} cClassTrib, {len(correlacao['relacoes'])} relações")
     return {
+        **relatorio,
         "ibscbsDivergencias": divergencias,
         "indOpDaCorrelacaoAusentesNoAnexoVII": sorted({r[4] for r in correlacao["relacoes"] if r[4] and r[4] not in indicadores}),
     }

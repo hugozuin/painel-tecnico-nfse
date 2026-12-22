@@ -22,6 +22,10 @@ export function itensDaRota(idRota) {
   return (definicoes.situacao?.itens || []).filter((item) => item.rotas?.includes(idRota));
 }
 
+export function itensDaTabela(tabela) {
+  return (definicoes.situacao?.itens || []).filter((item) => item.tabelas?.includes(tabela));
+}
+
 export const nomeDoItem = (item) => (item.item ? `NT 009, item ${item.item}: ${item.assunto}` : item.assunto);
 
 export function textoDasDatas(item) {
@@ -74,4 +78,8 @@ export function conteudoDaSituacao(item) {
 
 export function iconeDaSituacao(item) {
   return iconeInfo(`situacao:${item.id}`, () => conteudoDaSituacao(item), `Situação, datas e fontes de ${nomeDoItem(item)}`);
+}
+
+export function linhaDaSituacao(item) {
+  return criar("p", { class: "situacao" }, [seloDaSituacao(item.situacao), criar("span", { texto: item.assunto }), iconeDaSituacao(item)]);
 }

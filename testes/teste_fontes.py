@@ -202,14 +202,38 @@ else:
     conferir("nomes de todos os cClassTrib iguais à planilha", True)
 
 print("\n== anexo VII, indOp ==")
-livro = openpyxl.load_workbook(BASE / "anexovii-indop_ibscbs_v1-02-00.xlsx")
-aba = livro["cIndOp Public"]
-codigos = {}
-for linha in aba.iter_rows(min_row=2, values_only=True):
-    if linha[0]:
-        codigos[str(linha[0]).strip().zfill(6)] = limpo(linha[1])
-conferir("mesmos 39 códigos", set(codigos) == set(ibscbs["indOp"]) and len(codigos) == 39, str(len(codigos)))
-conferir("mesmo tipo de operação em todos", all(limpo(ibscbs["indOp"][c]["tipoOperacao"]) == t for c, t in codigos.items()))
+
+
+def linhas_por_codigo(papel, inicio_da_aba):
+    aba = aba_do_livro(openpyxl.load_workbook(BASE / por_papel[papel]["arquivo"], data_only=True), inicio_da_aba)
+    ler, coluna = mapa_de_mesclagens(aba), coluna_do_titulo(aba, "CÓDIGO INDOP")
+    linhas = {}
+    for linha in range(1, aba.max_row + 1):
+        codigo = limpo(ler(linha, coluna)).split(".")[0]
+        if codigo.isdigit():
+            linhas[codigo.zfill(6)] = [limpo(ler(linha, posicao)) for posicao in range(1, aba.max_column + 1)]
+    return linhas
+
+
+na_tabela, na_anterior = linhas_por_codigo("anexo-vii", "cIndOp"), linhas_por_codigo("anexo-vii-anterior", "cIndOp")
+no_anexo_c, na_troca = linhas_por_codigo("anexo-c", "IndOp"), linhas_por_codigo("anexo-i-1.02", "CÓDIGO_INDICADOR")
+publicados, fora_da_tabela = ibscbs["indOp"], ibscbs["indOpForaDaTabela"]
+CAMPOS_DO_INDOP = ["tipoOperacao", "caracteristica", "local", "dispositivoLegal", "observacao", "indNFe", "indNFSe", "indNFSeVia", "localIncidencia"]
+conferir("os mesmos códigos do anexo VII", set(na_tabela) == set(publicados), str(sorted(set(na_tabela) ^ set(publicados))))
+outros = [codigo for codigo, linha in na_tabela.items() if [limpo(publicados[codigo][campo]) for campo in CAMPOS_DO_INDOP] != ["" if v == "-" else v for v in linha[1:]]]
+conferir("todas as colunas iguais às da planilha", not outros, str(outros))
+conferir("código novo é o que não está na versão anterior", {c for c, i in publicados.items() if i.get("novo")} == set(na_tabela) - set(na_anterior))
+mudaram = {codigo for codigo in set(na_tabela) & set(na_anterior)
+           if [v.lower() for v in na_tabela[codigo][1:8]] != [v.lower() for v in na_anterior[codigo][1:8]]}
+conferir("código que mudou é o que tem célula diferente", mudaram == {c for c, i in publicados.items() if i.get("antes")},
+         str(sorted(mudaram ^ {c for c, i in publicados.items() if i.get("antes")})))
+conferir("presença no Anexo C", {c for c, i in {**publicados, **fora_da_tabela}.items() if i["noAnexoC"]} == set(no_anexo_c))
+marcas = {("V", "V"): "mantido", ("X", "V"): "entra", ("V", "X"): "sai"}
+conferir("marcas de antes e de depois da troca, do Anexo I",
+         {c: marcas[tuple(v for v in linha if v in ("V", "X"))[:2]] for c, linha in na_troca.items()}
+         == {c: i["noAnexoI"] for c, i in {**publicados, **fora_da_tabela}.items() if "noAnexoI" in i})
+conferir("código fora da tabela não está no anexo VII", fora_da_tabela and not set(fora_da_tabela) & set(na_tabela))
+conferir("fontes das tabelas no catálogo de situação", {f for f in ibscbs["fontes"].values() if not f.endswith(".xlsx")} <= set(situacao["fontes"]))
 
 print("\n== anexo VI, leiaute e regras ==")
 livro = openpyxl.load_workbook(BASE / "anexovi-leiautesrn_rtc_ibscbs-v1-04-00-2013-nt009.xlsx")

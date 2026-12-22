@@ -11,6 +11,11 @@
 - Tela nova **Situação da NT 009**, em Ferramentas: o que cada item da nota
   já permite na produção, na produção restrita e no PlugNotas, com datas,
   fontes e a data da última conferência.
+- **Relação IBS e CBS** passa ao anexo VII 1.03.00, com 40 códigos de operação.
+  Cada código diz o que mudou da 1.02.00, se está no Anexo C da documentação
+  de produção e o que o Anexo I 1.02 prevê na troca da tabela. Uma lista
+  recolhida traz todos os códigos, inclusive os quatro que só o Anexo C tem, e
+  a tela mostra a situação, a vigência e as fontes com data.
 - **NFSe por chave de acesso** e **DPS por identificador** mostram a situação do
   ambiente 2 da produção e avisam que a consulta ainda vai só ao ambiente 1.
 
@@ -30,6 +35,9 @@
   `nacional-102.json`: nome, ordem e ocorrência pelo XSD, regras pelo Anexo I,
   situação de cada tag e o que mudou de lugar entre os dois. Roda só com as
   fontes públicas e não mexe mais no de-para quando falta a lib.
+- `ferramentas/tabelas_ibscbs.py` lê o anexo VII, o Anexo C e a aba de códigos
+  de operação do Anexo I pelo papel no manifesto e pelo título das colunas.
+  `ibscbs.json` passa à versão 2.
 
 ## 4.2.0 (dezembro de 2026): adequação às políticas corporativas
 

@@ -7,6 +7,7 @@ inteira fica fora do deploy (`.vercelignore`).
 |---|---|---|
 | [`gerar_definicoes.py`](gerar_definicoes.py) | Gera `definicoes/nacional-101.json`, `nacional-102.json`, `de-para-nacional.json` e `ibscbs.json` | Python 3.10+, openpyxl e, com `--lib`, Node |
 | [`leiaute_nacional.py`](leiaute_nacional.py) | Monta os leiautes 1.01 e 1.02 com os XSD, o Anexo I, o Anexo VI e o catálogo de situação | Python, openpyxl |
+| [`tabelas_ibscbs.py`](tabelas_ibscbs.py) | Monta as tabelas do IBS e da CBS pelos papéis do manifesto e pelo título das colunas | Python, openpyxl |
 | [`atualizar_fontes.py`](atualizar_fontes.py) | Confere se os arquivos de `fontes/nacional` mudaram na origem e, com `--gravar`, baixa a versão nova | Python |
 | [`leitura_xsd.py`](leitura_xsd.py) | Lê os esquemas XSD da NFS-e direto do zip do Portal | Python |
 | [`leitura_planilhas.py`](leitura_planilhas.py) | Lê o leiaute e as regras do Anexo I e do Anexo VI pelo título das colunas, sem o texto tachado | Python, openpyxl |
@@ -67,6 +68,20 @@ Não precisa de nenhum insumo interno.
 Anexo I sem tag no XSD, regra sem tag, tag nova sem item no catálogo, item
 liberado fora do XSD e o contrário, tag do 1.01 sem destino no 1.02 e regra
 que está só no Anexo VI.
+
+### Tabelas do IBS e da CBS
+
+Cada código de operação (indOp) sai do anexo VII com todas as colunas e com:
+
+| Campo | O que diz | De onde sai |
+|---|---|---|
+| `novo`, `antes` | Código que não havia, ou valor anterior de cada coluna que mudou | Comparação com o papel `anexo-vii-anterior` |
+| `noAnexoC` | Se está na tabela que a documentação de produção lista | Anexo C |
+| `noAnexoI` | `mantido`, `entra` ou `sai` na troca da tabela | Aba de códigos de operação do Anexo I 1.02 |
+
+`indOpForaDaTabela` guarda os códigos que só o Anexo C traz. `trocaDoIndOpEm`
+fica vazio enquanto o Anexo I deixar a data de corte em branco. Aba sem código
+ou coluna que muda de título interrompe a geração.
 
 ## Gerar o de-para e as tabelas do IBS e da CBS
 
@@ -193,11 +208,13 @@ uma divergência antes de gerar de novo.
    [definicoes](../definicoes/README.md#release-nova-da-nt-009-passo-a-passo):
    manifesto, catálogo e geração. Coluna que muda de título interrompe a
    leitura com o nome da aba e da coluna.
-2. Nos anexos VI 1.04, VII e VIII do de-para e das tabelas, ajuste também o
-   nome no topo do gerador e, se o leiaute mudou de caminho,
+2. No anexo VII, passe antes o arquivo atual para o papel `anexo-vii-anterior`:
+   é dele que sai o que mudou.
+3. Nos anexos VI 1.04 e VIII do de-para e da correlação, ajuste também o nome
+   no topo do gerador e, se o leiaute mudou de caminho,
    `EQUIVALENCIAS_DA_NT009`.
-3. Gere de novo. Para o de-para, com todos os parâmetros.
-4. Confira com `python testes/teste_fontes.py`, `python testes/teste_gerador.py`
+4. Gere de novo. Para o de-para, com todos os parâmetros.
+5. Confira com `python testes/teste_fontes.py`, `python testes/teste_gerador.py`
    e `cd testes && npm test`.
 
 ## Gerar o manual

@@ -3,7 +3,7 @@ import { definicoes, carregarDefinicao } from "../definicoes.js";
 import { montar as montarRota } from "./lote.js";
 import { certificadoAtual, montarCartaoCertificado } from "../certificado.js";
 import { montarCartao } from "../componentes.js";
-import { iconeDaSituacao, itensDaRota, seloDaSituacao } from "../situacao.js";
+import { itensDaRota, linhaDaSituacao } from "../situacao.js";
 
 export const AVISO_SEM_CERTIFICADO = "Carregue o certificado A1 antes de consultar: o Nacional exige certificado digital em todas as consultas.";
 
@@ -11,9 +11,7 @@ function montarSituacaoDaRota(rota) {
   const area = criar("div", { class: "situacao-legenda", hidden: true });
   carregarDefinicao("situacao-nt009").then(() => {
     const itens = itensDaRota(rota.id);
-    itens.forEach((item) => area.appendChild(criar("p", { class: "situacao" }, [
-      seloDaSituacao(item.situacao), criar("span", { texto: item.assunto }), iconeDaSituacao(item)
-    ])));
+    itens.forEach((item) => area.appendChild(linhaDaSituacao(item)));
     area.hidden = itens.length === 0;
   });
   return area;

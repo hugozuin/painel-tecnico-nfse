@@ -1,74 +1,31 @@
-import { criar, aguardarDigitacao, normalizarBusca } from "../shared.js";
+import { criar, aguardarDigitacao } from "../shared.js";
 import { carregarDefinicao } from "../definicoes.js";
 import { iconeInfo, conteudoDoPopup, secaoDoPopup, fonteDoPopup } from "../info.js";
 import { montarCartao } from "../componentes.js";
+import { agruparRelacoes, buscarIndOp, buscarItens, indicadorDe, mudancaDoIndOp, todosOsIndOp } from "../relacao-ibscbs.js";
+import { dataBrasileira, itensDaTabela, linhaDaSituacao, listaDeFontes } from "../situacao.js";
 
 const LIMITE_ITENS = 20;
 const LIMITE_LINHAS = 300;
 
-export function normalizarItem(texto) {
-  const valor = String(texto || "").trim();
-  if (/^\d{1,2}\.\d{1,2}$/.test(valor)) {
-    const [grupo, subitem] = valor.split(".");
-    return `${grupo.padStart(2, "0")}.${subitem.padStart(2, "0")}`;
-  }
-  if (/^\d{3,4}$/.test(valor)) {
-    const completo = valor.padStart(4, "0");
-    return `${completo.slice(0, 2)}.${completo.slice(2)}`;
-  }
-  return "";
-}
+const MUDANCAS = {
+  novo: { classe: "badge-info", rotulo: "Novo no anexo VII" },
+  mudou: { classe: "badge-info", rotulo: "Mudou no anexo VII" },
+  fora: { classe: "badge-warning", rotulo: "Fora do anexo VII" }
+};
+const NA_TROCA = { entra: "Entra", sai: "Sai", mantido: "Vale antes e depois" };
 
-export function normalizarIndOp(texto) {
-  const valor = String(texto || "").trim();
-  return /^\d{1,6}$/.test(valor) ? valor.padStart(6, "0") : "";
-}
-
-export function buscarItens(dados, consulta) {
-  const codigo = normalizarItem(consulta);
-  if (codigo) return dados.itens[codigo] !== undefined ? [codigo] : [];
-  const prefixo = String(consulta || "").trim().match(/^(\d{1,2})\.?$/);
-  if (prefixo) {
-    const grupo = `${prefixo[1].padStart(2, "0")}.`;
-    return Object.keys(dados.itens).filter((item) => item.startsWith(grupo));
-  }
-  const termos = normalizarBusca(consulta).split(/\s+/).filter(Boolean);
-  if (termos.length === 0) return [];
-  return Object.entries(dados.itens)
-    .filter(([item, descricao]) => termos.every((termo) => normalizarBusca(`${item} ${descricao}`).includes(termo)))
-    .map(([item]) => item);
-}
-
-export function buscarIndOp(dados, consulta) {
-  const codigo = normalizarIndOp(consulta);
-  if (codigo) return dados.indOp[codigo] ? [codigo] : [];
-  const termos = normalizarBusca(consulta).split(/\s+/).filter(Boolean);
-  if (termos.length === 0) return [];
-  return Object.entries(dados.indOp)
-    .filter(([, info]) => termos.every((termo) =>
-      normalizarBusca(`${info.tipoOperacao} ${info.caracteristica} ${info.local}`).includes(termo)))
-    .map(([codigo]) => codigo);
-}
-
-export function agruparRelacoes(relacoes, chave) {
-  const grupos = new Map();
-  relacoes.forEach((relacao) => {
-    const identificador = chave(relacao);
-    if (!grupos.has(identificador)) grupos.set(identificador, { relacao, classificacoes: [] });
-    const classificacao = relacao[6];
-    const grupo = grupos.get(identificador);
-    if (classificacao && !grupo.classificacoes.includes(classificacao)) grupo.classificacoes.push(classificacao);
-  });
-  return [...grupos.values()];
-}
+const situacaoDaTabela = (tabela) => itensDaTabela(tabela).flatMap((item) => [
+  linhaDaSituacao(item), criar("p", { class: "field-hint", texto: item.observacao })
+]);
 
 export async function montar(container) {
   const carregando = criar("p", { class: "field-hint", texto: "Carregando as tabelas do IBS e da CBS…" });
   container.appendChild(carregando);
-  const dados = await carregarDefinicao("ibscbs");
+  const [dados, situacao] = await Promise.all([carregarDefinicao("ibscbs"), carregarDefinicao("situacao-nt009")]);
   carregando.remove();
 
-  if (!dados) {
+  if (!dados || !situacao) {
     container.appendChild(criar("p", { class: "aviso-caixa", texto: "Não foi possível carregar as tabelas. Confira o log da sessão." }));
     return;
   }
@@ -81,16 +38,17 @@ export async function montar(container) {
   busca.setAttribute("list", "sugestoesIbsCbs");
   const resultado = criar("div", { class: "ibscbs-resultado" });
 
-  const rotulos = dados.cabecalhoIndOp || [];
+  const rotulos = dados.rotulosIndOp;
+  const tituloDaFonte = (papel) => situacao.fontes[dados.fontes[papel]]?.titulo || dados.fontes[papel];
 
   container.appendChild(montarCartao({}, [
       criar("div", { class: "modo-seletor" }, [botaoItem, botaoIndOp]),
       busca,
       sugestoes,
-      criar("p", { class: "field-hint", texto: `Fontes: ${dados.fontes?.indOp || "anexo VII"} e ${dados.fontes?.correlacao || "anexo VIII"}. Passe o mouse no ícone de cada código para ver a descrição.` })
+      criar("p", { class: "field-hint", texto: "Passe o mouse no ícone de cada código para ver a descrição." }),
+      ...situacaoDaTabela("indOp")
   ]));
   container.appendChild(resultado);
-  container.appendChild(montarRegraIncisoX(dados.regraIncisoX));
 
   function trocarModo(novo) {
     modo = novo;
@@ -109,7 +67,7 @@ export async function montar(container) {
       : "Digite o indOp (ex.: 100301) ou parte da descrição da operação";
     const opcoes = modo === "item"
       ? Object.entries(dados.itens).map(([codigo, descricao]) => [codigo, descricao])
-      : Object.entries(dados.indOp).map(([codigo, info]) => [codigo, info.tipoOperacao]);
+      : todosOsIndOp(dados).map(([codigo, info]) => [codigo, info.tipoOperacao]);
     const fragmento = document.createDocumentFragment();
     opcoes.forEach(([codigo, descricao]) => fragmento.appendChild(criar("option", { value: codigo, label: descricao })));
     sugestoes.appendChild(fragmento);
@@ -150,30 +108,56 @@ export async function montar(container) {
   }
 
   const infoItem = (codigo) => codigoComInfo("item", codigo,
-    popupSimples(`Item ${codigo} da LC 116`, dados.itens[codigo], dados.fontes.correlacao));
+    popupSimples(`Item ${codigo} da LC 116`, dados.itens[codigo], tituloDaFonte("correlacao")));
   const infoNbs = (codigo) => codigoComInfo("NBS", codigo,
-    popupSimples(`NBS ${codigo}`, dados.nbs[codigo], dados.fontes.correlacao));
+    popupSimples(`NBS ${codigo}`, dados.nbs[codigo], tituloDaFonte("correlacao")));
   const infoClassificacao = (codigo) => codigoComInfo("cClassTrib", codigo,
-    popupSimples(`cClassTrib ${codigo}`, dados.cClassTrib[codigo], dados.fontes.correlacao));
+    popupSimples(`cClassTrib ${codigo}`, dados.cClassTrib[codigo], tituloDaFonte("correlacao")));
   const infoIndOp = (codigo) => codigoComInfo("indOp", codigo, () => conteudoIndOp(codigo));
 
   function conteudoIndOp(codigo) {
-    const info = dados.indOp[codigo];
+    const info = indicadorDe(dados, codigo);
     if (!info) {
       return conteudoDoPopup(`indOp ${codigo}`, [criar("p", { class: "popup-vazio", texto: "Código não encontrado no anexo VII." })]);
     }
-    const campos = [
-      [rotulos[1] || "Tipo de operação", info.tipoOperacao],
-      [rotulos[2] || "Característica do fornecimento", info.caracteristica],
-      [rotulos[3] || "Local do fornecimento", info.local],
-      [rotulos[4] || "Dispositivo legal", info.dispositivoLegal],
-      [rotulos[5] || "Observação", info.observacao],
-      [rotulos[6] || "indNFe", info.indNFe],
-      [rotulos[7] || "indNFSe", info.indNFSe]
-    ].filter(([, valor]) => valor);
+    const naTabela = Boolean(dados.indOp[codigo]);
     return conteudoDoPopup(`indOp ${codigo}`, [
-      ...campos.flatMap(([rotulo, valor]) => secaoDoPopup(rotulo, valor)),
-      fonteDoPopup(dados.fontes.indOp)
+      ...Object.entries(rotulos).filter(([campo]) => info[campo]).flatMap(([campo, rotulo]) => secaoDoPopup(rotulo, info[campo])),
+      ...secaoDoPopup("Onde o código aparece", ondeAparece(codigo).map(([lugar, texto]) => `${lugar}: ${texto}`).join("\n")),
+      fonteDoPopup(tituloDaFonte(naTabela ? "indOp" : "indOpDaProducao"))
+    ]);
+  }
+
+  function ondeAparece(codigo) {
+    const info = indicadorDe(dados, codigo);
+    const corte = dados.trocaDoIndOpEm ? ` em ${dataBrasileira(dados.trocaDoIndOpEm)}` : ", com a data de corte em branco";
+    return [
+      [tituloDaFonte("indOp"), dados.indOp[codigo] ? "Consta" : "Não consta"],
+      [tituloDaFonte("indOpDaProducao"), info.noAnexoC ? "Consta" : "Não consta"],
+      [tituloDaFonte("trocaDoIndOp"), info.noAnexoI ? `${NA_TROCA[info.noAnexoI]} na troca da tabela${corte}` : "Não consta"]
+    ];
+  }
+
+  function seloDaMudanca(tipo) {
+    return MUDANCAS[tipo] ? criar("span", { class: `badge ${MUDANCAS[tipo].classe}`, texto: MUDANCAS[tipo].rotulo }) : null;
+  }
+
+  function montarTabelaDosIndOp() {
+    const linhas = todosOsIndOp(dados).map(([codigo, info]) => {
+      const { tipo, campos } = mudancaDoIndOp(dados, codigo);
+      const mudaram = campos.map(({ rotulo }) => rotulo).join("; ");
+      return criar("tr", { dados: { indop: codigo } }, [
+        celula(infoIndOp(codigo)),
+        celula(info.tipoOperacao),
+        celula(tipo === "igual" ? "Sem mudança" : [seloDaMudanca(tipo), mudaram ? ` ${mudaram}` : null]),
+        celula(info.indNFSe ? "Sim" : "Não"),
+        celula(info.noAnexoC ? "Sim" : "Não"),
+        celula(NA_TROCA[info.noAnexoI] || "Não consta")
+      ]);
+    });
+    return montarRecolhido("Todos os códigos de operação: o que mudou e onde cada um aparece", [
+      criar("p", { class: "field-hint", texto: `Mudanças: ${tituloDaFonte("indOp")} comparado com ${tituloDaFonte("indOpAnterior")}.` }),
+      tabela(["indOp", rotulos.tipoOperacao, "No anexo VII", "Marcado para NFS-e", "No Anexo C", "Na troca do Anexo I 1.02"], linhas)
     ]);
   }
 
@@ -214,7 +198,8 @@ export async function montar(container) {
   }
 
   function cartaoDoIndOp(codigo) {
-    const info = dados.indOp[codigo];
+    const info = indicadorDe(dados, codigo);
+    const { tipo, campos } = mudancaDoIndOp(dados, codigo);
     const relacoes = dados.relacoes.filter((relacao) => relacao[4] === codigo);
     const grupos = agruparRelacoes(relacoes, (relacao) => [relacao[0], relacao[1], relacao[2], relacao[3]].join("|"));
     const linhas = grupos.slice(0, LIMITE_LINHAS).map(({ relacao, classificacoes }) => criar("tr", {}, [
@@ -225,13 +210,14 @@ export async function montar(container) {
       celula(chips(classificacoes))
     ]));
     const detalhes = [
-      [rotulos[2] || "Característica do fornecimento", info.caracteristica],
-      [rotulos[3] || "Local do fornecimento", info.local],
-      [rotulos[4] || "Dispositivo legal", info.dispositivoLegal]
+      ...["caracteristica", "local", "localIncidencia", "dispositivoLegal", "observacao"].map((campo) => [rotulos[campo], info[campo]]),
+      ["Marcado para NFS-e", info.indNFSe ? "Sim" : "Não"],
+      ...ondeAparece(codigo),
+      ...campos.map(({ rotulo, antes }) => [`${rotulo}, na versão anterior`, antes || "vazio"])
     ].filter(([, valor]) => valor);
     return montarCartao({
       titulo: [infoIndOp(codigo)],
-      cabecalho: [criar("span", { class: "ibscbs-descricao", texto: info.tipoOperacao })]
+      cabecalho: [criar("span", { class: "ibscbs-descricao", texto: info.tipoOperacao }), seloDaMudanca(tipo)]
     }, [
         criar("dl", { class: "ibscbs-detalhes" }, detalhes.flatMap(([rotulo, valor]) => [
           criar("dt", { texto: rotulo }), criar("dd", { texto: valor })
@@ -249,19 +235,27 @@ export async function montar(container) {
   botaoItem.addEventListener("click", () => trocarModo("item"));
   botaoIndOp.addEventListener("click", () => trocarModo("indop"));
   preencherSugestoes();
+
+  container.appendChild(montarTabelaDosIndOp());
+  container.appendChild(montarRegraIncisoX(dados.regraIncisoX));
+  container.appendChild(montarCartao({ titulo: "Fontes" }, [
+    listaDeFontes([dados.fontes.indOp, dados.fontes.indOpAnterior, dados.fontes.indOpDaProducao, dados.fontes.trocaDoIndOp]),
+    criar("p", { class: "field-hint", texto: `Correlação: ${tituloDaFonte("correlacao")}.` })
+  ]));
 }
 
 function montarRegraIncisoX(grade) {
   const linhas = (grade || []).filter((linha) => linha.some((valor) => valor));
   if (linhas.length === 0) return criar("span");
-  return criar("section", { class: "card" }, [
-    criar("details", { class: "regra-inciso" }, [
-      criar("summary", { texto: "Aba REGRA inc. X do anexo VIII" }),
-      criar("div", { class: "table-wrapper" }, [
-        criar("table", { class: "data-table" }, [
-          criar("tbody", {}, linhas.map((linha) => criar("tr", {}, linha.map((valor) => criar("td", { texto: valor })))))
-        ])
+  return montarRecolhido("Aba REGRA inc. X do anexo VIII", [
+    criar("div", { class: "table-wrapper" }, [
+      criar("table", { class: "data-table" }, [
+        criar("tbody", {}, linhas.map((linha) => criar("tr", {}, linha.map((valor) => criar("td", { texto: valor })))))
       ])
     ])
   ]);
+}
+
+function montarRecolhido(titulo, conteudo) {
+  return criar("section", { class: "card" }, [criar("details", { class: "recolhido" }, [criar("summary", { texto: titulo }), ...conteudo])]);
 }
