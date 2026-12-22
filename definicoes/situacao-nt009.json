@@ -1,0 +1,670 @@
+{
+  "versao": 1,
+  "conferidoEm": "2026-12-22",
+  "notaTecnica": "Nota Técnica SE/CGNFS-e nº 009, versão 1.02, de 23/10/2026",
+  "situacoes": {
+    "producao": {
+      "rotulo": "Em produção",
+      "significado": "O Nacional já aceita no ambiente 2 da produção (/v2, leiaute 1.02) e na produção restrita."
+    },
+    "restrita": {
+      "rotulo": "Só em produção restrita",
+      "significado": "O Nacional aceita só na produção restrita. Em produção, a nota é rejeitada."
+    },
+    "indisponivel": {
+      "rotulo": "Ainda não disponível",
+      "significado": "Está na nota técnica ou no Anexo VI, e nenhum ambiente do Nacional aceita ainda."
+    },
+    "naoConfirmado": {
+      "rotulo": "Não confirmado",
+      "significado": "Nenhuma fonte consultada confirma a situação."
+    }
+  },
+  "situacoesNoPlugNotas": {
+    "aceito": "Aceito com RTC009",
+    "recusado": "Erro 400 com RTC009",
+    "naoDepende": "Não depende do JSON",
+    "naoConfirmado": "Não confirmado"
+  },
+  "fontes": {
+    "cronograma": {
+      "titulo": "Cronograma das Releases da Nota Técnica 009",
+      "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/cronograma-das-releases-da-nota-tecnica-009",
+      "atualizadaEm": "2026-12-18",
+      "conferidaEm": "2026-12-22"
+    },
+    "implantacoes": {
+      "titulo": "Atualizações e Implantações",
+      "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes",
+      "atualizadaEm": "2026-12-18",
+      "conferidaEm": "2026-12-22"
+    },
+    "apis": {
+      "titulo": "APIs de produção restrita e produção",
+      "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/apis-prod-restrita-e-producao",
+      "atualizadaEm": "2026-12-18",
+      "conferidaEm": "2026-12-22"
+    },
+    "documentacao-atual": {
+      "titulo": "Documentação atual (produção)",
+      "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual",
+      "atualizadaEm": "2026-12-18",
+      "conferidaEm": "2026-12-22"
+    },
+    "nota-tecnica": {
+      "titulo": "Nota Técnica 009, versão 1.02",
+      "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-009-se-cgnfse-v1-02.pdf",
+      "atualizadaEm": "2026-10-23",
+      "conferidaEm": "2026-12-22"
+    },
+    "xsd-1.01": {
+      "titulo": "Esquemas XSD 1.01 (ambiente 1)",
+      "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/esquemas-xsd-v1.01-20260209.zip",
+      "atualizadaEm": "2026-02-09",
+      "conferidaEm": "2026-12-22"
+    },
+    "xsd-1.02": {
+      "titulo": "Esquemas XSD 1.02 (ambiente 2)",
+      "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/esquemas-xsd-v1.02-20261208.zip",
+      "atualizadaEm": "2026-12-08",
+      "conferidaEm": "2026-12-22"
+    },
+    "anexo-i-1.02": {
+      "titulo": "Anexo I 1.02, leiaute e regras",
+      "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/anexo-i-sefin-adn-dps-nfse-snnfse-v1-02-20261210.xlsx",
+      "atualizadaEm": "2026-12-10",
+      "conferidaEm": "2026-12-22"
+    },
+    "anexo-vi": {
+      "titulo": "Anexo VI 1.04.02",
+      "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/anexovi-leiautesrn_rtc_ibscbs-v1-04-02-nt009.xlsx",
+      "atualizadaEm": "2026-10-23",
+      "conferidaEm": "2026-12-22"
+    },
+    "anexo-vii": {
+      "titulo": "Anexo VII 1.03.00, tabela cIndOp",
+      "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/anexovii-indop_ibscbs_v1-03-00-nt009.xlsx",
+      "atualizadaEm": "2026-10-01",
+      "conferidaEm": "2026-12-22"
+    },
+    "plugnotas": {
+      "titulo": "Documentação da API PlugNotas, versão 2.4.2",
+      "url": "https://docs.plugnotas.com.br",
+      "atualizadaEm": "",
+      "conferidaEm": "2026-12-22"
+    }
+  },
+  "itens": [
+    {
+      "id": "2.1",
+      "item": "2.1",
+      "assunto": "CNPJ alfanumérico",
+      "release": "",
+      "situacao": "producao",
+      "restritaDesde": "",
+      "producaoDesde": "2026-08-10",
+      "previsao": "",
+      "plugnotas": {
+        "situacao": "naoConfirmado",
+        "detalhe": "A documentação da API só cita CNPJ alfanumérico na NF-e e na NFC-e."
+      },
+      "observacao": "O XSD 1.02 aceita letras no CNPJ. O 1.01, do ambiente 1, segue só com dígitos.",
+      "fontes": ["implantacoes", "nota-tecnica", "xsd-1.02", "xsd-1.01"],
+      "tags": ["CNPJ"]
+    },
+    {
+      "id": "2.2",
+      "item": "2.2",
+      "assunto": "Notas de ajuste de IBS e CBS (crédito e débito)",
+      "release": "",
+      "situacao": "indisponivel",
+      "restritaDesde": "",
+      "producaoDesde": "",
+      "previsao": "",
+      "plugnotas": {
+        "situacao": "recusado",
+        "detalhe": "finalidadeNFSe diferente de 0, tpNFSeDebito, tpNFSeCredito e valores.ajusteIBSCBS voltam com erro."
+      },
+      "observacao": "O cronograma não cita o item e não há data. A nota técnica diz que as regras ainda estão em evolução e põe gIBSCBSAjuste em trib; o Anexo VI, dentro de gIBSCBS.",
+      "fontes": ["nota-tecnica", "cronograma", "anexo-vi", "plugnotas"],
+      "tags": [
+        "NFSe/infNFSe/DPS/infDPS/tpNFSeDebito",
+        "NFSe/infNFSe/DPS/infDPS/tpNFSeCredito",
+        "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gIBSCBSAjuste/"
+      ]
+    },
+    {
+      "id": "2.2-finNFSe",
+      "item": "2.2",
+      "assunto": "Nova posição de finNFSe, só com o valor 0",
+      "release": "",
+      "situacao": "producao",
+      "restritaDesde": "",
+      "producaoDesde": "2026-12-08",
+      "previsao": "",
+      "plugnotas": {
+        "situacao": "aceito",
+        "detalhe": "A API põe o campo na posição nova. A descrição de versaoEsquema diz que, sem finalidadeNFSe, vai 0; a do próprio campo diz que ele deve ser informado."
+      },
+      "observacao": "O XSD 1.02 exige finNFSe na raiz de infDPS e só aceita 0. Os valores 1 e 2 dependem das notas de ajuste.",
+      "fontes": ["xsd-1.02", "nota-tecnica", "plugnotas"],
+      "tags": ["NFSe/infNFSe/DPS/infDPS/finNFSe"],
+      "mudancas": [
+        { "de": "NFSe/infNFSe/DPS/infDPS/IBSCBS/finNFSe", "para": "NFSe/infNFSe/DPS/infDPS/finNFSe" }
+      ]
+    },
+    {
+      "id": "2.3",
+      "item": "2.3",
+      "assunto": "Grupo vAjusteBC no lugar de vDedRed e gReeRepRes",
+      "release": "Release 1",
+      "situacao": "producao",
+      "restritaDesde": "2026-10-20",
+      "producaoDesde": "2026-12-08",
+      "previsao": "",
+      "plugnotas": {
+        "situacao": "aceito",
+        "detalhe": "Campos ajusteBC, valorAjusteBCISSQN e percentualAjusteBCISSQN em servico[].ibscbs. deducao, valor.deducoes, valor.percentualDeducoes e documentosReferenciados voltam com erro."
+      },
+      "observacao": "",
+      "fontes": ["cronograma", "nota-tecnica", "xsd-1.02", "plugnotas"],
+      "tags": [
+        "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/",
+        "NFSe/infNFSe/valores/vCalcAjusteBCISSQN",
+        "NFSe/infNFSe/IBSCBS/valores/vCalcAjusteBCIBSCBS"
+      ],
+      "mudancas": [
+        { "de": "NFSe/infNFSe/DPS/infDPS/valores/vDedRed", "para": "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC" },
+        { "de": "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/pDR", "para": "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/pAjusteBCISSQN", "fonte": "plugnotas" },
+        { "de": "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/vDR", "para": "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/vAjusteBCISSQN", "fonte": "plugnotas" },
+        { "de": "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed", "para": "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC" },
+        { "de": "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/tpDedRed", "para": "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/tpAjusteBC" },
+        { "de": "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes", "para": "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC" },
+        { "de": "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos", "para": "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC" },
+        { "de": "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/tpReeRepRes", "para": "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/tpAjusteBC" },
+        { "de": "NFSe/infNFSe/valores/vCalcDR", "para": "NFSe/infNFSe/valores/vCalcAjusteBCISSQN" },
+        { "de": "NFSe/infNFSe/IBSCBS/valores/vCalcReeRepRes", "para": "NFSe/infNFSe/IBSCBS/valores/vCalcAjusteBCIBSCBS" }
+      ]
+    },
+    {
+      "id": "2.4",
+      "item": "2.4",
+      "assunto": "Evoluções para o Simples Nacional",
+      "release": "Release 4",
+      "situacao": "indisponivel",
+      "restritaDesde": "",
+      "producaoDesde": "",
+      "previsao": "2026-12-24",
+      "plugnotas": {
+        "situacao": "recusado",
+        "detalhe": "regimeApuracaoIBSCBSSN e codigoAtividadeSN voltam com erro."
+      },
+      "observacao": "O cronograma traz o Release 4 em desenvolvimento, com a mesma data nos dois ambientes. O valor 4 de opSimpNac (optante pendente) também depende dele.",
+      "fontes": ["cronograma", "nota-tecnica", "anexo-vi", "plugnotas"],
+      "tags": [
+        "NFSe/infNFSe/DPS/infDPS/prest/regTrib/regApIBSCBSSN",
+        "NFSe/infNFSe/DPS/infDPS/serv/cServ/cAtvSN",
+        "NFSe/infNFSe/IBSCBS/valores/vReceitaBrutaSN",
+        "NFSe/infNFSe/IBSCBS/totCIBS/gTribSN/"
+      ]
+    },
+    {
+      "id": "2.5",
+      "item": "2.5",
+      "assunto": "Campo indFinal, uso ou consumo pessoal",
+      "release": "",
+      "situacao": "producao",
+      "restritaDesde": "",
+      "producaoDesde": "2026-12-08",
+      "previsao": "",
+      "plugnotas": {
+        "situacao": "aceito",
+        "detalhe": "Campo operacaoPessoal em servico[].ibscbs. A documentação não o liga a versaoEsquema."
+      },
+      "observacao": "O cronograma não cita o item. A data é a do leiaute 1.02; o XSD 1.01, de 09/02/2026, já trazia o campo com a mesma ocorrência.",
+      "fontes": ["nota-tecnica", "xsd-1.02", "xsd-1.01", "plugnotas"],
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/indFinal"]
+    },
+    {
+      "id": "2.6",
+      "item": "2.6",
+      "assunto": "Operações com bens imóveis e locação (99.03)",
+      "release": "Release 1",
+      "situacao": "producao",
+      "restritaDesde": "2026-10-20",
+      "producaoDesde": "2026-12-08",
+      "previsao": "",
+      "plugnotas": {
+        "situacao": "aceito",
+        "detalhe": "Campos codigoMunicipio, locacao e unidadesImoveis em imovel. inscricaoFiscal, codigoCIB e endereco direto em imovel voltam com erro."
+      },
+      "observacao": "",
+      "fontes": ["cronograma", "nota-tecnica", "xsd-1.02", "plugnotas"],
+      "tags": [
+        "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/",
+        "NFSe/infNFSe/IBSCBS/valores/vCalcAjusteBCLocImoveis"
+      ],
+      "regras": ["E0433", "E0434", "E0443"],
+      "mudancas": [
+        { "de": "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/inscImobFisc", "para": "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gUnidImob/inscImobFisc" },
+        { "de": "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/cCIB", "para": "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gUnidImob/cCIB" },
+        { "de": "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/end", "para": "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gUnidImob/end" }
+      ]
+    },
+    {
+      "id": "2.7",
+      "item": "2.7",
+      "assunto": "Locação de bens móveis (99.04.01)",
+      "release": "Release 1",
+      "situacao": "producao",
+      "restritaDesde": "2026-10-20",
+      "producaoDesde": "2026-12-08",
+      "previsao": "",
+      "plugnotas": {
+        "situacao": "aceito",
+        "detalhe": "Campo bensMoveis em servico[].ibscbs, só no subitem 99.04.01."
+      },
+      "observacao": "",
+      "fontes": ["cronograma", "nota-tecnica", "xsd-1.02", "plugnotas"],
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/bensMoveis/"]
+    },
+    {
+      "id": "2.8",
+      "item": "2.8",
+      "assunto": "Pagamentos vinculados (gPgtoVinc)",
+      "release": "",
+      "situacao": "indisponivel",
+      "restritaDesde": "",
+      "producaoDesde": "",
+      "previsao": "",
+      "plugnotas": {
+        "situacao": "recusado",
+        "detalhe": "pagamentosVinculados volta com erro."
+      },
+      "observacao": "O cronograma não cita o item e não há data.",
+      "fontes": ["nota-tecnica", "cronograma", "anexo-vi", "plugnotas"],
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/gPgtoVinc/"]
+    },
+    {
+      "id": "2.9",
+      "item": "2.9",
+      "assunto": "Versão da calculadora na NFS-e (verCalcIBSCBS)",
+      "release": "Release 2",
+      "situacao": "producao",
+      "restritaDesde": "2026-11-24",
+      "producaoDesde": "2026-12-08",
+      "previsao": "",
+      "plugnotas": {
+        "situacao": "naoDepende",
+        "detalhe": "A Sefin gera a tag. A consulta da nota devolve versaoCalculadoraIBSCBS quando a Sefin a informa."
+      },
+      "observacao": "Só sai na nota gerada pelos emissores nacionais (ambGer 2).",
+      "fontes": ["cronograma", "nota-tecnica", "xsd-1.02", "plugnotas"],
+      "tags": ["NFSe/infNFSe/verCalcIBSCBS"]
+    },
+    {
+      "id": "2.10",
+      "item": "2.10",
+      "assunto": "Endereço do tomador e do destinatário, e incidência no 17.05",
+      "release": "Release 2",
+      "situacao": "producao",
+      "restritaDesde": "2026-11-24",
+      "producaoDesde": "2026-12-08",
+      "previsao": "",
+      "plugnotas": {
+        "situacao": "naoDepende",
+        "detalhe": "A Sefin confere o município do endereço com o cadastro do CPF ou CNPJ. Não há campo novo no JSON."
+      },
+      "observacao": "No Anexo I 1.02, as regras E0244 e E0245 (município do tomador) estão sem marca de execução.",
+      "fontes": ["cronograma", "nota-tecnica", "anexo-i-1.02", "plugnotas"],
+      "tags": [
+        "NFSe/infNFSe/DPS/infDPS/toma/end/endNac",
+        "NFSe/infNFSe/DPS/infDPS/toma/end/endNac/cMun",
+        "NFSe/infNFSe/DPS/infDPS/toma/end/endNac/CEP",
+        "NFSe/infNFSe/DPS/infDPS/dest/end/endNac",
+        "NFSe/infNFSe/DPS/infDPS/dest/end/endNac/cMun",
+        "NFSe/infNFSe/DPS/infDPS/dest/end/endNac/CEP",
+        "NFSe/infNFSe/DPS/infDPS/dest/end/endExt"
+      ]
+    },
+    {
+      "id": "2.11",
+      "item": "2.11",
+      "assunto": "indDest e dest na raiz de infDPS",
+      "release": "Release 2",
+      "situacao": "producao",
+      "restritaDesde": "2026-11-24",
+      "producaoDesde": "2026-12-08",
+      "previsao": "",
+      "plugnotas": {
+        "situacao": "aceito",
+        "detalhe": "O JSON não muda: a API põe o destinatário na posição nova. Sem destinatario.indicador, vai 0."
+      },
+      "observacao": "",
+      "fontes": ["cronograma", "nota-tecnica", "xsd-1.02", "plugnotas"],
+      "tags": ["NFSe/infNFSe/DPS/infDPS/indDest", "NFSe/infNFSe/DPS/infDPS/dest/"],
+      "mudancas": [
+        { "de": "NFSe/infNFSe/DPS/infDPS/IBSCBS/indDest", "para": "NFSe/infNFSe/DPS/infDPS/indDest" },
+        { "de": "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest", "para": "NFSe/infNFSe/DPS/infDPS/dest" }
+      ]
+    },
+    {
+      "id": "2.12",
+      "item": "2.12",
+      "assunto": "Comércio exterior (comExt)",
+      "release": "Release 2",
+      "situacao": "producao",
+      "restritaDesde": "2026-11-24",
+      "producaoDesde": "2026-12-08",
+      "previsao": "",
+      "plugnotas": {
+        "situacao": "aceito",
+        "detalhe": "Campos numeroFatura, valorFatura, numeroDUIMP, numeroDUE, numeroContratoCambio e modoPrestacao 5 em infExterior. valorServicos, numeroDeclaracaoImp e numeroRegistroExp voltam com erro."
+      },
+      "observacao": "",
+      "fontes": ["cronograma", "nota-tecnica", "xsd-1.02", "plugnotas"],
+      "tags": [
+        "NFSe/infNFSe/DPS/infDPS/serv/comExt/mdPrestacao",
+        "NFSe/infNFSe/DPS/infDPS/serv/comExt/tpMoeda",
+        "NFSe/infNFSe/DPS/infDPS/serv/comExt/nFatura",
+        "NFSe/infNFSe/DPS/infDPS/serv/comExt/vFatura",
+        "NFSe/infNFSe/DPS/infDPS/serv/comExt/nDUIMP",
+        "NFSe/infNFSe/DPS/infDPS/serv/comExt/nDUE",
+        "NFSe/infNFSe/DPS/infDPS/serv/comExt/nContCambio"
+      ],
+      "mudancas": [
+        { "de": "NFSe/infNFSe/DPS/infDPS/serv/comExt/nDI", "para": "NFSe/infNFSe/DPS/infDPS/serv/comExt/nDUIMP" },
+        { "de": "NFSe/infNFSe/DPS/infDPS/serv/comExt/nRE", "para": "NFSe/infNFSe/DPS/infDPS/serv/comExt/nDUE" },
+        { "de": "NFSe/infNFSe/DPS/infDPS/serv/comExt/vServMoeda", "para": "", "detalhe": "Saiu do leiaute. Quando exigido, o valor da fatura vai em vFatura.", "fonte": "plugnotas" }
+      ]
+    },
+    {
+      "id": "2.13",
+      "item": "2.13",
+      "assunto": "Ajuste da base de IBS e CBS no comércio exterior",
+      "release": "Release 2",
+      "situacao": "producao",
+      "restritaDesde": "2026-11-24",
+      "producaoDesde": "2026-12-08",
+      "previsao": "",
+      "plugnotas": {
+        "situacao": "aceito",
+        "detalhe": "Campo valorAjusteBCIBSCBSComExt em servico[].ibscbs."
+      },
+      "observacao": "O valor pode ser positivo ou negativo.",
+      "fontes": ["cronograma", "nota-tecnica", "xsd-1.02", "plugnotas"],
+      "tags": ["NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/vAjusteBCIBSCBSComExt"]
+    },
+    {
+      "id": "2.14",
+      "item": "2.14",
+      "assunto": "Município do evento (12.13 e 17.10)",
+      "release": "Release 2",
+      "situacao": "producao",
+      "restritaDesde": "2026-11-24",
+      "producaoDesde": "2026-12-08",
+      "previsao": "",
+      "plugnotas": {
+        "situacao": "aceito",
+        "detalhe": "Campo evento.codigoCidade em servico[]."
+      },
+      "observacao": "O grupo atvEvento passa a ser obrigatório também no subitem 17.10.",
+      "fontes": ["cronograma", "nota-tecnica", "anexo-i-1.02", "plugnotas"],
+      "tags": [
+        "NFSe/infNFSe/DPS/infDPS/serv/atvEvento",
+        "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/cMun"
+      ]
+    },
+    {
+      "id": "2.15",
+      "item": "2.15",
+      "assunto": "Operações de condomínios (99.05)",
+      "release": "Release 3",
+      "situacao": "producao",
+      "restritaDesde": "2026-12-07",
+      "producaoDesde": "2026-12-08",
+      "previsao": "",
+      "plugnotas": {
+        "situacao": "aceito",
+        "detalhe": "Campo condominio em servico[].ibscbs, só no subitem 99.05."
+      },
+      "observacao": "",
+      "fontes": ["cronograma", "nota-tecnica", "xsd-1.02", "plugnotas"],
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/condominios/"],
+      "regras": ["E0438", "E0456", "E0457"]
+    },
+    {
+      "id": "2.16",
+      "item": "2.16",
+      "assunto": "CST e cClassTrib antes de gIBSCBS",
+      "release": "Release 1",
+      "situacao": "producao",
+      "restritaDesde": "2026-10-20",
+      "producaoDesde": "2026-12-08",
+      "previsao": "",
+      "plugnotas": {
+        "situacao": "aceito",
+        "detalhe": "O JSON não muda de lugar: a API põe cst e cct na posição nova. codigoOperacao passa a ser opcional com RTC009."
+      },
+      "observacao": "gIBSCBS e cIndOp só entram quando o CST exige tributação (indicador ind_gIBSCBS).",
+      "fontes": ["cronograma", "nota-tecnica", "xsd-1.02", "plugnotas"],
+      "tags": [
+        "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/CST",
+        "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/cClassTrib",
+        "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS",
+        "NFSe/infNFSe/DPS/infDPS/IBSCBS/cIndOp",
+        "NFSe/infNFSe/IBSCBS/cLocalidadeIncid",
+        "NFSe/infNFSe/IBSCBS/xLocalidadeIncid",
+        "NFSe/infNFSe/IBSCBS/valores",
+        "NFSe/infNFSe/IBSCBS/valores/vBC",
+        "NFSe/infNFSe/IBSCBS/totCIBS/gIBS",
+        "NFSe/infNFSe/IBSCBS/totCIBS/gCBS"
+      ],
+      "mudancas": [
+        { "de": "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/CST", "para": "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/CST" },
+        { "de": "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/cClassTrib", "para": "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/cClassTrib" }
+      ]
+    },
+    {
+      "id": "2.17",
+      "item": "2.17",
+      "assunto": "Série da DPS e letras na chave da NFS-e",
+      "release": "Release 3",
+      "situacao": "producao",
+      "restritaDesde": "2026-12-07",
+      "producaoDesde": "2026-12-08",
+      "previsao": "",
+      "plugnotas": {
+        "situacao": "naoDepende",
+        "detalhe": "A Sefin gera a chave. Na nota de decisão judicial, quem gera é a API."
+      },
+      "observacao": "As 9 posições do código aleatório viram a série da DPS (5) e 4 posições com letras ou números. Quem guarda ou valida a chave precisa aceitar letras.",
+      "fontes": ["cronograma", "nota-tecnica", "xsd-1.02", "plugnotas"],
+      "tags": [
+        "NFSe/infNFSe/id",
+        "NFSe/infNFSe/DPS/infDPS/serie",
+        "NFSe/infNFSe/DPS/infDPS/chNFSeRej",
+        "NFSe/infNFSe/DPS/infDPS/subst/chSubstda",
+        "NFSe/infNFSe/DPS/infDPS/IBSCBS/gRefNFSe/refNFSe"
+      ]
+    },
+    {
+      "id": "2.18",
+      "item": "2.18",
+      "assunto": "Nota emitida por representante (emitRepres)",
+      "release": "Release 3",
+      "situacao": "producao",
+      "restritaDesde": "2026-12-07",
+      "producaoDesde": "2026-12-08",
+      "previsao": "",
+      "plugnotas": {
+        "situacao": "naoDepende",
+        "detalhe": "A Sefin gera o grupo. A documentação da API não o cita."
+      },
+      "observacao": "Só sai quando um representante emite a nota. As procurações do Emissor Nacional estão em produção desde 31/10/2026. A nota técnica chama o indicador de indRepres; o XSD, de indRepresentacao.",
+      "fontes": ["cronograma", "nota-tecnica", "xsd-1.02"],
+      "tags": ["NFSe/infNFSe/emitRepres/"]
+    },
+    {
+      "id": "2.19",
+      "item": "2.19",
+      "assunto": "Ordem dos campos de gDesconto",
+      "release": "",
+      "situacao": "producao",
+      "restritaDesde": "",
+      "producaoDesde": "2026-12-08",
+      "previsao": "",
+      "plugnotas": {
+        "situacao": "naoDepende",
+        "detalhe": "É a ordem das tags no XML, que a API monta."
+      },
+      "observacao": "O cronograma não cita o item. O XSD 1.02 traz a ordem nova: tpDesconto, xTpDesconto e vDesconto.",
+      "fontes": ["nota-tecnica", "xsd-1.02"],
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/condominios/gDesconto/"]
+    },
+    {
+      "id": "2.20",
+      "item": "2.20",
+      "assunto": "Regras do tipo de operação (tpOper)",
+      "release": "",
+      "situacao": "producao",
+      "restritaDesde": "",
+      "producaoDesde": "2026-12-08",
+      "previsao": "",
+      "plugnotas": {
+        "situacao": "naoDepende",
+        "detalhe": "A regra é da Sefin. O campo tipoOperacao não mudou."
+      },
+      "observacao": "O cronograma não cita o item. No Anexo I 1.02, a regra E0904 cita só os subitens 17.12 e 10.05, além da operação com ente governamental.",
+      "fontes": ["nota-tecnica", "anexo-i-1.02", "plugnotas"],
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/tpOper"]
+    },
+    {
+      "id": "ambiente-2",
+      "item": "",
+      "assunto": "Ambiente 2 da produção (/v2)",
+      "release": "Releases 1 a 3",
+      "situacao": "producao",
+      "restritaDesde": "",
+      "producaoDesde": "2026-12-08",
+      "previsao": "",
+      "plugnotas": {
+        "situacao": "aceito",
+        "detalhe": "A API escolhe o ambiente pelo versaoEsquema: RTC009 vai ao /v2. Na consulta, procura a nota no ambiente 1 e depois no /v2."
+      },
+      "observacao": "O /v2 só recebe o leiaute 1.02 e o ambiente 1 só recebe o 1.01. A produção restrita não tem /v2 e, desde 07/12/2026, só recebe o 1.02: sem RTC009, a nota volta com E1235.",
+      "fontes": ["apis", "documentacao-atual", "plugnotas"],
+      "tags": [],
+      "rotas": ["nfse-chave", "dps"]
+    },
+    {
+      "id": "cindop-1.03.00",
+      "item": "",
+      "assunto": "Tabela cIndOp 1.03.00 (anexo VII)",
+      "release": "Release 3",
+      "situacao": "producao",
+      "restritaDesde": "2026-11-27",
+      "producaoDesde": "2026-12-08",
+      "previsao": "",
+      "plugnotas": {
+        "situacao": "aceito",
+        "detalhe": "Campo codigoOperacao em servico[].ibscbs. A API não confere o código com a tabela."
+      },
+      "observacao": "Vigência a partir de 01/11/2026. No ambiente 1, não confirmado: a documentação de produção ainda lista o Anexo C 1.01, com 26 códigos.",
+      "fontes": ["cronograma", "implantacoes", "anexo-vii", "plugnotas"],
+      "tags": []
+    },
+    {
+      "id": "parametros-municipais",
+      "item": "",
+      "assunto": "Parâmetros Municipais: serviços do município numa competência",
+      "release": "Release 2",
+      "situacao": "producao",
+      "restritaDesde": "2026-11-24",
+      "producaoDesde": "2026-12-08",
+      "previsao": "",
+      "plugnotas": {
+        "situacao": "naoDepende",
+        "detalhe": "É uma consulta do Nacional, fora da API PlugNotas."
+      },
+      "observacao": "O Painel ainda não faz essa consulta. A página de implantações traz 25/11/2026 como a data do Release 2 na produção restrita.",
+      "fontes": ["cronograma", "implantacoes"],
+      "tags": []
+    },
+    {
+      "id": "tomador-intermediario",
+      "item": "",
+      "assunto": "Nota emitida pelo tomador ou pelo intermediário na importação",
+      "release": "Release 2",
+      "situacao": "producao",
+      "restritaDesde": "2026-11-24",
+      "producaoDesde": "2026-12-08",
+      "previsao": "",
+      "plugnotas": {
+        "situacao": "naoConfirmado",
+        "detalhe": "A API tem o campo emitente.tipo (2 tomador, 3 intermediário), sem citar esta evolução."
+      },
+      "observacao": "",
+      "fontes": ["cronograma", "anexo-i-1.02", "plugnotas"],
+      "tags": [],
+      "regras": ["E0027", "E0086", "E0109", "E0179", "E0225", "E0295", "E0531", "E0641"]
+    },
+    {
+      "id": "retencao-issqn",
+      "item": "",
+      "assunto": "Regras de retenção do ISSQN",
+      "release": "Release 2",
+      "situacao": "producao",
+      "restritaDesde": "2026-11-24",
+      "producaoDesde": "2026-12-08",
+      "previsao": "",
+      "plugnotas": {
+        "situacao": "naoDepende",
+        "detalhe": "A regra é da Sefin e segue a parametrização do município."
+      },
+      "observacao": "",
+      "fontes": ["cronograma", "anexo-i-1.02"],
+      "tags": [],
+      "regras": ["E0653", "E0655", "E0657"]
+    },
+    {
+      "id": "emissor-web",
+      "item": "",
+      "assunto": "Emissor Web do Nacional para 99.02 a 99.05",
+      "release": "Release 3",
+      "situacao": "indisponivel",
+      "restritaDesde": "",
+      "producaoDesde": "",
+      "previsao": "2026-12-11",
+      "plugnotas": {
+        "situacao": "naoDepende",
+        "detalhe": "Só afeta quem emite pela tela do Nacional. Pela API, esses códigos já valem."
+      },
+      "observacao": "O cronograma previa 11/12/2026 e, na última conferência, ainda mostrava a função fora dos dois ambientes.",
+      "fontes": ["cronograma"],
+      "tags": []
+    },
+    {
+      "id": "anexo-vi-sem-item",
+      "item": "",
+      "assunto": "Tags do Anexo VI que a nota técnica não descreve",
+      "release": "",
+      "situacao": "indisponivel",
+      "restritaDesde": "",
+      "producaoDesde": "",
+      "previsao": "",
+      "plugnotas": {
+        "situacao": "naoConfirmado",
+        "detalhe": "A documentação da API não cita essas tags."
+      },
+      "observacao": "Estorno de crédito, pagamento antecipado, Zona Franca de Manaus e doação. Estão no Anexo VI 1.04.02 e fora do XSD 1.02.",
+      "fontes": ["anexo-vi", "xsd-1.02"],
+      "tags": [
+        "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gEstornoCred/",
+        "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gPagAntecipado/",
+        "NFSe/infNFSe/DPS/infDPS/IBSCBS/indZFMALC",
+        "NFSe/infNFSe/DPS/infDPS/IBSCBS/indDoacao"
+      ]
+    }
+  ]
+}

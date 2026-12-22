@@ -52,6 +52,16 @@ compactados = [r["arquivo"] for r in registros if r["arquivo"].endswith(".zip")]
 fora_do_xsd = [nome for arquivo in compactados for nome in zipfile.ZipFile(BASE / arquivo).namelist() if not nome.endswith(("/", ".xsd"))]
 conferir("arquivos compactados só com esquemas XSD", len(compactados) == 3 and not fora_do_xsd, str(fora_do_xsd))
 
+print("\n== catálogo de situação e manifesto ==")
+situacao = json.loads((RAIZ / "definicoes" / "situacao-nt009.json").read_text(encoding="utf-8"))
+por_papel = {registro["papel"]: registro for registro in registros}
+citados = {papel: fonte for papel, fonte in situacao["fontes"].items() if papel in por_papel}
+conferir("o catálogo cita os XSD, o Anexo I, a nota técnica e os anexos VI e VII do manifesto",
+         {"xsd-1.01", "xsd-1.02", "anexo-i-1.02", "nota-tecnica", "anexo-vi", "anexo-vii"} <= set(citados), str(sorted(citados)))
+desatualizados = [papel for papel, fonte in citados.items()
+                  if fonte["url"] != por_papel[papel]["url"].removesuffix("/@@download/file") or fonte["atualizadaEm"] != por_papel[papel]["publicadoEm"]]
+conferir("endereço e data das fontes do catálogo iguais aos do manifesto", not desatualizados, str(desatualizados))
+
 ibscbs = json.load(open(RAIZ / "definicoes" / "ibscbs.json", encoding="utf-8"))
 de_para = json.load(open(RAIZ / "definicoes" / "de-para-nacional.json", encoding="utf-8"))
 

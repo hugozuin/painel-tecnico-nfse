@@ -7,6 +7,7 @@ export const definicoes = {
   regras: null,
   dePara: null,
   ibscbs: null,
+  situacao: null,
   origem: {}
 };
 
@@ -40,6 +41,13 @@ const validadores = {
       return "estrutura fora do formato";
     }
     return "";
+  },
+  "situacao-nt009": (dados) => {
+    if (!dados?.situacoes || !dados.situacoesNoPlugNotas || !dados.fontes || !Array.isArray(dados.itens)) return "estrutura fora do formato";
+    const invalido = dados.itens.find((item) => !item.id || !item.assunto || !dados.situacoes[item.situacao]
+      || !dados.situacoesNoPlugNotas[item.plugnotas?.situacao] || !Array.isArray(item.tags)
+      || !Array.isArray(item.fontes) || item.fontes.some((fonte) => !dados.fontes[fonte]));
+    return invalido ? `item sem assunto, situação ou fonte: ${invalido.id || "sem id"}` : "";
   }
 };
 
@@ -102,7 +110,7 @@ export async function carregarDefinicoes() {
   return definicoes;
 }
 
-const destinoSobDemanda = { "de-para-nacional": "dePara", ibscbs: "ibscbs" };
+const destinoSobDemanda = { "de-para-nacional": "dePara", ibscbs: "ibscbs", "situacao-nt009": "situacao" };
 const carregamentos = new Map();
 
 export function carregarDefinicao(nome) {

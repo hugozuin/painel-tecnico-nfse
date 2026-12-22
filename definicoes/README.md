@@ -16,6 +16,8 @@ sem mexer no código.
 - [Telas agrupadas](#telas-agrupadas)
 - [Catálogo do Nacional](#catálogo-do-nacional)
 - [Regras do validador](#regras-do-validador)
+- [Situação da NT 009](#situação-da-nt-009)
+- [Release nova da NT 009, passo a passo](#release-nova-da-nt-009-passo-a-passo)
 - [Configuração](#configuração)
 - [Arquivos gerados](#arquivos-gerados)
 - [Checklist antes de publicar](#checklist-antes-de-publicar)
@@ -27,6 +29,7 @@ sem mexer no código.
 | `rotas.json` | Rotas da API PlugNotas: uma tela por rota | À mão |
 | `rotas-nacional.json` | Consultas do ADN e da Sefin | À mão |
 | `regras-validacao.json` | Regras declarativas do validador | À mão |
+| `situacao-nt009.json` | Situação de cada item da NT 009 no Nacional e no PlugNotas | À mão |
 | `config.json` | Leitura remota e botão Repositório | À mão |
 | `de-para-nacional.json` | De-para do anexo VI | **Gerado**, não editar |
 | `ibscbs.json` | Anexos VII e VIII (indOp, itens, NBS, cClassTrib) | **Gerado**, não editar |
@@ -233,6 +236,71 @@ para o validador sugerir a correção.
 > Regra sem fonte documentada não entra. Nada de conhecimento geral: se não for
 > possível apontar o anexo, a documentação, a lib, o script ou o cálculo que a
 > sustenta, a regra fica de fora.
+
+## Situação da NT 009
+
+`situacao-nt009.json` guarda, para cada item da Nota Técnica 009, se o Nacional
+já aceita, desde quando e o que a API PlugNotas faz com ele. É a única lista de
+itens da nota no projeto.
+
+```json
+{
+  "id": "2.13",
+  "item": "2.13",
+  "assunto": "Ajuste da base de IBS e CBS no comércio exterior",
+  "release": "Release 2",
+  "situacao": "producao",
+  "restritaDesde": "2026-11-24",
+  "producaoDesde": "2026-12-08",
+  "previsao": "",
+  "plugnotas": { "situacao": "aceito", "detalhe": "Campo valorAjusteBCIBSCBSComExt em servico[].ibscbs." },
+  "observacao": "O valor pode ser positivo ou negativo.",
+  "fontes": ["cronograma", "nota-tecnica", "xsd-1.02", "plugnotas"],
+  "tags": ["NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/vAjusteBCIBSCBSComExt"]
+}
+```
+
+| Atributo | Significado |
+|---|---|
+| `id`, `item` | Identificador único e número na nota técnica. `item` fica vazio no que o cronograma traz fora da nota |
+| `situacao` | `producao`, `restrita`, `indisponivel` ou `naoConfirmado`; os rótulos ficam em `situacoes` |
+| `restritaDesde`, `producaoDesde` | Data em que entrou em cada ambiente, em `AAAA-MM-DD`; vazio quando não entrou ou quando a fonte não informa |
+| `previsao` | Data prevista no cronograma, só para o que ainda não entrou |
+| `plugnotas.situacao` | `aceito`, `recusado`, `naoDepende` ou `naoConfirmado`; os rótulos ficam em `situacoesNoPlugNotas` |
+| `fontes` | Ids de `fontes`, no mesmo arquivo, cada uma com endereço, data da página e data da conferência |
+| `tags` | Tags ligadas ao item. Caminho completo vale só para a tag; terminado em `/`, vale para o grupo inteiro; nome sem barra vale para toda tag com esse nome. Entre dois itens, vale o caminho mais específico |
+| `regras` | Códigos de regra do item cuja tag não pertence a ele |
+| `rotas` | Ids de `rotas-nacional.json` afetadas |
+| `mudancas` | Tags que mudaram de lugar ou de nome, com o caminho no leiaute 1.01 (`de`) e no 1.02 (`para`). Num grupo, as tags de dentro acompanham quando existem no destino com o mesmo nome. `para` vazio é tag que saiu, e aí `detalhe` explica. `fonte` só quando não for a nota técnica |
+
+Só entra o que tiver fonte. O que nenhuma fonte confirma fica como
+`naoConfirmado`, com o motivo em `observacao`.
+
+## Release nova da NT 009, passo a passo
+
+Quando o Portal publicar um release, uma versão da nota ou um anexo novo:
+
+1. **Páginas.** Leia o
+   [cronograma](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/cronograma-das-releases-da-nota-tecnica-009),
+   as páginas de documentação de produção e de produção restrita e o campo
+   `versaoEsquema` da documentação da API.
+2. **Fontes.** Em `fontes/nacional/fontes.json`, troque `arquivo`, `url`,
+   `titulo` e `publicadoEm` do papel que mudou e apague o arquivo antigo.
+   Depois rode, na raiz:
+
+   ```bash
+   python ferramentas/atualizar_fontes.py --gravar
+   ```
+
+   Sem `--gravar`, o comando só compara cada arquivo com a origem.
+3. **Catálogo.** Em `situacao-nt009.json`, atualize `situacao`, as datas,
+   `previsao`, `plugnotas` e `observacao` dos itens, as datas em `fontes` e
+   `conferidoEm`. Item novo leva também `tags` e `mudancas`.
+4. **Geração.** Gere de novo os arquivos desta pasta, pelo guia em
+   [ferramentas](../ferramentas/README.md).
+5. **Testes.** Rode `python testes/teste_fontes.py`,
+   `python testes/teste_gerador.py` e `cd testes && npm test`.
+6. **Registro.** Anote a mudança no `CHANGELOG.md`.
 
 ## Configuração
 

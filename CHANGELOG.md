@@ -17,6 +17,10 @@
   cClassTrib da SVRS. O manifesto `fontes.json` guarda papel, endereço, datas
   e SHA-256 de cada arquivo, e `ferramentas/atualizar_fontes.py` confere se
   algum mudou na origem e baixa a versão nova.
+- `definicoes/situacao-nt009.json` registra a situação de cada item da NT 009
+  no Nacional e no PlugNotas, com datas, fonte e data da conferência.
+  `definicoes/README.md` traz o passo a passo para quando sair um release
+  novo.
 
 ## 4.2.0 (dezembro de 2026): adequação às políticas corporativas
 

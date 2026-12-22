@@ -1,6 +1,6 @@
 # Testes
 
-Suítes automatizadas do Painel Técnico NFS-e: cerca de 1.000 verificações em 15
+Suítes automatizadas do Painel Técnico NFS-e: cerca de 1.000 verificações em 16
 suítes Node, mais o teste das ferramentas do de-para, a conferência dos dados
 contra as planilhas dos anexos e a verificação de CSP num navegador real.
 
@@ -48,6 +48,7 @@ repositório, com `git config core.hooksPath .githooks`. Fora do pipeline,
 | Suíte | O que cobre |
 |---|---|
 | `teste.mjs` | De-para, IBS e CBS, validador ponta a ponta, contrato das rotas e conferência genérica de todo o catálogo (tipos de entrada, resultado e campo, destinos, variantes e confirmação das sensíveis) |
+| `teste-situacao.mjs` | Catálogo da NT 009 (`definicoes/situacao-nt009.json`): os 20 itens, fontes com endereço e data, datas coerentes com a situação e com o release, tags, regras, rotas e mudanças de lugar |
 | `teste-analise.mjs` | Cada conferência de `js/analise/` chamada direto, com um caso que dispara e uma nota limpa |
 | `teste-fluxo.mjs` | Cliente HTTP e tentativas do Resolve: resolve, Retry-After, cancelamento e pool, inclusive tarefa que lança ou rejeita (`aoFalhar`, sem rejeição solta); caracterização de `executarResolve` e `consultarEventos` com relógio simulado (sequência exata de pedidos, pausas, redução de ritmo e log em 11 roteiros: 429, 503, falha de rede, resolve em andamento até 12 verificações, em processamento nos eventos e cancelamento no meio da pausa); registro da sessão sem DOM (histórico entregue a quem assina, formato do texto e limpeza) e máscara de CPF e e-mail nas mensagens da API que vão para o log. Roda sem `document` |
 | `teste-resolve.mjs` | Regras e orquestração do lote do Resolve (`executarLoteResolve`) com a API simulada, inclusive o cancelamento e a exceção num item (desfecho Erro, uma vez só, também na consulta de eventos e na espera do Nacional e no fechamento das abertas ao cancelar). Roda sem `document` |
