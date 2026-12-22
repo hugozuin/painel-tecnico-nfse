@@ -10,7 +10,7 @@ Operações em lote na API PlugNotas, consultas ao Ambiente Nacional da NFS-e,
 de-para do XML do Nacional, relação IBS e CBS e validação do JSON de emissão,
 num único painel que roda no navegador.
 
-![Versão](https://img.shields.io/badge/vers%C3%A3o-4.1.0-4f46e5)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-4.2.0-4f46e5)
 ![Node](https://img.shields.io/badge/node-24.x-339933?logo=node.js&logoColor=white)
 ![Hospedagem](https://img.shields.io/badge/hospedagem-Vercel%20gru1-000000?logo=vercel&logoColor=white)
 ![Build](https://img.shields.io/badge/build-nenhum-6b7280)

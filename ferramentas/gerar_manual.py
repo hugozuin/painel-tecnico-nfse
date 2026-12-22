@@ -108,7 +108,7 @@ def construir():
           Paragraph("Manual de uso da ferramenta interna da Consultoria Técnica NFS-e.<br/>"
                     "Operações da API PlugNotas e do Ambiente Nacional, de-para do XML,<br/>"
                     "relação IBS e CBS e validador de JSON.", subtitulo_capa),
-          Spacer(1, 40), Paragraph("Versão 4.1", subtitulo_capa), Paragraph("Setembro de 2026", subtitulo_capa),
+          Spacer(1, 40), Paragraph("Versão 4.2", subtitulo_capa), Paragraph("Dezembro de 2026", subtitulo_capa),
           Paragraph("Desenvolvido por Hugo Zuin · Uso interno TecnoSpeed", subtitulo_capa),
           NextPageTemplate("conteudo"), PageBreak()]
 

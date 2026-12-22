@@ -1,6 +1,6 @@
 # Histórico de versões
 
-## Não publicado
+## 4.2.0 (dezembro de 2026): adequação às políticas corporativas
 
 ### Mudanças visíveis
 

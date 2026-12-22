@@ -921,8 +921,8 @@ GET  /certificado   GET /certificado/{idCertificadoOrCpfCnpj}
   registrar aqui a janela, o limite e a ação.
 - Deployment Checks da Vercel não ligadas: o deploy do `main` não espera o
   GitHub Actions (passo a passo em `docs/governanca/operacao.md`; a página da
-  Vercel não diz se o Hobby tem o recurso). O pipeline ainda não rodou no
-  GitHub; os testes Python passaram na máquina do Hugo em 14/12/2026.
+  Vercel não diz se o Hobby tem o recurso). O pipeline roda no GitHub desde
+  21/12/2026, a cada push, e os três jobs passaram no branch de adequação.
 - No GitHub Free, o `main` do repositório privado não tem proteção de branch
   nem rulesets: nada no servidor impede push direto ou forçado. Fica assim até
   o GitLab (seção 8 e exceção E3).
