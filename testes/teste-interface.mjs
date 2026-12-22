@@ -274,6 +274,22 @@ conferir("fontes do popup abrem em outra aba, sem levar a origem",
 tecla("Escape");
 conferir("todas as fontes do catálogo listadas", document.querySelectorAll(".tela .lista-de-fontes a").length === Object.keys(catalogoDaNota.fontes).length);
 
+console.log("\n== situação da NT 009 nas rotas do Nacional ==");
+for (const id of ["nfse-chave", "dps"]) {
+  await abrir(id);
+  await aguardarAte(() => document.querySelector(".tela .situacao"));
+  const linhaDaRota = document.querySelector(".tela .situacao");
+  conferir(`${id}: distintivo com a situação do ambiente 2`, linhaDaRota?.querySelector(".badge")?.textContent === "Em produção" && linhaDaRota.textContent.includes("Ambiente 2 da produção (/v2)"), linhaDaRota?.textContent);
+  conferir(`${id}: aviso de que a consulta vai só ao ambiente 1`, document.querySelector(".tela .aviso-caixa")?.textContent.includes("ainda não consulta"));
+  evento("mouseover", linhaDaRota.querySelector(".info-icone"));
+  await esperar(30);
+  conferir(`${id}: popup com data e fonte`, estadoDoPopup().texto.includes("Produção desde 08/12/2026.") && estadoDoPopup().texto.includes("conferida em"), estadoDoPopup().texto);
+  tecla("Escape");
+}
+await abrir("convenio");
+await esperar(50);
+conferir("rota sem item da nota fica sem distintivo", !document.querySelector(".tela .situacao") && document.querySelector(".tela .situacao-legenda").hidden);
+
 console.log("\n== relação IBS e CBS ==");
 await abrir("ibscbs");
 const campo = document.querySelector('.tela input[type="search"]');

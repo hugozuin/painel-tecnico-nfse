@@ -11,6 +11,8 @@
 - Tela nova **Situação da NT 009**, em Ferramentas: o que cada item da nota
   já permite na produção, na produção restrita e no PlugNotas, com datas,
   fontes e a data da última conferência.
+- **NFSe por chave de acesso** e **DPS por identificador** mostram a situação do
+  ambiente 2 da produção e avisam que a consulta ainda vai só ao ambiente 1.
 
 ### Mudanças internas
 

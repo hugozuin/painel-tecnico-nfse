@@ -18,6 +18,10 @@ const CLASSE_NO_PLUGNOTAS = {
 
 export const dataBrasileira = (data) => String(data || "").split("-").reverse().join("/");
 
+export function itensDaRota(idRota) {
+  return (definicoes.situacao?.itens || []).filter((item) => item.rotas?.includes(idRota));
+}
+
 export const nomeDoItem = (item) => (item.item ? `NT 009, item ${item.item}: ${item.assunto}` : item.assunto);
 
 export function textoDasDatas(item) {
