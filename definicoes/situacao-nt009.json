@@ -69,6 +69,12 @@
       "atualizadaEm": "2026-12-08",
       "conferidaEm": "2026-12-22"
     },
+    "anexo-i-1.01": {
+      "titulo": "Anexo I 1.01, leiaute e regras",
+      "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/anexo-i-sefin-adn-dps-nfse-snnfse-v1.01-20260209.xlsx",
+      "atualizadaEm": "2026-02-09",
+      "conferidaEm": "2026-12-22"
+    },
     "anexo-i-1.02": {
       "titulo": "Anexo I 1.02, leiaute e regras",
       "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/anexo-i-sefin-adn-dps-nfse-snnfse-v1-02-20261210.xlsx",
@@ -94,6 +100,14 @@
       "conferidaEm": "2026-12-22"
     }
   },
+  "regrasDesligadas": [
+    {
+      "leiaute": "1.01",
+      "regras": ["E0675", "E1543", "E1547", "E1552"],
+      "desde": "2026-03-13",
+      "fonte": "implantacoes"
+    }
+  ],
   "itens": [
     {
       "id": "2.1",

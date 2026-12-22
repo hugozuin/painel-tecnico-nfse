@@ -3,6 +3,8 @@
 Todo o conteúdo sai de documentos e das fontes do PlugNotas, sem texto
 escrito à mão:
 
+  XSD, Anexo I  leiautes 1.01 e 1.02 em produção, com as regras de negócio
+                (leiaute_nacional.py, a partir de fontes/nacional/fontes.json)
   Anexo VI      leiaute da DPS/NFS-e e regras de negócio
   Anexo VII     tabela de indicadores de operação (indOp)
   Anexo VIII    correlação entre item da LC 116, NBS, indOp e cClassTrib
@@ -26,9 +28,10 @@ Uso:
       --api <api.json> --lib <pasta props> --rps <getRps.js> \\
       --script <LoadEnvio.txt> --mapeamento <Mapping.txt> --notas <pasta>
 
-Sem --lib, o de-para sai só com o lado do Nacional. Sem --notas, vale o
-último relatório de conferência (ferramentas/conferencia-notas.json).
-Requer Python 3.10+, openpyxl e Node.
+Sem --lib, saem só os arquivos feitos de fonte pública, e o
+de-para-nacional.json fica como na última geração. Sem --notas, vale o último
+relatório de conferência (ferramentas/conferencia-notas.json).
+Requer Python 3.10+, openpyxl e, com --lib, Node.
 """
 
 import argparse
@@ -43,6 +46,7 @@ import openpyxl
 
 from conferir_notas import conferir, dependencias_da_sondagem, ler_pares
 from documentacao_api import ler_documentacao, tags_citadas
+from leiaute_nacional import gerar_leiautes, titulo_da_descricao
 from leitura_getrps import ler_getrps
 from leitura_planilhas import caminho_normalizado, texto, vazio
 from sondar_lib import sondar
@@ -54,6 +58,7 @@ ANEXO_VII = "anexovii-indop_ibscbs_v1-02-00.xlsx"
 ANEXO_VIII = "anexoviii-correlacaoitemnbsindopcclasstrib_ibscbs_v1-01-00.xlsx"
 PREFIXO_NFSE = "NFSe/infNFSe/"
 RELATORIO_DA_CONFERENCIA = Path(__file__).with_name("conferencia-notas.json")
+RELATORIO_DA_GERACAO = Path(__file__).with_name("relatorio-geracao.json")
 
 RAIZES_DA_LIB = {
     "prestador": "prestador",
@@ -117,18 +122,6 @@ def grade_com_mesclagens(aba):
                 if linha < len(grade) and coluna < len(grade[linha]):
                     grade[linha][coluna] = origem
     return grade
-
-
-def titulo_da_descricao(descricao):
-    corrido = re.sub(r"\s+", " ", descricao).strip()
-    if ":" in corrido:
-        corrido = corrido.split(":", 1)[0]
-    else:
-        sentenca = re.match(r"(.+?\.)(\s|$)", corrido)
-        if sentenca:
-            corrido = sentenca.group(1)
-    corrido = corrido.strip().rstrip(" .;")
-    return corrido if len(corrido) <= 120 else corrido[:117].rstrip() + "…"
 
 
 def ler_leiaute(pasta_anexos):
@@ -1149,6 +1142,23 @@ def ler_regra_inciso_x(pasta_anexos):
     return [[texto(valor) for valor in linha] for linha in grade_com_mesclagens(livro["REGRA inc. X"])]
 
 
+def gravar_json(arquivo, dados):
+    anterior = json.loads(arquivo.read_text(encoding="utf-8")) if arquivo.exists() else {}
+    if {**anterior, "geradoEm": ""} == {**dados, "geradoEm": ""}:
+        dados = anterior
+    arquivo.write_text(json.dumps(dados, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+
+
+def gravar_leiautes(pasta_anexos, situacao, saida, agora):
+    leiautes, relatorio = gerar_leiautes(pasta_anexos, json.loads(situacao.read_text(encoding="utf-8")))
+    for leiaute, entradas in leiautes.items():
+        fontes = [f"xsd-{leiaute}", f"anexo-i-{leiaute}"] + (["anexo-vi"] if leiaute == "1.02" else [])
+        gravar_json(saida / f"nacional-{leiaute.replace('.', '')}.json",
+                    {"versao": 1, "leiaute": leiaute, "geradoEm": agora, "fontes": fontes, "entradas": entradas})
+        print(f"leiaute {leiaute}: {relatorio[leiaute]['tags']} tags, {relatorio[leiaute]['regras']} regras de negócio")
+    return relatorio
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--anexos", required=True, type=Path)
@@ -1158,10 +1168,21 @@ def main():
     parser.add_argument("--script", type=Path)
     parser.add_argument("--mapeamento", type=Path)
     parser.add_argument("--notas", type=Path)
+    parser.add_argument("--situacao", default=Path("definicoes/situacao-nt009.json"), type=Path)
     parser.add_argument("--saida", default=Path("definicoes"), type=Path)
     argumentos = parser.parse_args()
     agora = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
+    relatorio = json.loads(RELATORIO_DA_GERACAO.read_text(encoding="utf-8")) if RELATORIO_DA_GERACAO.exists() else {}
+    relatorio["leiautes"] = gravar_leiautes(argumentos.anexos, argumentos.situacao, argumentos.saida, agora)
+    if argumentos.lib:
+        relatorio.update(gravar_de_para(argumentos, agora))
+    relatorio.update(gravar_ibscbs(argumentos, agora))
+    RELATORIO_DA_GERACAO.write_text(json.dumps(relatorio, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print("relatório salvo em ferramentas/relatorio-geracao.json")
+
+
+def gravar_de_para(argumentos, agora):
     fontes = {nome: getattr(argumentos, nome) for nome in ("api", "lib", "rps", "script", "mapeamento", "notas")}
     entradas, relatorio, complementos = gerar_de_para(argumentos.anexos, fontes)
     conferencia_notas = complementos.get("conferencia", {})
@@ -1186,9 +1207,13 @@ def main():
         },
         "entradas": entradas,
     }
-    (argumentos.saida / "de-para-nacional.json").write_text(
-        json.dumps(de_para, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    gravar_json(argumentos.saida / "de-para-nacional.json", de_para)
+    print(f"de-para: {len(entradas)} tags, {sum(len(e['regras']) for e in entradas)} regras de negócio")
+    print("         " + ", ".join(f"{nome} {valor}" for nome, valor in relatorio["cobertura"].items()))
+    return relatorio
 
+
+def gravar_ibscbs(argumentos, agora):
     indicadores, cabecalho = ler_indop(argumentos.anexos)
     correlacao, divergencias = ler_correlacao(argumentos.anexos)
     ibscbs = {
@@ -1200,21 +1225,13 @@ def main():
         **correlacao,
         "regraIncisoX": ler_regra_inciso_x(argumentos.anexos),
     }
-    (argumentos.saida / "ibscbs.json").write_text(
-        json.dumps(ibscbs, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-
-    relatorio["ibscbsDivergencias"] = divergencias
-    relatorio["indOpDaCorrelacaoAusentesNoAnexoVII"] = sorted(
-        {r[4] for r in correlacao["relacoes"] if r[4] and r[4] not in indicadores})
-
-    print(f"de-para: {len(entradas)} tags, {sum(len(e['regras']) for e in entradas)} regras de negócio")
-    if relatorio.get("cobertura"):
-        print("         " + ", ".join(f"{nome} {valor}" for nome, valor in relatorio["cobertura"].items()))
+    gravar_json(argumentos.saida / "ibscbs.json", ibscbs)
     print(f"ibscbs:  {len(indicadores)} indOp, {len(correlacao['itens'])} itens, {len(correlacao['nbs'])} NBS, "
           f"{len(correlacao['cClassTrib'])} cClassTrib, {len(correlacao['relacoes'])} relações")
-    Path("ferramentas/relatorio-geracao.json").write_text(
-        json.dumps(relatorio, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print("relatório salvo em ferramentas/relatorio-geracao.json")
+    return {
+        "ibscbsDivergencias": divergencias,
+        "indOpDaCorrelacaoAusentesNoAnexoVII": sorted({r[4] for r in correlacao["relacoes"] if r[4] and r[4] not in indicadores}),
+    }
 
 
 if __name__ == "__main__":

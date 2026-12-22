@@ -5,7 +5,8 @@ inteira fica fora do deploy (`.vercelignore`).
 
 | Arquivo | Função | Dependências |
 |---|---|---|
-| [`gerar_definicoes.py`](gerar_definicoes.py) | Gera `definicoes/de-para-nacional.json` e `definicoes/ibscbs.json` | Python 3.10+, openpyxl, Node |
+| [`gerar_definicoes.py`](gerar_definicoes.py) | Gera `definicoes/nacional-101.json`, `nacional-102.json`, `de-para-nacional.json` e `ibscbs.json` | Python 3.10+, openpyxl e, com `--lib`, Node |
+| [`leiaute_nacional.py`](leiaute_nacional.py) | Monta os leiautes 1.01 e 1.02 com os XSD, o Anexo I, o Anexo VI e o catálogo de situação | Python, openpyxl |
 | [`atualizar_fontes.py`](atualizar_fontes.py) | Confere se os arquivos de `fontes/nacional` mudaram na origem e, com `--gravar`, baixa a versão nova | Python |
 | [`leitura_xsd.py`](leitura_xsd.py) | Lê os esquemas XSD da NFS-e direto do zip do Portal | Python |
 | [`leitura_planilhas.py`](leitura_planilhas.py) | Lê o leiaute e as regras do Anexo I e do Anexo VI pelo título das colunas, sem o texto tachado | Python, openpyxl |
@@ -26,6 +27,46 @@ pip install openpyxl reportlab svglib
 ```
 
 O gerador também precisa do Node (o mesmo dos testes), para executar as props.
+
+## Gerar só com fontes públicas
+
+```bash
+python ferramentas/gerar_definicoes.py --anexos fontes/nacional
+```
+
+Grava os dois leiautes do Nacional e as tabelas do IBS e da CBS. O
+`de-para-nacional.json` fica como na última geração, porque depende da lib.
+Não precisa de nenhum insumo interno.
+
+### Leiautes 1.01 e 1.02
+
+`leiaute_nacional.py` acha cada arquivo pelo papel no manifesto
+`fontes/nacional/fontes.json` e grava `nacional-101.json` e
+`nacional-102.json`, com uma entrada por tag, na ordem do XML:
+
+| Campo | Conteúdo |
+|---|---|
+| `tag`, `caminho`, `elemento`, `ocorrencia`, `tamanho`, `valores` | Do XSD |
+| `titulo`, `descricao`, `notas`, `tipo` | Do Anexo I. Tag que ele não traz fica com a descrição do XSD |
+| `regras` | Regras do Anexo I. `execucao` só aparece quando a Sefin não executa a regra (`adn`, `nenhuma` ou `semMarca`); `novidade` compara com o 1.01 (`nova` ou `alterada`), com `codigoAnterior` quando o mesmo texto tinha outro código; `desligadaEm` vem do catálogo |
+| `divergencias` | Diferenças entre o XSD e o Anexo I na mesma tag. Vale o XSD |
+| `item`, `situacao` | Item da NT 009 e situação da tag, só no 1.02. O código do item na regra aparece quando difere do da tag |
+| `outroLeiaute` | Onde a tag está no outro leiaute (`caminhos`, vazio quando não existe lá). `doGrupo` marca o destino que a nota só dá para o grupo inteiro. Na mesma posição, só `ocorrencia`, quando mudou |
+
+- **Situação.** Tag no XSD da produção está em produção; só no XSD da produção
+  restrita, só nela; só no Anexo VI, ainda não disponível. Se o catálogo diz
+  que o item não foi liberado, vale o catálogo.
+- **Anexo VI.** Só entra com o que ainda não está no XSD nem no Anexo I 1.02.
+  Regra que está só nele leva `situacao`: `indisponivel` quando trata de tag
+  não liberada e `naoConfirmado` nas demais.
+- **Regra com caminho diferente.** Vai para a tag de mesmo nome com o caminho
+  mais parecido, sem empate, com o caminho da planilha em
+  `caminhoNaAbaDeRegras`.
+
+`relatorio-geracao.json`, em `leiautes`, traz o que pede conferência: linha do
+Anexo I sem tag no XSD, regra sem tag, tag nova sem item no catálogo, item
+liberado fora do XSD e o contrário, tag do 1.01 sem destino no 1.02 e regra
+que está só no Anexo VI.
 
 ## Gerar o de-para e as tabelas do IBS e da CBS
 
@@ -51,8 +92,7 @@ python ferramentas/gerar_definicoes.py --anexos fontes/nacional \
 | `--notas` | Pasta com pares `<nome>.json` (JSON de emissão) e `<nome>.xml` (DPS gerada) | Interno e sensível |
 | `--saida` | Pasta de destino dos JSON (`definicoes`) | |
 
-Sem `--lib`, o de-para sai só com o lado do Nacional. Sem `--notas`, vale o
-último `conferencia-notas.json`. O uso completo está em
+Sem `--notas`, vale o último `conferencia-notas.json`. O uso completo está em
 `python ferramentas/gerar_definicoes.py --help`.
 
 > [!IMPORTANT]
@@ -125,7 +165,7 @@ item da NT 009.
 | Fonte principal | `decidir` | Com origem na lib, getRps e JSON que leem outro campo vão para `apoio` e geram inconsistência |
 | Cópia direta | `manter_copia_direta_so_com_tag_unica` | Só quando o campo alimenta uma única tag (ex.: `prestador.cpfCnpj` alimenta CPF e CNPJ e fica sem) |
 | Campo documentado não lido | `campo_documentado_para` | Campo fora da documentação ganha o par documentado do mesmo grupo cuja descrição começa pelo título da tag |
-| Título da tag | `titulo_da_descricao` | Trecho da descrição do anexo antes dos dois pontos ou a primeira frase, cortado em 120 caracteres |
+| Título da tag | `titulo_da_descricao` | Trecho da descrição do anexo antes dos dois pontos ou a primeira frase, sem a lista de códigos, cortado em 120 caracteres |
 | Caminhos da aba de regras | `aproximar_caminho` | Regra cujo caminho difere do leiaute é ligada à tag de mesmo nome mais parecida, sem empate, e marcada com `caminhoNaAbaDeRegras` |
 
 ### Leitura do script do componente (apoio)
@@ -149,10 +189,14 @@ uma divergência antes de gerar de novo.
 
 ## Trocar um anexo por versão nova
 
-1. Substitua o arquivo em `fontes/nacional` e ajuste o nome no topo do gerador.
-2. Se o leiaute mudou de caminho, confira a nota técnica e as regras de
+1. Siga o passo a passo de release nova em
+   [definicoes](../definicoes/README.md#release-nova-da-nt-009-passo-a-passo):
+   manifesto, catálogo e geração. Coluna que muda de título interrompe a
+   leitura com o nome da aba e da coluna.
+2. Nos anexos VI 1.04, VII e VIII do de-para e das tabelas, ajuste também o
+   nome no topo do gerador e, se o leiaute mudou de caminho,
    `EQUIVALENCIAS_DA_NT009`.
-3. Gere de novo com todos os parâmetros.
+3. Gere de novo. Para o de-para, com todos os parâmetros.
 4. Confira com `python testes/teste_fontes.py`, `python testes/teste_gerador.py`
    e `cd testes && npm test`.
 

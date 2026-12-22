@@ -26,6 +26,10 @@
   no Nacional e no PlugNotas, com datas, fonte e data da conferência.
   `definicoes/README.md` traz o passo a passo para quando sair um release
   novo.
+- O gerador monta os leiautes 1.01 e 1.02 em `nacional-101.json` e
+  `nacional-102.json`: nome, ordem e ocorrência pelo XSD, regras pelo Anexo I,
+  situação de cada tag e o que mudou de lugar entre os dois. Roda só com as
+  fontes públicas e não mexe mais no de-para quando falta a lib.
 
 ## 4.2.0 (dezembro de 2026): adequação às políticas corporativas
 

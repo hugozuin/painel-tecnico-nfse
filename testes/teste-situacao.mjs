@@ -29,8 +29,12 @@ conferir("todo item com fonte cadastrada", semFonte.length === 0, ids(semFonte))
 const fontesInvalidas = Object.entries(fontes).filter(([, fonte]) => !fonte.titulo || !fonte.url.startsWith("https://")
   || !dataValida(fonte.conferidaEm) || (fonte.atualizadaEm && !dataValida(fonte.atualizadaEm)));
 conferir("toda fonte com título, endereço e data da conferência", fontesInvalidas.length === 0, fontesInvalidas.map(([id]) => id).join(", "));
-const fontesSemUso = Object.keys(fontes).filter((fonte) => !itens.some((item) => item.fontes.includes(fonte)
-  || item.mudancas?.some((mudanca) => mudanca.fonte === fonte)));
+const fontesUsadas = new Set([
+  ...itens.flatMap((item) => [...item.fontes, ...(item.mudancas || []).map((mudanca) => mudanca.fonte)]),
+  ...catalogo.regrasDesligadas.map((registro) => registro.fonte),
+  ...["nacional-101", "nacional-102"].flatMap((leiaute) => ler(leiaute).fontes)
+]);
+const fontesSemUso = Object.keys(fontes).filter((fonte) => !fontesUsadas.has(fonte));
 conferir("nenhuma fonte sem uso", fontesSemUso.length === 0, fontesSemUso.join(", "));
 conferir("a data da conferência é a mais recente das fontes", catalogo.conferidoEm
   === Object.values(fontes).map((fonte) => fonte.conferidaEm).sort().at(-1));
@@ -74,6 +78,9 @@ conferir("toda mudança com origem e destino, ou com o motivo da saída", mudanc
 conferir("nenhuma tag muda para dois lugares", new Set(mudancas.map(({ de }) => de)).size === mudancas.length);
 const regras = itens.flatMap((item) => item.regras || []);
 conferir("código de regra no formato do Anexo I, sem repetição", regras.every((codigo) => /^E\d{4}$/.test(codigo)) && new Set(regras).size === regras.length);
+const desligadasInvalidas = catalogo.regrasDesligadas.filter((registro) => !["1.01", "1.02"].includes(registro.leiaute)
+  || !registro.regras.length || registro.regras.some((codigo) => !/^E\d{4}$/.test(codigo)) || !dataValida(registro.desde) || !fontes[registro.fonte]);
+conferir("regra desligada com leiaute, códigos, data e fonte", desligadasInvalidas.length === 0, JSON.stringify(desligadasInvalidas));
 const rotasDoNacional = new Set(ler("rotas-nacional").rotas.map((rota) => rota.id));
 const rotasInexistentes = itens.flatMap((item) => item.rotas || []).filter((rota) => !rotasDoNacional.has(rota));
 conferir("rotas citadas existem no catálogo do Nacional", rotasInexistentes.length === 0, rotasInexistentes.join(", "));

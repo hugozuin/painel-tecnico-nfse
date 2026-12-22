@@ -20,6 +20,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 import atualizar_fontes
 import gerar_definicoes as gerador
+import leiaute_nacional
 from conferir_notas import comparar, conferir, dependencias_da_sondagem, formas, ler_pares
 from documentacao_api import ler_documentacao, tags_citadas, valores_da_descricao
 from leitura_getrps import ler_getrps
@@ -297,6 +298,152 @@ try:
         conferir_caso("duas abas de leiaute param a leitura", "achei 2" in str(erro), str(erro))
 finally:
     shutil.rmtree(pasta_da_planilha)
+
+print("\n== montagem dos leiautes ==")
+RAIZ_FICTICIA = "NFSe/infNFSe/"
+
+
+def tag_do_xsd(caminho, ocorrencia="1-1", **tipo):
+    pai, _, nome = (RAIZ_FICTICIA + caminho).rpartition("/")
+    return {"caminho": pai + "/", "tag": nome, "ocorrencia": ocorrencia, "documentacao": f"Documentação de {nome}.", "grupo": tipo.pop("grupo", not tipo), **tipo}
+
+
+def linha_da_planilha(caminho, ocorrencia="1-1", tipo="C", tamanho="1-60", descricao="Descrição.", elemento="E"):
+    pai, _, nome = (RAIZ_FICTICIA + caminho).rpartition("/")
+    return {"caminho": pai + "/", "tag": nome, "elemento": elemento, "tipo": tipo, "ocorrencia": ocorrencia, "tamanho": tamanho,
+            "descricao": descricao, "notas": ""}
+
+
+def regra_da_planilha(caminho, codigo, texto_da_regra, execucao="sefin", observacao=""):
+    pai, _, nome = (RAIZ_FICTICIA + caminho).rpartition("/")
+    return {"caminho": pai + "/", "tag": nome, "codigo": codigo, "regra": texto_da_regra, "mensagem": "Mensagem.", "aplicacao": "Obrig.",
+            "efeito": "Rej.", "nivel": "1", "observacao": observacao, "execucao": execucao}
+
+
+TEXTO_60 = {"base": "string", "tamanhoMinimo": "1", "tamanhoMaximo": "60"}
+UM_DIGITO = {"base": "string", "valores": ["0", "1"]}
+xsd_novo = [
+    tag_do_xsd("pessoa", grupo=True), tag_do_xsd("pessoa/xNome", "0-1", **{**TEXTO_60, "tamanhoMaximo": "300"}),
+    tag_do_xsd("pessoa/end", grupo=True), tag_do_xsd("pessoa/end/xRua", **TEXTO_60), tag_do_xsd("pessoa/IM", "0-1", **TEXTO_60),
+    tag_do_xsd("comercio", grupo=True), tag_do_xsd("comercio/mdModo", **UM_DIGITO), tag_do_xsd("comercio/xPais", **TEXTO_60),
+    tag_do_xsd("finalidade", base="string", valores=["0"]),
+    tag_do_xsd("ajuste", "0-1", grupo=True), tag_do_xsd("ajuste/documento", grupo=True), tag_do_xsd("ajuste/documento/vTotal", base="string", formatos=["0|[1-9]{1}[0-9]{0,14}(\\.[0-9]{2})?"]),
+    tag_do_xsd("cChave", base="string", formatos=["[0-9A-Z]{14}"]),
+]
+planilha_nova = [
+    linha_da_planilha("pessoa", tipo="", tamanho="", elemento="G"), linha_da_planilha("pessoa/xNome", tamanho="150", descricao="Nome da pessoa: completo."),
+    linha_da_planilha("pessoa/end", tipo="", tamanho=""), linha_da_planilha("pessoa/xRua"),
+    linha_da_planilha("comercio", tipo="", tamanho=""), linha_da_planilha("comercio/cOutroNome", tipo="N", tamanho="1", descricao="0 - Não\n1 - Sim"),
+    linha_da_planilha("comercio/xPais"),
+    linha_da_planilha("finalidade", tipo="N", tamanho="1", descricao="Finalidade da nota\n\n0 - Regular\n1 - Ajuste\n2 - Outra"),
+    linha_da_planilha("ajuste", "0-1", tipo="", tamanho=""), linha_da_planilha("ajuste/documento", tipo="", tamanho=""),
+    linha_da_planilha("ajuste/documento/vTotal", tipo="N", tamanho="1-15V2"), linha_da_planilha("cChave", tipo="N", tamanho="14"),
+]
+regras_novas = [
+    regra_da_planilha("pessoa/xNome", "E9001", "O nome é obrigatório."), regra_da_planilha("pessoa/xRua", "E9002", "A rua é obrigatória."),
+    regra_da_planilha("documento/vTotal", "E9003", "O total deve ser maior que zero.", "adn"),
+    regra_da_planilha("finalidade", "E9004", "Texto novo da regra.", observacao="Veja https://api.interna.serpro/dados?x=1 antes."),
+    regra_da_planilha("cChave", "E9006", "Mesmo texto com outro código."), regra_da_planilha("semTagNenhuma", "E9007", "Regra perdida."),
+]
+novo, relatorio_novo = leiaute_nacional.montar(xsd_novo, planilha_nova, regras_novas)
+por_caminho = {(e["caminho"] + e["tag"]).removeprefix(RAIZ_FICTICIA): e for e in novo}
+conferir_caso("o XSD dá o nome, a ordem, a ocorrência e o tamanho", [e["tag"] for e in novo] == [t["tag"] for t in xsd_novo]
+              and (por_caminho["pessoa/xNome"]["ocorrencia"], por_caminho["pessoa/xNome"]["tamanho"]) == ("0-1", "1-300"), str(por_caminho["pessoa/xNome"]))
+conferir_caso("o Anexo I dá o título, a descrição e o tipo", (por_caminho["pessoa/xNome"]["titulo"], por_caminho["cChave"]["tipo"]) == ("Nome da pessoa", "N"))
+conferir_caso("título sem a lista de códigos, e pelo XSD quando a descrição é só a lista",
+              (por_caminho["finalidade"]["titulo"], por_caminho["comercio/mdModo"]["titulo"]) == ("Finalidade da nota", "Documentação de mdModo"))
+conferir_caso("diferenças entre o XSD e o Anexo I ficam na tag", {c: e.get("divergencias") for c, e in por_caminho.items() if e.get("divergencias")} == {
+    "pessoa/xNome": ["A ocorrência é 0-1 no XSD e 1-1 no Anexo I.", "O tamanho máximo é 300 no XSD e 150 no Anexo I."],
+    "pessoa/end/xRua": ["No Anexo I, esta tag aparece em pessoa/xRua."],
+    "pessoa/IM": ["O Anexo I não traz esta tag, e a descrição é a do XSD."],
+    "comercio/mdModo": ["No Anexo I, esta tag aparece em comercio/cOutroNome."],
+    "finalidade": ["O Anexo I lista 1 e 2, que o XSD não aceita."],
+    "cChave": ["O XSD aceita letras, e o Anexo I define a tag como numérica."],
+}, str(relatorio_novo["divergenciasEntreXsdEAnexoI"]))
+conferir_caso("regra acompanha a tag que mudou de caminho, com o caminho da planilha",
+              por_caminho["pessoa/end/xRua"]["regras"][0].get("caminhoNaAbaDeRegras") == RAIZ_FICTICIA + "pessoa/xRua"
+              and por_caminho["ajuste/documento/vTotal"]["regras"][0].get("caminhoNaAbaDeRegras") == RAIZ_FICTICIA + "documento/vTotal", str(relatorio_novo))
+conferir_caso("regra sem tag vai para o relatório", relatorio_novo["regrasSemTag"] == {"semTagNenhuma": ["E9007"]})
+conferir_caso("só a execução fora da Sefin é marcada", "execucao" not in por_caminho["pessoa/xNome"]["regras"][0]
+              and por_caminho["ajuste/documento/vTotal"]["regras"][0]["execucao"] == "adn")
+conferir_caso("endereço interno sai da observação", por_caminho["finalidade"]["regras"][0]["observacao"] == "Veja (endereço interno do Serpro) antes.")
+
+xsd_antigo = [
+    tag_do_xsd("pessoa", grupo=True), tag_do_xsd("pessoa/xNome", **TEXTO_60), tag_do_xsd("grupo", grupo=True), tag_do_xsd("grupo/finalidade", **UM_DIGITO),
+    tag_do_xsd("deducao", grupo=True), tag_do_xsd("deducao/doc", grupo=True), tag_do_xsd("deducao/doc/vTotal", **TEXTO_60), tag_do_xsd("deducao/doc/xOutro", **TEXTO_60),
+    tag_do_xsd("vMoeda", **TEXTO_60), tag_do_xsd("cSumiu", **TEXTO_60),
+]
+antigo, relatorio_antigo = leiaute_nacional.montar(xsd_antigo, [], [
+    regra_da_planilha("pessoa/xNome", "E9001", "O nome é obrigatório!"), regra_da_planilha("grupo/finalidade", "E9004", "Texto antigo da regra."),
+    regra_da_planilha("vMoeda", "E9005", "Mesmo texto com outro código.")])
+itens_ficticios = [
+    {"id": "nome", "situacao": "producao", "tags": ["xNome"]},
+    {"id": "ajuste", "situacao": "producao", "tags": [RAIZ_FICTICIA + "ajuste/"], "mudancas": [
+        {"de": RAIZ_FICTICIA + "deducao", "para": RAIZ_FICTICIA + "ajuste"},
+        {"de": RAIZ_FICTICIA + "deducao/doc", "para": RAIZ_FICTICIA + "ajuste/documento", "fonte": "plugnotas"}]},
+    {"id": "total", "situacao": "producao", "tags": [RAIZ_FICTICIA + "ajuste/documento/vTotal"], "regras": ["E9001", "E9004"]},
+    {"id": "finalidade", "situacao": "indisponivel", "tags": [RAIZ_FICTICIA + "finalidade"], "mudancas": [
+        {"de": RAIZ_FICTICIA + "grupo/finalidade", "para": RAIZ_FICTICIA + "finalidade"},
+        {"de": RAIZ_FICTICIA + "vMoeda", "para": "", "detalhe": "Saiu do leiaute."}]},
+    {"id": "previsto", "situacao": "indisponivel", "tags": [RAIZ_FICTICIA + "ajuste/documento/previsto/"]},
+    {"id": "faltante", "situacao": "producao", "tags": [RAIZ_FICTICIA + "soNoAnexoVI"]},
+]
+planilha_prevista = planilha_nova[:9] + [
+    linha_da_planilha("ajuste/documento", tipo="", tamanho=""), linha_da_planilha("ajuste/documento/previsto", "0-1", tipo="", tamanho="", elemento="G"),
+    linha_da_planilha("ajuste/documento/previsto/vPrevisto", tamanho="1-15V2"), linha_da_planilha("ajuste/documento/vTotal", tipo="N", tamanho="1-15V2"),
+    linha_da_planilha("soNoAnexoVI"), linha_da_planilha("cChave", tipo="N", tamanho="14")]
+da_restrita = xsd_novo[:9] + [tag_do_xsd("soNaRestrita", **UM_DIGITO)] + xsd_novo[9:]
+origens, posicao = leiaute_nacional.acrescentar_tags_previstas(novo, {"xsd-1.02": xsd_novo, "xsd-restrita": da_restrita}, planilha_prevista)
+relatorio_da_situacao, relatorio_das_posicoes = {}, {}
+leiaute_nacional.marcar_itens(novo, antigo, origens, itens_ficticios, relatorio_da_situacao)
+leiaute_nacional.comparar_posicoes(antigo, novo, origens, itens_ficticios, relatorio_das_posicoes)
+leiaute_nacional.comparar_regras(antigo, novo)
+leiaute_nacional.acrescentar_regras_previstas(novo, [
+    regra_da_planilha("pessoa/xNome", "E9001", "Texto antigo de regra já publicada."), regra_da_planilha("pessoa/IM", "EXXX", "A RUA é obrigatória"),
+    regra_da_planilha("pessoa/IM", "EXXX", "Obrigatória quando vPrevisto for informado."), regra_da_planilha("pessoa/IM", "E9008", "Regra só do anexo VI."),
+], origens, posicao, relatorio_da_situacao)
+leiaute_nacional.marcar_itens_das_regras(novo, itens_ficticios, relatorio_da_situacao)
+leiaute_nacional.desligar_regras({"1.01": antigo}, [{"leiaute": "1.01", "regras": ["E9005"], "desde": "2026-03-13", "fonte": "x"}])
+por_caminho = {(e["caminho"] + e["tag"]).removeprefix(RAIZ_FICTICIA): e for e in novo}
+no_antigo = {(e["caminho"] + e["tag"]).removeprefix(RAIZ_FICTICIA): e for e in antigo}
+ordem = list(por_caminho)
+conferir_caso("tag prevista entra no lugar que tem no anexo VI, e a da restrita, no que tem no XSD",
+              ordem[8:15] == ["finalidade", "soNaRestrita", "ajuste", "ajuste/documento", "ajuste/documento/previsto", "ajuste/documento/previsto/vPrevisto", "ajuste/documento/vTotal"]
+              and ordem[15:] == ["soNoAnexoVI", "cChave"], str(ordem))
+conferir_caso("situação pela presença no XSD, com o catálogo por cima quando o item não foi liberado",
+              {c: (e.get("situacao"), e.get("item")) for c, e in por_caminho.items() if e.get("situacao")} == {
+                  "pessoa/xNome": ("producao", "nome"), "pessoa/end": ("producao", None), "pessoa/end/xRua": ("producao", None), "pessoa/IM": ("producao", None),
+                  "comercio": ("producao", None), "comercio/mdModo": ("producao", None), "comercio/xPais": ("producao", None),
+                  "finalidade": ("indisponivel", "finalidade"), "soNaRestrita": ("restrita", None), "ajuste": ("producao", "ajuste"),
+                  "ajuste/documento": ("producao", "ajuste"), "ajuste/documento/previsto": ("indisponivel", "previsto"),
+                  "ajuste/documento/previsto/vPrevisto": ("indisponivel", "previsto"), "ajuste/documento/vTotal": ("producao", "total"),
+                  "soNoAnexoVI": ("indisponivel", "faltante"), "cChave": ("producao", None)},
+              str({c: (e.get("situacao"), e.get("item")) for c, e in por_caminho.items() if e.get("situacao")}))
+conferir_caso("divergência entre o cronograma e o XSD no relatório",
+              relatorio_da_situacao["itensNaoLiberadosComTagNoXsd"] == ["finalidade: finalidade"]
+              and relatorio_da_situacao["itensEmProducaoComTagForaDoXsd"] == ["faltante: soNoAnexoVI"]
+              and "soNaRestrita" in relatorio_da_situacao["tagsNovasSemItemNoCatalogo"], str(relatorio_da_situacao))
+conferir_caso("destino de cada tag do leiaute anterior", {c: e["outroLeiaute"] for c, e in no_antigo.items() if "outroLeiaute" in e} == {
+    "pessoa/xNome": {"ocorrencia": "0-1"}, "grupo": {"caminhos": []},
+    "grupo/finalidade": {"caminhos": [RAIZ_FICTICIA + "finalidade"], "item": "finalidade"},
+    "deducao": {"caminhos": [RAIZ_FICTICIA + "ajuste"], "item": "ajuste"},
+    "deducao/doc": {"caminhos": [RAIZ_FICTICIA + "ajuste/documento"], "item": "ajuste", "fonte": "plugnotas"},
+    "deducao/doc/vTotal": {"caminhos": [RAIZ_FICTICIA + "ajuste/documento/vTotal"], "item": "ajuste", "fonte": "plugnotas"},
+    "deducao/doc/xOutro": {"caminhos": [RAIZ_FICTICIA + "ajuste/documento"], "item": "ajuste", "fonte": "plugnotas", "doGrupo": True},
+    "vMoeda": {"caminhos": [], "item": "finalidade", "detalhe": "Saiu do leiaute."}, "cSumiu": {"caminhos": []},
+}, str({c: e["outroLeiaute"] for c, e in no_antigo.items() if "outroLeiaute" in e}))
+conferir_caso("tag sem destino no relatório", relatorio_das_posicoes == {"tagsSemDestinoNo102": ["grupo", "cSumiu"], "tagsComDestinoSoPeloGrupo": ["deducao/doc/xOutro"]},
+              str(relatorio_das_posicoes))
+conferir_caso("origem de cada tag do leiaute novo", por_caminho["pessoa/xNome"]["outroLeiaute"] == {"ocorrencia": "1-1"}
+              and por_caminho["finalidade"]["outroLeiaute"] == {"caminhos": [RAIZ_FICTICIA + "grupo/finalidade"], "item": "finalidade"}
+              and por_caminho["cChave"]["outroLeiaute"] == {"caminhos": []} and "outroLeiaute" not in por_caminho["ajuste/documento/previsto"])
+regras_por_codigo = {regra["codigo"]: regra for entrada in novo for regra in entrada["regras"]}
+conferir_caso("regra igual, alterada, nova e com código trocado", [(regras_por_codigo[c].get("novidade"), regras_por_codigo[c].get("codigoAnterior"))
+              for c in ("E9001", "E9004", "E9002", "E9006")] == [(None, None), ("alterada", None), ("nova", None), ("nova", "E9005")], str(regras_por_codigo))
+conferir_caso("regra só do anexo VI entra sem repetir as publicadas", [(r["codigo"], r["situacao"], r.get("item")) for r in por_caminho["pessoa/IM"]["regras"]]
+              == [("EXXX", "indisponivel", "previsto"), ("E9008", "naoConfirmado", None)], str(por_caminho["pessoa/IM"]["regras"]))
+conferir_caso("item da regra: o da tag vence a lista do catálogo", "item" not in regras_por_codigo["E9001"] and "item" not in regras_por_codigo["E9004"])
+conferir_caso("regra desligada com a data", no_antigo["vMoeda"]["regras"][0].get("desligadaEm") == "2026-03-13" and "desligadaEm" not in no_antigo["pessoa/xNome"]["regras"][0])
 
 print("\n== atualização das fontes ==")
 classificacao_ficticia = {campo: None for campo in atualizar_fontes.CAMPOS_DA_CLASSIFICACAO}

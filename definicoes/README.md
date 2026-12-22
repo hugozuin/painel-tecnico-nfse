@@ -31,6 +31,7 @@ sem mexer no código.
 | `regras-validacao.json` | Regras declarativas do validador | À mão |
 | `situacao-nt009.json` | Situação de cada item da NT 009 no Nacional e no PlugNotas | À mão |
 | `config.json` | Leitura remota e botão Repositório | À mão |
+| `nacional-101.json`, `nacional-102.json` | Leiautes 1.01 e 1.02 do Nacional: tags, posições, regras e situação | **Gerado**, não editar |
 | `de-para-nacional.json` | De-para do anexo VI | **Gerado**, não editar |
 | `ibscbs.json` | Anexos VII e VIII (indOp, itens, NBS, cClassTrib) | **Gerado**, não editar |
 
@@ -273,6 +274,9 @@ itens da nota no projeto.
 | `rotas` | Ids de `rotas-nacional.json` afetadas |
 | `mudancas` | Tags que mudaram de lugar ou de nome, com o caminho no leiaute 1.01 (`de`) e no 1.02 (`para`). Num grupo, as tags de dentro acompanham quando existem no destino com o mesmo nome. `para` vazio é tag que saiu, e aí `detalhe` explica. `fonte` só quando não for a nota técnica |
 
+`regrasDesligadas` lista as regras que o Portal desligou depois de publicar o
+Anexo I: `leiaute`, `regras`, `desde` e `fonte`.
+
 Só entra o que tiver fonte. O que nenhuma fonte confirma fica como
 `naoConfirmado`, com o motivo em `observacao`.
 
@@ -296,7 +300,15 @@ Quando o Portal publicar um release, uma versão da nota ou um anexo novo:
 3. **Catálogo.** Em `situacao-nt009.json`, atualize `situacao`, as datas,
    `previsao`, `plugnotas` e `observacao` dos itens, as datas em `fontes` e
    `conferidoEm`. Item novo leva também `tags` e `mudancas`.
-4. **Geração.** Gere de novo os arquivos desta pasta, pelo guia em
+4. **Geração.** Gere de novo, na raiz:
+
+   ```bash
+   python ferramentas/gerar_definicoes.py --anexos fontes/nacional
+   ```
+
+   Confira `leiautes` em `ferramentas/relatorio-geracao.json`: tag nova sem
+   item, item liberado fora do XSD e o contrário pedem ajuste no catálogo. O
+   de-para com o PlugNotas exige os insumos internos, pelo guia em
    [ferramentas](../ferramentas/README.md).
 5. **Testes.** Rode `python testes/teste_fontes.py`,
    `python testes/teste_gerador.py` e `cd testes && npm test`.
@@ -317,10 +329,11 @@ painel usa a cópia publicada. O teste de segurança cobra essa ligação.
 
 ## Arquivos gerados
 
-`de-para-nacional.json` e `ibscbs.json` saem de
-`ferramentas/gerar_definicoes.py`, a partir dos anexos e da NT 009 em
-`fontes/nacional`, da documentação pública da API, dos insumos internos do
-PlugNotas e da conferência de notas reais. A próxima geração sobrescreve
+`nacional-101.json`, `nacional-102.json`, `de-para-nacional.json` e
+`ibscbs.json` saem de `ferramentas/gerar_definicoes.py`. Os dois leiautes e as
+tabelas do IBS e da CBS usam só as fontes públicas de `fontes/nacional`; o
+de-para usa também a documentação pública da API, os insumos internos do
+PlugNotas e a conferência de notas reais. A próxima geração sobrescreve
 qualquer edição manual: para corrigir um conteúdo, corrija a fonte e gere de
 novo. O de-para está no formato 3 (lado do PlugNotas com origens, conversões,
 condições, documentação e inconsistências); o formato está descrito no

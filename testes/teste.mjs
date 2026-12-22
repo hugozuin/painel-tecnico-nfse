@@ -61,6 +61,46 @@ const textoDoDePara = JSON.stringify(dePara);
 conferir("de-para sem trecho de código", !["CampoTecno(", "=>", "formatRounding(", "require(", "module.exports"].some((marca) => textoDoDePara.includes(marca)));
 conferir("textos gerados sem travessão", !inconsistencias.some((item) => /[—–]/.test(item.texto)));
 
+console.log("\n== leiautes 1.01 e 1.02 ==");
+const situacaoDaNota = ler("situacao-nt009");
+const itensDoCatalogo = new Set(situacaoDaNota.itens.map((item) => item.id));
+const leiautes = { "1.01": ler("nacional-101"), "1.02": ler("nacional-102") };
+const chaveDe = (entrada) => `${entrada.caminho}${entrada.tag}`;
+const chavesDe = Object.fromEntries(Object.entries(leiautes).map(([versao, leiaute]) => [versao, new Set(leiaute.entradas.map(chaveDe))]));
+const citadas = (entradas) => entradas.slice(0, 5).map(chaveDe).join(", ");
+for (const [versao, leiaute] of Object.entries(leiautes)) {
+  const { entradas } = leiaute;
+  const outro = versao === "1.01" ? "1.02" : "1.01";
+  conferir(`${versao}: versão, data e fontes`, leiaute.versao === 1 && leiaute.leiaute === versao && leiaute.geradoEm
+    && leiaute.fontes.length > 1 && leiaute.fontes.every((fonte) => situacaoDaNota.fontes[fonte]));
+  conferir(`${versao}: nenhuma tag repetida`, chavesDe[versao].size === entradas.length);
+  const incompletas = entradas.filter((e) => !e.tag || typeof e.caminho !== "string" || !e.titulo || !/^\d+-(\d+|N)$/.test(e.ocorrencia)
+    || !["E", "G", "CE", "CG", "A", "ID", "Raiz"].includes(e.elemento) || !["N", "C", "D", ""].includes(e.tipo) || !Array.isArray(e.regras));
+  conferir(`${versao}: toda tag com título, elemento, tipo e ocorrência`, incompletas.length === 0, citadas(incompletas));
+  const semGrupo = entradas.filter((e) => e.caminho && !chavesDe[versao].has(e.caminho.slice(0, -1)));
+  conferir(`${versao}: toda tag dentro de um grupo do leiaute`, semGrupo.length === 0, citadas(semGrupo));
+  const semCatalogo = entradas.filter((e) => [e.item, e.outroLeiaute?.item, ...e.regras.map((r) => r.item)].some((item) => item && !itensDoCatalogo.has(item))
+    || [e.situacao, ...e.regras.map((r) => r.situacao)].some((situacao) => situacao && !situacaoDaNota.situacoes[situacao]));
+  conferir(`${versao}: item e situação do catálogo`, semCatalogo.length === 0, citadas(semCatalogo));
+  const semDestino = entradas.filter((e) => e.outroLeiaute?.caminhos?.some((caminho) => !chavesDe[outro].has(caminho)));
+  conferir(`${versao}: toda mudança de lugar aponta para tag do ${outro}`, semDestino.length === 0, citadas(semDestino));
+  const semAviso = entradas.filter((e) => e.situacao !== "indisponivel" && !chavesDe[outro].has(chaveDe(e)) && !e.outroLeiaute?.caminhos);
+  conferir(`${versao}: tag que não está no ${outro} diz de onde veio ou para onde foi`, semAviso.length === 0, citadas(semAviso));
+  const regrasRuins = entradas.flatMap((e) => e.regras).filter((r) => !/^E(\d{4}|XXX)$/.test(r.codigo) || !r.regra
+    || (r.execucao && !["adn", "nenhuma", "semMarca"].includes(r.execucao)) || (r.novidade && !["nova", "alterada"].includes(r.novidade)));
+  conferir(`${versao}: toda regra com código e texto`, regrasRuins.length === 0, regrasRuins.slice(0, 5).map((r) => r.codigo).join(", "));
+  const avisos = entradas.flatMap((e) => e.divergencias || []);
+  conferir(`${versao}: divergências em frases, sem travessão`, avisos.length > 0 && avisos.every((aviso) => /^[A-Z].+\.$/.test(aviso) && !/[—–]/.test(aviso)));
+  conferir(`${versao}: sem endereço interno do governo`, !/\.serpro\b/.test(JSON.stringify(leiaute)));
+}
+const noLeiaute = (versao, chave) => leiautes[versao].entradas.find((e) => chaveDe(e) === `NFSe/infNFSe/DPS/infDPS/${chave}`);
+conferir("cada leiaute com a sua posição do destinatário", noLeiaute("1.01", "IBSCBS/dest") && !noLeiaute("1.01", "dest")
+  && noLeiaute("1.02", "dest") && !noLeiaute("1.02", "IBSCBS/dest"));
+conferir("a mudança de lugar vale nos dois sentidos", noLeiaute("1.01", "IBSCBS/valores/trib/gIBSCBS/CST").outroLeiaute.caminhos.join() === "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/CST"
+  && noLeiaute("1.02", "IBSCBS/valores/trib/CST").outroLeiaute.caminhos.join() === "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/CST");
+conferir("tag de item não liberado só no 1.02 e com a situação", noLeiaute("1.02", "IBSCBS/gPgtoVinc").situacao === "indisponivel"
+  && noLeiaute("1.02", "IBSCBS/gPgtoVinc").item === "2.8" && !noLeiaute("1.01", "IBSCBS/gPgtoVinc"));
+
 console.log("\n== IBS e CBS: anexos VII e VIII ==");
 conferir("39 indOp", Object.keys(ibscbs.indOp).length === 39);
 conferir("100301 com o tipo do anexo VII", ibscbs.indOp["100301"].tipoOperacao === "Demais serviços, em operações onerosas");

@@ -266,5 +266,370 @@
     ]
   },
   "ibscbsDivergencias": [],
-  "indOpDaCorrelacaoAusentesNoAnexoVII": []
+  "indOpDaCorrelacaoAusentesNoAnexoVII": [],
+  "leiautes": {
+    "1.01": {
+      "tags": 416,
+      "regras": 438,
+      "divergenciasEntreXsdEAnexoI": {
+        "emit/xNome": [
+          "O tamanho máximo é 300 no XSD e 150 no Anexo I."
+        ],
+        "valores/tpBM": [
+          "O tamanho máximo é 1 no XSD e 40 no Anexo I."
+        ],
+        "DPS/infDPS/subst/cMotivo": [
+          "O tamanho máximo é 2 no XSD e 1 no Anexo I."
+        ],
+        "DPS/infDPS/prest/xNome": [
+          "O tamanho máximo é 300 no XSD e 150 no Anexo I."
+        ],
+        "DPS/infDPS/toma/xNome": [
+          "O tamanho máximo é 300 no XSD e 150 no Anexo I."
+        ],
+        "DPS/infDPS/interm/xNome": [
+          "O tamanho máximo é 300 no XSD e 150 no Anexo I."
+        ],
+        "DPS/infDPS/serv/cServ/xDescServ": [
+          "O tamanho máximo é 2000 no XSD e 1000 no Anexo I."
+        ],
+        "DPS/infDPS/valores/vDedRed/documentos/docDedRed/NFNFS/serieNFS": [
+          "O tamanho máximo é 15 no XSD e 9 no Anexo I."
+        ],
+        "DPS/infDPS/valores/vDedRed/documentos/docDedRed/tpDedRed": [
+          "O XSD aceita 9, que o Anexo I não lista."
+        ],
+        "DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/xNome": [
+          "O tamanho máximo é 300 no XSD e 150 no Anexo I."
+        ],
+        "DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/end/xLgr": [
+          "No Anexo I, esta tag aparece em DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/xLgr."
+        ],
+        "DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/end/nro": [
+          "No Anexo I, esta tag aparece em DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/nro."
+        ],
+        "DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/end/xCpl": [
+          "No Anexo I, esta tag aparece em DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/xCpl."
+        ],
+        "DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/end/xBairro": [
+          "No Anexo I, esta tag aparece em DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/xBairro."
+        ],
+        "DPS/infDPS/valores/trib/totTrib/pTotTrib": [
+          "No Anexo I, esta tag aparece em DPS/infDPS/valorestrib/totTrib/pTotTrib."
+        ],
+        "DPS/infDPS/valores/trib/totTrib/pTotTrib/pTotTribFed": [
+          "O tamanho máximo é 3V2 no XSD e 2V2 no Anexo I."
+        ],
+        "DPS/infDPS/valores/trib/totTrib/pTotTrib/pTotTribEst": [
+          "O tamanho máximo é 3V2 no XSD e 2V2 no Anexo I."
+        ],
+        "DPS/infDPS/valores/trib/totTrib/pTotTrib/pTotTribMun": [
+          "O tamanho máximo é 3V2 no XSD e 2V2 no Anexo I."
+        ],
+        "DPS/Signature": [
+          "No Anexo I, esta tag aparece em DPS/infDPS/Signature."
+        ]
+      },
+      "linhasDoAnexoIForaDoXsd": [],
+      "regrasPorAproximacaoDeCaminho": {
+        "DPS/infDPS/prest/endNac": "DPS/infDPS/prest/end/endNac",
+        "DPS/infDPS/serv/docRef": "DPS/infDPS/serv/infoCompl/docRef",
+        "DPS/infDPS/valores/vDedRed/documentos/docDedRed/dEmiDoc": "DPS/infDPS/valores/vDedRed/documentos/docDedRed/dtEmiDoc",
+        "DPS/valores/trib/tribMun/BM": "DPS/infDPS/valores/trib/tribMun/BM",
+        "DPS/valores/trib/tribMun/BM/nBM": "DPS/infDPS/valores/trib/tribMun/BM/nBM",
+        "DPS/valores/trib/tribMun/BM/vRedBCBM": "DPS/infDPS/valores/trib/tribMun/BM/vRedBCBM",
+        "DPS/valores/trib/tribMun/BM/pRedBCBM": "DPS/infDPS/valores/trib/tribMun/BM/pRedBCBM",
+        "DPS/infDPS/valores/trib/totalTrib/vTotTrib/vTotTribFed": "DPS/infDPS/valores/trib/totTrib/vTotTrib/vTotTribFed",
+        "DPS/infDPS/valores/trib/totalTrib/vTotTrib/vTotTribEst": "DPS/infDPS/valores/trib/totTrib/vTotTrib/vTotTribEst",
+        "DPS/infDPS/valores/trib/totalTrib/vTotTrib/vTotTribMun": "DPS/infDPS/valores/trib/totTrib/vTotTrib/vTotTribMun",
+        "DPS/infDPS/valores/trib/totalTrib/pTotTrib/pTotTribFed": "DPS/infDPS/valores/trib/totTrib/pTotTrib/pTotTribFed",
+        "DPS/infDPS/valores/trib/totalTrib/pTotTrib/pTotTribEst": "DPS/infDPS/valores/trib/totTrib/pTotTrib/pTotTribEst",
+        "DPS/infDPS/valores/trib/totalTrib/pTotTrib/pTotTribMun": "DPS/infDPS/valores/trib/totTrib/pTotTrib/pTotTribMun"
+      },
+      "regrasSemTag": {},
+      "tagsSemDestinoNo102": [],
+      "tagsComDestinoSoPeloGrupo": [
+        "DPS/infDPS/valores/vDedRed/documentos/docDedRed/chNFSe",
+        "DPS/infDPS/valores/vDedRed/documentos/docDedRed/chNFe",
+        "DPS/infDPS/valores/vDedRed/documentos/docDedRed/NFSeMun",
+        "DPS/infDPS/valores/vDedRed/documentos/docDedRed/NFSeMun/cMunNFSeMun",
+        "DPS/infDPS/valores/vDedRed/documentos/docDedRed/NFSeMun/nNFSeMun",
+        "DPS/infDPS/valores/vDedRed/documentos/docDedRed/NFSeMun/cVerifNFSeMun",
+        "DPS/infDPS/valores/vDedRed/documentos/docDedRed/NFNFS",
+        "DPS/infDPS/valores/vDedRed/documentos/docDedRed/NFNFS/nNFS",
+        "DPS/infDPS/valores/vDedRed/documentos/docDedRed/NFNFS/modNFS",
+        "DPS/infDPS/valores/vDedRed/documentos/docDedRed/NFNFS/serieNFS",
+        "DPS/infDPS/valores/vDedRed/documentos/docDedRed/nDocFisc",
+        "DPS/infDPS/valores/vDedRed/documentos/docDedRed/nDoc",
+        "DPS/infDPS/valores/vDedRed/documentos/docDedRed/xDescOutDed",
+        "DPS/infDPS/valores/vDedRed/documentos/docDedRed/vDedutivelRedutivel",
+        "DPS/infDPS/valores/vDedRed/documentos/docDedRed/vDeducaoReducao",
+        "DPS/infDPS/IBSCBS/imovel/end/endExt",
+        "DPS/infDPS/IBSCBS/imovel/end/endExt/cEndPost",
+        "DPS/infDPS/IBSCBS/imovel/end/endExt/xCidade",
+        "DPS/infDPS/IBSCBS/imovel/end/endExt/xEstProvReg",
+        "DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/xTpReeRepRes",
+        "DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/vlrReeRepRes"
+      ]
+    },
+    "1.02": {
+      "tags": 455,
+      "regras": 562,
+      "divergenciasEntreXsdEAnexoI": {
+        "emit/xNome": [
+          "O tamanho máximo é 300 no XSD e 150 no Anexo I."
+        ],
+        "emitRepres/indRepresentacao": [
+          "No Anexo I, esta tag aparece em emitRepres/indReprentacao."
+        ],
+        "valores/tpBM": [
+          "O tamanho máximo é 1 no XSD e 40 no Anexo I."
+        ],
+        "DPS/infDPS/finNFSe": [
+          "O Anexo I lista 1 e 2, que o XSD não aceita."
+        ],
+        "DPS/infDPS/prest/xNome": [
+          "O tamanho máximo é 300 no XSD e 150 no Anexo I."
+        ],
+        "DPS/infDPS/toma/xNome": [
+          "O tamanho máximo é 300 no XSD e 150 no Anexo I."
+        ],
+        "DPS/infDPS/interm/xNome": [
+          "O tamanho máximo é 300 no XSD e 150 no Anexo I."
+        ],
+        "DPS/infDPS/serv/comExt/mdPrestacao": [
+          "No Anexo I, esta tag aparece em DPS/infDPS/serv/comExt/codigoLocalFornecimento."
+        ],
+        "DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/CAEPF": [
+          "O Anexo I não traz esta tag, e a descrição é a do XSD."
+        ],
+        "DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/IM": [
+          "O Anexo I não traz esta tag, e a descrição é a do XSD."
+        ],
+        "DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/xNome": [
+          "A ocorrência é 0-1 no XSD e 1-1 no Anexo I.",
+          "O tamanho máximo é 300 no XSD e 150 no Anexo I."
+        ],
+        "DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/end/xLgr": [
+          "No Anexo I, esta tag aparece em DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/xLgr."
+        ],
+        "DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/end/nro": [
+          "No Anexo I, esta tag aparece em DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/nro."
+        ],
+        "DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/end/xCpl": [
+          "No Anexo I, esta tag aparece em DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/xCpl."
+        ],
+        "DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/end/xBairro": [
+          "No Anexo I, esta tag aparece em DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/xBairro."
+        ],
+        "DPS/infDPS/valores/trib": [
+          "A ocorrência é 0-1 no XSD e 1-1 no Anexo I."
+        ],
+        "DPS/infDPS/valores/trib/totTrib/pTotTrib/pTotTribFed": [
+          "O tamanho máximo é 3V2 no XSD e 2V2 no Anexo I."
+        ],
+        "DPS/infDPS/valores/trib/totTrib/pTotTrib/pTotTribEst": [
+          "O tamanho máximo é 3V2 no XSD e 2V2 no Anexo I."
+        ],
+        "DPS/infDPS/valores/trib/totTrib/pTotTrib/pTotTribMun": [
+          "O tamanho máximo é 3V2 no XSD e 2V2 no Anexo I."
+        ],
+        "DPS/infDPS/IBSCBS/imovel/gUnidImob/gAjusteBCLocImoveis": [
+          "A ocorrência é 0-10 no XSD e 0-1000 no Anexo I."
+        ],
+        "DPS/Signature": [
+          "No Anexo I, esta tag aparece em DPS/infDPS/Signature."
+        ]
+      },
+      "linhasDoAnexoIForaDoXsd": [],
+      "regrasPorAproximacaoDeCaminho": {
+        "DPS/infDPS/prest/endNac": "DPS/infDPS/prest/end/endNac",
+        "DPS/valores/trib/tribMun/BM": "DPS/infDPS/valores/trib/tribMun/BM",
+        "DPS/valores/trib/tribMun/BM/nBM": "DPS/infDPS/valores/trib/tribMun/BM/nBM",
+        "DPS/valores/trib/tribMun/BM/vRedBCBM": "DPS/infDPS/valores/trib/tribMun/BM/vRedBCBM",
+        "DPS/valores/trib/tribMun/BM/pRedBCBM": "DPS/infDPS/valores/trib/tribMun/BM/pRedBCBM",
+        "DPS/infDPS/valores/trib/totalTrib/vTotTrib/vTotTribFed": "DPS/infDPS/valores/trib/totTrib/vTotTrib/vTotTribFed",
+        "DPS/infDPS/valores/trib/totalTrib/vTotTrib/vTotTribEst": "DPS/infDPS/valores/trib/totTrib/vTotTrib/vTotTribEst",
+        "DPS/infDPS/valores/trib/totalTrib/vTotTrib/vTotTribMun": "DPS/infDPS/valores/trib/totTrib/vTotTrib/vTotTribMun",
+        "DPS/infDPS/valores/trib/totalTrib/pTotTrib/pTotTribFed": "DPS/infDPS/valores/trib/totTrib/pTotTrib/pTotTribFed",
+        "DPS/infDPS/valores/trib/totalTrib/pTotTrib/pTotTribEst": "DPS/infDPS/valores/trib/totTrib/pTotTrib/pTotTribEst",
+        "DPS/infDPS/valores/trib/totalTrib/pTotTrib/pTotTribMun": "DPS/infDPS/valores/trib/totTrib/pTotTrib/pTotTribMun"
+      },
+      "regrasSemTag": {},
+      "tagsForaDoXsdDeProducao": {
+        "restrita": [],
+        "indisponivel": [
+          "IBSCBS/valores/vReceitaBrutaSN",
+          "IBSCBS/totCIBS/gTribSN",
+          "IBSCBS/totCIBS/gTribSN/pIBSSN",
+          "IBSCBS/totCIBS/gTribSN/vIBSSN",
+          "IBSCBS/totCIBS/gTribSN/pCBSSN",
+          "IBSCBS/totCIBS/gTribSN/vCBSSN",
+          "DPS/infDPS/tpNFSeDebito",
+          "DPS/infDPS/tpNFSeCredito",
+          "DPS/infDPS/prest/regTrib/regApIBSCBSSN",
+          "DPS/infDPS/serv/cServ/cAtvSN",
+          "DPS/infDPS/IBSCBS/indZFMALC",
+          "DPS/infDPS/IBSCBS/indDoacao",
+          "DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gIBSCBSAjuste",
+          "DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gIBSCBSAjuste/vIBS",
+          "DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gIBSCBSAjuste/vCBS",
+          "DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gEstornoCred",
+          "DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gEstornoCred/vIBSEstCred",
+          "DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gEstornoCred/vCBSEstCred",
+          "DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gPagAntecipado",
+          "DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gPagAntecipado/refNFSe",
+          "DPS/infDPS/IBSCBS/gPgtoVinc",
+          "DPS/infDPS/IBSCBS/gPgtoVinc/pgto",
+          "DPS/infDPS/IBSCBS/gPgtoVinc/pgto/nPag",
+          "DPS/infDPS/IBSCBS/gPgtoVinc/pgto/idTransacao",
+          "DPS/infDPS/IBSCBS/gPgtoVinc/pgto/tpMeioPgto",
+          "DPS/infDPS/IBSCBS/gPgtoVinc/pgto/CNPJReceb",
+          "DPS/infDPS/IBSCBS/gPgtoVinc/pgto/CNPJBasePSP"
+        ]
+      },
+      "tagsNovasSemItemNoCatalogo": [],
+      "itensEmProducaoComTagForaDoXsd": [],
+      "itensNaoLiberadosComTagNoXsd": [],
+      "regrasSoNoAnexoVI": {
+        "naoConfirmado": [
+          "EXXX em emitRepres/CNPJ",
+          "EXXX em emitRepres/CNPJ",
+          "EXXX em emitRepres/CPF",
+          "EXXX em emitRepres/CPF",
+          "EXXX em IBSCBS/pRedutor",
+          "E9996 em DPS/infDPS/tpEmit",
+          "EXXX em DPS/infDPS/serv/cServ/cNBS",
+          "E0423 em DPS/infDPS/valores/vServPrest/vReceb",
+          "EXXX em DPS/infDPS/valores/vServPrest/vServ",
+          "EXXX em DPS/infDPS/valores/vAjusteBC/vAjusteBCIBSCBSComExt",
+          "E0656 em DPS/infDPS/valores/trib/tribMun/tpRetISSQN",
+          "E0659 em DPS/infDPS/valores/trib/tribMun/tpRetISSQN",
+          "E0661 em DPS/infDPS/valores/trib/tribMun/tpRetISSQN",
+          "E0663 em DPS/infDPS/valores/trib/tribMun/tpRetISSQN",
+          "E0665 em DPS/infDPS/valores/trib/tribMun/tpRetISSQN",
+          "EXXX em DPS/infDPS/IBSCBS/condominios/gCobranca/gDetCobranca/tpDetCobranca",
+          "EXXX em DPS/infDPS/IBSCBS/condominios/gDesconto/xTpDesconto",
+          "E0960 em DPS/infDPS/IBSCBS/valores/trib/gIBSCBS"
+        ],
+        "indisponivel": [
+          "EXXX em IBSCBS/valores/vReceitaBrutaSN",
+          "EXXX em IBSCBS/valores/vReceitaBrutaSN",
+          "EXXX em IBSCBS/valores/vReceitaBrutaSN",
+          "EXXX em IBSCBS/valores/vReceitaBrutaSN",
+          "EXXX em IBSCBS/valores/vReceitaBrutaSN",
+          "EXXX em IBSCBS/valores/vReceitaBrutaSN",
+          "EXXX em IBSCBS/totCIBS/gIBS/vIBSTot",
+          "EXXX em IBSCBS/totCIBS/gIBS/vIBSTot",
+          "EXXX em IBSCBS/totCIBS/gCBS/vCBS",
+          "EXXX em IBSCBS/totCIBS/gCBS/vCBS",
+          "EXXX em IBSCBS/totCIBS/gTribSN",
+          "EXXX em IBSCBS/totCIBS/gTribSN",
+          "EXXX em IBSCBS/totCIBS/gTribSN/pIBSSN",
+          "EXXX em IBSCBS/totCIBS/gTribSN/pIBSSN",
+          "EXXX em IBSCBS/totCIBS/gTribSN/vIBSSN",
+          "EXXX em IBSCBS/totCIBS/gTribSN/vIBSSN",
+          "EXXX em IBSCBS/totCIBS/gTribSN/vIBSSN",
+          "EXXX em IBSCBS/totCIBS/gTribSN/vIBSSN",
+          "EXXX em IBSCBS/totCIBS/gTribSN/pCBSSN",
+          "EXXX em IBSCBS/totCIBS/gTribSN/vCBSSN",
+          "EXXX em IBSCBS/totCIBS/gTribSN/vCBSSN",
+          "EXXX em DPS/infDPS/tpNFSeDebito",
+          "EXXX em DPS/infDPS/tpNFSeDebito",
+          "EXXX em DPS/infDPS/tpNFSeCredito",
+          "EXXX em DPS/infDPS/tpNFSeCredito",
+          "EXXX em DPS/infDPS/prest/regTrib/regApIBSCBSSN",
+          "EXXX em DPS/infDPS/prest/regTrib/regApIBSCBSSN",
+          "EXXX em DPS/infDPS/serv/cServ/cAtvSN",
+          "EXXX em DPS/infDPS/serv/cServ/cAtvSN",
+          "EXXX em DPS/infDPS/serv/cServ/cAtvSN",
+          "EXXX em DPS/infDPS/serv/cServ/cAtvSN",
+          "EXXX em DPS/infDPS/serv/cServ/cAtvSN",
+          "EXXX em DPS/infDPS/IBSCBS/indZFMALC",
+          "EXXX em DPS/infDPS/IBSCBS/indDoacao",
+          "EXXX em DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gEstornoCred",
+          "EXXX em DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gEstornoCred",
+          "EXXX em DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gEstornoCred/vIBSEstCred",
+          "EXXX em DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gEstornoCred/vCBSEstCred",
+          "EXXX em DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gPagAntecipado/refNFSe",
+          "EXXX em DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gPagAntecipado/refNFSe"
+        ]
+      },
+      "regrasDoAnexoVISemTag": {},
+      "regrasNovasOuAlteradasSemItem": [
+        "E1260 em NFSe/versao",
+        "E1269 em nNFSe",
+        "E1317 em cLocIncid",
+        "E1321 em cLocIncid",
+        "E1325 em cLocIncid",
+        "E1290 em valores/tpBM",
+        "E1288 em valores/vCalcBM",
+        "E1295 em valores/vBC",
+        "E1515 em IBSCBS",
+        "E1517 em IBSCBS",
+        "E1559 em IBSCBS/valores/uf/pRedAliqUF",
+        "E1564 em IBSCBS/valores/mun/pRedAliqMun",
+        "E1591 em IBSCBS/totCIBS/gIBS/gIBSMunTot/vDifMun",
+        "E0016 em DPS/infDPS/dCompet",
+        "E0031 em DPS/infDPS/cMotivoEmisTI",
+        "E0037 em DPS/infDPS/cLocEmi",
+        "E0038 em DPS/infDPS/cLocEmi",
+        "E0039 em DPS/infDPS/cLocEmi",
+        "E0041 em DPS/infDPS/cLocEmi",
+        "E0112 em DPS/infDPS/prest/NIF",
+        "E0114 em DPS/infDPS/prest/cNaoNIF",
+        "E0116 em DPS/infDPS/prest/IM",
+        "E0119 em DPS/infDPS/prest/IM",
+        "E0125 em DPS/infDPS/prest/IM",
+        "E0121 em DPS/infDPS/prest/xNome",
+        "E0122 em DPS/infDPS/prest/xNome",
+        "E0129 em DPS/infDPS/prest/end",
+        "E0124 em DPS/infDPS/prest/end/endNac",
+        "E0142 em DPS/infDPS/prest/end/endExt",
+        "E0161 em DPS/infDPS/prest/regTrib/opSimpNac",
+        "E0163 em DPS/infDPS/prest/regTrib/opSimpNac",
+        "E0212 em DPS/infDPS/toma/CPF",
+        "E0222 em DPS/infDPS/toma/NIF",
+        "E0224 em DPS/infDPS/toma/cNaoNIF",
+        "E0228 em DPS/infDPS/toma/IM",
+        "E0231 em DPS/infDPS/toma/IM",
+        "E0233 em DPS/infDPS/toma/xNome",
+        "E0242 em DPS/infDPS/toma/end/endExt",
+        "E0246 em DPS/infDPS/toma/end/endExt/cPais",
+        "E0287 em DPS/infDPS/interm/IM",
+        "E0289 em DPS/infDPS/interm/IM",
+        "E0312 em DPS/infDPS/serv/cServ/cTribNac",
+        "E0309 em DPS/infDPS/serv/cServ/cTribNac",
+        "E0313 em DPS/infDPS/serv/cServ/cTribMun",
+        "E0314 em DPS/infDPS/serv/cServ/cTribMun",
+        "E0398 em DPS/infDPS/serv/atvEvento/end/CEP",
+        "E0424 em DPS/infDPS/valores/vServPrest/vReceb",
+        "E0425 em DPS/infDPS/valores/vServPrest/vServ",
+        "E0427 em DPS/infDPS/valores/vServPrest/vServ",
+        "E0428 em DPS/infDPS/valores/vServPrest/vServ",
+        "E0429 em DPS/infDPS/valores/vServPrest/vServ",
+        "E0529 em DPS/infDPS/valores/trib/tribMun/tribISSQN",
+        "E0530 em DPS/infDPS/valores/trib/tribMun/tribISSQN",
+        "E0532 em DPS/infDPS/valores/trib/tribMun/tribISSQN",
+        "E0590 em DPS/infDPS/valores/trib/tribMun/cPaisResult",
+        "E0591 em DPS/infDPS/valores/trib/tribMun/cPaisResult",
+        "E0548 em DPS/infDPS/valores/trib/tribMun/BM/nBM",
+        "E0550 em DPS/infDPS/valores/trib/tribMun/BM/nBM",
+        "E0574 em DPS/infDPS/valores/trib/tribMun/BM/vRedBCBM",
+        "E0580 em DPS/infDPS/valores/trib/tribMun/tpRetISSQN",
+        "E0650 em DPS/infDPS/valores/trib/tribMun/tpRetISSQN",
+        "E0652 em DPS/infDPS/valores/trib/tribMun/tpRetISSQN",
+        "E0712 em DPS/infDPS/valores/trib/totTrib/indTotTrib",
+        "E0710 em DPS/infDPS/valores/trib/totTrib/pTotTribSN",
+        "E0855 em DPS/infDPS/IBSCBS",
+        "E0962 em DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/cCredPres",
+        "E0964 em DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gTribRegular",
+        "E0965 em DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gTribRegular",
+        "E0969 em DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gTribRegular/cClassTribReg",
+        "E0971 em DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gDif",
+        "E0972 em DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gDif",
+        "E0718 em DPS/Signature"
+      ]
+    }
+  }
 }

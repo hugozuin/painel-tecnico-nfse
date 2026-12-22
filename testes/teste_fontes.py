@@ -60,7 +60,7 @@ situacao = json.loads((RAIZ / "definicoes" / "situacao-nt009.json").read_text(en
 por_papel = {registro["papel"]: registro for registro in registros}
 citados = {papel: fonte for papel, fonte in situacao["fontes"].items() if papel in por_papel}
 conferir("o catálogo cita os XSD, o Anexo I, a nota técnica e os anexos VI e VII do manifesto",
-         {"xsd-1.01", "xsd-1.02", "anexo-i-1.02", "nota-tecnica", "anexo-vi", "anexo-vii"} <= set(citados), str(sorted(citados)))
+         {"xsd-1.01", "xsd-1.02", "anexo-i-1.01", "anexo-i-1.02", "nota-tecnica", "anexo-vi", "anexo-vii"} <= set(citados), str(sorted(citados)))
 desatualizados = [papel for papel, fonte in citados.items()
                   if fonte["url"] != por_papel[papel]["url"].removesuffix("/@@download/file") or fonte["atualizadaEm"] != por_papel[papel]["publicadoEm"]]
 conferir("endereço e data das fontes do catálogo iguais aos do manifesto", not desatualizados, str(desatualizados))
@@ -94,6 +94,78 @@ sem_destino = [f"{item}: {mudanca['para']}" for item, mudanca in mudancas if mud
 conferir("toda mudança chega a uma tag do XSD 1.02", not sem_destino, str(sem_destino))
 ficaram = [f"{item}: {mudanca['de']}" for item, mudanca in mudancas if not mudanca["para"] and existe(mudanca["de"], caminhos["xsd-1.02"])]
 conferir("tag que saiu do leiaute não está no XSD 1.02", not ficaram, str(ficaram))
+
+print("\n== leiautes 1.01 e 1.02 ==")
+
+
+def aba_do_livro(livro, inicio):
+    return next(aba for aba in livro.worksheets if aba.title.startswith(inicio))
+
+
+def coluna_do_titulo(aba, titulo):
+    return next(celula.column for linha in aba.iter_rows(max_row=10) for celula in linha if limpo(celula.value).upper() == titulo)
+
+
+def sem_traco(valor):
+    return "" if limpo(valor) == "-" else limpo(valor)
+
+
+def descricoes_da_planilha(livro):
+    aba = aba_do_livro(livro, "LEIAUTE DPS_NFS-e")
+    ler, coluna = mapa_de_mesclagens(aba), coluna_do_titulo(aba, "DESCRIÇÃO")
+    return {limpo(ler(linha, 2)).replace(" ", "").rstrip("/").lower() + "/" + limpo(ler(linha, 3)).lower(): sem_traco(ler(linha, coluna))
+            for linha in range(2, aba.max_row + 1) if limpo(ler(linha, 3))}
+
+
+def regras_da_planilha(livro):
+    aba = aba_do_livro(livro, "RN DPS_NFS-e")
+    ler, codigo, regra = mapa_de_mesclagens(aba), coluna_do_titulo(aba, "CÓD. ERRO"), coluna_do_titulo(aba, "REGRAS DE NEGÓCIO")
+    primeira = next(celula.row for linha in aba.iter_rows(max_row=10) for celula in linha if limpo(celula.value).upper() == "CÓD. ERRO") + 1
+    lidas = {(sem_traco(ler(linha, codigo)), sem_traco(ler(linha, regra))) for linha in range(primeira, aba.max_row + 1)}
+    return {par for par in lidas if par[1]}
+
+
+def palavras_em_ordem(trecho, completo):
+    restantes = iter(re.findall(r"\w+", completo.lower()))
+    return all(palavra in restantes for palavra in re.findall(r"\w+", trecho.lower()))
+
+
+anexo_vi = openpyxl.load_workbook(BASE / por_papel["anexo-vi"]["arquivo"], data_only=True)
+regras_do_anexo_vi = regras_da_planilha(anexo_vi)
+leiautes = {}
+for versao in ("1.01", "1.02"):
+    leiaute = json.loads((RAIZ / "definicoes" / f"nacional-{versao.replace('.', '')}.json").read_text(encoding="utf-8"))
+    entradas = leiautes[versao] = leiaute["entradas"]
+    do_xsd = [(tag["caminho"] + tag["tag"], tag["ocorrencia"]) for tag in esquemas[f"xsd-{versao}"]["tags"]]
+    publicadas = [(e["caminho"] + e["tag"], e["ocorrencia"]) for e in entradas if (e["caminho"] + e["tag"]).lower() in caminhos[f"xsd-{versao}"]]
+    conferir(f"{versao}: tags, ordem e ocorrência do XSD", publicadas == do_xsd, f"{len(publicadas)} x {len(do_xsd)}")
+    conferir(f"{versao}: fontes no catálogo de situação", set(leiaute["fontes"]) <= set(situacao["fontes"]), str(leiaute["fontes"]))
+    anexo_i = openpyxl.load_workbook(BASE / por_papel[f"anexo-i-{versao}"]["arquivo"], data_only=True)
+    descricoes = descricoes_da_planilha(anexo_i)
+    outras = [e["caminho"] + e["tag"] for e in entradas
+              if e["caminho"] and not palavras_em_ordem(e["descricao"], descricoes.get((e["caminho"] + e["tag"]).lower(), e["descricao"]))]
+    iguais = [e for e in entradas if limpo(e["descricao"]) == descricoes.get((e["caminho"] + e["tag"]).lower())]
+    conferir(f"{versao}: descrição da planilha em toda tag com o mesmo caminho, sem o que está tachado",
+             not outras and len(iguais) > 0.95 * len(do_xsd), f"{len(iguais)} iguais; {outras[:5]}")
+    da_planilha = regras_da_planilha(anexo_i)
+    no_json = {(r["codigo"], limpo(r["regra"])) for e in entradas for r in e["regras"] if "situacao" not in r}
+    conferir(f"{versao}: as mesmas regras do Anexo I, sem faltar nem sobrar", no_json == da_planilha,
+             f"faltam {sorted(da_planilha - no_json)[:3]}, sobram {sorted(no_json - da_planilha)[:3]}")
+
+fora_do_xsd = [e for e in leiautes["1.02"] if (e["caminho"] + e["tag"]).lower() not in aceitos]
+conferir("tag fora dos XSD vem do anexo VI e está como ainda não disponível",
+         fora_do_xsd and all((e["caminho"] + e["tag"]).lower() in previstos and e["situacao"] == "indisponivel" for e in fora_do_xsd))
+codigos_do_anexo_i = {r["codigo"] for e in leiautes["1.02"] for r in e["regras"] if "situacao" not in r}
+so_no_anexo_vi = [r for e in leiautes["1.02"] for r in e["regras"] if "situacao" in r]
+inventadas = [r["codigo"] for r in so_no_anexo_vi
+              if not any(r["codigo"] == codigo and palavras_em_ordem(r["regra"], regra) for codigo, regra in regras_do_anexo_vi)]
+conferir("regra prevista vem do anexo VI e não repete código do Anexo I",
+         so_no_anexo_vi and not inventadas and not codigos_do_anexo_i & {r["codigo"] for r in so_no_anexo_vi}, str(inventadas))
+sem_regra = [f"{item['id']}: {codigo}" for item in situacao["itens"] for codigo in item.get("regras", []) if codigo not in codigos_do_anexo_i]
+conferir("todo código citado no catálogo existe no Anexo I 1.02", not sem_regra, str(sem_regra))
+for desligadas in situacao["regrasDesligadas"]:
+    marcadas = {r["codigo"] for e in leiautes[desligadas["leiaute"]] for r in e["regras"] if r.get("desligadaEm") == desligadas["desde"]}
+    conferir(f"regras desligadas do {desligadas['leiaute']} marcadas com a data", marcadas == set(desligadas["regras"]), str(sorted(marcadas)))
 
 ibscbs = json.load(open(RAIZ / "definicoes" / "ibscbs.json", encoding="utf-8"))
 de_para = json.load(open(RAIZ / "definicoes" / "de-para-nacional.json", encoding="utf-8"))
