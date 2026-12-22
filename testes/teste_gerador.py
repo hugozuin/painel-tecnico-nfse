@@ -24,6 +24,7 @@ import leiaute_nacional
 import tabelas_ibscbs
 from conferir_notas import comparar, conferir, dependencias_da_sondagem, formas, ler_pares
 from documentacao_api import ler_documentacao, nomes_no_xml, valores_da_descricao
+from leitura_componente import ler_componente, ler_script
 from leitura_getrps import ler_getrps
 from leitura_planilhas import abrir_planilha, ler_leiaute, ler_regras
 from leitura_xsd import ler_xsd
@@ -162,14 +163,14 @@ conferir_caso("item de lista", getrps["lista[].codigoitem"]["json"] == ["servico
 conferir_caso("valor fixo sem campo fica de fora", "semorigem" not in getrps)
 
 print("\n== script e mapeamento do componente (apoio) ==")
-setters = gerador.ler_script(FIXTURES / "LoadEnvio.txt")
+setters = ler_script(FIXTURES / "LoadEnvio.txt")
 conferir_caso("case em várias linhas liga o campo do TX2", "TipoTeste" in setters["CSTTeste"]["fontes"], str(setters["CSTTeste"]))
 entradas_falsas = [
     {"caminho": "NFSe/infNFSe/DPS/infDPS/trib/", "tag": "CST"},
     {"caminho": "NFSe/infNFSe/DPS/infDPS/prest/", "tag": "xNome"},
     {"caminho": "NFSe/infNFSe/DPS/infDPS/", "tag": "finNFSe"},
 ]
-componente, relatorio_componente = gerador.ler_componente(FIXTURES / "LoadEnvio.txt", FIXTURES / "Mapping.txt", gerador.canonizador(entradas_falsas))
+componente, relatorio_componente = ler_componente(FIXTURES / "LoadEnvio.txt", FIXTURES / "Mapping.txt", gerador.canonizador(entradas_falsas))
 conferir_caso("nome do dataset sem diferenciar maiúsculas", componente["NFSe/infNFSe/DPS/infDPS/trib/CST"]["tx2"] == ["TipoTeste"])
 conferir_caso("caminho do leiaute anterior pela NT 009",
               componente["NFSe/infNFSe/DPS/infDPS/finNFSe"].get("caminhoNoComponente") == "NFSe/infNFSe/DPS/infDPS/IBSCBS/finNFSe")

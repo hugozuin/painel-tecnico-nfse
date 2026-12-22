@@ -14,7 +14,9 @@ inteira fica fora do deploy (`.vercelignore`).
 | [`documentacao_api.py`](documentacao_api.py) | Lê o `api.json` público da documentação da API: achata o esquema do Nacional e tira das descrições o nome no XML e o que muda na NT 009 | Python |
 | [`sondar_lib.py`](sondar_lib.py) | Executa as props da lib com notas sintéticas e descobre o que cada chave faz | Python, Node |
 | [`executar_lib.cjs`](executar_lib.cjs) | Carrega as props da lib no Node, com substitutos para as utilidades ausentes | Node |
+| [`leitura_da_lib.py`](leitura_da_lib.py) | Lê nas props, sem executá-las, os campos do JSON que a lib usa, inclusive os que a documentação não traz | Python |
 | [`leitura_getrps.py`](leitura_getrps.py) | Lê o `getRps.js` sem executá-lo (fonte secundária) | Python |
+| [`leitura_componente.py`](leitura_componente.py) | Lê o script e o mapeamento do componente, sem executá-los (apoio) | Python |
 | [`conferir_notas.py`](conferir_notas.py) | Compara pares de JSON e XML de notas reais com o de-para | Python, Node |
 | [`gerar_manual.py`](gerar_manual.py) | Gera o manual de uso `documentacao.pdf` | Python 3.10+, reportlab, svglib |
 | [`expurgar_historico.mjs`](expurgar_historico.mjs) | Prepara, num espelho temporário, o expurgo das versões antigas com dado sensível do histórico do Git; não publica nada | Node, git 2.24+, git-filter-repo 2.47.0 |
