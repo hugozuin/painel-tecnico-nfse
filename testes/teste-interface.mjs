@@ -58,9 +58,9 @@ conferir("título da aba do navegador", document.title.includes("Painel Técnico
 conferir("logo nova", document.querySelector(".marca-logo").getAttribute("src") === "assets/logo.svg");
 conferir("favicon novo", document.querySelector('link[rel="icon"]').getAttribute("href") === "assets/favicon.svg");
 conferir("sem rodapé", !document.querySelector("footer, .app-footer"));
-const total = ler("rotas").rotas.filter((r) => !r.oculta).length + ler("rotas-nacional").rotas.length + 3;
+const total = ler("rotas").rotas.filter((r) => !r.oculta).length + ler("rotas-nacional").rotas.length + 4;
 conferir("botão Repositório oculto pela configuração entregue", document.getElementById("linkRepositorio").hidden);
-conferir("menu com a aba de IBS e CBS", document.querySelectorAll(".menu-item").length === total, String(document.querySelectorAll(".menu-item").length));
+conferir("menu com todas as rotas e as quatro telas de Ferramentas", document.querySelectorAll(".menu-item").length === total, String(document.querySelectorAll(".menu-item").length));
 
 console.log("\n== tema e menu lateral ==");
 const botaoTema = document.getElementById("themeToggle");
@@ -252,6 +252,27 @@ seletorDeFiltros.open = true;
 evento("click", document.querySelector(".cabecalho-pagina"));
 conferir("clique fora fecha o seletor", !seletorDeFiltros.open);
 conferir("tags da NFS-e marcadas como geradas pelo Nacional", [...document.querySelectorAll(".depara-item")].some((item) => item.textContent.includes("Gerada pelo Nacional")));
+
+console.log("\n== situação da NT 009 ==");
+await abrir("situacao");
+const catalogoDaNota = ler("situacao-nt009");
+const linhasDaNota = [...document.querySelectorAll(".tela .data-table tbody tr")];
+const celulas = (item) => [...(linhasDaNota.find((linha) => linha.dataset.item === item)?.children || [])].map((celula) => celula.textContent);
+conferir("uma linha por item do catálogo, na ordem", linhasDaNota.map((linha) => linha.dataset.item).join() === catalogoDaNota.itens.map((item) => item.id).join());
+conferir("data da última conferência na tela", document.querySelector(".tela").textContent.includes(`Conferido em ${catalogoDaNota.conferidoEm.split("-").reverse().join("/")}`));
+conferir("item em produção com as duas datas", celulas("2.3").slice(2).join("|") === "Release 1|Em produção|20/10/2026|08/12/2026|Aceito com RTC009", celulas("2.3").join("|"));
+conferir("item sem data não mostra data", celulas("2.8").slice(3).join("|") === "Ainda não disponível|sem data|sem data|Erro 400 com RTC009", celulas("2.8").join("|"));
+conferir("item previsto mostra a previsão", celulas("2.4").slice(3, 6).join("|") === "Ainda não disponível|prevista 24/12/2026|prevista 24/12/2026", celulas("2.4").join("|"));
+conferir("legenda soma todos os itens", [...document.querySelectorAll(".situacao-legenda p")]
+  .reduce((soma, linha) => soma + Number(linha.textContent.match(/ (\d+) ite/)?.[1]), 0) === catalogoDaNota.itens.length);
+evento("mouseover", linhasDaNota.find((linha) => linha.dataset.item === "2.16").querySelector(".info-icone"));
+await esperar(30);
+conferir("popup do item com situação, PlugNotas, fontes e datas",
+  ["NT 009, item 2.16", "No Nacional", "Em produção", "No PlugNotas", "Fontes", "conferida em"].every((texto) => estadoDoPopup().texto.includes(texto)), estadoDoPopup().texto);
+conferir("fontes do popup abrem em outra aba, sem levar a origem",
+  [...document.querySelectorAll(".info-popup .lista-de-fontes a")].every((link) => link.href.startsWith("https://") && link.target === "_blank" && link.rel === "noopener noreferrer"));
+tecla("Escape");
+conferir("todas as fontes do catálogo listadas", document.querySelectorAll(".tela .lista-de-fontes a").length === Object.keys(catalogoDaNota.fontes).length);
 
 console.log("\n== relação IBS e CBS ==");
 await abrir("ibscbs");

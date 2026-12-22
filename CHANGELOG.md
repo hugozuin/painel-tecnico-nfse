@@ -8,6 +8,9 @@
   essa API do ADN em 03/08/2026, e a consulta não respondia mais em produção.
   O documento sai pela Consulta Pública, pelo Portal do Contribuinte ou pelo
   Painel Municipal. O repasse passa a recusar o caminho com 403.
+- Tela nova **Situação da NT 009**, em Ferramentas: o que cada item da nota
+  já permite na produção, na produção restrita e no PlugNotas, com datas,
+  fontes e a data da última conferência.
 
 ### Mudanças internas
 

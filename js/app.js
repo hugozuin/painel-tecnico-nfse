@@ -21,6 +21,10 @@ const telasFixas = [
   {
     id: "validador", grupo: "Ferramentas", titulo: "Validador de JSON", tela: "validador", ordem: 3,
     resumo: "Confere o corpo de emissão antes do envio. Cada achado informa a fonte: anexos do Nacional, lib, script ou cálculo."
+  },
+  {
+    id: "situacao", grupo: "Ferramentas", titulo: "Situação da NT 009", tela: "situacao", ordem: 4,
+    resumo: "O que cada item da Nota Técnica 009 já permite na produção, na produção restrita e no PlugNotas, com datas e fontes."
   }
 ];
 
@@ -67,13 +71,14 @@ const TELAS = {
   depara: () => import("./telas/depara.js"),
   ibscbs: () => import("./telas/ibscbs.js"),
   validador: () => import("./telas/validador.js"),
+  situacao: () => import("./telas/situacao.js"),
   nacional: () => import("./telas/nacional.js"),
   variantes: () => import("./telas/variantes.js"),
   rota: () => import("./telas/lote.js")
 };
 
 function tipoDaTela(rota) {
-  if (["resolve", "depara", "ibscbs", "validador"].includes(rota.tela)) return rota.tela;
+  if (["resolve", "depara", "ibscbs", "validador", "situacao"].includes(rota.tela)) return rota.tela;
   if (rota.origem === "nacional") return "nacional";
   return rota.tela === "variantes" ? "variantes" : "rota";
 }
