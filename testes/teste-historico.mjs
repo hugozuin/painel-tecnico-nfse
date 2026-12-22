@@ -32,17 +32,19 @@ const hashDaIntegridade = `sha384-${"AbCd0123".repeat(8)}`;
 const linhasPublicas = [
   `  integridade: "${hashDaIntegridade}",`,
   `const SHA256_FORGE = "${hexadecimalSintetico}";`,
+  `      "sha256": "${hexadecimalSintetico}"`,
   `        uses: actions/checkout@${hexadecimalSintetico.slice(0, 40)}`,
   `      - uses: actions/setup-node@${hexadecimalSintetico.slice(0, 40)}`
 ];
 const linhasComSegredo = [
   `const token = "${hexadecimalSintetico}";`,
   `const SHA256_FORGE = "${hexadecimalSintetico}"; const outro = "${hexadecimalSintetico}";`,
+  `      "sha256": "${hexadecimalSintetico}", "token": "${hexadecimalSintetico}"`,
   `        uses: actions/checkout@${hexadecimalSintetico.slice(0, 40)} ${hexadecimalSintetico}`,
   `        run: echo ${hexadecimalSintetico}`,
   `  integridade: "${hashDaIntegridade}", segredo: "${hexadecimalSintetico}"`
 ];
-conferir("controle: exceção de hash aceita só as linhas do forge e dos pins das actions",
+conferir("controle: exceção de hash aceita só as linhas do forge, do manifesto de fontes e dos pins das actions",
   linhasPublicas.every((linha) => LINHA_DE_HASH_PUBLICO.test(linha)) && !linhasComSegredo.some((linha) => LINHA_DE_HASH_PUBLICO.test(linha)),
   [...linhasPublicas.filter((linha) => !LINHA_DE_HASH_PUBLICO.test(linha)), ...linhasComSegredo.filter((linha) => LINHA_DE_HASH_PUBLICO.test(linha))].join(" | "));
 conferir("controle: a varredura acusa o hexadecimal fora das linhas de exceção",

@@ -1,7 +1,10 @@
 """Testa as ferramentas do de-para com fixtures sintéticas de testes/fixtures/gerador,
 escritas do zero para o teste (nenhum trecho de insumo interno). Requer Node."""
 import json
+import shutil
 import sys
+import tempfile
+from datetime import date
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -9,6 +12,7 @@ FIXTURES = RAIZ / "testes" / "fixtures" / "gerador"
 sys.path.insert(0, str(RAIZ / "ferramentas"))
 sys.stdout.reconfigure(encoding="utf-8")
 
+import atualizar_fontes
 import gerar_definicoes as gerador
 from conferir_notas import comparar, conferir, dependencias_da_sondagem, formas, ler_pares
 from documentacao_api import ler_documentacao, tags_citadas, valores_da_descricao
@@ -165,6 +169,65 @@ entradas, relatorio_geracao, _ = gerador.gerar_de_para(RAIZ / "fontes" / "nacion
 conferir_caso("sem lib, só o lado do Nacional", all("plugnotas" not in e for e in entradas))
 conferir_caso("leiaute anterior marcado pela NT 009",
               any(item["fonte"] == "NT 009, item 2.2" for e in entradas for item in e.get("leiauteAnterior", [])))
+
+print("\n== atualização das fontes ==")
+classificacao_ficticia = {campo: None for campo in atualizar_fontes.CAMPOS_DA_CLASSIFICACAO}
+classificacao_ficticia.update(CodClassTrib="000009", NomeClassTrib="Fictícia; com aspas \" e chave }", DthPublicacao="2026-02-03T00:00:00", CampoSemUso="sai")
+situacao_ficticia = {campo: None for campo in atualizar_fontes.CAMPOS_DO_CST}
+situacao_ficticia.update(Cst="000", IndExigeTrib=True, DthPublicacao="2026-01-02T00:00:00", CampoSemUso="sai",
+                         ClassificacoesTributarias=[classificacao_ficticia])
+pagina_ficticia = f"<script>{atualizar_fontes.MARCA_DOS_DADOS_DA_SVRS}{json.dumps([situacao_ficticia])};\nvar outro = 1;</script>"
+tabela_extraida = atualizar_fontes.extrair_tabela_da_svrs(pagina_ficticia)
+conferir_caso("tabela da SVRS sai da página só com os campos usados",
+              list(tabela_extraida[0]) == [*atualizar_fontes.CAMPOS_DO_CST, "ClassificacoesTributarias"]
+              and list(tabela_extraida[0]["ClassificacoesTributarias"][0]) == atualizar_fontes.CAMPOS_DA_CLASSIFICACAO, str(tabela_extraida))
+conferir_caso("data da tabela é a da publicação mais recente", atualizar_fontes.publicacao_da_tabela(tabela_extraida) == "2026-02-03")
+try:
+    atualizar_fontes.extrair_tabela_da_svrs("<script>var outro = [];</script>")
+    conferir_caso("página da SVRS sem os dados para com erro", False)
+except ValueError as erro:
+    conferir_caso("página da SVRS sem os dados para com erro", "dadosOriginais" in str(erro))
+pasta_temporaria = Path(tempfile.mkdtemp(prefix="teste-fontes-"))
+try:
+    na_origem = {"https://exemplo.invalid/a": b"anexo novo", "https://exemplo.invalid/b": b"igual", "https://exemplo.invalid/tabela": pagina_ficticia.encode("utf-8")}
+
+    def baixar_ficticio(endereco):
+        if endereco not in na_origem:
+            raise OSError("endereço fora do ar")
+        return na_origem[endereco]
+
+    (pasta_temporaria / "a.xlsx").write_bytes(b"anexo antigo")
+    (pasta_temporaria / "b.xlsx").write_bytes(b"igual")
+    registros_ficticios = [
+        {"papel": "a", "arquivo": "a.xlsx", "url": "https://exemplo.invalid/a", "publicadoEm": "2026-01-01", "baixadoEm": "2026-01-01", "sha256": atualizar_fontes.resumo_sha256(b"anexo antigo")},
+        {"papel": "b", "arquivo": "b.xlsx", "url": "https://exemplo.invalid/b", "publicadoEm": "", "baixadoEm": "2026-01-01", "sha256": atualizar_fontes.resumo_sha256(b"igual")},
+        {"papel": "cst-cclasstrib", "arquivo": "tabela.json", "url": "https://exemplo.invalid/tabela", "publicadoEm": "", "baixadoEm": "", "sha256": ""},
+        {"papel": "fora", "arquivo": "fora.xlsx", "url": "https://exemplo.invalid/fora", "publicadoEm": "", "baixadoEm": "", "sha256": ""}]
+    manifesto_ficticio = pasta_temporaria / atualizar_fontes.NOME_DO_MANIFESTO
+    manifesto_ficticio.write_text(json.dumps({"versao": 1, "arquivos": registros_ficticios}), encoding="utf-8")
+    antes = manifesto_ficticio.read_bytes()
+    situacoes = atualizar_fontes.atualizar(pasta_temporaria, False, baixar_ficticio)
+    conferir_caso("sem --gravar, só informa o que mudou, faltou ou não respondeu",
+                  [situacoes["a.xlsx"], situacoes["b.xlsx"], situacoes["tabela.json"]] == ["mudou na origem", "igual", "falta na pasta"]
+                  and situacoes["fora.xlsx"].startswith("falha:") and manifesto_ficticio.read_bytes() == antes
+                  and (pasta_temporaria / "a.xlsx").read_bytes() == b"anexo antigo" and not (pasta_temporaria / "tabela.json").exists(), str(situacoes))
+    situacoes = atualizar_fontes.atualizar(pasta_temporaria, True, baixar_ficticio, date(2026, 12, 22))
+    gravados = {registro["papel"]: registro for registro in atualizar_fontes.ler_manifesto(pasta_temporaria)["arquivos"]}
+    conferir_caso("com --gravar, atualiza arquivo, SHA-256 e datas, e deixa como está o que não baixou",
+                  (pasta_temporaria / "a.xlsx").read_bytes() == b"anexo novo"
+                  and gravados["a"]["sha256"] == atualizar_fontes.resumo_sha256(b"anexo novo") and gravados["a"]["baixadoEm"] == "2026-12-22"
+                  and gravados["b"]["baixadoEm"] == "2026-01-01" and gravados["cst-cclasstrib"]["publicadoEm"] == "2026-02-03"
+                  and gravados["fora"] == registros_ficticios[3] and not (pasta_temporaria / "fora.xlsx").exists(), str(situacoes))
+    conferir_caso("arquivo do papel sai do manifesto, e papel ausente ou repetido para com erro",
+                  atualizar_fontes.arquivo_do_papel({"arquivos": registros_ficticios}, "b", pasta_temporaria).name == "b.xlsx")
+    for registros in ([], [registros_ficticios[1], registros_ficticios[1]]):
+        try:
+            atualizar_fontes.arquivo_do_papel({"arquivos": registros}, "b", pasta_temporaria)
+            conferir_caso(f"papel com {len(registros)} arquivos para com erro", False)
+        except ValueError as erro:
+            conferir_caso(f"papel com {len(registros)} arquivos para com erro", "papel b" in str(erro))
+finally:
+    shutil.rmtree(pasta_temporaria)
 
 print("\nTeste do gerador passou." if falhas == 0 else f"\n{falhas} teste(s) do gerador falharam.")
 sys.exit(1 if falhas else 0)

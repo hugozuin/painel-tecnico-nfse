@@ -1,8 +1,10 @@
 """Confere o JSON gerado contra as planilhas, lendo-as por outro caminho de
 código (mapa de mesclagens em vez de grade preenchida)."""
+import hashlib
 import json
 import re
 import sys
+import zipfile
 from pathlib import Path
 import openpyxl
 
@@ -29,6 +31,26 @@ def mapa_de_mesclagens(aba):
 
 def limpo(valor):
     return re.sub(r"\s+", " ", str(valor or "").replace("\xa0", " ")).strip()
+
+print("\n== manifesto das fontes ==")
+manifesto = json.loads((BASE / "fontes.json").read_text(encoding="utf-8"))
+registros = manifesto["arquivos"]
+na_pasta = {arquivo.name for arquivo in BASE.iterdir()} - {"fontes.json"}
+no_manifesto = {registro["arquivo"] for registro in registros} | set(manifesto.get("emSubstituicao", []))
+conferir("todo arquivo da pasta está no manifesto e todo arquivo do manifesto está na pasta", na_pasta == no_manifesto,
+         str(sorted(na_pasta ^ no_manifesto)))
+conferir("um arquivo por papel e um papel por arquivo", len({r["papel"] for r in registros}) == len({r["arquivo"] for r in registros}) == len(registros))
+divergentes = [r["arquivo"] for r in registros if (BASE / r["arquivo"]).exists()
+               and hashlib.sha256((BASE / r["arquivo"]).read_bytes()).hexdigest() != r["sha256"]]
+conferir("SHA-256 de cada arquivo igual ao do manifesto", not divergentes, str(divergentes))
+ORIGENS_OFICIAIS = ("https://www.gov.br/nfse/", "https://dfe-portal.svrs.rs.gov.br/")
+conferir("todo arquivo vem de página oficial", all(r["url"].startswith(ORIGENS_OFICIAIS) for r in registros))
+DATA = re.compile(r"20\d{2}-\d{2}-\d{2}")
+conferir("todo arquivo com a data em que foi baixado e a de publicação, quando o Portal informa",
+         all(DATA.fullmatch(r["baixadoEm"]) and (not r["publicadoEm"] or DATA.fullmatch(r["publicadoEm"])) for r in registros))
+compactados = [r["arquivo"] for r in registros if r["arquivo"].endswith(".zip")]
+fora_do_xsd = [nome for arquivo in compactados for nome in zipfile.ZipFile(BASE / arquivo).namelist() if not nome.endswith(("/", ".xsd"))]
+conferir("arquivos compactados só com esquemas XSD", len(compactados) == 3 and not fora_do_xsd, str(fora_do_xsd))
 
 ibscbs = json.load(open(RAIZ / "definicoes" / "ibscbs.json", encoding="utf-8"))
 de_para = json.load(open(RAIZ / "definicoes" / "de-para-nacional.json", encoding="utf-8"))
@@ -126,7 +148,7 @@ anteriores = [item for e in de_para["entradas"] for item in e.get("leiauteAnteri
 conferir("tags com caminho no leiaute anterior", len(anteriores) > 0, str(len(anteriores)))
 conferir("todo caminho anterior existe no anexo VI 1.03", all(item["caminho"] in caminhos_anteriores for item in anteriores),
          str([item["caminho"] for item in anteriores if item["caminho"] not in caminhos_anteriores][:5]))
-conferir("toda equivalência cita um item da NT 009", all(re.fullmatch(r"NT 009, item 2\.\d", item["fonte"]) for item in anteriores))
+conferir("toda equivalência cita um item da NT 009", all(re.fullmatch(r"NT 009, item 2\.\d{1,2}", item["fonte"]) for item in anteriores))
 conferir("NT 009 presente nas fontes", (BASE / "nt-009-se-cgnfse-v1-0-1.pdf").exists())
 
 texto_json = (RAIZ / "definicoes" / "de-para-nacional.json").read_text(encoding="utf-8")

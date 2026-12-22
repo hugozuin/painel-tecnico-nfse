@@ -949,7 +949,9 @@ const workflows = existsSync(PASTA_DOS_WORKFLOWS)
   : [];
 const permitidosDoPipeline = new Map(workflows.flatMap((arquivo) => [...readFileSync(arquivo, "utf8").matchAll(PIN_DE_ACTION)]
   .map(([, action, sha]) => [sha, `commit fixado de ${action} em ${arquivo}`])));
-const permitidosPublicos = new Map([...permitidosDoForge, ...permitidosDoPipeline]);
+const permitidosDasFontes = new Map(JSON.parse(readFileSync("fontes/nacional/fontes.json", "utf8")).arquivos
+  .map(({ arquivo, sha256 }) => [sha256, `SHA-256 de ${arquivo}`]));
+const permitidosPublicos = new Map([...permitidosDoForge, ...permitidosDoPipeline, ...permitidosDasFontes]);
 const completarDocumento = (base, valido) => Array.from({ length: 100 }, (_, dv) => `${base}${String(dv).padStart(2, "0")}`).find(valido);
 const cnpjSintetico = completarDocumento("112223330001", cnpjValido);
 const cnpjAlfanumericoSintetico = completarDocumento(["12ABC", "34501DE"].join(""), cnpjValido);

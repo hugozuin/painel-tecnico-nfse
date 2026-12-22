@@ -9,6 +9,15 @@
   O documento sai pela Consulta Pública, pelo Portal do Contribuinte ou pelo
   Painel Municipal. O repasse passa a recusar o caminho com 403.
 
+### Mudanças internas
+
+- `fontes/nacional` recebe a NT 009 1.02, os XSD 1.01 e 1.02 (produção e
+  produção restrita), os Anexos I 1.01 e 1.02, o Anexo C 1.01, os anexos VI
+  1.04.02, VII 1.03.00 e VIII 1.02.00 e uma cópia da tabela de CST e
+  cClassTrib da SVRS. O manifesto `fontes.json` guarda papel, endereço, datas
+  e SHA-256 de cada arquivo, e `ferramentas/atualizar_fontes.py` confere se
+  algum mudou na origem e baixa a versão nova.
+
 ## 4.2.0 (dezembro de 2026): adequação às políticas corporativas
 
 ### Mudanças visíveis

@@ -1,3 +1,4 @@
 assets/vendor/** -text
+fontes/** -text
 *.pdf binary
 .githooks/** text eol=lf

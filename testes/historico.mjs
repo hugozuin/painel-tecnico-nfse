@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { acharDadosSensiveis, arquivosDeChave, arquivosDoEscopo, extrairTextoPdf } from "./sigilo.mjs";
 
 export const PADROES_DE_HASH = ["hexadecimal longo", "base64 longo"];
-export const LINHA_DE_HASH_PUBLICO = /^\s*(?:integridade: "sha384-[A-Za-z0-9+/]{64}",?|const SHA256_FORGE = "[0-9a-f]{64}";|(?:-\s+)?uses: [A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+@[0-9a-f]{40})\s*$/;
+export const LINHA_DE_HASH_PUBLICO = /^\s*(?:integridade: "sha384-[A-Za-z0-9+/]{64}",?|const SHA256_FORGE = "[0-9a-f]{64}";|"sha256": "[0-9a-f]{64}",?|(?:-\s+)?uses: [A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+@[0-9a-f]{40})\s*$/;
 export const LINHA_DE_TRAILER_DA_IA = /^(?:Co-Authored-By: [^<>\r\n]+ <noreply@anthropic\.com>|Claude-Session: https:\/\/claude\.ai\/code\/[A-Za-z0-9_-]+)\s*$/;
 
 export const git = (pasta, argumentos, entrada) => execFileSync("git", ["-C", pasta, ...argumentos], { input: entrada, maxBuffer: 1 << 30 });

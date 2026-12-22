@@ -196,7 +196,7 @@ const ARQUIVOS_DE_CHAVE = /\.(?:pfx|p12|key|pem)$/i;
 const FORA_DO_ESCOPO = [
   /^assets\/vendor\/forge-[\d.]+\.min\.js$/,
   /(?:^|\/)package-lock\.json$/,
-  /\.(?:pdf|pfx|p12|xlsx|png|jpg|jpeg|gif|ico|woff2?|pyc)$/i
+  /\.(?:pdf|pfx|p12|xlsx|zip|png|jpg|jpeg|gif|ico|woff2?|pyc)$/i
 ];
 
 export function arquivosDoRepositorio() {
