@@ -44,6 +44,7 @@ import openpyxl
 from conferir_notas import conferir, dependencias_da_sondagem, ler_pares
 from documentacao_api import ler_documentacao, tags_citadas
 from leitura_getrps import ler_getrps
+from leitura_planilhas import caminho_normalizado, texto, vazio
 from sondar_lib import sondar
 
 ANEXO_VI = "anexovi-leiautesrn_rtc_ibscbs-v1-04-00-2013-nt009.xlsx"
@@ -107,17 +108,6 @@ SETTERS = {
 }
 
 
-def texto(valor):
-    if valor is None:
-        return ""
-    conteudo = str(valor).replace("\r\n", "\n").replace("\r", "\n").replace("\xa0", " ")
-    return "\n".join(linha.rstrip() for linha in conteudo.split("\n")).strip()
-
-
-def vazio(valor):
-    return texto(valor) in ("", "-")
-
-
 def grade_com_mesclagens(aba):
     grade = [[celula.value for celula in linha] for linha in aba.iter_rows()]
     for faixa in aba.merged_cells.ranges:
@@ -127,13 +117,6 @@ def grade_com_mesclagens(aba):
                 if linha < len(grade) and coluna < len(grade[linha]):
                     grade[linha][coluna] = origem
     return grade
-
-
-def caminho_normalizado(caminho):
-    limpo = texto(caminho).replace(" ", "")
-    if limpo and not limpo.endswith("/"):
-        limpo += "/"
-    return limpo
 
 
 def titulo_da_descricao(descricao):

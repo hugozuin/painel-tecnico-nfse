@@ -6,6 +6,9 @@ inteira fica fora do deploy (`.vercelignore`).
 | Arquivo | Função | Dependências |
 |---|---|---|
 | [`gerar_definicoes.py`](gerar_definicoes.py) | Gera `definicoes/de-para-nacional.json` e `definicoes/ibscbs.json` | Python 3.10+, openpyxl, Node |
+| [`atualizar_fontes.py`](atualizar_fontes.py) | Confere se os arquivos de `fontes/nacional` mudaram na origem e, com `--gravar`, baixa a versão nova | Python |
+| [`leitura_xsd.py`](leitura_xsd.py) | Lê os esquemas XSD da NFS-e direto do zip do Portal | Python |
+| [`leitura_planilhas.py`](leitura_planilhas.py) | Lê o leiaute e as regras do Anexo I e do Anexo VI pelo título das colunas, sem o texto tachado | Python, openpyxl |
 | [`documentacao_api.py`](documentacao_api.py) | Lê o `api.json` público da documentação da API e achata o esquema do Nacional | Python |
 | [`sondar_lib.py`](sondar_lib.py) | Executa as props da lib com notas sintéticas e descobre o que cada chave faz | Python, Node |
 | [`executar_lib.cjs`](executar_lib.cjs) | Carrega as props da lib no Node, com substitutos para as utilidades ausentes | Node |

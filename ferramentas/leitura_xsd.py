@@ -1,9 +1,10 @@
 """Lê os esquemas XSD da NFS-e Nacional direto do zip publicado no Portal.
 
-Devolve a versão do leiaute e as tags do XML na ordem do esquema. Cada tag traz
-o caminho, a ocorrência, a documentação e, quando não é grupo, o tipo com os
-valores aceitos, os formatos e os limites de tamanho. Quando o zip tem mais de
-uma versão, vale a mais nova."""
+Devolve a versão do leiaute e as tags do XML na ordem do esquema, com os
+atributos logo depois do grupo, como no XML. Cada tag traz o caminho, a
+ocorrência, a documentação e, quando não é grupo, o tipo com os valores
+aceitos, os formatos e os limites de tamanho. Quando o zip tem mais de uma
+versão, vale a mais nova."""
 
 import re
 import xml.etree.ElementTree as ET
@@ -85,7 +86,7 @@ def achatar(no, pai, em_escolha, declaracoes, abertos, tags):
 
 
 def percorrer(no, pai, em_escolha, declaracoes, abertos, tags):
-    for filho in no:
+    for filho in sorted(no, key=lambda item: item.tag != f"{XS}attribute"):
         especie = filho.tag.removeprefix(XS)
         if especie == "element":
             achatar(filho, pai, em_escolha, declaracoes, abertos, tags)

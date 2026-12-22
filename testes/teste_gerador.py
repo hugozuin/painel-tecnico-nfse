@@ -8,6 +8,11 @@ import zipfile
 from datetime import date
 from pathlib import Path
 
+import openpyxl
+from openpyxl.cell.rich_text import CellRichText, TextBlock
+from openpyxl.cell.text import InlineFont
+from openpyxl.styles import Font
+
 RAIZ = Path(__file__).resolve().parent.parent
 FIXTURES = RAIZ / "testes" / "fixtures" / "gerador"
 sys.path.insert(0, str(RAIZ / "ferramentas"))
@@ -18,6 +23,7 @@ import gerar_definicoes as gerador
 from conferir_notas import comparar, conferir, dependencias_da_sondagem, formas, ler_pares
 from documentacao_api import ler_documentacao, tags_citadas, valores_da_descricao
 from leitura_getrps import ler_getrps
+from leitura_planilhas import abrir_planilha, ler_leiaute, ler_regras
 from leitura_xsd import ler_xsd
 from sondar_lib import sondar
 
@@ -203,9 +209,9 @@ try:
     esquema = ler_xsd(pasta_do_xsd / "esquemas.zip")
     tags_do_xsd = {tag["caminho"] + tag["tag"]: tag for tag in esquema["tags"]}
     conferir_caso("vale a versão mais nova do zip, comparada como número", esquema["versao"] == "1.10", esquema["versao"])
-    conferir_caso("caminhos na ordem do esquema, sem repetir tipo que contém a si mesmo",
-                  list(tags_do_xsd) == ["NFSe", "NFSe/cSituacao", "NFSe/CNPJ", "NFSe/CPF", "NFSe/item", "NFSe/item/valor", "NFSe/item/ordem",
-                                        "NFSe/nota", "NFSe/Signature", "NFSe/versao"], str(list(tags_do_xsd)))
+    conferir_caso("caminhos na ordem do esquema, atributos primeiro e sem repetir tipo que contém a si mesmo",
+                  list(tags_do_xsd) == ["NFSe", "NFSe/versao", "NFSe/cSituacao", "NFSe/CNPJ", "NFSe/CPF", "NFSe/item", "NFSe/item/ordem",
+                                        "NFSe/item/valor", "NFSe/nota", "NFSe/Signature"], str(list(tags_do_xsd)))
     conferir_caso("ocorrência, inclusive ilimitada e de atributo",
                   [tags_do_xsd[f"NFSe/{nome}"]["ocorrencia"] for nome in ("cSituacao", "item", "item/valor", "item/ordem", "versao")]
                   == ["1-1", "0-N", "1-99", "0-1", "1-1"])
@@ -225,6 +231,72 @@ try:
         conferir_caso("zip sem o esquema da NFS-e para com erro", "NFSe_v" in str(erro))
 finally:
     shutil.rmtree(pasta_do_xsd)
+
+print("\n== leitura das planilhas pelo cabeçalho ==")
+RISCADA = Font(strike=True)
+
+
+def planilha_ficticia(arquivo, titulos_do_leiaute=("#", "CAMPO", "CAMINHO NO XML", "ELE", "TIPO", "OCOR.", "TAM.", "DESCRIÇÃO", "NOTAS\nEXPLICATIVAS")):
+    livro = openpyxl.Workbook()
+    leiaute = livro.active
+    leiaute.title = "LEIAUTE DPS_NFS-e 9.99"
+    leiaute.append(titulos_do_leiaute)
+    leiaute.append((1, "cSituacao", "Nota / infNota", "E", "N", "1-1", "1", "Situação da nota:\n0 - Normal", "-"))
+    leiaute.append((2, "vAntigo", "Nota/infNota/", "E", "N", "0-1", "1", "Campo retirado", "-"))
+    leiaute["B3"].font = RISCADA
+    leiaute.append((3, "xNome", "Nota/infNota/", "E", "C", "1-1", "150", CellRichText("Nome ", TextBlock(InlineFont(strike=True), "completo "), "da pessoa"), "-"))
+    regras = livro.create_sheet("RN DPS_NFS-e 9.99")
+    regras.append(("#", "CAMINHO NO XML", "CAMPO", "REGRAS DE NEGÓCIO PARA A NOTA", None, None, None, None, "NÍVEL DA REGRA",
+                   "EMISSORES PÚBLICOS NACIONAIS", None, "ADN NFS-e", "OBSERVAÇÕES DE NEGÓCIO"))
+    regras.append((None, None, None, "Níveis", None, None, None, None, None, "BLOCO ANTIGO", "PRESTADOR", "COMPARTILHADAS", None))
+    regras.append((None, None, None, "REGRAS DE NEGÓCIO", "APLIC.", "EFEITO", "CÓD. ERRO", "MSG. ERRO"))
+    regras.append((1, "Nota/infNota/", "cSituacao", "Deve ser zero.", "Obrig.", "Rej.", "E9001", "Situação inválida.", 1, "V", "V", "V", "-"))
+    regras.append((None, None, None, "Só vale no compartilhamento.", "Obrig.", "Rej.", "E9002", "Recusada.", 2, "V", "X", "V", "Uma observação."))
+    regras.append((2, "Nota/infNota/", "xNome", "Regra retirada.", "Obrig.", "Rej.", "E9003", "Sai.", 1, "V", "V", "V", "-"))
+    regras["D6"].font = RISCADA
+    regras.append((None, None, None, "Regra sem execução.", "Obrig.", "Rej.", "E9004", "Não executada.", 1, "V", "X", "X", "-"))
+    regras.append((None, None, None, "Regra sem marca.", "Obrig.", "Rej.", "E9005", "Sem marca.", 1, "V", None, None, "-"))
+    for faixa in ("B1:B3", "C1:C3", "D1:H1", "I1:I3", "J1:K1", "M1:M3", "B4:B5", "C4:C5", "B6:B8", "C6:C8"):
+        regras.merge_cells(faixa)
+    regras.column_dimensions["J"].hidden = True
+    livro.save(arquivo)
+
+
+pasta_da_planilha = Path(tempfile.mkdtemp(prefix="teste-planilha-"))
+try:
+    planilha_ficticia(pasta_da_planilha / "anexo.xlsx")
+    livro_ficticio = abrir_planilha(pasta_da_planilha / "anexo.xlsx")
+    linhas_do_leiaute = ler_leiaute(livro_ficticio)
+    conferir_caso("colunas achadas pelo título, em outra ordem", linhas_do_leiaute[0] == {
+        "caminho": "Nota/infNota/", "tag": "cSituacao", "elemento": "E", "tipo": "N", "ocorrencia": "1-1", "tamanho": "1",
+        "descricao": "Situação da nota:\n0 - Normal", "notas": ""}, str(linhas_do_leiaute[0]))
+    conferir_caso("tag tachada não entra, e trecho tachado sai da descrição",
+                  [linha["tag"] for linha in linhas_do_leiaute] == ["cSituacao", "xNome"] and linhas_do_leiaute[1]["descricao"] == "Nome da pessoa",
+                  str(linhas_do_leiaute))
+    regras_lidas = ler_regras(livro_ficticio)
+    conferir_caso("regra tachada não entra, e a célula mesclada vale para as linhas dela",
+                  [(regra["codigo"], regra["caminho"] + regra["tag"]) for regra in regras_lidas]
+                  == [("E9001", "Nota/infNota/cSituacao"), ("E9002", "Nota/infNota/cSituacao"), ("E9004", "Nota/infNota/xNome"), ("E9005", "Nota/infNota/xNome")],
+                  str(regras_lidas))
+    conferir_caso("execução lida só das colunas visíveis", [regra["execucao"] for regra in regras_lidas] == ["sefin", "adn", "nenhuma", "semMarca"],
+                  str([regra["execucao"] for regra in regras_lidas]))
+    conferir_caso("nível, mensagem e observação da regra",
+                  (regras_lidas[1]["nivel"], regras_lidas[1]["mensagem"], regras_lidas[1]["observacao"]) == ("2", "Recusada.", "Uma observação."))
+    planilha_ficticia(pasta_da_planilha / "outro-cabecalho.xlsx", ("#", "CAMPO", "CAMINHO NO XML", "ELE", "TIPO", "OCOR.", "TAMANHO", "DESCRIÇÃO", "NOTAS"))
+    try:
+        ler_leiaute(abrir_planilha(pasta_da_planilha / "outro-cabecalho.xlsx"))
+        conferir_caso("cabeçalho que muda para com o nome da aba e das colunas", False)
+    except ValueError as erro:
+        conferir_caso("cabeçalho que muda para com o nome da aba e das colunas",
+                      all(trecho in str(erro) for trecho in ("LEIAUTE DPS_NFS-e 9.99", "'TAM.'", "'NOTAS EXPLICATIVAS'")), str(erro))
+    livro_ficticio.create_sheet("LEIAUTE DPS_NFS-e 9.98")
+    try:
+        ler_leiaute(livro_ficticio)
+        conferir_caso("duas abas de leiaute param a leitura", False)
+    except ValueError as erro:
+        conferir_caso("duas abas de leiaute param a leitura", "achei 2" in str(erro), str(erro))
+finally:
+    shutil.rmtree(pasta_da_planilha)
 
 print("\n== atualização das fontes ==")
 classificacao_ficticia = {campo: None for campo in atualizar_fontes.CAMPOS_DA_CLASSIFICACAO}
