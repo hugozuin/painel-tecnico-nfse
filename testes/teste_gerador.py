@@ -4,6 +4,7 @@ import json
 import shutil
 import sys
 import tempfile
+import zipfile
 from datetime import date
 from pathlib import Path
 
@@ -17,6 +18,7 @@ import gerar_definicoes as gerador
 from conferir_notas import comparar, conferir, dependencias_da_sondagem, formas, ler_pares
 from documentacao_api import ler_documentacao, tags_citadas, valores_da_descricao
 from leitura_getrps import ler_getrps
+from leitura_xsd import ler_xsd
 from sondar_lib import sondar
 
 falhas = 0
@@ -169,6 +171,60 @@ entradas, relatorio_geracao, _ = gerador.gerar_de_para(RAIZ / "fontes" / "nacion
 conferir_caso("sem lib, só o lado do Nacional", all("plugnotas" not in e for e in entradas))
 conferir_caso("leiaute anterior marcado pela NT 009",
               any(item["fonte"] == "NT 009, item 2.2" for e in entradas for item in e.get("leiauteAnterior", [])))
+
+print("\n== leitura do XSD ==")
+XSD_DA_RAIZ = """<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="NFSe" type="TCNota"/></xs:schema>"""
+XSD_DOS_GRUPOS = """<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
+<xs:complexType name="TCNota"><xs:sequence>
+  <xs:element name="cSituacao" type="TSSituacao"><xs:annotation><xs:documentation>Situação   da
+    nota.</xs:documentation></xs:annotation></xs:element>
+  <xs:choice><xs:element name="CNPJ" type="TSCNPJ"/><xs:sequence><xs:element name="CPF" type="TSCPF"/></xs:sequence></xs:choice>
+  <xs:element name="item" minOccurs="0" maxOccurs="unbounded"><xs:complexType><xs:sequence>
+    <xs:element name="valor" type="TSCurto" maxOccurs="99"/></xs:sequence><xs:attribute name="ordem" type="TSCPF"/></xs:complexType></xs:element>
+  <xs:element name="nota" type="TCNota" minOccurs="0"/>
+  <xs:element ref="ds:Signature"/></xs:sequence>
+  <xs:attribute name="versao" type="TSCurto" use="required"/></xs:complexType></xs:schema>"""
+XSD_DOS_TIPOS = """<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+<xs:simpleType name="TSTexto"><xs:restriction base="xs:string"><xs:minLength value="1"/><xs:maxLength value="60"/></xs:restriction></xs:simpleType>
+<xs:simpleType name="TSCurto"><xs:restriction base="TSTexto"><xs:maxLength value="10"/></xs:restriction></xs:simpleType>
+<xs:simpleType name="TSCPF"><xs:restriction base="xs:string"><xs:pattern value="[0-9]{11}"/></xs:restriction></xs:simpleType>
+<xs:simpleType name="TSCNPJ"><xs:restriction base="xs:string"><xs:pattern value="[0-9A-Z]{14}"/></xs:restriction></xs:simpleType>
+<xs:simpleType name="TSSituacao"><xs:restriction base="xs:string"><xs:enumeration value="0"/><xs:enumeration value="1"/></xs:restriction></xs:simpleType></xs:schema>"""
+pasta_do_xsd = Path(tempfile.mkdtemp(prefix="teste-xsd-"))
+try:
+    with zipfile.ZipFile(pasta_do_xsd / "esquemas.zip", "w") as pacote:
+        for versao in ("1.9", "1.10"):
+            pacote.writestr(f"Schemas/{versao}/NFSe_v{versao}.xsd", XSD_DA_RAIZ if versao == "1.10" else "<invalido/>")
+            pacote.writestr(f"Schemas/{versao}/tiposComplexos_v{versao}.xsd", XSD_DOS_GRUPOS)
+            pacote.writestr(f"Schemas/{versao}/tiposSimples_v{versao}.xsd", XSD_DOS_TIPOS)
+            pacote.writestr(f"Schemas/{versao}/tiposCnc_v{versao}.xsd", XSD_DOS_TIPOS.replace("[0-9]{11}", "outro cadastro"))
+    with zipfile.ZipFile(pasta_do_xsd / "vazio.zip", "w") as pacote:
+        pacote.writestr("CNC_v1.00.xsd", XSD_DA_RAIZ)
+    esquema = ler_xsd(pasta_do_xsd / "esquemas.zip")
+    tags_do_xsd = {tag["caminho"] + tag["tag"]: tag for tag in esquema["tags"]}
+    conferir_caso("vale a versão mais nova do zip, comparada como número", esquema["versao"] == "1.10", esquema["versao"])
+    conferir_caso("caminhos na ordem do esquema, sem repetir tipo que contém a si mesmo",
+                  list(tags_do_xsd) == ["NFSe", "NFSe/cSituacao", "NFSe/CNPJ", "NFSe/CPF", "NFSe/item", "NFSe/item/valor", "NFSe/item/ordem",
+                                        "NFSe/nota", "NFSe/Signature", "NFSe/versao"], str(list(tags_do_xsd)))
+    conferir_caso("ocorrência, inclusive ilimitada e de atributo",
+                  [tags_do_xsd[f"NFSe/{nome}"]["ocorrencia"] for nome in ("cSituacao", "item", "item/valor", "item/ordem", "versao")]
+                  == ["1-1", "0-N", "1-99", "0-1", "1-1"])
+    conferir_caso("escolha marca também a sequência de dentro dela",
+                  [caminho for caminho, tag in tags_do_xsd.items() if tag.get("escolha")] == ["NFSe/CNPJ", "NFSe/CPF"])
+    conferir_caso("documentação em uma linha só", tags_do_xsd["NFSe/cSituacao"]["documentacao"] == "Situação da nota.")
+    conferir_caso("valores, formato e limite herdado do tipo de origem",
+                  tags_do_xsd["NFSe/cSituacao"]["valores"] == ["0", "1"] and tags_do_xsd["NFSe/CNPJ"]["formatos"] == ["[0-9A-Z]{14}"]
+                  and (tags_do_xsd["NFSe/versao"]["tamanhoMinimo"], tags_do_xsd["NFSe/versao"]["tamanhoMaximo"]) == ("1", "10"), str(tags_do_xsd["NFSe/versao"]))
+    conferir_caso("grupo e assinatura sem tipo simples",
+                  tags_do_xsd["NFSe/item"]["grupo"] and tags_do_xsd["NFSe/Signature"]["grupo"] and "base" not in tags_do_xsd["NFSe/Signature"])
+    conferir_caso("esquema do CNC fica de fora", tags_do_xsd["NFSe/CPF"]["formatos"] == ["[0-9]{11}"])
+    try:
+        ler_xsd(pasta_do_xsd / "vazio.zip")
+        conferir_caso("zip sem o esquema da NFS-e para com erro", False)
+    except ValueError as erro:
+        conferir_caso("zip sem o esquema da NFS-e para com erro", "NFSe_v" in str(erro))
+finally:
+    shutil.rmtree(pasta_do_xsd)
 
 print("\n== atualização das fontes ==")
 classificacao_ficticia = {campo: None for campo in atualizar_fontes.CAMPOS_DA_CLASSIFICACAO}

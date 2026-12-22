@@ -11,6 +11,9 @@ import openpyxl
 sys.stdout.reconfigure(encoding="utf-8")
 
 RAIZ = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RAIZ / "ferramentas"))
+
+from leitura_xsd import ler_xsd
 
 BASE = RAIZ / "fontes" / "nacional"
 falhas = 0
@@ -61,6 +64,36 @@ conferir("o catálogo cita os XSD, o Anexo I, a nota técnica e os anexos VI e V
 desatualizados = [papel for papel, fonte in citados.items()
                   if fonte["url"] != por_papel[papel]["url"].removesuffix("/@@download/file") or fonte["atualizadaEm"] != por_papel[papel]["publicadoEm"]]
 conferir("endereço e data das fontes do catálogo iguais aos do manifesto", not desatualizados, str(desatualizados))
+
+print("\n== catálogo de situação e XSD ==")
+esquemas = {papel: ler_xsd(BASE / por_papel[papel]["arquivo"]) for papel in ("xsd-1.01", "xsd-1.02", "xsd-restrita")}
+caminhos = {papel: {(tag["caminho"] + tag["tag"]).lower() for tag in esquema["tags"]} for papel, esquema in esquemas.items()}
+conferir("cada zip na versão do papel", [esquema["versao"] for esquema in esquemas.values()] == ["1.01", "1.02", "1.02"])
+conferir("a ordem do XSD não repete caminho", all(len(caminhos[papel]) == len(esquema["tags"]) for papel, esquema in esquemas.items()))
+aceitos = caminhos["xsd-1.02"] | caminhos["xsd-restrita"]
+leiaute_do_anexo_vi = openpyxl.load_workbook(BASE / por_papel["anexo-vi"]["arquivo"], data_only=True)["LEIAUTE DPS_NFS-e - RT"]
+valor_do_anexo_vi = mapa_de_mesclagens(leiaute_do_anexo_vi)
+previstos = {(limpo(valor_do_anexo_vi(linha, 2)).replace(" ", "").rstrip("/") + "/" + limpo(valor_do_anexo_vi(linha, 3))).lower()
+             for linha in range(2, leiaute_do_anexo_vi.max_row + 1)}
+nomes_de_tag = {caminho.rsplit("/", 1)[-1] for caminho in aceitos}
+
+
+def existe(tag, conjunto):
+    return tag.rstrip("/").lower() in conjunto if "/" in tag else tag.lower() in nomes_de_tag
+
+
+fora = [f"{item['id']}: {tag}" for item in situacao["itens"] for tag in item["tags"]
+        if not existe(tag, previstos if item["situacao"] == "indisponivel" else aceitos)]
+conferir("toda tag de item liberado existe no XSD, e a de item não liberado, no anexo VI", not fora, str(fora))
+adiantadas = [f"{item['id']}: {tag}" for item in situacao["itens"] if item["situacao"] == "indisponivel" for tag in item["tags"] if existe(tag, aceitos)]
+conferir("nenhuma tag de item não liberado está no XSD", not adiantadas, str(adiantadas))
+mudancas = [(item["id"], mudanca) for item in situacao["itens"] for mudanca in item.get("mudancas", [])]
+sem_origem = [f"{item}: {mudanca['de']}" for item, mudanca in mudancas if not existe(mudanca["de"], caminhos["xsd-1.01"])]
+conferir("toda mudança sai de uma tag do XSD 1.01", not sem_origem, str(sem_origem))
+sem_destino = [f"{item}: {mudanca['para']}" for item, mudanca in mudancas if mudanca["para"] and not existe(mudanca["para"], caminhos["xsd-1.02"])]
+conferir("toda mudança chega a uma tag do XSD 1.02", not sem_destino, str(sem_destino))
+ficaram = [f"{item}: {mudanca['de']}" for item, mudanca in mudancas if not mudanca["para"] and existe(mudanca["de"], caminhos["xsd-1.02"])]
+conferir("tag que saiu do leiaute não está no XSD 1.02", not ficaram, str(ficaram))
 
 ibscbs = json.load(open(RAIZ / "definicoes" / "ibscbs.json", encoding="utf-8"))
 de_para = json.load(open(RAIZ / "definicoes" / "de-para-nacional.json", encoding="utf-8"))
