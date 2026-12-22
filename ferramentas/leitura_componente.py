@@ -275,9 +275,9 @@ def ler_script(arquivo):
 def ler_componente(script, mapeamento, canonizar):
     campos_dataset = ler_mapeamento(mapeamento)
     setters = {nome.lower(): dados for nome, dados in ler_script(script).items()}
-    por_tag, sem_tag, aproximados = {}, [], {}
+    por_tag, sem_tag = {}, []
     for dataset, caminho in campos_dataset.items():
-        tag, aproximado = canonizar(caminho)
+        tag = canonizar(caminho)
         if tag is None:
             sem_tag.append(dataset)
             continue
@@ -286,13 +286,9 @@ def ler_componente(script, mapeamento, canonizar):
         item["datasets"].append(dataset)
         item["linhas"] = sorted(set(item["linhas"]) | set(registro["linhas"]))
         item["tx2"].extend(campo for campo in registro["fontes"] if campo not in item["tx2"])
-        if aproximado:
-            item["caminhoNoComponente"] = caminho
-            aproximados[caminho] = tag
     datasets_minusculos = {nome.lower() for nome in campos_dataset}
     return por_tag, {
         "mapeamentoSemTagNoLeiaute": sorted(sem_tag),
-        "equivalenciasDaNt009": dict(sorted(aproximados.items())),
         "camposDatasetSemScript": sorted(n for n in campos_dataset if n.lower() not in setters),
         "nomesDoScriptForaDoMapping": sorted(n for n in setters if n not in datasets_minusculos),
     }

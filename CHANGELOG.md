@@ -54,6 +54,17 @@
 - `ferramentas/documentacao_api.py` lê nas descrições do `api.json`, sem lista
   digitada, o nome do campo no XML e o que muda na NT 009: ainda não aceito, já
   liberado, só com RTC009 ou recusado com RTC009, com o substituto.
+- O lado do PlugNotas sai do de-para e vai para `plugnotas-nacional.json`, com
+  um bloco por tag da DPS em cada leiaute e o `versaoEsquema` em que o
+  preenchimento muda. O gerador passa a ter dois passos: um lê os insumos
+  internos e guarda nomes, linhas e tabelas em
+  `ferramentas/leitura-dos-insumos.json`; o outro monta as ligações com fontes
+  públicas. A conferência de notas fica separada pela versão da DPS.
+- Quatro ligações mudam em relação ao de-para anterior: `vServ` perde a base de
+  PIS e COFINS, que batia por coincidência; `tpDedRed` perde a leitura do
+  reembolso; a data do documento de reembolso passa a
+  `documentosReferenciados[].dataEmissao`; e `cPaisResult` ganha o campo que a
+  documentação cita.
 
 ## 4.2.0 (dezembro de 2026): adequação às políticas corporativas
 

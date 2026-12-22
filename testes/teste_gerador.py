@@ -1,5 +1,6 @@
 """Testa as ferramentas do de-para com fixtures sintéticas de testes/fixtures/gerador,
 escritas do zero para o teste (nenhum trecho de insumo interno). Requer Node."""
+import argparse
 import json
 import shutil
 import sys
@@ -21,10 +22,12 @@ sys.stdout.reconfigure(encoding="utf-8")
 import atualizar_fontes
 import gerar_definicoes as gerador
 import leiaute_nacional
+import plugnotas_nacional
 import tabelas_ibscbs
-from conferir_notas import comparar, conferir, dependencias_da_sondagem, formas, ler_pares
+from conferir_notas import comparar, conferir, dependencias_da_sondagem, formas, ler_pares, separar_por_leiaute
 from documentacao_api import ler_documentacao, nomes_no_xml, valores_da_descricao
 from leitura_componente import ler_componente, ler_script
+from leitura_dos_insumos import ler_insumos
 from leitura_getrps import ler_getrps
 from leitura_planilhas import abrir_planilha, ler_leiaute, ler_regras
 from leitura_xsd import ler_xsd
@@ -147,7 +150,8 @@ regime_notas = tags["NFSe/infNFSe/DPS/infDPS/prest/regTrib/regEspTrib"]["ligacoe
 conferir_caso("código curto proposto é avaliado e marcado como trivial", regime_notas["iguais"] == 1 and regime_notas["trivial"], str(regime_notas))
 descricao = tags["NFSe/infNFSe/DPS/infDPS/serv/cServ/xDescServ"]["ligacoes"]["json:servico[].discriminacao"]
 conferir_caso("texto igual sem sinais", descricao["iguais"] == 1 and descricao["semSinais"] == 1, str(descricao))
-conferir_caso("versão e verAplic do XML", relatorio["leiaute"] == {"versaoDps": {"1.01": 1}, "verAplic": {"TESTE_1": 1}})
+conferir_caso("verAplic do XML e nota no leiaute da versão da DPS",
+              relatorio["verAplic"] == {"TESTE_1": 1} and {v: len(p) for v, p in separar_por_leiaute(pares).items()} == {"1.01": 1})
 texto_do_relatorio = json.dumps(relatorio, ensure_ascii=False)
 conferir_caso("relatório sem valores das notas", not any(valor in texto_do_relatorio for valor in ("DOCUMENTO-FICTICIO", "4439990000", "Linha um", "150.5")))
 conferir_caso("formas: CNPJ com máscara", "d:12345678000100" in formas("12.345.678/0001-00"))
@@ -168,62 +172,180 @@ conferir_caso("case em várias linhas liga o campo do TX2", "TipoTeste" in sette
 entradas_falsas = [
     {"caminho": "NFSe/infNFSe/DPS/infDPS/trib/", "tag": "CST"},
     {"caminho": "NFSe/infNFSe/DPS/infDPS/prest/", "tag": "xNome"},
-    {"caminho": "NFSe/infNFSe/DPS/infDPS/", "tag": "finNFSe"},
 ]
-componente, relatorio_componente = ler_componente(FIXTURES / "LoadEnvio.txt", FIXTURES / "Mapping.txt", gerador.canonizador(entradas_falsas))
+componente, relatorio_componente = ler_componente(FIXTURES / "LoadEnvio.txt", FIXTURES / "Mapping.txt", plugnotas_nacional.canonizador(entradas_falsas))
 conferir_caso("nome do dataset sem diferenciar maiúsculas", componente["NFSe/infNFSe/DPS/infDPS/trib/CST"]["tx2"] == ["TipoTeste"])
-conferir_caso("caminho do leiaute anterior pela NT 009",
-              componente["NFSe/infNFSe/DPS/infDPS/finNFSe"].get("caminhoNoComponente") == "NFSe/infNFSe/DPS/infDPS/IBSCBS/finNFSe")
-
-print("\n== equivalência da NT 009 ==")
-minusculas = {c.lower(): c for c in [
-    "NFSe/infNFSe/DPS/infDPS/finNFSe",
-    "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/CNPJ",
-    "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/tpAjusteBC",
-]}
-conferir_caso("finNFSe", gerador.equivalente_na_nt009("NFSe/infNFSe/DPS/infDPS/IBSCBS/finNFSe", minusculas)[1] == "2.2")
-conferir_caso("fornecedor da dedução",
-              gerador.equivalente_na_nt009("NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/CNPJ", minusculas)
-              == ("NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/fornec/CNPJ", "2.3"))
-conferir_caso("tipo do reembolso vira tipo de ajuste",
-              gerador.equivalente_na_nt009("NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/tpReeRepRes", minusculas)[0]
-              == "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/tpAjusteBC")
-conferir_caso("sem equivalente quando o destino não existe",
-              gerador.equivalente_na_nt009("NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/end/endExt/cEndPost", minusculas) == (None, None))
+conferir_caso("caminho que o leiaute não tem vai para o relatório", relatorio_componente["mapeamentoSemTagNoLeiaute"] == ["fimTeste"],
+              str(relatorio_componente["mapeamentoSemTagNoLeiaute"]))
 
 print("\n== decisão da ligação ==")
 tipo_retencao = {"tag": "tpRetISSQN", "titulo": "Tipo de retencao do ISSQN", "descricao": "1 - Não Retido;\n2 - Retido pelo Tomador;\n3 - Retido pelo Intermediario;"}
 ambiente = {"tag": "tpAmb", "titulo": "Identificação do tipo de ambiente", "descricao": "1 - Produção;\n2 - Homologação;"}
-conferir_caso("semelhança pelo nome", gerador.semelhanca("TipoRetIss", tipo_retencao) >= 2)
-conferir_caso("palavra genérica não conta", gerador.semelhanca("TipoRetIss", ambiente) == 0)
-conferir_caso("códigos da descrição", gerador.codigos_do_leiaute(tipo_retencao) == {"1", "2", "3"})
+conferir_caso("semelhança pelo nome", plugnotas_nacional.semelhanca("TipoRetIss", tipo_retencao) >= 2)
+conferir_caso("palavra genérica não conta", plugnotas_nacional.semelhanca("TipoRetIss", ambiente) == 0)
+conferir_caso("códigos da descrição", plugnotas_nacional.codigos_do_leiaute(tipo_retencao) == {"1", "2", "3"})
+conferir_caso("códigos do XSD valem mais que os da descrição", plugnotas_nacional.codigos_do_leiaute({**tipo_retencao, "valores": ["1", "2"]}) == {"1", "2"})
 dominio_ok = {"tabelas": [{"json": "a", "valores": {"true": "2", "false": "1"}}]}
 dominio_fora = {"tabelas": [{"json": "a", "valores": {"1": "4", "2": "1"}}]}
-conferir_caso("saídas dentro do domínio", gerador.dentro_do_dominio(dominio_ok, {"1", "2", "3"}))
-conferir_caso("saída fora do domínio", not gerador.dentro_do_dominio(dominio_fora, {"1", "2", "3"}))
-ligacoes = {
-    "lib:TipoRetIss": {"ambos": 11, "iguais": 11, "trivial": True},
-    "lib:TipoTributacaoIss": {"ambos": 9, "iguais": 9, "trivial": True},
-    "json:servico[].quantidade": {"ambos": 6, "iguais": 6, "trivial": True},
-}
-conferir_caso("código curto escolhido pelo nome", gerador.escolher_descobertas(list(ligacoes), ligacoes, tipo_retencao, {}) == ["lib:TipoRetIss"])
-conferir_caso("código curto sem semelhança não liga", gerador.escolher_descobertas(list(ligacoes), ligacoes, ambiente, {}) == [])
-cidades = {
-    "json:cidadePrestacao.codigo": {"ambos": 8, "iguais": 8, "trivial": False},
-    "lib:CodigoCidadeTomador": {"ambos": 6, "iguais": 6, "trivial": False},
-}
+conferir_caso("saídas dentro do domínio", plugnotas_nacional.dentro_do_dominio(dominio_ok, {"1", "2", "3"}))
+conferir_caso("saída fora do domínio", not plugnotas_nacional.dentro_do_dominio(dominio_fora, {"1", "2", "3"}))
+
+
+def confirmacoes(notas, trivial=False):
+    return {"ambos": notas, "iguais": notas, "trivial": trivial}
+
+
+ligacoes = {"lib:TipoRetIss": confirmacoes(11, True), "lib:TipoTributacaoIss": confirmacoes(9, True), "json:servico[].quantidade": confirmacoes(6, True)}
+conferir_caso("código curto escolhido pelo nome", plugnotas_nacional.escolher_descobertas(list(ligacoes), ligacoes, tipo_retencao) == ["lib:TipoRetIss"])
+conferir_caso("código curto sem semelhança não liga", plugnotas_nacional.escolher_descobertas(list(ligacoes), ligacoes, ambiente) == [])
+cidades = {"json:cidadePrestacao.codigo": confirmacoes(8), "lib:CodigoCidadeTomador": confirmacoes(6)}
 conferir_caso("valor longo fica com quem aparece em mais notas",
-              gerador.escolher_descobertas(list(cidades), cidades, {"tag": "cLocPrestacao", "titulo": "Local da prestação"}, {}) == ["json:cidadePrestacao.codigo"])
-
-copias = [{"plugnotas": {"jsonCopiaDireta": ["prestador.cpfCnpj", "servico[].codigo"]}}, {"plugnotas": {"jsonCopiaDireta": ["prestador.cpfCnpj"]}}]
-gerador.manter_copia_direta_so_com_tag_unica(copias)
+              plugnotas_nacional.escolher_descobertas(list(cidades), cidades, {"tag": "cLocPrestacao", "titulo": "Local da prestação"}) == ["json:cidadePrestacao.codigo"])
+datas = {"lib:DataInicioEvento": confirmacoes(1), "lib:DataFimEvento": confirmacoes(1), "json:rps.dataEmissao": confirmacoes(1)}
+conferir_caso("com uma nota só, vale o nome mais parecido",
+              plugnotas_nacional.escolher_descobertas(list(datas), datas, {"tag": "dtFim", "titulo": "Data do fim da atividade de evento"}) == ["lib:DataFimEvento"])
+copias = {"a": {"jsonCopiaDireta": ["prestador.cpfCnpj", "servico[].codigo"]}, "b": {"jsonCopiaDireta": ["prestador.cpfCnpj"]}}
+plugnotas_nacional.manter_copia_direta_so_com_tag_unica(copias)
 conferir_caso("cópia direta só quando o campo alimenta uma única tag",
-              copias[0]["plugnotas"]["jsonCopiaDireta"] == ["servico[].codigo"] and copias[1]["plugnotas"]["jsonCopiaDireta"] == [])
+              copias["a"]["jsonCopiaDireta"] == ["servico[].codigo"] and copias["b"]["jsonCopiaDireta"] == [])
 
-entradas, relatorio_geracao, _ = gerador.gerar_de_para(RAIZ / "fontes" / "nacional", {})
-conferir_caso("sem lib, só o lado do Nacional", all("plugnotas" not in e for e in entradas))
-conferir_caso("leiaute anterior marcado pela NT 009",
-              any(item["fonte"] == "NT 009, item 2.2" for e in entradas for item in e.get("leiauteAnterior", [])))
+print("\n== lado do PlugNotas nos dois leiautes ==")
+DPS = "NFSe/infNFSe/DPS/infDPS/"
+
+
+def tag_ficticia(caminho, elemento="E", outro=None, **campos):
+    grupo, _, tag = caminho.rpartition("/")
+    entrada = {"tag": tag, "caminho": DPS + grupo + "/" if grupo else DPS, "elemento": elemento, "tipo": "C", "ocorrencia": "0-1",
+               "tamanho": "", "titulo": tag, "descricao": "", "notas": "", "regras": [], **campos}
+    return {**entrada, "outroLeiaute": {"caminhos": [DPS + c for c in outro]}} if outro is not None else entrada
+
+
+def chave_ficticia(json_do_campo, condicoes=(), tabelas=(), exige_numero=()):
+    return {"linha": "teste.js:1", "origens": [{"json": json_do_campo, "modo": "copia", "condicoes": list(condicoes)}] if json_do_campo else [],
+            "tabelas": list(tabelas), "exigeNumero": list(exige_numero)}
+
+
+COM_RTC007 = {"tipo": "quando", "campo": "versaoEsquema", "valores": ["RTC007"]}
+SEM_RTC007 = {"tipo": "exceto", "campo": "versaoEsquema", "valores": ["RTC007"]}
+leiautes_ficticios = {
+    "1.01": [
+        tag_ficticia("serv/comExt", "G"), tag_ficticia("serv/comExt/nAntigo"), tag_ficticia("serv/comExt/vMoedaTeste"),
+        tag_ficticia("serv/comExt/mdTeste", valores=["1", "5"]), tag_ficticia("valores/vRed/email"), tag_ficticia("valores/vRed/CEP"),
+        tag_ficticia("valores/trib/vPisTeste"), tag_ficticia("valores/trib/tpRet", valores=["1", "2"]), tag_ficticia("IBSCBS", "G"), tag_ficticia("IBSCBS/finTeste"),
+        tag_ficticia("prest/xFixo"), tag_ficticia("prest/xPrefeitura"), tag_ficticia("prest/xNada"),
+    ],
+    "1.02": [
+        tag_ficticia("serv/comExt", "G"), tag_ficticia("serv/comExt/nNovo", outro=["serv/comExt/nAntigo"]), tag_ficticia("serv/comExt/vFatura", outro=[]),
+        tag_ficticia("serv/comExt/mdTeste", valores=["1", "5"]), tag_ficticia("valores/docTeste", "G", outro=[]),
+        tag_ficticia("valores/docTeste/tpTeste", outro=[]), tag_ficticia("valores/docTeste/fornec", "G", outro=[]),
+        tag_ficticia("valores/docTeste/fornec/email", outro=["valores/vRed/email"]), tag_ficticia("valores/docTeste/fornec/CEP", outro=["valores/vRed/CEP"]),
+        tag_ficticia("valores/trib/vPisTeste"), tag_ficticia("valores/trib/tpRet", valores=["1", "2"]), tag_ficticia("finTeste", outro=["IBSCBS/finTeste"]),
+        tag_ficticia("IBSCBS", "G"), tag_ficticia("IBSCBS/imovel", "G", outro=[]), tag_ficticia("IBSCBS/imovel/cMun", outro=[]), tag_ficticia("toma/cMun", outro=[]),
+        tag_ficticia("IBSCBS/gPagTeste", "G", outro=[]), tag_ficticia("IBSCBS/gPagTeste/pagTeste", "G", outro=[]),
+        tag_ficticia("prest/xFixo"), tag_ficticia("prest/xPrefeitura"), tag_ficticia("prest/xNada"),
+    ],
+}
+nomes_do_componente = {"serv/comExt/nAntigo": "NumeroAntigo", "serv/comExt/mdTeste": "ModoTeste", "valores/vRed/email": "EmailReducao",
+                       "valores/vRed/CEP": "CepReducao", "valores/trib/vPisTeste": "ValorPisTeste", "IBSCBS/finTeste": "FinalidadeTeste"}
+leitura_ficticia = {
+    "sondagem": {"1.01": {
+        "NumeroAntigo": chave_ficticia("servico[].exterior.numeroAntigo"), "ModoTeste": chave_ficticia("servico[].exterior.modo"),
+        "EmailReducao": chave_ficticia("reducao[].referencia.email"), "CepReducao": chave_ficticia("reducao[].referencia.endereco.cep"),
+        "FinalidadeTeste": chave_ficticia("servico[].ibscbs.finalidade"),
+        "ValorPisTeste": {"linha": "teste.js:9", "tabelas": [], "exigeNumero": [], "origens": [
+            {"json": "servico[].proprio.pis", "modo": "copia", "condicoes": [COM_RTC007]}, {"json": "servico[].retido.pis", "modo": "copia", "condicoes": [SEM_RTC007]}]},
+        "TipoRet": chave_ficticia("", tabelas=[{"json": "servico[].retido.ativo", "valores": {"true": "2", "false": "1"}}]),
+    }},
+    "getRps": [{"chave": "numeroantigo", "linha": "getRps.js:7", "json": ["servico[].exterior.outroNumero"], "marcas": []}],
+    "componente": {"1.01": {
+        **{DPS + tag: {"datasets": [nome], "tx2": [nome], "linhas": [10]} for tag, nome in nomes_do_componente.items()},
+        DPS + "prest/xFixo": {"datasets": ["xFixo"], "tx2": [], "linhas": [20]}, DPS + "prest/xPrefeitura": {"datasets": ["xPrefeitura"], "tx2": [], "linhas": []},
+    }},
+}
+conferencia_ficticia = {"1.01": {"tags": {DPS + "valores/trib/tpRet": {"presente": 4, "ligacoes": {"lib:TipoRet": confirmacoes(4, True)}},
+                                          DPS + "serv/comExt/mdTeste": {"presente": 3, "ligacoes": {"lib:ModoTeste": {"ambos": 3, "iguais": 2, "trivial": True}}}}}}
+blocos, coberturas = plugnotas_nacional.montar_os_leiautes(
+    leiautes_ficticios, documentacao_nt009, leitura_ficticia, lambda contexto: conferencia_ficticia.get(contexto["leiaute"], {}))
+no_101 = {tag.removeprefix(DPS): bloco for tag, bloco in blocos["1.01"].items()}
+no_102 = {tag.removeprefix(DPS): bloco for tag, bloco in blocos["1.02"].items()}
+
+
+def primeira(bloco):
+    return bloco["origens"][0] if bloco["origens"] else {}
+
+
+conferir_caso("só folhas da DPS têm o lado do PlugNotas", "serv/comExt" not in no_101 and len(no_101) == 11, str(list(no_101)))
+conferir_caso("1.01: nome do componente liga a chave à tag", primeira(no_101["serv/comExt/nAntigo"])["ligacao"] == "componente"
+              and no_101["serv/comExt/nAntigo"]["json"] == ["servico[].exterior.numeroAntigo"])
+conferir_caso("1.01: nota confirma a ligação", primeira(no_101["valores/trib/tpRet"])["chave"] == "TipoRet" and primeira(no_101["valores/trib/tpRet"])["ligacao"] == "conferencia")
+conferir_caso("1.01: documentação liga pelo nome no XML, dentro do grupo certo", primeira(no_101["serv/comExt/vMoedaTeste"])["ligacao"] == "documentacao")
+conferir_caso("1.01: getRps que aponta outro campo vira apoio e inconsistência",
+              [i["tipo"] for i in no_101["serv/comExt/nAntigo"]["inconsistencias"]] == ["fontesDivergem"], str(no_101["serv/comExt/nAntigo"].get("inconsistencias")))
+conferir_caso("1.01: divergência nas notas e campo fora da documentação",
+              [i["tipo"] for i in no_101["serv/comExt/mdTeste"]["inconsistencias"]] == ["divergenciaNasNotas"]
+              and {i["tipo"] for i in no_101["valores/trib/vPisTeste"]["inconsistencias"]} == {"foraDaDocumentacao"})
+conferir_caso("1.01: situações sem campo", [no_101[f"prest/{nome}"]["situacao"] for nome in ("xFixo", "xPrefeitura", "xNada")] == ["semCampoJson", "camposPrefeitura", "semOrigem"])
+conferir_caso("1.02: situação sem campo herdada na mesma posição",
+              [no_102[f"prest/{nome}"]["situacao"] for nome in ("xFixo", "xPrefeitura", "xNada")] == ["semCampoJson", "camposPrefeitura", "semOrigem"])
+conferir_caso("1.02: campo recusado sai, e entra o que a documentação liga à tag", no_102["serv/comExt/nNovo"]["json"] == ["servico[].exterior.numeroNovo"]
+              and primeira(no_102["serv/comExt/nNovo"])["ligacao"] == "documentacao")
+conferir_caso("1.02: tag nova pela documentação", no_102["serv/comExt/vFatura"]["json"] == ["servico[].exterior.valorFatura"])
+conferir_caso("1.02: a mesma informação dentro do grupo substituto", no_102["valores/docTeste/fornec/CEP"]["json"] == ["servico[].ibscbs.ajuste[].fornecedor.endereco.cep"]
+              and primeira(no_102["valores/docTeste/fornec/CEP"]) == {"fonte": "json", "campos": [{"json": "servico[].ibscbs.ajuste[].fornecedor.endereco.cep"}],
+                                                                      "ligacao": "substituicao", "trocaDe": ["reducao[].referencia.endereco.cep"]},
+              str(no_102["valores/docTeste/fornec/CEP"]))
+conferir_caso("1.02: ligação herdada, com a indicação de onde vem e sem as contagens das notas do 1.01",
+              primeira(no_102["valores/trib/tpRet"]).get("herdadaDo") == "1.01" and "notas" not in primeira(no_102["valores/trib/tpRet"])
+              and "herdadaDo" not in primeira(no_101["valores/trib/tpRet"]), str(no_102["valores/trib/tpRet"]))
+conferir_caso("1.02: só o ramo da RTC007, sem a condição", no_102["valores/trib/vPisTeste"]["json"] == ["servico[].proprio.pis"]
+              and primeira(no_102["valores/trib/vPisTeste"])["campos"][0]["condicoes"] == [], str(no_102["valores/trib/vPisTeste"]))
+conferir_caso("1.02: tag que mudou de lugar mantém o campo", no_102["finTeste"]["json"] == ["servico[].ibscbs.finalidade"])
+conferir_caso("1.02: nome repetido fica com o grupo que a documentação cita", no_102["IBSCBS/imovel/cMun"]["json"] == ["servico[].ibscbs.imovel.municipio"]
+              and no_102["toma/cMun"]["situacao"] == "semOrigem")
+conferir_caso("em que cenário a tag muda", {tag: bloco["mudaCom"] for tag, bloco in no_102.items() if "mudaCom" in bloco} == {
+    "serv/comExt/nNovo": ["RTC009"], "serv/comExt/vFatura": ["RTC009"], "serv/comExt/mdTeste": ["RTC009"], "valores/docTeste/tpTeste": ["RTC009"],
+    "valores/docTeste/fornec/email": ["RTC009"], "valores/docTeste/fornec/CEP": ["RTC009"], "valores/trib/vPisTeste": ["RTC007"], "IBSCBS/imovel/cMun": ["RTC009"]},
+    str({tag: bloco["mudaCom"] for tag, bloco in no_102.items() if "mudaCom" in bloco}))
+conferir_caso("o 1.01 também diz que a tag muda com RTC009", {tag: bloco["mudaCom"] for tag, bloco in no_101.items() if "mudaCom" in bloco} == {
+    "serv/comExt/nAntigo": ["RTC009"], "serv/comExt/vMoedaTeste": ["RTC009"], "serv/comExt/mdTeste": ["RTC009"], "valores/vRed/email": ["RTC009"],
+    "valores/vRed/CEP": ["RTC009"], "valores/trib/vPisTeste": ["RTC007"]}, str({tag: bloco["mudaCom"] for tag, bloco in no_101.items() if "mudaCom" in bloco}))
+conferir_caso("cobertura conta situações e chaves sem tag", coberturas["1.01"]["folhasDaDps"] == 11 and coberturas["1.01"]["semOrigem"] == 1
+              and coberturas["1.01"]["chavesDaLibSemTag"] == [], str(coberturas["1.01"]))
+
+print("\n== geração em dois passos ==")
+leiautes_da_nota = {versao: [
+    tag_ficticia("prest/fone", titulo="Telefone de contato do prestador"), tag_ficticia("prest/regTrib/regEspTrib"), tag_ficticia("valores/vServPrest/vServ"), tag_ficticia("serv/cServ/xDescServ"),
+    tag_ficticia("prest/xNome"), tag_ficticia("trib/CST")] for versao in ("1.01", "1.02")}
+insumos_ficticios = {"lib": FIXTURES / "props", "getRps": FIXTURES / "getRps.js", "script": FIXTURES / "LoadEnvio.txt", "mapeamento": FIXTURES / "Mapping.txt"}
+leitura, relatorio_da_leitura = ler_insumos(insumos_ficticios, documentacao, leiautes_da_nota)
+conferir_caso("leitura guarda só a sondagem, o getRps e os nomes do componente", set(leitura) == {"sondagem", "getRps", "componente"}
+              and list(leitura["componente"]) == ["1.01"] and set(relatorio_da_leitura) == {"camposLidosForaDaDocumentacao", "componente"})
+pasta_da_geracao = Path(tempfile.mkdtemp(prefix="geracao-"))
+arquivos_do_gerador = {nome: getattr(gerador, nome) for nome in ("LEITURA_DOS_INSUMOS", "RELATORIO_DA_CONFERENCIA")}
+try:
+    gerador.LEITURA_DOS_INSUMOS, gerador.RELATORIO_DA_CONFERENCIA = pasta_da_geracao / "leitura.json", pasta_da_geracao / "conferencia.json"
+    gerador.RELATORIO_DA_CONFERENCIA.write_text(json.dumps({"leiautes": {"1.02": {"geradoEm": "2026-01-02", "pares": 3, "verAplic": {}, "tags": {}}}}), encoding="utf-8")
+    com_insumos = argparse.Namespace(api=FIXTURES / "api.json", notas=FIXTURES / "notas", saida=pasta_da_geracao, **insumos_ficticios)
+    gerador.gravar_lado_do_plugnotas(com_insumos, leiautes_da_nota, "2026-02-03T00:00:00+00:00")
+    gerado = json.loads((pasta_da_geracao / "plugnotas-nacional.json").read_text(encoding="utf-8"))
+    conferencias = json.loads(gerador.RELATORIO_DA_CONFERENCIA.read_text(encoding="utf-8"))["leiautes"]
+    conferir_caso("com notas, só muda a conferência do leiaute que tem nota",
+                  (conferencias["1.01"]["geradoEm"][:10], conferencias["1.01"]["pares"]) == ("2026-02-03", 1) and conferencias["1.02"]["pares"] == 3)
+    conferir_caso("telefone ligado pela nota", primeira(gerado["leiautes"]["1.01"][DPS + "prest/fone"]).get("chave") == "ContatoPrestador")
+    conferir_caso("fontes dizem de onde veio e se a lib foi sondada com RTC009", gerado["fontes"]["api"] == "api.json 9.9.9-teste"
+                  and gerado["fontes"]["insumosLidosEm"] == "2026-02-03" and gerado["fontes"]["libSondadaComRtc009"] is False
+                  and gerado["fontes"]["conferencia"]["1.01"] == {"pares": 1, "data": "2026-02-03", "verAplic": ["TESTE_1"]}, str(gerado["fontes"]))
+    conferir_caso("campos da documentação sem o texto da descrição", all("descricao" not in campo for campo in gerado["campos"].values()) and "prestador.cpfCnpj" in gerado["campos"])
+    so_com_api = argparse.Namespace(api=FIXTURES / "api.json", notas=None, saida=pasta_da_geracao, lib=None, getRps=None, script=None, mapeamento=None)
+    antes = (pasta_da_geracao / "plugnotas-nacional.json").read_bytes()
+    gerador.gravar_lado_do_plugnotas(so_com_api, leiautes_da_nota, "2026-03-04T00:00:00+00:00")
+    conferir_caso("sem os insumos, a leitura guardada dá o mesmo arquivo", (pasta_da_geracao / "plugnotas-nacional.json").read_bytes() == antes)
+    guardado = gerador.LEITURA_DOS_INSUMOS.read_text(encoding="utf-8") + antes.decode("utf-8")
+    conferir_caso("nenhum trecho de código no que foi gravado", not any(marca in guardado for marca in ("=>", "require(", "module.exports", "SetarCampo", "function")))
+finally:
+    for nome, arquivo in arquivos_do_gerador.items():
+        setattr(gerador, nome, arquivo)
+    shutil.rmtree(pasta_da_geracao)
 
 print("\n== leitura do XSD ==")
 XSD_DA_RAIZ = """<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="NFSe" type="TCNota"/></xs:schema>"""

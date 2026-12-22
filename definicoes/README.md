@@ -32,7 +32,8 @@ sem mexer no código.
 | `situacao-nt009.json` | Situação de cada item da NT 009 no Nacional e no PlugNotas | À mão |
 | `config.json` | Leitura remota e botão Repositório | À mão |
 | `nacional-101.json`, `nacional-102.json` | Leiautes 1.01 e 1.02 do Nacional: tags, posições, regras e situação | **Gerado**, não editar |
-| `de-para-nacional.json` | De-para do anexo VI | **Gerado**, não editar |
+| `plugnotas-nacional.json` | Lado do PlugNotas: campos da documentação da API e o campo do JSON que preenche cada tag da DPS nos dois leiautes | **Gerado**, não editar |
+| `de-para-nacional.json` | De-para antigo, do anexo VI 1.04.00, que a tela e o validador ainda leem. Não é mais gerado e sai quando os dois passarem aos arquivos acima | Não editar |
 | `ibscbs.json` | Tabelas do IBS e da CBS: indOp do anexo VII, com o que mudou e onde cada código aparece, correlação do anexo VIII e tabela oficial de CST e cClassTrib | **Gerado**, não editar |
 
 Todo arquivo passa por uma conferência de formato ao abrir o painel. Se falhar,
@@ -305,13 +306,15 @@ Quando o Portal publicar um release, uma versão da nota ou um anexo novo:
 4. **Geração.** Gere de novo, na raiz:
 
    ```bash
-   python ferramentas/gerar_definicoes.py --anexos fontes/nacional
+   python ferramentas/gerar_definicoes.py --anexos fontes/nacional --api <api.json>
    ```
 
+   O `api.json` é público: baixe em `https://docs.plugnotas.com.br/api.json`.
    Confira `leiautes` em `ferramentas/relatorio-geracao.json`: tag nova sem
    item, item liberado fora do XSD e o contrário pedem ajuste no catálogo. O
-   de-para com o PlugNotas exige os insumos internos, pelo guia em
-   [ferramentas](../ferramentas/README.md).
+   que a lib faz com cada campo fica como na última leitura dos insumos
+   internos; para atualizar, siga o guia em
+   [ferramentas](../ferramentas/README.md#gerar-com-os-insumos-internos).
 5. **Testes.** Rode `python testes/teste_fontes.py`,
    `python testes/teste_gerador.py` e `cd testes && npm test`.
 6. **Registro.** Anote a mudança no `CHANGELOG.md`.
@@ -331,14 +334,13 @@ painel usa a cópia publicada. O teste de segurança cobra essa ligação.
 
 ## Arquivos gerados
 
-`nacional-101.json`, `nacional-102.json`, `de-para-nacional.json` e
+`nacional-101.json`, `nacional-102.json`, `plugnotas-nacional.json` e
 `ibscbs.json` saem de `ferramentas/gerar_definicoes.py`. Os dois leiautes e as
-tabelas do IBS e da CBS usam só as fontes públicas de `fontes/nacional`; o
-de-para usa também a documentação pública da API, os insumos internos do
-PlugNotas e a conferência de notas reais. A próxima geração sobrescreve
-qualquer edição manual: para corrigir um conteúdo, corrija a fonte e gere de
-novo. O de-para está no formato 3 (lado do PlugNotas com origens, conversões,
-condições, documentação e inconsistências); o formato está descrito no
+tabelas do IBS e da CBS usam só as fontes públicas de `fontes/nacional`. O lado
+do PlugNotas usa também a documentação pública da API, o que foi guardado da
+leitura dos insumos internos e a conferência de notas reais. A próxima geração
+sobrescreve qualquer edição manual: para corrigir um conteúdo, corrija a fonte
+e gere de novo. O formato de cada arquivo está no
 [README das ferramentas](../ferramentas/README.md).
 
 As regras de IBS e CBS de `regras-validacao.json` usam `servico[].ibscbs`, o

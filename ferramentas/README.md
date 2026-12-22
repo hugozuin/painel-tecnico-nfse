@@ -5,13 +5,16 @@ inteira fica fora do deploy (`.vercelignore`).
 
 | Arquivo | Função | Dependências |
 |---|---|---|
-| [`gerar_definicoes.py`](gerar_definicoes.py) | Gera `definicoes/nacional-101.json`, `nacional-102.json`, `de-para-nacional.json` e `ibscbs.json` | Python 3.10+, openpyxl e, com `--lib`, Node |
+| [`gerar_definicoes.py`](gerar_definicoes.py) | Gera `definicoes/nacional-101.json`, `nacional-102.json`, `plugnotas-nacional.json` e `ibscbs.json` | Python 3.10+, openpyxl e, com `--lib`, Node |
 | [`leiaute_nacional.py`](leiaute_nacional.py) | Monta os leiautes 1.01 e 1.02 com os XSD, o Anexo I, o Anexo VI e o catálogo de situação | Python, openpyxl |
+| [`plugnotas_nacional.py`](plugnotas_nacional.py) | Monta o lado do PlugNotas: que campo do JSON preenche cada tag da DPS no 1.01 e no 1.02. Não abre insumo interno | Python |
+| [`inconsistencias.py`](inconsistencias.py) | Compara as fontes de cada tag e escreve o que não bate | Python |
 | [`tabelas_ibscbs.py`](tabelas_ibscbs.py) | Monta as tabelas do IBS e da CBS pelos papéis do manifesto e pelo título das colunas | Python, openpyxl |
 | [`atualizar_fontes.py`](atualizar_fontes.py) | Confere se os arquivos de `fontes/nacional` mudaram na origem e, com `--gravar`, baixa a versão nova | Python |
 | [`leitura_xsd.py`](leitura_xsd.py) | Lê os esquemas XSD da NFS-e direto do zip do Portal | Python |
 | [`leitura_planilhas.py`](leitura_planilhas.py) | Lê o leiaute e as regras do Anexo I e do Anexo VI pelo título das colunas, sem o texto tachado | Python, openpyxl |
 | [`documentacao_api.py`](documentacao_api.py) | Lê o `api.json` público da documentação da API: achata o esquema do Nacional e tira das descrições o nome no XML e o que muda na NT 009 | Python |
+| [`leitura_dos_insumos.py`](leitura_dos_insumos.py) | Lê os insumos internos e guarda só nomes, linhas e tabelas de valores. É o único passo que os abre | Python, Node |
 | [`sondar_lib.py`](sondar_lib.py) | Executa as props da lib com notas sintéticas e descobre o que cada chave faz | Python, Node |
 | [`executar_lib.cjs`](executar_lib.cjs) | Carrega as props da lib no Node, com substitutos para as utilidades ausentes | Node |
 | [`leitura_da_lib.py`](leitura_da_lib.py) | Lê nas props, sem executá-las, os campos do JSON que a lib usa, inclusive os que a documentação não traz | Python |
@@ -20,8 +23,9 @@ inteira fica fora do deploy (`.vercelignore`).
 | [`conferir_notas.py`](conferir_notas.py) | Compara pares de JSON e XML de notas reais com o de-para | Python, Node |
 | [`gerar_manual.py`](gerar_manual.py) | Gera o manual de uso `documentacao.pdf` | Python 3.10+, reportlab, svglib |
 | [`expurgar_historico.mjs`](expurgar_historico.mjs) | Prepara, num espelho temporário, o expurgo das versões antigas com dado sensível do histórico do Git; não publica nada | Node, git 2.24+, git-filter-repo 2.47.0 |
-| `relatorio-geracao.json` | Cobertura e lacunas da última geração do de-para | Gerado |
-| `conferencia-notas.json` | Resultado agregado da última conferência de notas (só nomes e contagens) | Gerado |
+| `leitura-dos-insumos.json` | O que a última leitura dos insumos guardou | Gerado |
+| `conferencia-notas.json` | Resultado agregado da última conferência de notas, por leiaute (só nomes e contagens) | Gerado |
+| `relatorio-geracao.json` | Cobertura e lacunas da última geração | Gerado |
 
 ## Instalação
 
@@ -34,12 +38,17 @@ O gerador também precisa do Node (o mesmo dos testes), para executar as props.
 ## Gerar só com fontes públicas
 
 ```bash
-python ferramentas/gerar_definicoes.py --anexos fontes/nacional
+python ferramentas/gerar_definicoes.py --anexos fontes/nacional --api <api.json>
 ```
 
-Grava os dois leiautes do Nacional e as tabelas do IBS e da CBS. O
-`de-para-nacional.json` fica como na última geração, porque depende da lib.
-Não precisa de nenhum insumo interno.
+Grava os dois leiautes do Nacional, as tabelas do IBS e da CBS e o lado do
+PlugNotas. O que vem da lib, do getRps e do componente fica como na última
+leitura dos insumos (`leitura-dos-insumos.json`); o resto se atualiza pela
+documentação da API. Não precisa de nenhum insumo interno.
+
+O `api.json` é o que o docs.plugnotas.com.br carrega: baixe em
+`https://docs.plugnotas.com.br/api.json`. Sem `--api`, saem só os leiautes e as
+tabelas.
 
 ### Leiautes 1.01 e 1.02
 
@@ -100,7 +109,7 @@ oficial interrompe a geração.
 Aba sem código ou coluna que muda de título interrompe a geração. O que pede
 conferência fica em `tabelasDoIbsCbs`, no `relatorio-geracao.json`.
 
-## Gerar o de-para e as tabelas do IBS e da CBS
+## Gerar com os insumos internos
 
 ```bash
 python ferramentas/gerar_definicoes.py --anexos fontes/nacional \
@@ -109,40 +118,60 @@ python ferramentas/gerar_definicoes.py --anexos fontes/nacional \
   --rps <getRps.js> \
   --script <LoadEnvio.txt> \
   --mapeamento <Mapping.txt> \
-  --notas <pasta com pares de notas> \
-  --saida definicoes
+  --notas <pasta com pares de notas>
 ```
 
 | Parâmetro | Conteúdo | Origem |
 |---|---|---|
-| `--anexos` | Anexos VI (1.04 e 1.03), VII e VIII e a NT 009 | Públicos, em `fontes/nacional` |
-| `--api` | `api.json` que o docs.plugnotas.com.br carrega | Público, baixar em `https://docs.plugnotas.com.br/api.json` |
+| `--anexos` | Pasta com o manifesto e os arquivos do Portal | Público, em `fontes/nacional` |
+| `--api` | Documentação da API, obrigatória junto de `--lib` | Público |
 | `--lib` | Pasta `props` de `buildTx2/padrao-NACIONAL` | Interno |
 | `--rps` | `buildTx2/getRps.js` | Interno |
 | `--script` | `Scripts/Nacional/LoadEnvio.txt` do componente | Interno, só apoio |
 | `--mapeamento` | `Esquemas/Nacional/v1.01/Mapping.txt` do componente | Interno, só apoio |
 | `--notas` | Pasta com pares `<nome>.json` (JSON de emissão) e `<nome>.xml` (DPS gerada) | Interno e sensível |
-| `--saida` | Pasta de destino dos JSON (`definicoes`) | |
+| `--saida` | Pasta de destino dos JSON (`definicoes`, se omitido) | |
 
-Sem `--notas`, vale o último `conferencia-notas.json`. O uso completo está em
-`python ferramentas/gerar_definicoes.py --help`.
+Os cinco parâmetros internos só valem juntos de `--lib`. Sem `--notas`, vale o
+último `conferencia-notas.json`; com `--notas`, cada nota entra no leiaute da
+versão da DPS dela, e só muda a conferência do leiaute que tiver nota na pasta.
+O uso completo está em `python ferramentas/gerar_definicoes.py --help`.
 
 > [!IMPORTANT]
 > Lib, getRps, script, mapeamento e notas são **internos**. Entram só por
-> parâmetro, de uma pasta fora do repositório, e nunca vão para o Git. O
-> de-para guarda nomes de campo, números de linha e tabelas de valores; o
+> parâmetro, de uma pasta fora do repositório, e nunca vão para o Git. A
+> leitura guarda nomes de campo, números de linha e tabelas de valores; o
 > relatório da conferência guarda só nomes de tag, nomes de campo documentados
-> ou lidos pela lib, a versão da DPS, o `verAplic` e contagens. Nenhum valor de
-> nota sai da máquina.
+> ou lidos pela lib, o `verAplic` e contagens. Nenhum valor de nota sai da
+> máquina.
 
-### Como a cadeia é montada
+### Os dois passos
 
 ```mermaid
 flowchart LR
-    JSON["Campo do JSON<br/>(documentação da API)"] -- "props da lib<br/>(sondagem)" --> Chave["Chave da lib<br/>e conversão"]
-    Chave -- "conferência de notas,<br/>documentação ou<br/>componente (apoio)" --> Tag["Tag do anexo VI<br/>e regras"]
-    Tag -- "NT 009" --> Anterior["Caminho no<br/>leiaute anterior"]
+    Insumos["Lib, getRps e<br/>componente<br/>(internos)"] -- "leitura_dos_insumos.py" --> Leitura["leitura-dos-insumos.json"]
+    Notas["Notas reais<br/>(internas)"] -- "conferir_notas.py" --> Conferencia["conferencia-notas.json"]
+    API["api.json"] --> Montagem["plugnotas_nacional.py"]
+    Leiautes["Leiautes 1.01 e 1.02"] --> Montagem
+    Leitura --> Montagem
+    Conferencia --> Montagem
+    Montagem --> Saida["plugnotas-nacional.json"]
 ```
+
+O primeiro passo abre os insumos e roda só na máquina de quem os tem. O segundo
+usa o que ele guardou, por isso uma release nova da NT 009 ou uma mudança na
+documentação da API não depende dos insumos.
+
+> [!NOTE]
+> O `leitura-dos-insumos.json` de hoje foi montado a partir do de-para que
+> estava publicado, com a leitura de 29/09/2026. Ele não tem o que aquele
+> de-para não mostrava: 64 chaves da lib e 40 campos do mapeamento que não
+> tinham tag no anexo VI 1.04 (`insumos.semLugarNoDeParaAnterior`, no
+> `relatorio-geracao.json`) e as leituras do getRps iguais às da lib. Por isso,
+> endereço do imóvel e parte de `docDedRed` aparecem sem campo no 1.01. Gerar
+> uma vez com os insumos resolve.
+
+### Como a ligação é montada
 
 1. **Documentação da API** (`documentacao_api.py`). Achata o esquema
    `dadosNfseNacional` em caminhos (`servico[].iss.aliquota`), com tipo,
@@ -167,48 +196,49 @@ flowchart LR
 3. **getRps.js** (`leitura_getrps.py`). Leitura estática, só para tags que as
    props não cobrem (datas, série, número, substituição). Nas funções com ramos
    por padrão, vale o último retorno. Uso no Nacional não confirmado.
-4. **Ponte da chave para a tag.** Em ordem de força: conferência de notas,
-   citação na documentação da API, nomes do script e do mapeamento do
-   componente (só apoio) e, para chaves com tabela de códigos, nome da chave e
-   códigos aceitos pela tag.
-5. **Conferência de notas** (`conferir_notas.py`). Para cada tag do XML,
+4. **Ligação no 1.01.** Em ordem de força: conferência de notas, citação na
+   documentação da API, nomes do script e do mapeamento do componente (só
+   apoio) e, para chaves com tabela de códigos, nome da chave e códigos aceitos
+   pela tag.
+5. **Ligação no 1.02.** Herda as do 1.01 na posição nova da tag
+   (`outroLeiaute`, no leiaute), sem os campos que a API recusa com RTC009, e
+   recebe os campos que a documentação liga à tag. Quando a documentação troca
+   um grupo por outro, vale a mesma informação dentro do grupo novo. Enquanto a
+   lib não for sondada com RTC009, vale o que ela faz com RTC007, porque a
+   documentação diz que o RTC009 inclui todas as regras dele.
+6. **Conferência de notas** (`conferir_notas.py`). Para cada tag do XML,
    compara o valor com os campos do JSON e com a saída da lib aplicada à mesma
    nota. Compara só quando o campo de origem está no JSON (a API completa o
    prestador pelo cadastro e calcula valores antes da lib).
-6. **Leiaute anterior.** O XML gerado hoje segue o anexo VI 1.03. As mudanças
-   de caminho para o 1.04 vêm dos itens 2.2, 2.3, 2.6 e 2.7 da NT 009
-   (`EQUIVALENCIAS_DA_NT009`); uma equivalência só vale se o destino existir no
-   anexo 1.04.
 
-### Formato 3 do de-para
+### Formato do `plugnotas-nacional.json`
 
-Cada tag da DPS traz `plugnotas` com:
+`campos` e `grupos` trazem o que a documentação da API diz de cada caminho, com
+as marcas da NT 009. `leiautes` traz, para cada leiaute, um bloco por folha da
+DPS (caminho e tag):
 
 | Campo | Conteúdo |
 |---|---|
-| `situacao` | `preenchida`, `semCampoJson` (fixo, numeração ou cadastro), `camposPrefeitura` (só pelos campos da prefeitura, via `@`) ou `semOrigem` |
+| `situacao` | `preenchida`, `semCampoJson` (fixo, numeração ou cadastro), `camposPrefeitura` (só pelos campos da prefeitura, via `@`, com o nome em `campoPrefeitura`) ou `semOrigem` |
 | `json`, `jsonCopiaDireta` | Campos do JSON; os de cópia direta recebem a conferência de tamanho e tipo no validador |
-| `origens` | Fonte (`lib`, `getRps` ou `json`), chave, arquivo e linha, campos com modo e condições, tabelas, `ligacao` e `notas` da conferência |
-| `documentacao` | O que a documentação da API diz de cada campo |
+| `origens` | Fonte (`lib`, `getRps` ou `json`), chave, arquivo e linha, campos com modo e condições, tabelas, `ligacao` e `notas` da conferência. `herdadaDo` marca a ligação que veio do 1.01 sem nota que a confirme no 1.02 |
+| `origens[].ligacao` | `conferencia`, `documentacao`, `componente`, `nome` ou `substituicao` (com o campo antigo em `trocaDe`) |
+| `apoio` | Origens que não viraram principais, campos do TX2, mapeamento e linhas do script. `leiaute` diz quando os nomes são do mapeamento do 1.01 |
 | `inconsistencias` | Tipo, texto e fontes; na tela, viram o aviso discreto |
-| `caminhoNoXmlGerado` | Caminho da tag no XML gerado hoje, quando difere do anexo 1.04 |
-| `apoio` | Origens do componente e do getRps que não viraram principais, campos do TX2, mapeamento e linhas do script |
-
-A entrada também pode trazer `leiauteAnterior`, com o caminho no anexo 1.03 e o
-item da NT 009.
+| `mudaCom` | Em que `versaoEsquema` o preenchimento muda: `RTC007`, `RTC009` ou os dois |
 
 ### Como o gerador decide
 
 | Tema | Função | Regra |
 |---|---|---|
-| Descoberta nas notas | `escolher_descobertas` | Valor longo: fica o candidato igual em todas as notas e presente no maior número delas. Código curto (até 2 caracteres): só com nome parecido com a tag (`semelhanca`, sem palavras genéricas como "tipo") e em pelo menos 3 notas, ou com semelhança forte |
-| Domínio | `dentro_do_dominio` | Chave com tabela só liga a tag cujos códigos no anexo VI cobrem todas as saídas |
-| Bloqueio da descoberta | `decidir` | Não procura candidatos novos quando uma chave da lib proposta já foi confirmada |
-| Fonte principal | `decidir` | Com origem na lib, getRps e JSON que leem outro campo vão para `apoio` e geram inconsistência |
+| Descoberta nas notas | `escolher_descobertas` | Valor longo: fica o candidato igual em todas as notas e presente no maior número delas; com uma nota só, o de nome mais parecido com a tag. Código curto (até 2 caracteres): só com nome parecido (`semelhanca`, sem palavras genéricas como "tipo") e em pelo menos 3 notas, ou com semelhança forte |
+| Domínio | `dentro_do_dominio` | Chave com tabela só liga a tag cujos códigos cobrem todas as saídas. Valem os códigos do XSD e, sem eles, os da descrição |
+| Bloqueio da descoberta | `descobrir_nas_notas` | Com uma chave da lib já confirmada, outra só entra se ler os mesmos campos |
+| Fonte principal | `bloco_da_tag` | Com origem na lib, getRps e JSON que leem outro campo vão para `apoio` e geram inconsistência |
+| Campo fora do leiaute | `sem_vez_no_leiaute` | O 1.01 não usa o que só vale com RTC009, e o 1.02 não usa o que a API recusa com ele. A marca do grupo vale também para campo de dentro que a documentação não traz |
+| Troca de grupo | `mesma_informacao_no_substituto` | O campo de mesmo nome dentro do substituto que a documentação aponta, se houver um só |
 | Cópia direta | `manter_copia_direta_so_com_tag_unica` | Só quando o campo alimenta uma única tag (ex.: `prestador.cpfCnpj` alimenta CPF e CNPJ e fica sem) |
 | Campo documentado não lido | `campo_documentado_para` | Campo fora da documentação ganha o par documentado do mesmo grupo cuja descrição começa pelo título da tag |
-| Título da tag | `titulo_da_descricao` | Trecho da descrição do anexo antes dos dois pontos ou a primeira frase, sem a lista de códigos, cortado em 120 caracteres |
-| Caminhos da aba de regras | `aproximar_caminho` | Regra cujo caminho difere do leiaute é ligada à tag de mesmo nome mais parecida, sem empate, e marcada com `caminhoNaAbaDeRegras` |
 
 ### Leitura do script do componente (apoio)
 
@@ -237,10 +267,7 @@ uma divergência antes de gerar de novo.
    leitura com o nome da aba e da coluna.
 2. No anexo VII, passe antes o arquivo atual para o papel `anexo-vii-anterior`:
    é dele que sai o que mudou.
-3. No anexo VI 1.04 do de-para, ajuste também o nome no topo do gerador e, se
-   o leiaute mudou de caminho, `EQUIVALENCIAS_DA_NT009`.
-4. Gere de novo. Para o de-para, com todos os parâmetros.
-5. Confira com `python testes/teste_fontes.py`, `python testes/teste_gerador.py`
+3. Confira com `python testes/teste_fontes.py`, `python testes/teste_gerador.py`
    e `cd testes && npm test`.
 
 ## Gerar o manual

@@ -1,0 +1,5055 @@
+{
+ "versao": 1,
+ "geradoEm": "2026-09-29T17:30:42+00:00",
+ "fontes": {
+  "lib": "buildTx2/padrao-NACIONAL/props",
+  "getRps": "buildTx2/getRps.js",
+  "script": "Scripts/Nacional/LoadEnvio.txt",
+  "mapeamento": "Arquivos/Esquemas/Nacional/v1.01/Mapping.txt"
+ },
+ "sondagem": {
+  "1.01": {
+   "AliquotaCofins": {
+    "linha": "servico/getRetencaoProps.js:88",
+    "origens": [
+     {
+      "json": "servico[].apuracaoPropria.cofins.aliquota",
+      "modo": "copia",
+      "condicoes": [
+       {
+        "tipo": "exceto",
+        "campo": "servico[].apuracaoPropria.cofins.valor",
+        "valores": [
+         "ausente",
+         "0"
+        ]
+       },
+       {
+        "tipo": "quando",
+        "campo": "versaoEsquema",
+        "valores": [
+         "RTC007"
+        ]
+       }
+      ]
+     },
+     {
+      "json": "servico[].retencao.cofins.aliquota",
+      "modo": "copia",
+      "condicoes": [
+       {
+        "tipo": "exceto",
+        "campo": "servico[].retencao.cofins.valor",
+        "valores": [
+         "ausente",
+         "0"
+        ]
+       },
+       {
+        "tipo": "exceto",
+        "campo": "versaoEsquema",
+        "valores": [
+         "RTC007"
+        ]
+       }
+      ]
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "AliquotaISS": {
+    "linha": "servico/getIssProps.js:102",
+    "origens": [
+     {
+      "json": "servico[].iss.aliquota",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "AliquotaPis": {
+    "linha": "servico/getRetencaoProps.js:85",
+    "origens": [
+     {
+      "json": "servico[].apuracaoPropria.pis.aliquota",
+      "modo": "copia",
+      "condicoes": [
+       {
+        "tipo": "exceto",
+        "campo": "servico[].apuracaoPropria.pis.valor",
+        "valores": [
+         "ausente",
+         "0"
+        ]
+       },
+       {
+        "tipo": "quando",
+        "campo": "versaoEsquema",
+        "valores": [
+         "RTC007"
+        ]
+       }
+      ]
+     },
+     {
+      "json": "servico[].retencao.pis.aliquota",
+      "modo": "copia",
+      "condicoes": [
+       {
+        "tipo": "exceto",
+        "campo": "servico[].retencao.pis.valor",
+        "valores": [
+         "ausente",
+         "0"
+        ]
+       },
+       {
+        "tipo": "exceto",
+        "campo": "versaoEsquema",
+        "valores": [
+         "RTC007"
+        ]
+       }
+      ]
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "BairroDestinatario": {
+    "linha": "getIbsCbsProps.js:45",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.destinatario.endereco.bairro",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "BairroIntermediario": {
+    "linha": "getIntermediarioProps.js:18",
+    "origens": [
+     {
+      "json": "intermediario.endereco.bairro",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "BairroObra": {
+    "linha": "servico/getObraProps.js:13",
+    "origens": [
+     {
+      "json": "servico[].obra.endereco.bairro",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "BairroPrestador": {
+    "linha": "getPrestadorProps.js:62",
+    "origens": [
+     {
+      "json": "prestador.endereco.bairro",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "BairroTomador": {
+    "linha": "getTomadorProps.js:18",
+    "origens": [
+     {
+      "json": "tomador.endereco.bairro",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "CepDestinatario": {
+    "linha": "getIbsCbsProps.js:36",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.destinatario.endereco.cep",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "CepIntermediario": {
+    "linha": "getIntermediarioProps.js:8",
+    "origens": [
+     {
+      "json": "intermediario.endereco.cep",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "CepObra": {
+    "linha": "servico/getObraProps.js:7",
+    "origens": [
+     {
+      "json": "servico[].obra.endereco.cep",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "CepPrestador": {
+    "linha": "getPrestadorProps.js:54",
+    "origens": [
+     {
+      "json": "prestador.endereco.cep",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "CepServicoEvento": {
+    "linha": "servico/getEventoProps.js:16",
+    "origens": [
+     {
+      "json": "servico[].evento.endereco.cep",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "CepTomador": {
+    "linha": "getTomadorProps.js:11",
+    "origens": [
+     {
+      "json": "tomador.endereco.cep",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "ClassifTributariaRegularIbsCbs": {
+    "linha": "getIbsCbsProps.js:95",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.valores.tributacao.regular.cct",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "ClassificacaoTributariaIbsCbs": {
+    "linha": "getIbsCbsProps.js:90",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.valores.tributacao.cct",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "CodigoCIB": {
+    "linha": "getIbsCbsProps.js:55",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.imovel.codigoCIB",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "CodigoCidadeDestinatario": {
+    "linha": "getIbsCbsProps.js:35",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.destinatario.endereco.codigoCidade",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "CodigoCidadeIntermediario": {
+    "linha": "getIntermediarioProps.js:9",
+    "origens": [
+     {
+      "json": "intermediario.endereco.codigoCidade",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "CodigoCidadePrestador": {
+    "linha": "getPrestadorProps.js:53",
+    "origens": [
+     {
+      "json": "prestador.endereco.codigoCidade",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "CodigoCidadeTomador": {
+    "linha": "getTomadorProps.js:9",
+    "origens": [
+     {
+      "json": "tomador.endereco.codigoCidade",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "CodigoContribuinte": {
+    "linha": "servico/getServicoProps.js:27",
+    "origens": [
+     {
+      "json": "servico[].codigoContribuinte",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "CodigoCreditoPresumidoIbsCbs": {
+    "linha": "getIbsCbsProps.js:91",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.valores.tributacao.codigoCreditoPresumido",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "CodigoEnderecoObra": {
+    "linha": "servico/getObraProps.js:6",
+    "origens": [
+     {
+      "json": "servico[].obra.endereco.cep",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "CodigoEnderecoTomador": {
+    "linha": "getTomadorProps.js:10",
+    "origens": [
+     {
+      "json": "tomador.endereco.cep",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "CodigoInscImobFisc": {
+    "linha": "servico/getObraProps.js:5",
+    "origens": [
+     {
+      "json": "servico[].obra.inscricaoImobFisc",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "CodigoItemListaServico": {
+    "linha": "servico/getServicoProps.js:23",
+    "origens": [
+     {
+      "json": "servico[].codigo",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "CodigoModoPrestacao": {
+    "linha": "servico/getInfExteriorProps.js:5",
+    "origens": [
+     {
+      "json": "servico[].infExterior.modoPrestacao",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": [
+     "servico[].infExterior.modoPrestacao"
+    ]
+   },
+   "CodigoNbs": {
+    "linha": "servico/getServicoProps.js:26",
+    "origens": [
+     {
+      "json": "servico[].codigoNbs",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "CodigoObra": {
+    "linha": "servico/getObraProps.js:3",
+    "origens": [
+     {
+      "json": "servico[].obra.codigo",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "CodigoOperacao": {
+    "linha": "getIbsCbsProps.js:18",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.codigoOperacao",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "CodigoPostalDestinatario": {
+    "linha": "getIbsCbsProps.js:38",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.destinatario.endereco.cep",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "CodigoTributacaoMunicipio": {
+    "linha": "servico/getServicoProps.js:24",
+    "origens": [
+     {
+      "json": "servico[].codigoTributacao",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "CodigoVinculoPrestacao": {
+    "linha": "servico/getInfExteriorProps.js:9",
+    "origens": [
+     {
+      "json": "servico[].infExterior.vinculoPrestacao",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": [
+     "servico[].infExterior.vinculoPrestacao"
+    ]
+   },
+   "ComplementoDestinatario": {
+    "linha": "getIbsCbsProps.js:44",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.destinatario.endereco.complemento",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "ComplementoIntermediario": {
+    "linha": "getIntermediarioProps.js:17",
+    "origens": [
+     {
+      "json": "intermediario.endereco.complemento",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "ComplementoObra": {
+    "linha": "servico/getObraProps.js:12",
+    "origens": [
+     {
+      "json": "servico[].obra.endereco.complemento",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "ComplementoPrestador": {
+    "linha": "getPrestadorProps.js:61",
+    "origens": [
+     {
+      "json": "prestador.endereco.complemento",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "ComplementoTomador": {
+    "linha": "getTomadorProps.js:17",
+    "origens": [
+     {
+      "json": "tomador.endereco.complemento",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "CpfCnpjDestinatario": {
+    "linha": "getIbsCbsProps.js:31",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.destinatario.cpfCnpj",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "CpfCnpjIntermediario": {
+    "linha": "getIntermediarioProps.js:3",
+    "origens": [
+     {
+      "json": "intermediario.cpfCnpj",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "CpfCnpjPrestador": {
+    "linha": "getPrestadorProps.js:47",
+    "origens": [
+     {
+      "json": "prestador.cpfCnpj",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "CpfCnpjTomador": {
+    "linha": "getTomadorProps.js:3",
+    "origens": [
+     {
+      "json": "tomador.cpfCnpj",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "DataFimEvento": {
+    "linha": "servico/getEventoProps.js:15",
+    "origens": [
+     {
+      "json": "servico[].evento.dataFim",
+      "modo": "data",
+      "formato": "YYYY-MM-DD",
+      "fuso": "-3",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "DataInicioEvento": {
+    "linha": "servico/getEventoProps.js:14",
+    "origens": [
+     {
+      "json": "servico[].evento.dataInicio",
+      "modo": "data",
+      "formato": "YYYY-MM-DD",
+      "fuso": "-3",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "DescontoCondicionado": {
+    "linha": "servico/getValorProps.js:12",
+    "origens": [
+     {
+      "json": "servico[].valor.descontoCondicionado",
+      "modo": "arredondamento",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "DescontoIncondicionado": {
+    "linha": "servico/getValorProps.js:9",
+    "origens": [
+     {
+      "json": "servico[].valor.descontoIncondicionado",
+      "modo": "arredondamento",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "DescricaoCidadeDestinatario": {
+    "linha": "getIbsCbsProps.js:39",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.destinatario.endereco.descricaoCidade",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "DescricaoCidadeIntermediario": {
+    "linha": "getIntermediarioProps.js:12",
+    "origens": [
+     {
+      "json": "intermediario.endereco.descricaoCidade",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "DescricaoCidadePrestador": {
+    "linha": "getPrestadorProps.js:57",
+    "origens": [
+     {
+      "json": "prestador.endereco.descricaoCidade",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "DescricaoCidadeTomador": {
+    "linha": "getTomadorProps.js:13",
+    "origens": [
+     {
+      "json": "tomador.endereco.descricaoCidade",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "DescricaoEvento": {
+    "linha": "servico/getEventoProps.js:13",
+    "origens": [
+     {
+      "json": "servico[].evento.descricao",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "DiscriminacaoServico": {
+    "linha": "servico/getServicoProps.js:25",
+    "origens": [
+     {
+      "json": "servico[].discriminacao",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "DocumentosReferenciados[].ChaveDFe": {
+    "linha": "getIbsCbsProps.js:71",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.valores.operacao.documentosReferenciados[].nacional.chave",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "DocumentosReferenciados[].DescricaoDocumentoFiscal": {
+    "linha": "getIbsCbsProps.js:74",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.valores.operacao.documentosReferenciados[].fiscal.descricao",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "DocumentosReferenciados[].DescricaoDocumentoNaoFiscal": {
+    "linha": "getIbsCbsProps.js:76",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.valores.operacao.documentosReferenciados[].naoFiscal.descricao",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "DocumentosReferenciados[].DescricaoTipoChaveDFe": {
+    "linha": "getIbsCbsProps.js:70",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.valores.operacao.documentosReferenciados[].nacional.descricaoChave",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "DocumentosReferenciados[].MunicipioDocumentoFiscal": {
+    "linha": "getIbsCbsProps.js:72",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.valores.operacao.documentosReferenciados[].fiscal.codigoCidade",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "DocumentosReferenciados[].NumeroDocumentoFiscal": {
+    "linha": "getIbsCbsProps.js:73",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.valores.operacao.documentosReferenciados[].fiscal.numero",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "DocumentosReferenciados[].NumeroDocumentoNaoFiscal": {
+    "linha": "getIbsCbsProps.js:75",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.valores.operacao.documentosReferenciados[].naoFiscal.numero",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "DocumentosReferenciados[].TipoChaveDFe": {
+    "linha": "getIbsCbsProps.js:69",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.valores.operacao.documentosReferenciados[].nacional.tipoChave",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "EmailDestinatario": {
+    "linha": "getIbsCbsProps.js:51",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.destinatario.email",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "EmailIntermediario": {
+    "linha": "getIntermediarioProps.js:20",
+    "origens": [
+     {
+      "json": "intermediario.email",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "EmailPrestador": {
+    "linha": "getPrestadorProps.js:66",
+    "origens": [
+     {
+      "json": "prestador.email",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "EmailTomador": {
+    "linha": "getTomadorProps.js:21",
+    "origens": [
+     {
+      "json": "tomador.email",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "EnderecoDestinatario": {
+    "linha": "getIbsCbsProps.js:42",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.destinatario.endereco.logradouro",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "EnderecoIntermediario": {
+    "linha": "getIntermediarioProps.js:15",
+    "origens": [
+     {
+      "json": "intermediario.endereco.logradouro",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "EnderecoObra": {
+    "linha": "servico/getObraProps.js:10",
+    "origens": [
+     {
+      "json": "servico[].obra.endereco.logradouro",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "EnderecoPrestador": {
+    "linha": "getPrestadorProps.js:59",
+    "origens": [
+     {
+      "json": "prestador.endereco.logradouro",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "EnderecoTomador": {
+    "linha": "getTomadorProps.js:15",
+    "origens": [
+     {
+      "json": "tomador.endereco.logradouro",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "FinalidadeNFSe": {
+    "linha": "getIbsCbsProps.js:16",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.finalidadeNFSe",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "IdEvento": {
+    "linha": "servico/getEventoProps.js:12",
+    "origens": [
+     {
+      "json": "servico[].evento.id",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "IndicadorDestinatario": {
+    "linha": "getIbsCbsProps.js:28",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.destinatario.indicador",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "InscricaoFiscalImovel": {
+    "linha": "getIbsCbsProps.js:54",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.imovel.inscricaoFiscal",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "InscricaoMunicipalPrestador": {
+    "linha": "getPrestadorProps.js:51",
+    "origens": [
+     {
+      "json": "prestador.inscricaoMunicipal",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "InscricaoMunicipalTomador": {
+    "linha": "getTomadorProps.js:4",
+    "origens": [
+     {
+      "json": "tomador.inscricaoMunicipal",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "MotivoNaoNifDestinatario": {
+    "linha": "getIbsCbsProps.js:33",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.destinatario.naoNif",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "NaoNifTomador": {
+    "linha": "getTomadorProps.js:6",
+    "origens": [
+     {
+      "json": "tomador.naoNif",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "NifDestinatario": {
+    "linha": "getIbsCbsProps.js:32",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.destinatario.codigoEstrangeiro",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "NifIntermediario": {
+    "linha": "getIntermediarioProps.js:4",
+    "origens": [
+     {
+      "json": "intermediario.nif",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "NifPrestador": {
+    "linha": "getPrestadorProps.js:48",
+    "origens": [
+     {
+      "json": "prestador.nif",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "NifTomador": {
+    "linha": "getTomadorProps.js:5",
+    "origens": [
+     {
+      "json": "tomador.codigoEstrangeiro",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "NumeroCAEPFIntermediario": {
+    "linha": "getIntermediarioProps.js:6",
+    "origens": [
+     {
+      "json": "intermediario.numeroCAEPF",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "NumeroCAEPFPrestador": {
+    "linha": "getPrestadorProps.js:50",
+    "origens": [
+     {
+      "json": "prestador.numeroCAEPF",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "NumeroCAEPFTomador": {
+    "linha": "getTomadorProps.js:7",
+    "origens": [
+     {
+      "json": "tomador.numeroCAEPF",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "NumeroDeclaracaoImp": {
+    "linha": "servico/getInfExteriorProps.js:23",
+    "origens": [
+     {
+      "json": "servico[].infExterior.numeroDeclaracaoImp",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "NumeroDestinatario": {
+    "linha": "getIbsCbsProps.js:43",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.destinatario.endereco.numero",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "NumeroIntermediario": {
+    "linha": "getIntermediarioProps.js:16",
+    "origens": [
+     {
+      "json": "intermediario.endereco.numero",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "NumeroPrestador": {
+    "linha": "getPrestadorProps.js:60",
+    "origens": [
+     {
+      "json": "prestador.endereco.numero",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "NumeroProcessoSuspensao": {
+    "linha": "servico/getIssProps.js:99",
+    "origens": [
+     {
+      "json": "servico[].iss.processoSuspensao",
+      "modo": "copia",
+      "condicoes": [
+       {
+        "tipo": "quando",
+        "campo": "servico[].iss.exigibilidade",
+        "valores": [
+         "6",
+         "7"
+        ]
+       }
+      ]
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "NumeroRegistroExp": {
+    "linha": "servico/getInfExteriorProps.js:24",
+    "origens": [
+     {
+      "json": "servico[].infExterior.numeroRegistroExp",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "NumeroTomador": {
+    "linha": "getTomadorProps.js:16",
+    "origens": [
+     {
+      "json": "tomador.endereco.numero",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "OperacaoPessoal": {
+    "linha": "getIbsCbsProps.js:17",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.operacaoPessoal",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "OptanteSimplesNacional": {
+    "linha": "getPrestadorProps.js:67",
+    "origens": [],
+    "tabelas": [
+     {
+      "json": "prestador.regimeTributarioEspecial",
+      "valores": {
+       "ausente": "3",
+       "0": "3",
+       "1": "3",
+       "2": "3",
+       "3": "3",
+       "4": "3",
+       "5": "2",
+       "6": "3",
+       "7": "3",
+       "8": "3",
+       "9": "3",
+       "10": "3",
+       "11": "3"
+      }
+     },
+     {
+      "json": "prestador.simplesNacional",
+      "valores": {
+       "ausente": "1",
+       "true": "3",
+       "false": "1"
+      }
+     }
+    ],
+    "exigeNumero": []
+   },
+   "PaisDestinatario": {
+    "linha": "getIbsCbsProps.js:37",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.destinatario.endereco.codigoPais",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "PaisIntermediario": {
+    "linha": "getIntermediarioProps.js:11",
+    "origens": [
+     {
+      "json": "intermediario.endereco.codigoPais",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "PaisPrestador": {
+    "linha": "getPrestadorProps.js:56",
+    "origens": [
+     {
+      "json": "prestador.endereco.codigoPais",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "PaisTomador": {
+    "linha": "getTomadorProps.js:12",
+    "origens": [
+     {
+      "json": "tomador.endereco.codigoPais",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "RazaoSocialDestinatario": {
+    "linha": "getIbsCbsProps.js:34",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.destinatario.razaoSocial",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "RazaoSocialPrestador": {
+    "linha": "getPrestadorProps.js:52",
+    "origens": [
+     {
+      "json": "prestador.razaoSocial",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "RazaoSocialTomador": {
+    "linha": "getTomadorProps.js:8",
+    "origens": [
+     {
+      "json": "tomador.razaoSocial",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "ReferenciasNFSe[].ChaveNFSe": {
+    "linha": "getIbsCbsProps.js:24",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.referenciasNFSe[].chave",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "RegiaoIntermediario": {
+    "linha": "getIntermediarioProps.js:14",
+    "origens": [
+     {
+      "json": "intermediario.endereco.estado",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "RegiaoObra": {
+    "linha": "servico/getObraProps.js:9",
+    "origens": [
+     {
+      "json": "servico[].obra.endereco.estado",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "RegiaoPrestador": {
+    "linha": "getPrestadorProps.js:58",
+    "origens": [
+     {
+      "json": "prestador.endereco.estado",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "RegiaoTomador": {
+    "linha": "getTomadorProps.js:14",
+    "origens": [
+     {
+      "json": "tomador.endereco.estado",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "RegimeEspecialTributacao": {
+    "linha": "getPrestadorProps.js:71",
+    "origens": [],
+    "tabelas": [
+     {
+      "json": "prestador.regimeTributarioEspecial",
+      "valores": {
+       "ausente": "0",
+       "0": "0",
+       "1": "3",
+       "2": "2",
+       "3": "6",
+       "4": "1",
+       "5": "0",
+       "6": "0",
+       "7": "0",
+       "8": "0",
+       "9": "0",
+       "10": "0",
+       "11": "0"
+      }
+     }
+    ],
+    "exigeNumero": []
+   },
+   "SituacaoTributariaIbsCbs": {
+    "linha": "getIbsCbsProps.js:89",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.valores.tributacao.cst",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "SituacaoTributariaRegularIbsCbs": {
+    "linha": "getIbsCbsProps.js:93",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.valores.tributacao.regular.cst",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "TelefoneDestinatario": {
+    "linha": "getIbsCbsProps.js:46",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.destinatario.telefone.ddd",
+      "modo": "concatenacao",
+      "condicoes": []
+     },
+     {
+      "json": "servico[].ibscbs.destinatario.telefone.numero",
+      "modo": "concatenacao",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "TelefoneIntermediario": {
+    "linha": "getIntermediarioProps.js:19",
+    "origens": [
+     {
+      "json": "intermediario.telefone.numero",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "TelefonePrestador": {
+    "linha": "getPrestadorProps.js:63",
+    "origens": [
+     {
+      "json": "prestador.telefone.ddd",
+      "modo": "concatenacao",
+      "condicoes": []
+     },
+     {
+      "json": "prestador.telefone.numero",
+      "modo": "concatenacao",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "TelefoneTomador": {
+    "linha": "getTomadorProps.js:19",
+    "origens": [
+     {
+      "json": "tomador.telefone.ddd",
+      "modo": "concatenacao",
+      "condicoes": []
+     },
+     {
+      "json": "tomador.telefone.numero",
+      "modo": "concatenacao",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "TipoCST": {
+    "linha": "servico/getRetencaoProps.js:59",
+    "origens": [
+     {
+      "json": "servico[].apuracaoPropria.cstPisCofins",
+      "modo": "copia",
+      "condicoes": [
+       {
+        "tipo": "quando",
+        "campo": "versaoEsquema",
+        "valores": [
+         "RTC007"
+        ]
+       }
+      ]
+     },
+     {
+      "json": "servico[].retencao.cofins.cst",
+      "modo": "copia",
+      "condicoes": [
+       {
+        "tipo": "quando",
+        "campo": "servico[].retencao.pis.cst",
+        "valores": [
+         "ausente"
+        ]
+       },
+       {
+        "tipo": "exceto",
+        "campo": "versaoEsquema",
+        "valores": [
+         "RTC007"
+        ]
+       }
+      ]
+     },
+     {
+      "json": "servico[].retencao.pis.cst",
+      "modo": "copia",
+      "condicoes": [
+       {
+        "tipo": "exceto",
+        "campo": "versaoEsquema",
+        "valores": [
+         "RTC007"
+        ]
+       }
+      ]
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "TipoEnteGovernamental": {
+    "linha": "getIbsCbsProps.js:27",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.tipoEnteGovernamental",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "TipoExigibilidadeSuspensa": {
+    "linha": "servico/getIssProps.js:98",
+    "origens": [],
+    "tabelas": [
+     {
+      "json": "servico[].iss.exigibilidade",
+      "valores": {
+       "ausente": "",
+       "1": "",
+       "2": "",
+       "3": "",
+       "4": "",
+       "5": "",
+       "6": "1",
+       "7": "2",
+       "0": ""
+      }
+     }
+    ],
+    "exigeNumero": []
+   },
+   "TipoFomentoPrestador": {
+    "linha": "servico/getInfExteriorProps.js:17",
+    "origens": [
+     {
+      "json": "servico[].infExterior.tipoFomentoPrestador",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "TipoFomentoTomador": {
+    "linha": "servico/getInfExteriorProps.js:18",
+    "origens": [
+     {
+      "json": "servico[].infExterior.tipoFomentoTomador",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "TipoImunidade": {
+    "linha": "servico/getIssProps.js:105",
+    "origens": [
+     {
+      "json": "servico[].iss.tipoImunidade",
+      "modo": "copia",
+      "condicoes": [
+       {
+        "tipo": "quando",
+        "campo": "servico[].iss.tipoTributacao",
+        "valores": [
+         "2"
+        ]
+       }
+      ]
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "TipoMDIC": {
+    "linha": "servico/getInfExteriorProps.js:25",
+    "origens": [
+     {
+      "json": "servico[].infExterior.tipoMDIC",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": [
+     "servico[].infExterior.tipoMDIC"
+    ]
+   },
+   "TipoMoedaEstrangeira": {
+    "linha": "servico/getInfExteriorProps.js:13",
+    "origens": [
+     {
+      "json": "servico[].infExterior.tipoMoeda",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "TipoMovimentacaoBens": {
+    "linha": "servico/getInfExteriorProps.js:19",
+    "origens": [
+     {
+      "json": "servico[].infExterior.tipoMovimentacaoBens",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": [
+     "servico[].infExterior.tipoMovimentacaoBens"
+    ]
+   },
+   "TipoOperacao": {
+    "linha": "getIbsCbsProps.js:19",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.tipoOperacao",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "TipoRetIss": {
+    "linha": "servico/getIssProps.js:104",
+    "origens": [],
+    "tabelas": [
+     {
+      "json": "servico[].iss.retido",
+      "valores": {
+       "ausente": "1",
+       "true": "2",
+       "false": "1"
+      }
+     }
+    ],
+    "exigeNumero": []
+   },
+   "TipoRetPisCofins": {
+    "linha": "servico/getRetencaoProps.js:91",
+    "origens": [
+     {
+      "json": "servico[].retencao.tipoRetencaoPisCofinsCSLL",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "TipoTributacaoIss": {
+    "linha": "servico/getIssProps.js:103",
+    "origens": [],
+    "tabelas": [
+     {
+      "json": "servico[].iss.tipoTributacao",
+      "valores": {
+       "ausente": "4",
+       "0": "4",
+       "1": "4",
+       "2": "2",
+       "3": "4",
+       "4": "4",
+       "5": "1",
+       "6": "1",
+       "7": "1",
+       "8": "1",
+       "9": "3"
+      }
+     }
+    ],
+    "exigeNumero": []
+   },
+   "ValorBCPisCofins": {
+    "linha": "servico/getRetencaoProps.js:62",
+    "origens": [
+     {
+      "json": "servico[].apuracaoPropria.baseCalculoPisCofins",
+      "modo": "arredondamento",
+      "condicoes": [
+       {
+        "tipo": "exceto",
+        "campo": "servico[].apuracaoPropria.cofins.aliquota",
+        "valores": [
+         "ausente",
+         "0"
+        ]
+       },
+       {
+        "tipo": "exceto",
+        "campo": "servico[].apuracaoPropria.cofins.valor",
+        "valores": [
+         "ausente",
+         "0"
+        ]
+       },
+       {
+        "tipo": "exceto",
+        "campo": "servico[].apuracaoPropria.pis.aliquota",
+        "valores": [
+         "ausente",
+         "0"
+        ]
+       },
+       {
+        "tipo": "exceto",
+        "campo": "servico[].apuracaoPropria.pis.valor",
+        "valores": [
+         "ausente",
+         "0"
+        ]
+       },
+       {
+        "tipo": "quando",
+        "campo": "versaoEsquema",
+        "valores": [
+         "RTC007"
+        ]
+       }
+      ]
+     },
+     {
+      "json": "servico[].retencao.pis.baseCalculo",
+      "modo": "arredondamento",
+      "condicoes": [
+       {
+        "tipo": "exceto",
+        "campo": "servico[].retencao.cofins.aliquota",
+        "valores": [
+         "ausente",
+         "0"
+        ]
+       },
+       {
+        "tipo": "exceto",
+        "campo": "servico[].retencao.cofins.valor",
+        "valores": [
+         "ausente",
+         "0"
+        ]
+       },
+       {
+        "tipo": "exceto",
+        "campo": "servico[].retencao.pis.aliquota",
+        "valores": [
+         "ausente",
+         "0"
+        ]
+       },
+       {
+        "tipo": "exceto",
+        "campo": "servico[].retencao.pis.valor",
+        "valores": [
+         "ausente",
+         "0"
+        ]
+       },
+       {
+        "tipo": "exceto",
+        "campo": "versaoEsquema",
+        "valores": [
+         "RTC007"
+        ]
+       }
+      ]
+     },
+     {
+      "json": "servico[].valor.servico",
+      "modo": "arredondamento",
+      "condicoes": [
+       {
+        "tipo": "quando",
+        "campo": "servico[].retencao.pis.baseCalculo",
+        "valores": [
+         "ausente",
+         "0"
+        ]
+       }
+      ]
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "ValorCSLL": {
+    "linha": "servico/getRetencaoProps.js:98",
+    "origens": [
+     {
+      "json": "servico[].retencao.cofins.valor",
+      "modo": "soma",
+      "condicoes": [
+       {
+        "tipo": "quando",
+        "campo": "versaoEsquema",
+        "valores": [
+         "RTC007"
+        ]
+       }
+      ]
+     },
+     {
+      "json": "servico[].retencao.csll.valor",
+      "modo": "arredondamento",
+      "condicoes": []
+     },
+     {
+      "json": "servico[].retencao.pis.valor",
+      "modo": "soma",
+      "condicoes": [
+       {
+        "tipo": "quando",
+        "campo": "versaoEsquema",
+        "valores": [
+         "RTC007"
+        ]
+       }
+      ]
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "ValorCofins": {
+    "linha": "servico/getRetencaoProps.js:82",
+    "origens": [
+     {
+      "json": "servico[].apuracaoPropria.cofins.valor",
+      "modo": "arredondamento",
+      "condicoes": [
+       {
+        "tipo": "quando",
+        "campo": "versaoEsquema",
+        "valores": [
+         "RTC007"
+        ]
+       }
+      ]
+     },
+     {
+      "json": "servico[].retencao.cofins.valor",
+      "modo": "arredondamento",
+      "condicoes": [
+       {
+        "tipo": "exceto",
+        "campo": "versaoEsquema",
+        "valores": [
+         "RTC007"
+        ]
+       }
+      ]
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "ValorIRRF": {
+    "linha": "servico/getRetencaoProps.js:97",
+    "origens": [
+     {
+      "json": "servico[].retencao.irrf.valor",
+      "modo": "arredondamento",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "ValorPercAliqSN": {
+    "linha": "servico/getTributacaoTotalProps.js:73",
+    "origens": [
+     {
+      "json": "servico[].tributacaoTotal.aliquotaSimplesNacional",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "ValorPercDiferimentoCbs": {
+    "linha": "getIbsCbsProps.js:105",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.valores.tributacao.diferimento.percentualCBS",
+      "modo": "arredondamento",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "ValorPercDiferimentoEstadual": {
+    "linha": "getIbsCbsProps.js:99",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.valores.tributacao.diferimento.percentualEstadual",
+      "modo": "arredondamento",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "ValorPercDiferimentoMunicipal": {
+    "linha": "getIbsCbsProps.js:102",
+    "origens": [
+     {
+      "json": "servico[].ibscbs.valores.tributacao.diferimento.percentualMunicipal",
+      "modo": "arredondamento",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "ValorPis": {
+    "linha": "servico/getRetencaoProps.js:79",
+    "origens": [
+     {
+      "json": "servico[].apuracaoPropria.pis.valor",
+      "modo": "arredondamento",
+      "condicoes": [
+       {
+        "tipo": "quando",
+        "campo": "versaoEsquema",
+        "valores": [
+         "RTC007"
+        ]
+       }
+      ]
+     },
+     {
+      "json": "servico[].retencao.pis.valor",
+      "modo": "arredondamento",
+      "condicoes": [
+       {
+        "tipo": "exceto",
+        "campo": "versaoEsquema",
+        "valores": [
+         "RTC007"
+        ]
+       }
+      ]
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "ValorServicos": {
+    "linha": "servico/getValorProps.js:8",
+    "origens": [
+     {
+      "json": "servico[].valor.servico",
+      "modo": "arredondamento",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "ValorServicosEstrangeiro": {
+    "linha": "servico/getInfExteriorProps.js:14",
+    "origens": [
+     {
+      "json": "servico[].infExterior.valorServicos",
+      "modo": "arredondamento",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "ValorServicosIntermediario": {
+    "linha": "servico/getValorProps.js:5",
+    "origens": [
+     {
+      "json": "servico[].valor.servicoIntermediario",
+      "modo": "arredondamento",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "ValorTotalTribEst": {
+    "linha": "servico/getTributacaoTotalProps.js:68",
+    "origens": [
+     {
+      "json": "servico[].tributacaoTotal.estadual.valor",
+      "modo": "arredondamento",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "ValorTotalTribFed": {
+    "linha": "servico/getTributacaoTotalProps.js:67",
+    "origens": [
+     {
+      "json": "servico[].tributacaoTotal.federal.valor",
+      "modo": "arredondamento",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "ValorTotalTribMun": {
+    "linha": "servico/getTributacaoTotalProps.js:69",
+    "origens": [
+     {
+      "json": "servico[].tributacaoTotal.municipal.valor",
+      "modo": "arredondamento",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "deducao[].CepFornecedor": {
+    "linha": "getDeducaoProps.js:31",
+    "origens": [
+     {
+      "json": "deducao[].referencia.endereco.cep",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "deducao[].CodigoCidadeFornecedor": {
+    "linha": "getDeducaoProps.js:30",
+    "origens": [
+     {
+      "json": "deducao[].referencia.endereco.codigoCidade",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "deducao[].CodigoNifFornecedor": {
+    "linha": "getDeducaoProps.js:25",
+    "origens": [
+     {
+      "json": "deducao[].referencia.naoNif",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "deducao[].DataDocDeducoes": {
+    "linha": "getDeducaoProps.js:21",
+    "origens": [
+     {
+      "json": "deducao[].dataNFReferencia",
+      "modo": "data",
+      "formato": "YYYY-MM-DD",
+      "fuso": "-3",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "deducao[].DescricaoCidadeFornecedor": {
+    "linha": "getDeducaoProps.js:33",
+    "origens": [
+     {
+      "json": "deducao[].referencia.endereco.descricaoCidade",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "deducao[].EmailFornecedor": {
+    "linha": "getDeducaoProps.js:41",
+    "origens": [
+     {
+      "json": "deducao[].referencia.email",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "deducao[].NifFornecedor": {
+    "linha": "getDeducaoProps.js:24",
+    "origens": [
+     {
+      "json": "deducao[].referencia.nif",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "deducao[].PaisFornecedor": {
+    "linha": "getDeducaoProps.js:32",
+    "origens": [
+     {
+      "json": "deducao[].referencia.endereco.codigoPais",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "deducao[].RazaoSocialFornecedor": {
+    "linha": "getDeducaoProps.js:28",
+    "origens": [
+     {
+      "json": "deducao[].referencia.razaoSocial",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "deducao[].RegiaoFornecedor": {
+    "linha": "getDeducaoProps.js:35",
+    "origens": [
+     {
+      "json": "deducao[].referencia.endereco.estado",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   },
+   "deducao[].TelefoneFornecedor": {
+    "linha": "getDeducaoProps.js:40",
+    "origens": [
+     {
+      "json": "deducao[].referencia.telefone.numero",
+      "modo": "copia",
+      "condicoes": []
+     }
+    ],
+    "tabelas": [],
+    "exigeNumero": []
+   }
+  }
+ },
+ "getRps": [
+  {
+   "chave": "codigoCidadeEmitente",
+   "linha": "getRps.js:1131",
+   "json": [
+    "emitente.codigoCidade"
+   ],
+   "marcas": []
+  },
+  {
+   "chave": "numeroRps",
+   "linha": "getRps.js:634",
+   "json": [
+    "rps.numero"
+   ],
+   "marcas": [
+    "condicional"
+   ]
+  },
+  {
+   "chave": "serieRps",
+   "linha": "getRps.js:630",
+   "json": [
+    "rps.serie"
+   ],
+   "marcas": []
+  },
+  {
+   "chave": "dataEmissao",
+   "linha": "getRps.js:645",
+   "json": [
+    "prestador.endereco.codigoCidade",
+    "rps.dataEmissao"
+   ],
+   "marcas": [
+    "condicional",
+    "data"
+   ]
+  },
+  {
+   "chave": "competencia",
+   "linha": "getRps.js:654",
+   "json": [
+    "prestador.endereco.codigoCidade",
+    "rps.competencia",
+    "rps.dataEmissao"
+   ],
+   "marcas": [
+    "condicional",
+    "data"
+   ]
+  },
+  {
+   "chave": "tipoEmitente",
+   "linha": "getRps.js:1130",
+   "json": [
+    "emitente.tipo"
+   ],
+   "marcas": []
+  },
+  {
+   "chave": "chaveNfseSubstituida",
+   "linha": "getRps.js:639",
+   "json": [
+    "idNotaSubstituida"
+   ],
+   "marcas": []
+  },
+  {
+   "chave": "codigoMotivoNfseSubstituida",
+   "linha": "getRps.js:641",
+   "json": [
+    "codigoMotivoNfseSubstituida"
+   ],
+   "marcas": []
+  },
+  {
+   "chave": "motivoNfseSubstituida",
+   "linha": "getRps.js:640",
+   "json": [
+    "motivoNfseSubstituida"
+   ],
+   "marcas": []
+  },
+  {
+   "chave": "regimeApuracaoTributaria",
+   "linha": "getRps.js:683",
+   "json": [
+    "regimeApuracaoTributaria"
+   ],
+   "marcas": []
+  },
+  {
+   "chave": "nifTomador",
+   "linha": "getRps.js:1172",
+   "json": [
+    "tomador.nif"
+   ],
+   "marcas": []
+  },
+  {
+   "chave": "regiaoTomador",
+   "linha": "getRps.js:741",
+   "json": [
+    "tomador.endereco.regiao"
+   ],
+   "marcas": []
+  },
+  {
+   "chave": "motivoNaoNifIntermediario",
+   "linha": "getRps.js:1175",
+   "json": [
+    "intermediario.naoNif"
+   ],
+   "marcas": []
+  },
+  {
+   "chave": "inscricaoMunicipalIntermediario",
+   "linha": "getRps.js:750",
+   "json": [
+    "intermediario.inscricaoMunicipal"
+   ],
+   "marcas": []
+  },
+  {
+   "chave": "razaoSocialIntermediario",
+   "linha": "getRps.js:749",
+   "json": [
+    "intermediario.razaoSocial"
+   ],
+   "marcas": []
+  },
+  {
+   "chave": "descricaoCidadeObra",
+   "linha": "getRps.js:834",
+   "json": [
+    "servico[].obra.endereco.descricaoCidade"
+   ],
+   "marcas": [
+    "primeiroServico"
+   ]
+  },
+  {
+   "chave": "regiaoObra",
+   "linha": "getRps.js:838",
+   "json": [
+    "servico[].obra.endereco.regiao"
+   ],
+   "marcas": [
+    "primeiroServico"
+   ]
+  },
+  {
+   "chave": "numeroObra",
+   "linha": "getRps.js:830",
+   "json": [
+    "servico[].obra.endereco.numero"
+   ],
+   "marcas": [
+    "primeiroServico"
+   ]
+  },
+  {
+   "chave": "cidadeExteriorEvento",
+   "linha": "getRps.js:863",
+   "json": [
+    "servico[].evento.endereco.descricaoCidade"
+   ],
+   "marcas": [
+    "primeiroServico"
+   ]
+  },
+  {
+   "chave": "regiaoEvento",
+   "linha": "getRps.js:865",
+   "json": [
+    "servico[].evento.endereco.regiao"
+   ],
+   "marcas": [
+    "primeiroServico"
+   ]
+  },
+  {
+   "chave": "enderecoEvento",
+   "linha": "getRps.js:859",
+   "json": [
+    "servico[].evento.endereco.logradouro"
+   ],
+   "marcas": [
+    "primeiroServico"
+   ]
+  },
+  {
+   "chave": "numeroEvento",
+   "linha": "getRps.js:861",
+   "json": [
+    "servico[].evento.endereco.numero"
+   ],
+   "marcas": [
+    "primeiroServico"
+   ]
+  },
+  {
+   "chave": "complementoEvento",
+   "linha": "getRps.js:862",
+   "json": [
+    "servico[].evento.endereco.complemento"
+   ],
+   "marcas": [
+    "primeiroServico"
+   ]
+  },
+  {
+   "chave": "bairroEvento",
+   "linha": "getRps.js:858",
+   "json": [
+    "servico[].evento.endereco.bairro"
+   ],
+   "marcas": [
+    "primeiroServico"
+   ]
+  },
+  {
+   "chave": "documentosReferenciados[].tipoValorDedutivel",
+   "linha": "getRps.js:594",
+   "json": [
+    "servico[].ibscbs.valores.operacao.documentosReferenciados[].tipoOperacao"
+   ],
+   "marcas": [
+    "primeiroServico"
+   ]
+  },
+  {
+   "chave": "documentosReferenciados[].dataEmissaoDedutivel",
+   "linha": "getRps.js:594",
+   "json": [
+    "servico[].ibscbs.valores.operacao.documentosReferenciados[].dataEmissao"
+   ],
+   "marcas": [
+    "primeiroServico"
+   ]
+  },
+  {
+   "chave": "documentosReferenciados[].dataCompetenciaDedutivel",
+   "linha": "getRps.js:594",
+   "json": [
+    "servico[].ibscbs.valores.operacao.documentosReferenciados[].competencia"
+   ],
+   "marcas": [
+    "primeiroServico"
+   ]
+  },
+  {
+   "chave": "documentosReferenciados[].cpfCnpjFornecedor",
+   "linha": "getRps.js:594",
+   "json": [
+    "servico[].ibscbs.valores.operacao.documentosReferenciados[].fornecedor.cpfCnpj"
+   ],
+   "marcas": [
+    "primeiroServico"
+   ]
+  },
+  {
+   "chave": "documentosReferenciados[].nifFornecedor",
+   "linha": "getRps.js:594",
+   "json": [
+    "servico[].ibscbs.valores.operacao.documentosReferenciados[].fornecedor.nif"
+   ],
+   "marcas": [
+    "primeiroServico"
+   ]
+  },
+  {
+   "chave": "documentosReferenciados[].motivoNaoNifFornecedor",
+   "linha": "getRps.js:594",
+   "json": [
+    "servico[].ibscbs.valores.operacao.documentosReferenciados[].fornecedor.naoNif"
+   ],
+   "marcas": [
+    "primeiroServico"
+   ]
+  },
+  {
+   "chave": "documentosReferenciados[].razaoSocialFornecedor",
+   "linha": "getRps.js:594",
+   "json": [
+    "servico[].ibscbs.valores.operacao.documentosReferenciados[].fornecedor.razaoSocial"
+   ],
+   "marcas": [
+    "primeiroServico"
+   ]
+  },
+  {
+   "chave": "exigibilidadeISS",
+   "linha": "getRps.js:789",
+   "json": [
+    "servico[].iss.exigibilidade"
+   ],
+   "marcas": [
+    "primeiroServico"
+   ]
+  },
+  {
+   "chave": "numeroBeneficioMunicipal",
+   "linha": "getRps.js:1147",
+   "json": [
+    "beneficioMunicipal.numero"
+   ],
+   "marcas": []
+  },
+  {
+   "chave": "valorReducaoBCBM",
+   "linha": "getRps.js:1148",
+   "json": [
+    "beneficioMunicipal.reducao.valor"
+   ],
+   "marcas": []
+  },
+  {
+   "chave": "valorPercReducaoBCBM",
+   "linha": "getRps.js:1149",
+   "json": [
+    "beneficioMunicipal.reducao.valorPercentual"
+   ],
+   "marcas": []
+  },
+  {
+   "chave": "tipoTributacao",
+   "linha": "getRps.js:780",
+   "json": [
+    "servico[].iss.tipoTributacao"
+   ],
+   "marcas": [
+    "condicional",
+    "primeiroServico"
+   ]
+  },
+  {
+   "chave": "tipoCst",
+   "linha": "getRps.js:786",
+   "json": [
+    "servico[].retencao.cofins.cst",
+    "servico[].retencao.pis.cst",
+    "servico[].retencao.tipoRetencaoPisCofinsCSLL",
+    "versaoEsquema"
+   ],
+   "marcas": [
+    "condicional",
+    "primeiroServico"
+   ]
+  },
+  {
+   "chave": "baseCalculoPis",
+   "linha": "getRps.js:1135",
+   "json": [
+    "servico[].apuracaoPropria.baseCalculoPisCofins",
+    "servico[].retencao.pis.baseCalculo",
+    "versaoEsquema"
+   ],
+   "marcas": [
+    "condicional",
+    "primeiroServico"
+   ]
+  },
+  {
+   "chave": "baseCalculoCofins",
+   "linha": "getRps.js:1138",
+   "json": [
+    "servico[].apuracaoPropria.baseCalculoPisCofins",
+    "servico[].retencao.cofins.baseCalculo",
+    "versaoEsquema"
+   ],
+   "marcas": [
+    "condicional",
+    "primeiroServico"
+   ]
+  },
+  {
+   "chave": "tipoRetPisCofins",
+   "linha": "getRps.js:785",
+   "json": [
+    "servico[].retencao.cofins.retido",
+    "servico[].retencao.csll.valor",
+    "servico[].retencao.pis.retido",
+    "servico[].retencao.tipoRetencaoPisCofinsCSLL",
+    "versaoEsquema"
+   ],
+   "marcas": [
+    "arredondamento",
+    "condicional",
+    "primeiroServico",
+    "soma"
+   ]
+  },
+  {
+   "chave": "valorCPP",
+   "linha": "getRps.js:820",
+   "json": [
+    "servico[].retencao.cpp.valor"
+   ],
+   "marcas": [
+    "primeiroServico"
+   ]
+  },
+  {
+   "chave": "valorPisCofinsCsll",
+   "linha": "getRps.js:818",
+   "json": [
+    "servico[].retencao.cofins.valor",
+    "servico[].retencao.csll.valor",
+    "servico[].retencao.pis.valor",
+    "versaoEsquema"
+   ],
+   "marcas": [
+    "arredondamento",
+    "condicional",
+    "soma"
+   ]
+  },
+  {
+   "chave": "valorPercTotalTribFed",
+   "linha": "getRps.js:1119",
+   "json": [
+    "servico[].tributacaoTotal.federal.valorPercentual"
+   ],
+   "marcas": [
+    "primeiroServico"
+   ]
+  },
+  {
+   "chave": "valorPercTotalTribEst",
+   "linha": "getRps.js:1122",
+   "json": [
+    "servico[].tributacaoTotal.estadual.valorPercentual"
+   ],
+   "marcas": [
+    "primeiroServico"
+   ]
+  },
+  {
+   "chave": "valorPercTotalTribMun",
+   "linha": "getRps.js:1125",
+   "json": [
+    "servico[].tributacaoTotal.municipal.valorPercentual"
+   ],
+   "marcas": [
+    "primeiroServico"
+   ]
+  },
+  {
+   "chave": "nifDestinatario",
+   "linha": "getRps.js:942",
+   "json": [
+    "servico[].ibscbs.destinatario.nif"
+   ],
+   "marcas": [
+    "primeiroServico"
+   ]
+  }
+ ],
+ "componente": {
+  "1.01": {
+   "NFSe/infNFSe/DPS/versao": {
+    "datasets": [
+     "versao"
+    ],
+    "tx2": [
+     "Versao"
+    ],
+    "linhas": [
+     96,
+     97
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/Id": {
+    "datasets": [
+     "IdDPS"
+    ],
+    "tx2": [
+     "CodigoCidadeEmitente",
+     "CodigoCidadePrestador",
+     "CpfCnpjPrestador",
+     "NumeroRps",
+     "SerieRps"
+    ],
+    "linhas": [
+     157
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/tpAmb": {
+    "datasets": [
+     "tpAmb"
+    ],
+    "tx2": [],
+    "linhas": [
+     159
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/dhEmi": {
+    "datasets": [
+     "dhEmi"
+    ],
+    "tx2": [
+     "DataEmissao"
+    ],
+    "linhas": [
+     165
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/verAplic": {
+    "datasets": [
+     "verAplic"
+    ],
+    "tx2": [],
+    "linhas": [
+     167
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serie": {
+    "datasets": [
+     "serie"
+    ],
+    "tx2": [
+     "SerieRps"
+    ],
+    "linhas": [
+     170
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/nDPS": {
+    "datasets": [
+     "nDPS"
+    ],
+    "tx2": [
+     "NumeroRps"
+    ],
+    "linhas": [
+     173
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/dCompet": {
+    "datasets": [
+     "dCompet"
+    ],
+    "tx2": [
+     "Competencia"
+    ],
+    "linhas": [
+     179
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/tpEmit": {
+    "datasets": [
+     "tpEmit"
+    ],
+    "tx2": [
+     "TipoEmitente"
+    ],
+    "linhas": [
+     128
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/finNFSe": {
+    "datasets": [
+     "finNFSe"
+    ],
+    "tx2": [
+     "FinalidadeNFSe"
+    ],
+    "linhas": [
+     947
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/cLocEmi": {
+    "datasets": [
+     "cLocEmi"
+    ],
+    "tx2": [
+     "CodigoCidadeEmitente",
+     "CodigoCidadePrestador"
+    ],
+    "linhas": [
+     153
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/subst/chSubstda": {
+    "datasets": [
+     "chSubstda"
+    ],
+    "tx2": [
+     "ChaveNfseSubstituida"
+    ],
+    "linhas": [
+     182
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/subst/cMotivo": {
+    "datasets": [
+     "cMotivo"
+    ],
+    "tx2": [
+     "CodMotivoNfseSubstituida"
+    ],
+    "linhas": [
+     186,
+     189
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/subst/xMotivo": {
+    "datasets": [
+     "xMotivo"
+    ],
+    "tx2": [
+     "MotivoNfseSubstituida"
+    ],
+    "linhas": [
+     190
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/prest/CNPJ": {
+    "datasets": [
+     "CNPJPrestador"
+    ],
+    "tx2": [
+     "CpfCnpjPrestador"
+    ],
+    "linhas": [
+     210
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/prest/CPF": {
+    "datasets": [
+     "CPFPrestador"
+    ],
+    "tx2": [
+     "CpfCnpjPrestador"
+    ],
+    "linhas": [
+     209
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/prest/NIF": {
+    "datasets": [
+     "NIFPrestador"
+    ],
+    "tx2": [],
+    "linhas": []
+   },
+   "NFSe/infNFSe/DPS/infDPS/prest/cNaoNIF": {
+    "datasets": [
+     "cNaoNIFPrestador"
+    ],
+    "tx2": [],
+    "linhas": []
+   },
+   "NFSe/infNFSe/DPS/infDPS/prest/CAEPF": {
+    "datasets": [
+     "CAEPFPrestador"
+    ],
+    "tx2": [
+     "NumeroCAEPFPrestador"
+    ],
+    "linhas": [
+     219
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/prest/IM": {
+    "datasets": [
+     "IMPrestador"
+    ],
+    "tx2": [
+     "InscricaoMunicipalPrestador"
+    ],
+    "linhas": [
+     215
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/prest/xNome": {
+    "datasets": [
+     "xNomePrestador"
+    ],
+    "tx2": [
+     "RazaoSocialPrestador"
+    ],
+    "linhas": [
+     220
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/prest/end/endNac/cMun": {
+    "datasets": [
+     "cMunPrestador"
+    ],
+    "tx2": [
+     "CodigoCidadePrestador"
+    ],
+    "linhas": [
+     233
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/prest/end/endNac/CEP": {
+    "datasets": [
+     "CEPPrestador"
+    ],
+    "tx2": [
+     "CepPrestador"
+    ],
+    "linhas": [
+     234
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/prest/end/endExt/cPais": {
+    "datasets": [
+     "cPaisPrestador"
+    ],
+    "tx2": [
+     "PaisPrestador"
+    ],
+    "linhas": [
+     226
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/prest/end/endExt/cEndPost": {
+    "datasets": [
+     "cEndPostPrestador"
+    ],
+    "tx2": [
+     "CepPrestador"
+    ],
+    "linhas": [
+     227
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/prest/end/endExt/xCidade": {
+    "datasets": [
+     "xCidadePrestador"
+    ],
+    "tx2": [
+     "DescricaoCidadePrestador"
+    ],
+    "linhas": [
+     228
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/prest/end/endExt/xEstProvReg": {
+    "datasets": [
+     "xEstProvRegPrestador"
+    ],
+    "tx2": [
+     "RegiaoPrestador"
+    ],
+    "linhas": [
+     229
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/prest/end/xLgr": {
+    "datasets": [
+     "xLgrPrestador"
+    ],
+    "tx2": [
+     "EnderecoPrestador"
+    ],
+    "linhas": [
+     235
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/prest/end/nro": {
+    "datasets": [
+     "nroPrestador"
+    ],
+    "tx2": [
+     "NumeroPrestador"
+    ],
+    "linhas": [
+     236
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/prest/end/xCpl": {
+    "datasets": [
+     "xCplPrestador"
+    ],
+    "tx2": [
+     "ComplementoPrestador"
+    ],
+    "linhas": [
+     237
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/prest/end/xBairro": {
+    "datasets": [
+     "xBairroPrestador"
+    ],
+    "tx2": [
+     "BairroPrestador"
+    ],
+    "linhas": [
+     238
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/prest/fone": {
+    "datasets": [
+     "fonePrestador"
+    ],
+    "tx2": [
+     "TelefonePrestador"
+    ],
+    "linhas": [
+     241
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/prest/email": {
+    "datasets": [
+     "emailPrestador"
+    ],
+    "tx2": [
+     "EmailPrestador"
+    ],
+    "linhas": [
+     242
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/prest/regTrib/opSimpNac": {
+    "datasets": [
+     "opSimpNac"
+    ],
+    "tx2": [
+     "OptanteSimplesNacional"
+    ],
+    "linhas": [
+     696,
+     701,
+     720
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/prest/regTrib/regApTribSN": {
+    "datasets": [
+     "regApTribSN"
+    ],
+    "tx2": [
+     "RegimeApuracaoTributaria"
+    ],
+    "linhas": [
+     705
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/prest/regTrib/regEspTrib": {
+    "datasets": [
+     "regEspTrib"
+    ],
+    "tx2": [
+     "RegimeEspecialTributacao"
+    ],
+    "linhas": [
+     730,
+     731
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/toma/CNPJ": {
+    "datasets": [
+     "CNPJTomador"
+    ],
+    "tx2": [
+     "CpfCnpjTomador"
+    ],
+    "linhas": [
+     254,
+     262,
+     268
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/toma/CPF": {
+    "datasets": [
+     "CPFTomador"
+    ],
+    "tx2": [
+     "CpfCnpjTomador"
+    ],
+    "linhas": [
+     253,
+     261,
+     267
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/toma/NIF": {
+    "datasets": [
+     "NIFTomador"
+    ],
+    "tx2": [
+     "NifTomador"
+    ],
+    "linhas": [
+     263
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/toma/cNaoNIF": {
+    "datasets": [
+     "cNaoNIFTomador"
+    ],
+    "tx2": [
+     "CodigoNifTomador"
+    ],
+    "linhas": [
+     269
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/toma/CAEPF": {
+    "datasets": [
+     "CAEPFTomador"
+    ],
+    "tx2": [
+     "NumeroCAEPFTomador"
+    ],
+    "linhas": [
+     272
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/toma/IM": {
+    "datasets": [
+     "IMTomador"
+    ],
+    "tx2": [
+     "InscricaoMunicipalTomador"
+    ],
+    "linhas": [
+     273
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/toma/xNome": {
+    "datasets": [
+     "xNomeTomador"
+    ],
+    "tx2": [
+     "RazaoSocialTomador"
+    ],
+    "linhas": [
+     274
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/toma/end/endNac/cMun": {
+    "datasets": [
+     "cMunTomador"
+    ],
+    "tx2": [
+     "CodigoCidadeTomador"
+    ],
+    "linhas": [
+     290
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/toma/end/endNac/CEP": {
+    "datasets": [
+     "CEPTomador"
+    ],
+    "tx2": [
+     "CepTomador"
+    ],
+    "linhas": [
+     291
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/toma/end/endExt/cPais": {
+    "datasets": [
+     "cPaisTomador"
+    ],
+    "tx2": [
+     "PaisTomador"
+    ],
+    "linhas": [
+     280
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/toma/end/endExt/cEndPost": {
+    "datasets": [
+     "cEndPostTomador"
+    ],
+    "tx2": [
+     "CepTomador"
+    ],
+    "linhas": [
+     281
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/toma/end/endExt/xCidade": {
+    "datasets": [
+     "xCidadeTomador"
+    ],
+    "tx2": [
+     "DescricaoCidadeTomador"
+    ],
+    "linhas": [
+     282
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/toma/end/endExt/xEstProvReg": {
+    "datasets": [
+     "xEstProvRegTomador"
+    ],
+    "tx2": [
+     "RegiaoTomador"
+    ],
+    "linhas": [
+     283
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/toma/end/xLgr": {
+    "datasets": [
+     "xLgrTomador"
+    ],
+    "tx2": [
+     "EnderecoTomador"
+    ],
+    "linhas": [
+     286,
+     292
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/toma/end/nro": {
+    "datasets": [
+     "nroTomador"
+    ],
+    "tx2": [
+     "NumeroTomador"
+    ],
+    "linhas": [
+     285,
+     293
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/toma/end/xCpl": {
+    "datasets": [
+     "xCplTomador"
+    ],
+    "tx2": [
+     "ComplementoTomador"
+    ],
+    "linhas": [
+     294
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/toma/end/xBairro": {
+    "datasets": [
+     "xBairroTomador"
+    ],
+    "tx2": [
+     "BairroTomador"
+    ],
+    "linhas": [
+     284,
+     295
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/toma/fone": {
+    "datasets": [
+     "foneTomador"
+    ],
+    "tx2": [
+     "TelefoneTomador"
+    ],
+    "linhas": [
+     298
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/toma/email": {
+    "datasets": [
+     "emailTomador"
+    ],
+    "tx2": [
+     "EmailTomador"
+    ],
+    "linhas": [
+     299
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/interm/CNPJ": {
+    "datasets": [
+     "CNPJIntermediario"
+    ],
+    "tx2": [
+     "CpfCnpjIntermediario"
+    ],
+    "linhas": [
+     310
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/interm/CPF": {
+    "datasets": [
+     "CPFIntermediario"
+    ],
+    "tx2": [
+     "CpfCnpjIntermediario"
+    ],
+    "linhas": [
+     309
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/interm/NIF": {
+    "datasets": [
+     "NIFIntermediario"
+    ],
+    "tx2": [
+     "NifIntermediario"
+    ],
+    "linhas": [
+     314
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/interm/cNaoNIF": {
+    "datasets": [
+     "cNaoNIFIntermediario"
+    ],
+    "tx2": [
+     "MotivoNaoNifIntermediario"
+    ],
+    "linhas": [
+     316
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/interm/CAEPF": {
+    "datasets": [
+     "CAEPFIntermediario"
+    ],
+    "tx2": [
+     "NumeroCAEPFIntermediario"
+    ],
+    "linhas": [
+     322
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/interm/IM": {
+    "datasets": [
+     "IMIntermediario"
+    ],
+    "tx2": [
+     "InscricaoMunicipalIntermediario"
+    ],
+    "linhas": [
+     323
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/interm/xNome": {
+    "datasets": [
+     "xNomeIntermediario"
+    ],
+    "tx2": [
+     "RazaoSocialIntermediario"
+    ],
+    "linhas": [
+     324
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/interm/end/endNac/cMun": {
+    "datasets": [
+     "cMunIntermediario"
+    ],
+    "tx2": [
+     "CodigoCidadeIntermediario"
+    ],
+    "linhas": [
+     337
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/interm/end/endNac/CEP": {
+    "datasets": [
+     "CEPIntermediario"
+    ],
+    "tx2": [
+     "CepIntermediario"
+    ],
+    "linhas": [
+     338
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/interm/end/endExt/cPais": {
+    "datasets": [
+     "cPaisIntermediario"
+    ],
+    "tx2": [
+     "PaisIntermediario"
+    ],
+    "linhas": [
+     330
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/interm/end/endExt/cEndPost": {
+    "datasets": [
+     "cEndPostIntermediario"
+    ],
+    "tx2": [
+     "CepIntermediario"
+    ],
+    "linhas": [
+     331
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/interm/end/endExt/xCidade": {
+    "datasets": [
+     "xCidadeIntermediario"
+    ],
+    "tx2": [
+     "DescricaoCidadeIntermediario"
+    ],
+    "linhas": [
+     332
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/interm/end/endExt/xEstProvReg": {
+    "datasets": [
+     "xEstProvRegIntermediario"
+    ],
+    "tx2": [
+     "RegiaoIntermediario"
+    ],
+    "linhas": [
+     333
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/interm/end/xLgr": {
+    "datasets": [
+     "xLgrIntermediario"
+    ],
+    "tx2": [
+     "EnderecoIntermediario"
+    ],
+    "linhas": [
+     339
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/interm/end/nro": {
+    "datasets": [
+     "nroIntermediario"
+    ],
+    "tx2": [
+     "NumeroIntermediario"
+    ],
+    "linhas": [
+     340
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/interm/end/xCpl": {
+    "datasets": [
+     "xCplIntermediario"
+    ],
+    "tx2": [
+     "ComplementoIntermediario"
+    ],
+    "linhas": [
+     341
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/interm/end/xBairro": {
+    "datasets": [
+     "xBairroIntermediario"
+    ],
+    "tx2": [
+     "BairroIntermediario"
+    ],
+    "linhas": [
+     342
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/interm/fone": {
+    "datasets": [
+     "foneIntermediario"
+    ],
+    "tx2": [
+     "TelefoneIntermediario"
+    ],
+    "linhas": [
+     345
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/interm/email": {
+    "datasets": [
+     "emailIntermediario"
+    ],
+    "tx2": [
+     "EmailIntermediario"
+    ],
+    "linhas": [
+     346
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/locPrest/cLocPrestacao": {
+    "datasets": [
+     "cLocPrestacao"
+    ],
+    "tx2": [
+     "CodigoCidadePrestacao"
+    ],
+    "linhas": [
+     349
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/locPrest/cPaisPrestacao": {
+    "datasets": [
+     "cPaisPrestacao"
+    ],
+    "tx2": [
+     "CodigoPais"
+    ],
+    "linhas": [
+     353
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/cServ/cTribNac": {
+    "datasets": [
+     "cTribNac"
+    ],
+    "tx2": [
+     "CodigoItemListaServico"
+    ],
+    "linhas": [
+     361
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/cServ/cTribMun": {
+    "datasets": [
+     "cTribMun"
+    ],
+    "tx2": [
+     "CodigoTributacaoMunicipio"
+    ],
+    "linhas": [
+     363
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/cServ/cNBS": {
+    "datasets": [
+     "cNBS"
+    ],
+    "tx2": [
+     "CodigoNbs"
+    ],
+    "linhas": [
+     365
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/cServ/cIntContrib": {
+    "datasets": [
+     "cIntContrib"
+    ],
+    "tx2": [
+     "CodigoContribuinte"
+    ],
+    "linhas": [
+     366
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/cServ/xDescServ": {
+    "datasets": [
+     "xDescServ"
+    ],
+    "tx2": [
+     "DiscriminacaoServico"
+    ],
+    "linhas": [
+     364
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/comExt/mdPrestacao": {
+    "datasets": [
+     "mdPrestacao"
+    ],
+    "tx2": [
+     "CodigoModoPrestacao"
+    ],
+    "linhas": [
+     370
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/comExt/vincPrest": {
+    "datasets": [
+     "vincPrest"
+    ],
+    "tx2": [
+     "CodigoVinculoPrestacao"
+    ],
+    "linhas": [
+     383
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/comExt/tpMoeda": {
+    "datasets": [
+     "tpMoeda"
+    ],
+    "tx2": [
+     "TipoMoedaEstrangeira"
+    ],
+    "linhas": [
+     396
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/comExt/vServMoeda": {
+    "datasets": [
+     "vServMoeda"
+    ],
+    "tx2": [
+     "ValorServicosEstrangeiro"
+    ],
+    "linhas": [
+     397
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/comExt/mecAFComexP": {
+    "datasets": [
+     "mecAFComexP"
+    ],
+    "tx2": [
+     "TipoFomentoPrestador"
+    ],
+    "linhas": [
+     399
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/comExt/mecAFComexT": {
+    "datasets": [
+     "mecAFComexT"
+    ],
+    "tx2": [
+     "TipoFomentoTomador"
+    ],
+    "linhas": [
+     400
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/comExt/movTempBens": {
+    "datasets": [
+     "movTempBens"
+    ],
+    "tx2": [
+     "TipoMovimentacaoBens"
+    ],
+    "linhas": [
+     404
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/comExt/nDI": {
+    "datasets": [
+     "nDI"
+    ],
+    "tx2": [
+     "NumeroDeclaracaoImp"
+    ],
+    "linhas": [
+     414
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/comExt/nRE": {
+    "datasets": [
+     "nRE"
+    ],
+    "tx2": [
+     "NumeroRegistroExp"
+    ],
+    "linhas": [
+     415
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/comExt/mdic": {
+    "datasets": [
+     "mdic"
+    ],
+    "tx2": [
+     "TipoMDIC"
+    ],
+    "linhas": [
+     419
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/obra/inscImobFisc": {
+    "datasets": [
+     "inscImobFisc"
+    ],
+    "tx2": [
+     "CodigoInscImobFisc"
+    ],
+    "linhas": [
+     427
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/obra/cObra": {
+    "datasets": [
+     "cObra"
+    ],
+    "tx2": [
+     "CodigoObra"
+    ],
+    "linhas": [
+     428
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/obra/end/CEP": {
+    "datasets": [
+     "CEPServicoObra"
+    ],
+    "tx2": [
+     "CepObra"
+    ],
+    "linhas": [
+     438
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/obra/end/endExt/cEndPost": {
+    "datasets": [
+     "cEndPostServicoObra"
+    ],
+    "tx2": [
+     "CodigoEnderecoObra"
+    ],
+    "linhas": [
+     433
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/obra/end/endExt/xCidade": {
+    "datasets": [
+     "xCidadeServicoObra"
+    ],
+    "tx2": [
+     "DescricaoCidadeObra"
+    ],
+    "linhas": [
+     434
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/obra/end/endExt/xEstProvReg": {
+    "datasets": [
+     "xEstProvRegServicoObra"
+    ],
+    "tx2": [
+     "RegiaoObra"
+    ],
+    "linhas": [
+     435
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/obra/end/xLgr": {
+    "datasets": [
+     "xLgrServicoObra"
+    ],
+    "tx2": [
+     "EnderecoObra"
+    ],
+    "linhas": [
+     439
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/obra/end/nro": {
+    "datasets": [
+     "nroServicoObra"
+    ],
+    "tx2": [
+     "NumeroObra"
+    ],
+    "linhas": [
+     440
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/obra/end/xCpl": {
+    "datasets": [
+     "xCplServicoObra"
+    ],
+    "tx2": [
+     "ComplementoObra"
+    ],
+    "linhas": [
+     441
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/obra/end/xBairro": {
+    "datasets": [
+     "xBairroServicoObra"
+    ],
+    "tx2": [
+     "BairroObra"
+    ],
+    "linhas": [
+     442
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/xNome": {
+    "datasets": [
+     "descEvento"
+    ],
+    "tx2": [],
+    "linhas": []
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/dtIni": {
+    "datasets": [
+     "dtIniEvento"
+    ],
+    "tx2": [
+     "DataInicioEvento"
+    ],
+    "linhas": [
+     454
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/dtFim": {
+    "datasets": [
+     "dtFimEvento"
+    ],
+    "tx2": [
+     "DataFinalEvento"
+    ],
+    "linhas": [
+     460
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/idAtvEvt": {
+    "datasets": [
+     "idEvento"
+    ],
+    "tx2": [],
+    "linhas": []
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/end/CEP": {
+    "datasets": [
+     "CEPServicoEvento"
+    ],
+    "tx2": [
+     "CepEvento"
+    ],
+    "linhas": [
+     462
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/end/endExt/cEndPost": {
+    "datasets": [
+     "cEndPostServicoEvento"
+    ],
+    "tx2": [
+     "CodigoPostalEvento"
+    ],
+    "linhas": [
+     463
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/end/endExt/xCidade": {
+    "datasets": [
+     "xCidadeServicoEvento"
+    ],
+    "tx2": [
+     "CidadeExteriorEvento"
+    ],
+    "linhas": [
+     464
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/end/endExt/xEstProvReg": {
+    "datasets": [
+     "xEstProvRegServicoEvento"
+    ],
+    "tx2": [
+     "RegiaoEvento"
+    ],
+    "linhas": [
+     465
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/end/xLgr": {
+    "datasets": [
+     "xLgrServicoEvento"
+    ],
+    "tx2": [
+     "EnderecoEvento"
+    ],
+    "linhas": [
+     466
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/end/nro": {
+    "datasets": [
+     "nroServicoEvento"
+    ],
+    "tx2": [
+     "NumeroEvento"
+    ],
+    "linhas": [
+     467
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/end/xCpl": {
+    "datasets": [
+     "xCplServicoEvento"
+    ],
+    "tx2": [
+     "ComplementoEvento"
+    ],
+    "linhas": [
+     468
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/end/xBairro": {
+    "datasets": [
+     "xBairroServicoEvento"
+    ],
+    "tx2": [
+     "BairroEvento"
+    ],
+    "linhas": [
+     469
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/infoCompl/idDocTec": {
+    "datasets": [
+     "idDocTec"
+    ],
+    "tx2": [
+     "IdDocTec"
+    ],
+    "linhas": [
+     520
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/infoCompl/docRef": {
+    "datasets": [
+     "docRef"
+    ],
+    "tx2": [
+     "DocReferencia"
+    ],
+    "linhas": [
+     521
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/infoCompl/xInfComp": {
+    "datasets": [
+     "xInfComp"
+    ],
+    "tx2": [
+     "InformacoesComplementares"
+    ],
+    "linhas": [
+     522
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vServPrest/vReceb": {
+    "datasets": [
+     "vReceb"
+    ],
+    "tx2": [
+     "ValorServicosIntermediario"
+    ],
+    "linhas": [
+     525
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vServPrest/vServ": {
+    "datasets": [
+     "vServ"
+    ],
+    "tx2": [
+     "ValorServicos"
+    ],
+    "linhas": [
+     526
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDescCondIncond/vDescIncond": {
+    "datasets": [
+     "vDescIncond"
+    ],
+    "tx2": [
+     "DescontoIncondicionado"
+    ],
+    "linhas": [
+     528
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDescCondIncond/vDescCond": {
+    "datasets": [
+     "vDescCond"
+    ],
+    "tx2": [
+     "DescontoCondicionado"
+    ],
+    "linhas": [
+     529
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/tpDedRed": {
+    "datasets": [
+     "tpDedRed"
+    ],
+    "tx2": [
+     "TipoDeducaoReducao"
+    ],
+    "linhas": [
+     567,
+     570
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/tpReeRepRes": {
+    "datasets": [
+     "tpReeRepRes"
+    ],
+    "tx2": [
+     "TipoValorDedutivel"
+    ],
+    "linhas": [
+     1186,
+     1189
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/dtEmiDoc": {
+    "datasets": [
+     "dtEmiDoc"
+    ],
+    "tx2": [
+     "DataDocDeducoes"
+    ],
+    "linhas": [
+     560
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/dtEmiDoc": {
+    "datasets": [
+     "dtEmiDocDedutivel"
+    ],
+    "tx2": [
+     "DataEmissaoDedutivel"
+    ],
+    "linhas": [
+     1180
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/dtCompDoc": {
+    "datasets": [
+     "dtCompDoc"
+    ],
+    "tx2": [
+     "DataCompetenciaDedutivel"
+    ],
+    "linhas": [
+     1181
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/dFeNacional/tipoChaveDFe": {
+    "datasets": [
+     "tipoChaveDFe"
+    ],
+    "tx2": [
+     "TipoChaveDF"
+    ],
+    "linhas": [
+     1130,
+     1133
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/dFeNacional/xTipoChaveDFe": {
+    "datasets": [
+     "xTipoChaveDFe"
+    ],
+    "tx2": [
+     "DescricaoTipoChaveDFe"
+    ],
+    "linhas": [
+     1134
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/dFeNacional/chaveDFe": {
+    "datasets": [
+     "chaveDFe"
+    ],
+    "tx2": [
+     "ChaveDFe"
+    ],
+    "linhas": [
+     1145
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/docFiscalOutro/cMunDocFiscal": {
+    "datasets": [
+     "cMunDocFiscal"
+    ],
+    "tx2": [
+     "MunicipioDocumentoFiscal"
+    ],
+    "linhas": [
+     1149
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/docFiscalOutro/nDocFiscal": {
+    "datasets": [
+     "nDocFiscal"
+    ],
+    "tx2": [
+     "NumeroDocumentoFiscal"
+    ],
+    "linhas": [
+     1150
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/docFiscalOutro/xDocFiscal": {
+    "datasets": [
+     "xDocFiscal"
+    ],
+    "tx2": [
+     "DescricaoDocumentoFiscal"
+    ],
+    "linhas": [
+     1151
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/docOutro/nDoc": {
+    "datasets": [
+     "nDocNaoFiscal"
+    ],
+    "tx2": [
+     "NumeroDocumentoNaoFiscal"
+    ],
+    "linhas": [
+     1155
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/docOutro/xDoc": {
+    "datasets": [
+     "xDocNaoFiscal"
+    ],
+    "tx2": [
+     "DescricaoDocumentoNaoFiscal"
+    ],
+    "linhas": [
+     1156
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/CNPJ": {
+    "datasets": [
+     "CNPJFornecedor"
+    ],
+    "tx2": [
+     "CpfCnpjFornecedor"
+    ],
+    "linhas": [
+     591
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/fornec/CNPJ": {
+    "datasets": [
+     "CNPJFornecedorDocRef"
+    ],
+    "tx2": [
+     "CpfCnpjFornecedor"
+    ],
+    "linhas": [
+     1162
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/CPF": {
+    "datasets": [
+     "CPFFornecedor"
+    ],
+    "tx2": [
+     "CpfCnpjFornecedor"
+    ],
+    "linhas": [
+     590
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/fornec/CPF": {
+    "datasets": [
+     "CPFFornecedorDocRef"
+    ],
+    "tx2": [
+     "CpfCnpjFornecedor"
+    ],
+    "linhas": [
+     1163
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/NIF": {
+    "datasets": [
+     "NIFFornecedor"
+    ],
+    "tx2": [
+     "NifFornecedor"
+    ],
+    "linhas": [
+     595
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/fornec/NIF": {
+    "datasets": [
+     "NIFFornecedorDocRef"
+    ],
+    "tx2": [
+     "NifFornecedor"
+    ],
+    "linhas": [
+     1168
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/cNaoNIF": {
+    "datasets": [
+     "cNaoNIFFornecedor"
+    ],
+    "tx2": [
+     "CodigoNifFornecedor",
+     "MotivoNaoNifFornecedor"
+    ],
+    "linhas": [
+     597
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/fornec/cNaoNIF": {
+    "datasets": [
+     "cNaoNIFFornecedorDocRef"
+    ],
+    "tx2": [
+     "CodigoNifFornecedor",
+     "MotivoNaoNifFornecedor"
+    ],
+    "linhas": [
+     1173
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/xNome": {
+    "datasets": [
+     "xNomeFornecedor"
+    ],
+    "tx2": [
+     "RazaoSocialFornecedor"
+    ],
+    "linhas": [
+     605
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/fornec/xNome": {
+    "datasets": [
+     "xNomeFornecedorDocRef"
+    ],
+    "tx2": [
+     "RazaoSocialFornecedor"
+    ],
+    "linhas": [
+     1178
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/end/endNac/cMun": {
+    "datasets": [
+     "cMunFornecedor"
+    ],
+    "tx2": [
+     "CodigoCidadeFornecedor"
+    ],
+    "linhas": [
+     618
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/end/endNac/CEP": {
+    "datasets": [
+     "CEPFornecedor"
+    ],
+    "tx2": [
+     "CepFornecedor"
+    ],
+    "linhas": [
+     619
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/end/endExt/cPais": {
+    "datasets": [
+     "cPaisFornecedor"
+    ],
+    "tx2": [
+     "PaisFornecedor"
+    ],
+    "linhas": [
+     611
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/end/endExt/cEndPost": {
+    "datasets": [
+     "cEndPostFornecedor"
+    ],
+    "tx2": [
+     "CepFornecedor"
+    ],
+    "linhas": [
+     612
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/end/endExt/xCidade": {
+    "datasets": [
+     "xCidadeFornecedor"
+    ],
+    "tx2": [
+     "DescricaoCidadeFornecedor"
+    ],
+    "linhas": [
+     613
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/end/endExt/xEstProvReg": {
+    "datasets": [
+     "xEstProvRegFornecedor"
+    ],
+    "tx2": [
+     "RegiaoFornecedor"
+    ],
+    "linhas": [
+     614
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/fone": {
+    "datasets": [
+     "foneFornecedor"
+    ],
+    "tx2": [
+     "TelefoneFornecedor"
+    ],
+    "linhas": [
+     626
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/email": {
+    "datasets": [
+     "emailFornecedor"
+    ],
+    "tx2": [
+     "EmailFornecedor"
+    ],
+    "linhas": [
+     627
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/tribISSQN": {
+    "datasets": [
+     "tribISSQN"
+    ],
+    "tx2": [
+     "ExigibilidadeISS"
+    ],
+    "linhas": [
+     643,
+     644,
+     647,
+     654
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/cPaisResult": {
+    "datasets": [
+     "cPaisResult"
+    ],
+    "tx2": [
+     "CodigoPais"
+    ],
+    "linhas": [
+     649
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/tpImunidade": {
+    "datasets": [
+     "tpImunidade"
+    ],
+    "tx2": [
+     "TipoImunidade"
+    ],
+    "linhas": [
+     656
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/exigSusp/tpSusp": {
+    "datasets": [
+     "tpSusp"
+    ],
+    "tx2": [
+     "ExigibilidadeISS"
+    ],
+    "linhas": [
+     670
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/exigSusp/nProcesso": {
+    "datasets": [
+     "nProcesso"
+    ],
+    "tx2": [
+     "NumeroProcessoSuspensao"
+    ],
+    "linhas": [
+     671
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/BM/nBM": {
+    "datasets": [
+     "nBM"
+    ],
+    "tx2": [
+     "NumeroBeneficioMunicipal"
+    ],
+    "linhas": [
+     637
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/BM/vRedBCBM": {
+    "datasets": [
+     "vRedBCBM"
+    ],
+    "tx2": [
+     "ValorReducaoBCBM"
+    ],
+    "linhas": [
+     638
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/BM/pRedBCBM": {
+    "datasets": [
+     "pRedBCBM"
+    ],
+    "tx2": [
+     "ValorPercReducaoBCBM"
+    ],
+    "linhas": [
+     639
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/tpRetISSQN": {
+    "datasets": [
+     "tpRetISSQN"
+    ],
+    "tx2": [
+     "IssRetido",
+     "TipoTributacao"
+    ],
+    "linhas": [
+     761,
+     763
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/pAliq": {
+    "datasets": [
+     "pAliq"
+    ],
+    "tx2": [
+     "AliquotaISS"
+    ],
+    "linhas": [
+     690,
+     718
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/CST": {
+    "datasets": [
+     "CST"
+    ],
+    "tx2": [
+     "TipoCST"
+    ],
+    "linhas": [
+     833,
+     834,
+     835,
+     836,
+     837,
+     838,
+     839,
+     840,
+     841,
+     842,
+     843,
+     844,
+     845,
+     846,
+     847,
+     848,
+     849,
+     850,
+     851,
+     852,
+     853,
+     854,
+     855,
+     856,
+     857,
+     858,
+     859,
+     860,
+     861,
+     862,
+     863,
+     864,
+     865,
+     866
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/vBCPisCofins": {
+    "datasets": [
+     "vBCPisCofins"
+    ],
+    "tx2": [
+     "ValorBCPisCofins",
+     "BaseCalculoPIS",
+     "BaseCalculoCOFINS"
+    ],
+    "linhas": [
+     775
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/pAliqPis": {
+    "datasets": [
+     "pAliqPis"
+    ],
+    "tx2": [
+     "AliquotaPisProprio",
+     "AliquotaPis"
+    ],
+    "linhas": [
+     778,
+     780
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/pAliqCofins": {
+    "datasets": [
+     "pAliqCofins"
+    ],
+    "tx2": [
+     "AliquotaCofinsProprio",
+     "AliquotaCofins"
+    ],
+    "linhas": [
+     783,
+     785
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/vPis": {
+    "datasets": [
+     "vPis"
+    ],
+    "tx2": [
+     "ValorPisProprio",
+     "ValorPis"
+    ],
+    "linhas": [
+     788,
+     790
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/vCofins": {
+    "datasets": [
+     "vCofins"
+    ],
+    "tx2": [
+     "ValorCofinsProprio",
+     "ValorCofins"
+    ],
+    "linhas": [
+     793,
+     795
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/tpRetPisCofins": {
+    "datasets": [
+     "tpRetPisCofins"
+    ],
+    "tx2": [
+     "TipoRetPisCofins"
+    ],
+    "linhas": [
+     800
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/vRetCP": {
+    "datasets": [
+     "vRetCP"
+    ],
+    "tx2": [
+     "ValorCPP"
+    ],
+    "linhas": [
+     906
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/vRetIRRF": {
+    "datasets": [
+     "vRetIRRF"
+    ],
+    "tx2": [
+     "ValorIR"
+    ],
+    "linhas": [
+     907
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/vRetCSLL": {
+    "datasets": [
+     "vRetCSLL"
+    ],
+    "tx2": [
+     "ValorPisCofinsCsll",
+     "ValorCSLL"
+    ],
+    "linhas": [
+     910,
+     912
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/vTotTrib/vTotTribFed": {
+    "datasets": [
+     "vTotTribFed"
+    ],
+    "tx2": [
+     "ValorTotalTribFed"
+    ],
+    "linhas": [
+     918
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/vTotTrib/vTotTribEst": {
+    "datasets": [
+     "vTotTribEst"
+    ],
+    "tx2": [
+     "ValorTotalTribEst"
+    ],
+    "linhas": [
+     919
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/vTotTrib/vTotTribMun": {
+    "datasets": [
+     "vTotTribMun"
+    ],
+    "tx2": [
+     "ValorTotalTribMun"
+    ],
+    "linhas": [
+     920
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/pTotTrib/pTotTribFed": {
+    "datasets": [
+     "pTotTribFed"
+    ],
+    "tx2": [
+     "ValorPercTotalTribFed"
+    ],
+    "linhas": [
+     927
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/pTotTrib/pTotTribEst": {
+    "datasets": [
+     "pTotTribEst"
+    ],
+    "tx2": [
+     "ValorPercTotalTribEst"
+    ],
+    "linhas": [
+     928
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/pTotTrib/pTotTribMun": {
+    "datasets": [
+     "pTotTribMun"
+    ],
+    "tx2": [
+     "ValorPercTotalTribMun"
+    ],
+    "linhas": [
+     929
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/indTotTrib": {
+    "datasets": [
+     "indTotTrib"
+    ],
+    "tx2": [],
+    "linhas": [
+     934
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/pTotTribSN": {
+    "datasets": [
+     "pTotTribSN"
+    ],
+    "tx2": [
+     "ValorPercAliqSN"
+    ],
+    "linhas": [
+     932
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/indFinal": {
+    "datasets": [
+     "indFinal"
+    ],
+    "tx2": [
+     "OperacaoPessoal"
+    ],
+    "linhas": [
+     954
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/cIndOp": {
+    "datasets": [
+     "cIndOp"
+    ],
+    "tx2": [
+     "CodigoOperacao"
+    ],
+    "linhas": [
+     963,
+     975
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/tpOper": {
+    "datasets": [
+     "tpOper"
+    ],
+    "tx2": [
+     "TipoOperacao"
+    ],
+    "linhas": [
+     972
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/gRefNFSe/refNFSe": {
+    "datasets": [
+     "refNFSe"
+    ],
+    "tx2": [
+     "ChaveNFSe"
+    ],
+    "linhas": [
+     1113
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/tpEnteGov": {
+    "datasets": [
+     "tpEnteGov"
+    ],
+    "tx2": [
+     "TipoEnteGovernamental"
+    ],
+    "linhas": [
+     988
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/indDest": {
+    "datasets": [
+     "indDest"
+    ],
+    "tx2": [
+     "IndicadorDestinatario"
+    ],
+    "linhas": [
+     997
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/CNPJ": {
+    "datasets": [
+     "CNPJDestinatario"
+    ],
+    "tx2": [
+     "CpfCnpjDestinatario"
+    ],
+    "linhas": [
+     1008
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/CPF": {
+    "datasets": [
+     "CPFDestinatario"
+    ],
+    "tx2": [
+     "CpfCnpjDestinatario"
+    ],
+    "linhas": [
+     1007
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/NIF": {
+    "datasets": [
+     "NIFDestinatario"
+    ],
+    "tx2": [
+     "NifDestinatario"
+    ],
+    "linhas": [
+     1013
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/cNaoNIF": {
+    "datasets": [
+     "CNaoNIFDestinatario"
+    ],
+    "tx2": [
+     "MotivoNaoNifDestinatario"
+    ],
+    "linhas": [
+     1018
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/xNome": {
+    "datasets": [
+     "xNomeDestinatario"
+    ],
+    "tx2": [
+     "RazaoSocialDestinatario"
+    ],
+    "linhas": [
+     1023
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/endNac/cMun": {
+    "datasets": [
+     "cMunDestinatario"
+    ],
+    "tx2": [
+     "CodigoCidadeDestinatario"
+    ],
+    "linhas": [
+     1040
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/endNac/CEP": {
+    "datasets": [
+     "CepDestinatario"
+    ],
+    "tx2": [
+     "CepDestinatario"
+    ],
+    "linhas": [
+     1041
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/endExt/cPais": {
+    "datasets": [
+     "PaisDestinatario"
+    ],
+    "tx2": [],
+    "linhas": []
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/endExt/cEndPost": {
+    "datasets": [
+     "CodigoPostalDestinatario"
+    ],
+    "tx2": [],
+    "linhas": []
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/endExt/xCidade": {
+    "datasets": [
+     "DescricaoCidadeDestinatario"
+    ],
+    "tx2": [],
+    "linhas": []
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/endExt/xEstProvReg": {
+    "datasets": [
+     "RegiaoDestinatario"
+    ],
+    "tx2": [],
+    "linhas": []
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/xLgr": {
+    "datasets": [
+     "xLgrDestinatario"
+    ],
+    "tx2": [
+     "EnderecoDestinatario"
+    ],
+    "linhas": [
+     1044
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/nro": {
+    "datasets": [
+     "nroDestinatario"
+    ],
+    "tx2": [
+     "NumeroDestinatario"
+    ],
+    "linhas": [
+     1045
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/xCpl": {
+    "datasets": [
+     "xCplDestinatario"
+    ],
+    "tx2": [
+     "ComplementoDestinatario"
+    ],
+    "linhas": [
+     1046
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/xBairro": {
+    "datasets": [
+     "xBairroDestinatario"
+    ],
+    "tx2": [
+     "BairroDestinatario"
+    ],
+    "linhas": [
+     1047
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/fone": {
+    "datasets": [
+     "foneDestinatario"
+    ],
+    "tx2": [
+     "TelefoneDestinatario"
+    ],
+    "linhas": [
+     1048
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/email": {
+    "datasets": [
+     "emailDestinatario"
+    ],
+    "tx2": [
+     "EmailDestinatario"
+    ],
+    "linhas": [
+     1049
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/inscImobFisc": {
+    "datasets": [
+     "inscImobFiscImovel"
+    ],
+    "tx2": [
+     "InscricaoFiscalImovel"
+    ],
+    "linhas": [
+     1055
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/cCIB": {
+    "datasets": [
+     "cCIBImovel"
+    ],
+    "tx2": [
+     "CodigoCIB"
+    ],
+    "linhas": [
+     1061
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/CST": {
+    "datasets": [
+     "CSTIbsCbs"
+    ],
+    "tx2": [
+     "SituacaoTributariaIbsCbs"
+    ],
+    "linhas": [
+     1091
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/cClassTrib": {
+    "datasets": [
+     "cClassTrib"
+    ],
+    "tx2": [
+     "ClassificacaoTributariaIbsCbs"
+    ],
+    "linhas": [
+     1092
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/cCredPres": {
+    "datasets": [
+     "cCredPres"
+    ],
+    "tx2": [
+     "CodigoCreditoPresumidoIbsCbs"
+    ],
+    "linhas": [
+     1093
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gTribRegular/CSTReg": {
+    "datasets": [
+     "sitTribRegular"
+    ],
+    "tx2": [
+     "SituacaoTributariaRegularIbsCbs"
+    ],
+    "linhas": [
+     1096
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gTribRegular/cClassTribReg": {
+    "datasets": [
+     "cClassTribReg"
+    ],
+    "tx2": [
+     "ClassifTributariaRegularIbsCbs"
+    ],
+    "linhas": [
+     1097
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gDif/pDifUF": {
+    "datasets": [
+     "pDifUF"
+    ],
+    "tx2": [
+     "ValorPercDiferimentoEstadual"
+    ],
+    "linhas": [
+     1100
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gDif/pDifMun": {
+    "datasets": [
+     "pDifMun"
+    ],
+    "tx2": [
+     "ValorPercDiferimentoMunicipal"
+    ],
+    "linhas": [
+     1101
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gDif/pDifCBS": {
+    "datasets": [
+     "pDifCBS"
+    ],
+    "tx2": [
+     "ValorPercDiferimentoCbs"
+    ],
+    "linhas": [
+     1102
+    ]
+   }
+  }
+ }
+}

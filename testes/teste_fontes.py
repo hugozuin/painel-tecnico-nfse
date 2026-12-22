@@ -167,6 +167,76 @@ for desligadas in situacao["regrasDesligadas"]:
     marcadas = {r["codigo"] for e in leiautes[desligadas["leiaute"]] for r in e["regras"] if r.get("desligadaEm") == desligadas["desde"]}
     conferir(f"regras desligadas do {desligadas['leiaute']} marcadas com a data", marcadas == set(desligadas["regras"]), str(sorted(marcadas)))
 
+print("\n== lado do PlugNotas nos dois leiautes ==")
+plugnotas = json.loads((RAIZ / "definicoes" / "plugnotas-nacional.json").read_text(encoding="utf-8"))
+leitura = json.loads((RAIZ / "ferramentas" / "leitura-dos-insumos.json").read_text(encoding="utf-8"))
+conferencia = json.loads((RAIZ / "ferramentas" / "conferencia-notas.json").read_text(encoding="utf-8"))["leiautes"]
+documentados = plugnotas["campos"]
+marcados = {marca: {campo for campo, info in {**plugnotas["grupos"], **documentados}.items() if marca in info}
+            for marca in ("soComRtc009", "recusadoComRtc009")}
+
+
+def dentro_de_marcado(campo, marca):
+    return any(campo == marcado or campo.startswith((marcado + ".", marcado + "[")) for marcado in marcados[marca])
+
+
+def todos_os_textos(conteudo):
+    if isinstance(conteudo, dict):
+        return [texto for par in conteudo.items() for parte in par for texto in todos_os_textos(parte)]
+    if isinstance(conteudo, list):
+        return [texto for item in conteudo for texto in todos_os_textos(item)]
+    return [conteudo] if isinstance(conteudo, str) else []
+
+
+lidos_dos_insumos = {parte["json"] for chaves in leitura["sondagem"].values() for dados in chaves.values() for parte in dados["origens"] + dados["tabelas"]}
+lidos_dos_insumos |= {campo for dados in leitura["getRps"] for campo in dados["json"]}
+for leiaute, marca_de_fora in (("1.01", "soComRtc009"), ("1.02", "recusadoComRtc009")):
+    blocos = plugnotas["leiautes"][leiaute]
+    folhas = {e["caminho"] + e["tag"] for e in leiautes[leiaute]
+              if "/DPS/" in e["caminho"] + e["tag"] and e["elemento"] not in ("G", "CG")}
+    conferir(f"{leiaute}: um bloco para cada folha da DPS", set(blocos) == folhas, str(sorted(set(blocos) ^ folhas)[:5]))
+    campos = {campo for bloco in blocos.values() for campo in bloco["json"]}
+    conferir(f"{leiaute}: todo campo está na documentação ou foi lido dos insumos", campos <= set(documentados) | lidos_dos_insumos,
+             str(sorted(campos - set(documentados) - lidos_dos_insumos)[:5]))
+    fora_de_vez = sorted(campo for campo in campos if dentro_de_marcado(campo, marca_de_fora))
+    conferir(f"{leiaute}: nenhum campo com a marca {marca_de_fora}", not fora_de_vez, str(fora_de_vez[:5]))
+    origens = [origem for bloco in blocos.values() for origem in bloco["origens"] + bloco.get("apoio", {}).get("origens", [])]
+    conferir(f"{leiaute}: toda origem diz de onde veio a ligação",
+             all(o["ligacao"] in ("conferencia", "documentacao", "componente", "nome", "substituicao") for o in origens))
+    conferir(f"{leiaute}: origem da lib e do getRps com arquivo e linha",
+             all(re.fullmatch(r"[\w./-]+\.js:\d+", o["linha"]) for o in origens if o["fonte"] != "json"))
+    conferir(f"{leiaute}: ligação por nota só com valor igual em todas as notas comparadas",
+             all(o["notas"]["comparadas"] == o["notas"]["iguais"] > 0 for o in origens if o["ligacao"] == "conferencia" and "notas" in o))
+    conferir(f"{leiaute}: situação preenchida só com campo", all((bloco["situacao"] == "preenchida") == bool(bloco["origens"]) for bloco in blocos.values()))
+    conferir(f"{leiaute}: inconsistência com texto e fontes",
+             all(i["texto"] and i["fontes"] for bloco in blocos.values() for i in bloco.get("inconsistencias", [])))
+    condicionados = {campo["json"] for origem in origens for campo in origem["campos"]
+                     for condicao in campo.get("condicoes", []) if condicao["campo"] == "versaoEsquema"}
+    conferir(f"{leiaute}: condição de versaoEsquema só no 1.01", leiaute == "1.01" or not condicionados, str(sorted(condicionados)[:5]))
+conferir("ligação que vem do 1.01 aparece só no 1.02",
+         not any("herdadaDo" in origem for bloco in plugnotas["leiautes"]["1.01"].values() for origem in bloco["origens"]))
+conferir("troca de campo só com campo recusado, e por campo aceito com RTC009",
+         all(all(dentro_de_marcado(campo, "recusadoComRtc009") for campo in origem["trocaDe"]) and dentro_de_marcado(origem["campos"][0]["json"], "soComRtc009")
+             for bloco in plugnotas["leiautes"]["1.02"].values() for origem in bloco["origens"] if origem["ligacao"] == "substituicao"))
+itens_da_nota = {item["item"] for item in situacao["itens"]}
+citados = {info[marca]["item"] for info in {**plugnotas["grupos"], **documentados}.values() for marca in ("naoAceito", "liberado") if marca in info}
+conferir("itens da NT 009 citados na documentação da API estão no catálogo", citados and citados <= itens_da_nota, str(sorted(citados - itens_da_nota)))
+conferir("fontes do de-para iguais às dos arquivos de que ele saiu",
+         plugnotas["fontes"]["insumosLidosEm"] == leitura["geradoEm"][:10] and plugnotas["fontes"]["libSondadaComRtc009"] == ("1.02" in leitura["sondagem"])
+         and {l: (f["pares"], f["data"]) for l, f in plugnotas["fontes"]["conferencia"].items()} == {l: (c["pares"], c["geradoEm"][:10]) for l, c in conferencia.items()})
+
+TEXTO_DE_CODIGO = re.compile(r"=>|;|\{|\}|\(\)|\brequire\(|\bfunction\b|module\.exports|SetarCampo|CampoTecno|formatRounding\(")
+suspeitos = [texto for texto in todos_os_textos(leitura) if len(texto) > 120 or TEXTO_DE_CODIGO.search(texto)]
+suspeitos += [texto for bloco in (b for blocos in plugnotas["leiautes"].values() for b in blocos.values()) for texto in todos_os_textos(bloco["origens"])
+              if len(texto) > 120 or TEXTO_DE_CODIGO.search(texto)]
+conferir("leitura dos insumos e lado do PlugNotas sem trecho de código", not suspeitos, str(suspeitos[:3]))
+FORMA_DA_LIGACAO = {"ambos": int, "iguais": int, "semSinais": int, "semTag": int, "trivial": bool}
+fora_da_forma = [tag for c in conferencia.values() for tag, dados in c["tags"].items()
+                 if set(dados) != {"presente", "ligacoes"} or any({nome: type(valor) for nome, valor in ligacao.items()} != FORMA_DA_LIGACAO
+                                                                 for ligacao in dados["ligacoes"].values())]
+conferir("conferência de notas só com nomes e contagens", not fora_da_forma
+         and all(set(c) == {"geradoEm", "pares", "verAplic", "errosDaLib", "caminhosSemTag", "tags"} for c in conferencia.values()), str(fora_da_forma[:3]))
+
 ibscbs = json.load(open(RAIZ / "definicoes" / "ibscbs.json", encoding="utf-8"))
 de_para = json.load(open(RAIZ / "definicoes" / "de-para-nacional.json", encoding="utf-8"))
 

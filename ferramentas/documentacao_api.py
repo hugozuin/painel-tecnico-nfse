@@ -13,6 +13,8 @@ import re
 ESQUEMA_NACIONAL = "dadosNfseNacional"
 PROFUNDIDADE_MAXIMA = 14
 SEM_RTC009 = r"[Ss]em `(?:versaoEsquema=)?RTC009`"
+MARCAS_DO_GRUPO = ("naoAceito", "liberado", "soComRtc009", "recusadoComRtc009")
+MARCAS_DA_NT009 = (*MARCAS_DO_GRUPO, "valoresSoComRtc009")
 
 NAO_ACEITO = re.compile(r"Ainda não aceito pelo ambiente nacional \(NT009 item ([\d.]+)(?:,\s*([^)]+))?\)")
 EXCECAO_DO_NAO_ACEITO = re.compile(r"Hoje só `(\w+)`[^.\n]*é aceito")
@@ -152,7 +154,7 @@ def marcar_nt009(campos, grupos):
             no["recusadoComRtc009"] = {"quando": quando, "substitutos": substitutos(caminho, recusa.group(1), nos)}
     for caminho, no in nos.items():
         for ancestral in ancestrais(caminho):
-            for marca in ("naoAceito", "liberado", "soComRtc009", "recusadoComRtc009"):
+            for marca in MARCAS_DO_GRUPO:
                 if marca in nos.get(ancestral, {}):
                     no.setdefault(marca, nos[ancestral][marca])
 

@@ -1,7 +1,8 @@
 """Confere o de-para com notas do Nacional emitidas pelo PlugNotas: pares de
 JSON de emissão e XML da DPS com o mesmo nome, numa pasta fora do
 repositório. Para cada tag do XML, compara o valor com os campos do JSON e
-com a saída da lib aplicada à mesma nota.
+com a saída da lib aplicada à mesma nota. Cada nota é conferida no leiaute da
+versão da própria DPS, 1.01 ou 1.02.
 
 As notas são dados sensíveis: nada delas é gravado. O relatório guarda só
 nomes de tag, nomes de campo documentados ou lidos pela lib, a versão da DPS,
@@ -25,6 +26,7 @@ from documentacao_api import ler_documentacao
 from sondar_lib import aplicar_lib
 
 PREFIXO_DO_ANEXO = "NFSe/infNFSe/"
+VERSAO_DA_DPS = PREFIXO_DO_ANEXO + "DPS/versao"
 
 
 def nome_local(etiqueta):
@@ -119,6 +121,13 @@ def ler_pares(pasta):
     return pares
 
 
+def separar_por_leiaute(pares):
+    por_leiaute = {}
+    for nota, xml in pares:
+        por_leiaute.setdefault(xml.get(VERSAO_DA_DPS, [""])[0], []).append((nota, xml))
+    return por_leiaute
+
+
 def com_endereco_do_prestador(nota):
     prestador = nota.get("prestador")
     if not isinstance(prestador, dict) or isinstance(prestador.get("endereco"), dict):
@@ -135,11 +144,10 @@ def dependencias_da_sondagem(sondagem):
 
 def conferir(pares, pasta_props=None, dependencias=None, propostas=None, publicaveis=None, canonizar=None):
     dependencias = dependencias or {}
-    canonizar = canonizar or (lambda caminho: (caminho, False))
+    canonizar = canonizar or (lambda caminho: caminho)
     propostas = {tag: set(lista) for tag, lista in (propostas or {}).items()}
     saidas = aplicar_lib(pasta_props, [com_endereco_do_prestador(nota) for nota, _ in pares]) if pasta_props else [None] * len(pares)
-    relatorio = {"pares": len(pares), "leiaute": {"versaoDps": {}, "verAplic": {}}, "errosDaLib": {},
-                 "caminhosSemTag": [], "caminhosAproximados": {}, "tags": {}}
+    relatorio = {"pares": len(pares), "verAplic": {}, "errosDaLib": {}, "caminhosSemTag": [], "tags": {}}
     candidatos = {}
     sem_tag = set()
 
@@ -157,16 +165,12 @@ def conferir(pares, pasta_props=None, dependencias=None, propostas=None, publica
     for (nota, xml_bruto), saida in zip(pares, saidas):
         xml = {}
         for caminho, valores in xml_bruto.items():
-            tag, aproximado = canonizar(caminho)
+            tag = canonizar(caminho)
             if tag is None:
                 sem_tag.add(caminho)
-                tag = caminho
-            elif aproximado:
-                relatorio["caminhosAproximados"][tag] = caminho
-            xml.setdefault(tag, []).extend(valores)
-        for chave, caminho in (("versaoDps", f"{PREFIXO_DO_ANEXO}DPS/versao"), ("verAplic", f"{PREFIXO_DO_ANEXO}DPS/infDPS/verAplic")):
-            for valor in xml_bruto.get(caminho, []):
-                relatorio["leiaute"][chave][valor] = relatorio["leiaute"][chave].get(valor, 0) + 1
+            xml.setdefault(tag or caminho, []).extend(valores)
+        for valor in xml_bruto.get(f"{PREFIXO_DO_ANEXO}DPS/infDPS/verAplic", []):
+            relatorio["verAplic"][valor] = relatorio["verAplic"].get(valor, 0) + 1
         json_da_nota = folhas_do_json(nota)
         valores_da_lib = {} if saida is None else {
             chave: [valor for valor in valores if valor not in ("", None)] for chave, valores in saida["valores"].items()}
@@ -220,8 +224,10 @@ def main():
         from sondar_lib import sondar
         dependencias = dependencias_da_sondagem(sondar(argumentos.lib, documentacao["campos"]))
     publicaveis = set(documentacao["campos"]) | {campo for campos in dependencias.values() for campo in campos}
-    relatorio = conferir(ler_pares(argumentos.notas), argumentos.lib, dependencias, publicaveis=publicaveis)
-    relatorio["geradoEm"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    agora = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    relatorio = {"leiautes": {
+        leiaute: {"geradoEm": agora, **conferir(pares, argumentos.lib, dependencias, publicaveis=publicaveis)}
+        for leiaute, pares in separar_por_leiaute(ler_pares(argumentos.notas)).items()}}
     texto = json.dumps(relatorio, ensure_ascii=False, indent=1) + "\n"
     if argumentos.saida:
         argumentos.saida.write_text(texto, encoding="utf-8")
