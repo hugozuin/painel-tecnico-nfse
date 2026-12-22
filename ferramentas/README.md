@@ -84,10 +84,16 @@ fica vazio enquanto o Anexo I deixar a data de corte em branco.
 
 A correlação sai do anexo VIII: `relacoes` é uma lista de
 `[item, NBS, atividade no Simples Nacional, indOp, posição em locais, cClassTrib]`,
-sem repetição, e os nomes ficam em `itens`, `nbs`, `atividadesSN` e
-`cClassTrib`. Código com nomes diferentes na planilha fica com o mais curto, e
-o caso vai para o relatório. `regraDosIndOp` é a aba com o indOp das operações
-não onerosas e do exterior.
+sem repetição, e os nomes ficam em `itens`, `nbs` e `atividadesSN`. Código com
+nomes diferentes na planilha fica com o mais curto, e o caso vai para o
+relatório. `regraDosIndOp` é a aba com o indOp das operações não onerosas e do
+exterior.
+
+`cst` e `cClassTrib` saem da tabela oficial da SVRS, inteira, com a marca de
+NFS-e, as reduções e a vigência. `exigeGrupo` é a coluna "Exige tributação": o
+indicador `ind_gIBSCBS`, que a NT 009 (item 2.16) manda usar para saber se
+`gIBSCBS` e `cIndOp` se aplicam. cClassTrib do anexo VIII fora da tabela
+oficial interrompe a geração.
 
 Aba sem código ou coluna que muda de título interrompe a geração. O que pede
 conferência fica em `tabelasDoIbsCbs`, no `relatorio-geracao.json`.

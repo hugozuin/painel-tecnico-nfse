@@ -5,10 +5,13 @@
   Anexo I     aba que diz quais códigos entram e quais saem na troca da tabela
   Anexo VIII  correlação entre item da LC 116, NBS, atividade do Simples
               Nacional, indOp e cClassTrib
+  SVRS        tabela oficial de CST e cClassTrib, com o indicador que diz
+              quando gIBSCBS e cIndOp se aplicam
 
 Os arquivos vêm do manifesto fontes/nacional/fontes.json, pelo papel de cada um,
 e as colunas são achadas pelo título."""
 
+import json
 import re
 
 from atualizar_fontes import arquivo_do_papel, ler_manifesto
@@ -29,7 +32,7 @@ ABA_DA_REGRA = "REGRA"
 COLUNAS_DA_CORRELACAO = {
     "item": "Item LC 116", "nomeDoItem": "Descrição Item", "nbs": "NBS", "nomeDoNbs": "DESCRIÇÃO NBS",
     "atividade": "COD_ATIV_SN", "nomeDaAtividade": "DESCRIÇÃO ATIV_SN", "indOp": "INDOP", "local": "Local incidência IBS",
-    "classificacao": "cClassTrib", "nomeDaClassificacao": "nome cClassTrib",
+    "classificacao": "cClassTrib",
 }
 COLUNAS_DO_ANEXO_C = {campo: COLUNAS_DO_INDOP[campo] for campo in ("codigo", "tipoOperacao", "caracteristica", "local")}
 
@@ -49,11 +52,16 @@ def gerar_tabelas(pasta):
         if codigo in no_anexo_i:
             indicador["noAnexoI"] = no_anexo_i[codigo]
     correlacao, descricoes_diferentes = ler_correlacao(livros["anexo-viii"])
+    situacoes, classificacoes = ler_classificacoes(arquivo_do_papel(manifesto, "cst-cclasstrib", pasta))
+    citadas = {relacao[5] for relacao in correlacao["relacoes"] if relacao[5]}
+    if citadas - set(classificacoes):
+        raise ValueError(f"cClassTrib do anexo VIII fora da tabela oficial: {sorted(citadas - set(classificacoes))}.")
     tabelas = {
         "fontes": {"indOp": "anexo-vii", "indOpAnterior": "anexo-vii-anterior", "indOpDaProducao": "anexo-c", "trocaDoIndOp": "anexo-i-1.02",
-                   "correlacao": "anexo-viii"},
+                   "correlacao": "anexo-viii", "classificacoes": "cst-cclasstrib", "indicadorDoGrupo": "calculadora"},
         "rotulosIndOp": rotulos, "trocaDoIndOpEm": data_da_troca,
         "indOp": indicadores, "indOpForaDaTabela": fora_da_tabela,
+        "cst": situacoes, "cClassTrib": classificacoes,
         **correlacao, "regraDosIndOp": ler_regra_dos_indop(livros["anexo-viii"]),
     }
     na_correlacao = {relacao[3] for relacao in correlacao["relacoes"] if relacao[3]}
@@ -64,6 +72,7 @@ def gerar_tabelas(pasta):
         "indOpDaCorrelacaoForaDoAnexoVII": sorted(na_correlacao - set(indicadores)),
         "indOpDaCorrelacaoSemMarcaDeNFSe": sorted(codigo for codigo in na_correlacao & set(indicadores) if not indicadores[codigo]["indNFSe"]),
         "descricoesDiferentesNaCorrelacao": descricoes_diferentes,
+        "cClassTribDaCorrelacaoForaDaNFSe": sorted(codigo for codigo in citadas if not classificacoes[codigo]["nfse"]),
     }
 
 
@@ -125,7 +134,7 @@ def ler_troca_da_tabela(livro):
 
 def ler_correlacao(livro):
     linhas, _ = linhas_da_aba(livro, ABA_DA_CORRELACAO, COLUNAS_DA_CORRELACAO)
-    itens, nbs, atividades, classificacoes = {}, {}, {}, {}
+    itens, nbs, atividades = {}, {}, {}
     locais, relacoes, diferentes = [], [], []
 
     def registrar(nomes, codigo, nome, rotulo):
@@ -143,7 +152,6 @@ def ler_correlacao(livro):
         registrar(itens, linha["item"], linha["nomeDoItem"], "Item")
         registrar(nbs, linha["nbs"], linha["nomeDoNbs"], "NBS")
         registrar(atividades, linha["atividade"], linha["nomeDaAtividade"], "COD_ATIV_SN")
-        registrar(classificacoes, classificacao, linha["nomeDaClassificacao"], "cClassTrib")
         if linha["local"] and linha["local"] not in locais:
             locais.append(linha["local"])
         relacao = [linha["item"], linha["nbs"], linha["atividade"], codigo_do_indop(linha["indOp"]),
@@ -152,8 +160,24 @@ def ler_correlacao(livro):
             relacoes.append(relacao)
     if not relacoes:
         raise ValueError(f"A aba '{ABA_DA_CORRELACAO}' não trouxe nenhuma relação.")
-    return {"itens": itens, "nbs": nbs, "atividadesSN": atividades, "cClassTrib": classificacoes,
-            "locais": locais, "relacoes": relacoes}, sorted(set(diferentes))
+    return {"itens": itens, "nbs": nbs, "atividadesSN": atividades, "locais": locais, "relacoes": relacoes}, sorted(set(diferentes))
+
+
+def ler_classificacoes(arquivo):
+    situacoes, classificacoes = {}, {}
+    for situacao in json.loads(arquivo.read_text(encoding="utf-8")):
+        situacoes[situacao["Cst"]] = {"nome": situacao["NomeCst"], "exigeGrupo": situacao["IndExigeTrib"]}
+        for registro in situacao["ClassificacoesTributarias"]:
+            codigo = registro["CodClassTrib"]
+            if not codigo.startswith(situacao["Cst"]):
+                raise ValueError(f"O cClassTrib {codigo} não começa com o CST {situacao['Cst']}.")
+            opcionais = {
+                "resumo": registro["NomeReduzido"] if registro["NomeReduzido"] != registro["NomeClassTrib"] else "",
+                "ate": (registro["DthFimVig"] or "")[:10], "reducaoIbs": registro["PercRedIbs"], "reducaoCbs": registro["PercRedCbs"],
+            }
+            classificacoes[codigo] = {"nome": registro["NomeClassTrib"], "nfse": registro["IndNfse"], "desde": registro["DthIniVig"][:10],
+                                      **{campo: valor for campo, valor in opcionais.items() if valor}}
+    return situacoes, classificacoes
 
 
 def ler_regra_dos_indop(livro):

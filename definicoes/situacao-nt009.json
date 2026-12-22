@@ -112,6 +112,18 @@
       "conferidaEm": "2026-12-22",
       "aviso": "O Portal avisa que o Anexo VIII é apenas um trabalho inicial, ainda em desenvolvimento, e que não há regras de negócio baseadas nele nos ambientes do Piloto RTC e de Produção."
     },
+    "cst-cclasstrib": {
+      "titulo": "Tabela de CST e cClassTrib do IBS e da CBS (SVRS)",
+      "url": "https://dfe-portal.svrs.rs.gov.br/DFE/ClassificacaoTributaria",
+      "atualizadaEm": "2026-10-30",
+      "conferidaEm": "2026-12-22"
+    },
+    "calculadora": {
+      "titulo": "Calculadora do IBS e da CBS, classificações tributárias",
+      "url": "https://consumo.tributos.gov.br/servico/calcular-tributos-consumo/calculadora/classificacoes-tributarias",
+      "atualizadaEm": "",
+      "conferidaEm": "2026-12-22"
+    },
     "plugnotas": {
       "titulo": "Documentação da API PlugNotas, versão 2.4.2",
       "url": "https://docs.plugnotas.com.br",
@@ -480,8 +492,8 @@
         "situacao": "aceito",
         "detalhe": "O JSON não muda de lugar: a API põe cst e cct na posição nova. codigoOperacao passa a ser opcional com RTC009."
       },
-      "observacao": "gIBSCBS e cIndOp só entram quando o CST exige tributação (indicador ind_gIBSCBS).",
-      "fontes": ["cronograma", "nota-tecnica", "xsd-1.02", "plugnotas"],
+      "observacao": "gIBSCBS e cIndOp só entram quando o CST exige tributação (indicador ind_gIBSCBS). Na tabela oficial, o indicador aparece como \"Exige tributação\", e a calculadora do governo devolve o mesmo resultado para todos os cClassTrib da NFS-e.",
+      "fontes": ["cronograma", "nota-tecnica", "xsd-1.02", "anexo-i-1.02", "cst-cclasstrib", "calculadora", "plugnotas"],
       "tags": [
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/CST",
         "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/cClassTrib",
@@ -494,6 +506,7 @@
         "NFSe/infNFSe/IBSCBS/totCIBS/gIBS",
         "NFSe/infNFSe/IBSCBS/totCIBS/gCBS"
       ],
+      "tabelas": ["cClassTrib"],
       "mudancas": [
         { "de": "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/CST", "para": "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/CST" },
         { "de": "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/cClassTrib", "para": "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/cClassTrib" }

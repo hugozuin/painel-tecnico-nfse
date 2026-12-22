@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import path from "node:path";
 import { analisarEmissao } from "../js/analise.js";
-import { buscarItens, buscarIndOp, agruparRelacoes, relacoesDe } from "../js/relacao-ibscbs.js";
+import { buscarItens, buscarIndOp, buscarCst, agruparRelacoes, relacoesDe } from "../js/relacao-ibscbs.js";
 import { filtrarDePara, prepararItensDePara } from "../js/telas/depara.js";
 
 const ORCAMENTOS = {
@@ -75,7 +75,8 @@ const telaPorIndOp = (consulta) => buscarIndOp(ibscbs, consulta).slice(0, 10)
   .map((codigo) => agruparRelacoes(relacoesDe(ibscbs, "indOp", codigo), ["item", "nbs", "atividade"]));
 const buscas = [
   ...["01.01", "1", "servicos", "a"].map((consulta) => [`item "${consulta}"`, medianaEmMs(() => telaPorItem(consulta))]),
-  ...["100301", "fornecimento", "a"].map((consulta) => [`indOp "${consulta}"`, medianaEmMs(() => telaPorIndOp(consulta))])
+  ...["100301", "fornecimento", "a"].map((consulta) => [`indOp "${consulta}"`, medianaEmMs(() => telaPorIndOp(consulta))]),
+  ...["200", "servicos", "a"].map((consulta) => [`CST "${consulta}"`, medianaEmMs(() => buscarCst(ibscbs, consulta))])
 ];
 conferir(`busca e relações do IBS e da CBS abaixo de ${ORCAMENTOS.buscaIbsCbsMs} ms (mediana)`, pior(buscas) < ORCAMENTOS.buscaIbsCbsMs, descrever(buscas));
 

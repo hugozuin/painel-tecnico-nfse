@@ -114,9 +114,10 @@ cliente final.
   tag, descrição, caminho, código de rejeição (ex.: `E0580`) ou campo do JSON.
   O popup de cada tag traz as regras de negócio, a descrição completa e o
   campo do JSON e do TX2 que a preenchem.
-- **Relação IBS e CBS:** pesquisa por item da LC 116 ou por indOp, com NBS,
-  local de incidência e cClassTrib, cada código com a descrição dos anexos VII
-  e VIII.
+- **Relação IBS e CBS:** pesquisa por item da LC 116, por indOp ou por CST e
+  cClassTrib, cada código com a descrição da tabela oficial. Mostra o que mudou
+  na tabela de indOp, onde cada código aparece e quando `gIBSCBS` e `cIndOp` se
+  aplicam ao CST.
 - **Validador de JSON:** confere o corpo do `POST /nfse` no próprio navegador.
   Cada achado cita a fonte e liga as tags afetadas ao popup de regras.
 
@@ -253,7 +254,7 @@ O comportamento das telas vem dos arquivos de `definicoes/`:
 | `regras-validacao.json` | Regras declarativas do validador, cada uma com fonte | Escrito à mão |
 | `config.json` | Leitura remota e botão Repositório | Escrito à mão |
 | `de-para-nacional.json` | De-para do anexo VI | Gerado |
-| `ibscbs.json` | Tabelas do IBS e da CBS (anexos VII e VIII, Anexo C e Anexo I) | Gerado |
+| `ibscbs.json` | Tabelas do IBS e da CBS (anexos VII e VIII, Anexo C, Anexo I e tabela de CST e cClassTrib) | Gerado |
 
 Uma rota nova entra no catálogo, sem código novo:
 

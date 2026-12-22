@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { analisarEmissao, derivarTipoRetencao, documentoValido, arredondar, truncar, resolverCaminho, significadoDoCodigo, CHAVES } from "../js/analise.js";
-import { normalizarItem, normalizarIndOp, buscarItens, buscarIndOp, agruparRelacoes, relacoesDe, indicadorDe, mudancaDoIndOp, todosOsIndOp, POSICAO } from "../js/relacao-ibscbs.js";
+import { normalizarItem, normalizarIndOp, buscarItens, buscarIndOp, buscarCst, agruparRelacoes, relacoesDe, indicadorDe, mudancaDoIndOp, todosOsIndOp, POSICAO } from "../js/relacao-ibscbs.js";
 import { filtrarDePara, prepararItensDePara, grupoDoCaminho, FILTROS_DO_PLUGNOTAS } from "../js/telas/depara.js";
 import { ORIGEM_PLUGNOTAS } from "../js/plugnotas.js";
 import { varianteEscolhida } from "../js/telas/variantes.js";
@@ -125,6 +125,13 @@ conferir("buscar indOp por descrição", buscarIndOp(ibscbs, "transporte de carg
 conferir("buscar indOp que só está no Anexo C", buscarIndOp(ibscbs, "50103").join() === "050103" && buscarIndOp(ibscbs, "999999").length === 0);
 conferir("buscar item da NT 009 pelos dois primeiros níveis", buscarItens(ibscbs, "99.03").length > 1
   && buscarItens(ibscbs, "99.03").every((item) => item.startsWith("99.03.")) && buscarItens(ibscbs, "99.99").length === 0);
+conferir("buscar CST traz todos os cClassTrib dele", buscarCst(ibscbs, "400").length === 1
+  && buscarCst(ibscbs, "400")[0].classificacoes.join() === Object.keys(ibscbs.cClassTrib).filter((codigo) => codigo.startsWith("400")).join());
+conferir("buscar cClassTrib exato", JSON.stringify(buscarCst(ibscbs, " 200028 ")) === '[{"cst":"200","classificacoes":["200028"]}]');
+conferir("buscar CST pela descrição, sem acento", buscarCst(ibscbs, "isencao").some(({ cst }) => cst === "400"));
+conferir("buscar cClassTrib pela descrição", buscarCst(ibscbs, "servicos educacao anexo ii").some(({ classificacoes }) => classificacoes.includes("200028")));
+conferir("busca de CST vazia ou sem resultado", buscarCst(ibscbs, " ").length === 0 && buscarCst(ibscbs, "999").length === 0);
+conferir("todo cClassTrib tem o CST na tabela", Object.keys(ibscbs.cClassTrib).every((codigo) => ibscbs.cst[codigo.slice(0, 3)]));
 conferir("atividade do Simples Nacional descrita em toda relação que a traz", ibscbs.relacoes.some((r) => r[POSICAO.atividade])
   && ibscbs.relacoes.every((r) => !r[POSICAO.atividade] || ibscbs.atividadesSN[r[POSICAO.atividade]]));
 conferir("todo indOp da correlação está no anexo VII", ibscbs.relacoes.every((r) => !r[POSICAO.indOp] || ibscbs.indOp[r[POSICAO.indOp]]));

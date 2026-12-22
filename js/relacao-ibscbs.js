@@ -51,6 +51,21 @@ export function buscarIndOp(dados, consulta) {
     .map(([encontrado]) => encontrado);
 }
 
+export function buscarCst(dados, consulta) {
+  const codigo = /^\d{1,6}$/.test(consulta.trim()) ? consulta.trim() : "";
+  const termos = termosDaBusca(consulta);
+  if (termos.length === 0) return [];
+  const encontrou = (classificacao, { nome }) => (codigo
+    ? classificacao.startsWith(codigo)
+    : temTodos(termos, `${dados.cst[classificacao.slice(0, 3)].nome} ${nome}`));
+  const porCst = new Map();
+  Object.entries(dados.cClassTrib).filter(([classificacao, info]) => encontrou(classificacao, info)).forEach(([classificacao]) => {
+    const cst = classificacao.slice(0, 3);
+    porCst.set(cst, [...(porCst.get(cst) || []), classificacao]);
+  });
+  return [...porCst].map(([cst, classificacoes]) => ({ cst, classificacoes }));
+}
+
 export const relacoesDe = (dados, coluna, codigo) => dados.relacoes.filter((relacao) => relacao[POSICAO[coluna]] === codigo);
 
 export function agruparRelacoes(relacoes, colunas) {

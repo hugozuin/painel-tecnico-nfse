@@ -85,7 +85,7 @@ conferir("regra desligada com leiaute, códigos, data e fonte", desligadasInvali
 const rotasDoNacional = new Set(ler("rotas-nacional").rotas.map((rota) => rota.id));
 const rotasInexistentes = itens.flatMap((item) => item.rotas || []).filter((rota) => !rotasDoNacional.has(rota));
 conferir("rotas citadas existem no catálogo do Nacional", rotasInexistentes.length === 0, rotasInexistentes.join(", "));
-const TABELAS_COM_SITUACAO = ["indOp", "atividadesSN"];
+const TABELAS_COM_SITUACAO = ["indOp", "atividadesSN", "cClassTrib"];
 const tabelasCitadas = itens.flatMap((item) => item.tabelas || []);
 conferir("tabelas do IBS e da CBS ligadas a um item, com observação para a tela", TABELAS_COM_SITUACAO.every((tabela) => tabelasCitadas.includes(tabela))
   && tabelasCitadas.every((tabela) => TABELAS_COM_SITUACAO.includes(tabela)) && itens.every((item) => !item.tabelas || item.observacao), tabelasCitadas.join(", "));

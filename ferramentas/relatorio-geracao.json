@@ -672,6 +672,10 @@
       "NBS 1.1901.10.00",
       "NBS 1.1901.30.00",
       "NBS 1.2505.20.00"
+    ],
+    "cClassTribDaCorrelacaoForaDaNFSe": [
+      "011001",
+      "011005"
     ]
   }
 }

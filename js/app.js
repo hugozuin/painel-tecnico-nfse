@@ -16,7 +16,7 @@ const telasFixas = [
   },
   {
     id: "ibscbs", grupo: "Ferramentas", titulo: "Relação IBS e CBS", tela: "ibscbs", ordem: 2,
-    resumo: "Pesquise um item da LC 116 ou um código de operação (indOp) e veja os NBS e cClassTrib relacionados nos anexos VII e VIII."
+    resumo: "Pesquise um item da LC 116, um código de operação (indOp) ou um CST e veja os códigos relacionados e quando o grupo do IBS e da CBS se aplica."
   },
   {
     id: "validador", grupo: "Ferramentas", titulo: "Validador de JSON", tela: "validador", ordem: 3,

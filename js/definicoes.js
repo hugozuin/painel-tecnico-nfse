@@ -37,7 +37,7 @@ const validadores = {
     return invalida ? `lado do PlugNotas fora do formato em ${invalida.tag}` : "";
   },
   ibscbs: (dados) => {
-    const tabelas = ["fontes", "rotulosIndOp", "indOp", "indOpForaDaTabela", "itens"];
+    const tabelas = ["fontes", "rotulosIndOp", "indOp", "indOpForaDaTabela", "itens", "nbs", "atividadesSN", "cst", "cClassTrib", "regraDosIndOp"];
     return !dados || tabelas.some((tabela) => !dados[tabela] || typeof dados[tabela] !== "object") || !Array.isArray(dados.relacoes)
       ? "estrutura fora do formato" : "";
   },

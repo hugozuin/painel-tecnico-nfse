@@ -191,11 +191,10 @@ conferir("mesmo conjunto de relações", esperadas == geradas, f"faltam {len(esp
 conferir("nenhuma relação repetida", len(geradas) == len(ibscbs["relacoes"]), f"{len(geradas)} x {len(ibscbs['relacoes'])}")
 amostra = {r[5] for r in esperadas if r[0] == "01.01" and r[1] == "1.1502.90.00"}
 conferir("NBS mesclado recebe as três classificações", amostra == {"000001", "200043", "200044"}, str(amostra))
-for tabela, codigo_, nome_ in (("itens", item_, "DESCRIÇÃO ITEM"), ("nbs", nbs_, "DESCRIÇÃO NBS"), ("atividadesSN", atividade_, "DESCRIÇÃO ATIV_SN"),
-                               ("cClassTrib", classificacao_, "NOME CCLASSTRIB")):
+for tabela, codigo_, nome_ in (("itens", item_, "DESCRIÇÃO ITEM"), ("nbs", nbs_, "DESCRIÇÃO NBS"), ("atividadesSN", atividade_, "DESCRIÇÃO ATIV_SN")):
     nomes, coluna = {}, coluna_do_titulo(aba, nome_)
     for linha in range(2, aba.max_row + 1):
-        codigo = com_seis_digitos(ler(linha, codigo_)) if tabela == "cClassTrib" else limpo(ler(linha, codigo_))
+        codigo = limpo(ler(linha, codigo_))
         if codigo and limpo(ler(linha, coluna)):
             nomes.setdefault(codigo, set()).add(limpo(ler(linha, coluna)))
     conferir(f"{tabela}: todos os códigos, com nome que está na planilha", set(nomes) == set(ibscbs[tabela])
@@ -205,6 +204,21 @@ codigos_da_regra = {limpo(valor) for linha in aba_do_livro(livro_da_correlacao, 
 conferir("regra das operações não onerosas com os mesmos códigos",
          codigos_da_regra == {valor for linha in ibscbs["regraDosIndOp"]["linhas"] for valor in linha if re.fullmatch(r"\d{6}", valor)})
 conferir("aviso do Portal sobre o anexo VIII no catálogo", "trabalho inicial" in situacao["fontes"]["anexo-viii"]["aviso"])
+
+print("\n== CST e cClassTrib ==")
+tabela_oficial = json.loads((BASE / por_papel["cst-cclasstrib"]["arquivo"]).read_text(encoding="utf-8"))
+conferir("mesmos CST, com o nome e o indicador de tributação da tabela oficial",
+         {cst: (registro["nome"], registro["exigeGrupo"]) for cst, registro in ibscbs["cst"].items()}
+         == {registro["Cst"]: (registro["NomeCst"], registro["IndExigeTrib"]) for registro in tabela_oficial})
+oficiais = {registro["CodClassTrib"]: registro for cst in tabela_oficial for registro in cst["ClassificacoesTributarias"]}
+diferentes = [codigo for codigo in set(oficiais) | set(ibscbs["cClassTrib"]) if codigo not in oficiais or codigo not in ibscbs["cClassTrib"] or [
+    ibscbs["cClassTrib"][codigo][campo] for campo in ("nome", "nfse", "desde")] + [
+    ibscbs["cClassTrib"][codigo].get(campo) or 0 for campo in ("ate", "reducaoIbs", "reducaoCbs")] != [
+    oficiais[codigo]["NomeClassTrib"], oficiais[codigo]["IndNfse"], oficiais[codigo]["DthIniVig"][:10],
+    (oficiais[codigo]["DthFimVig"] or "")[:10] or 0, oficiais[codigo]["PercRedIbs"], oficiais[codigo]["PercRedCbs"]]]
+conferir("mesmos cClassTrib, com nome, marca de NFS-e, vigência e reduções", not diferentes, ", ".join(sorted(diferentes)[:5]))
+conferir("cClassTrib do anexo VIII todos na tabela oficial", {r[5] for r in esperadas if r[5]} <= set(oficiais))
+conferir("CST que a NT 009 cita sem gIBSCBS no item 2.16 não exigem o grupo", not any(ibscbs["cst"][cst]["exigeGrupo"] for cst in ("400", "410", "820")))
 
 print("\n== anexo VII, indOp ==")
 

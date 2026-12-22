@@ -305,11 +305,14 @@ await esperar(30);
 conferir("atividade do Simples Nacional com a descrição e a situação do campo", estadoDoPopup().texto.includes("Prestação de serviços")
   && estadoDoPopup().texto.includes("NT 009, item 2.4") && estadoDoPopup().texto.includes("Ainda não disponível"), estadoDoPopup().texto);
 tecla("Escape");
-conferir("aviso do Portal sobre o anexo VIII na tela", document.querySelector(".tela .aviso-caixa")?.textContent.includes("apenas um trabalho inicial"));
+const selosDaTela = () => [...document.querySelectorAll(".tela .situacao .badge")].map((selo) => selo.textContent).join();
+conferir("busca por item mostra o aviso do Portal e a situação da atividade", selosDaTela() === "Ainda não disponível"
+  && document.querySelector(".tela .aviso-caixa")?.textContent.includes("apenas um trabalho inicial"));
 const iconeClass = linha90.querySelector(".chips .info-icone");
 evento("mouseover", iconeClass);
 await esperar(30);
-conferir("popup com o nome do cClassTrib", estadoDoPopup().texto.includes("Situações tributadas integralmente pelo IBS e CBS."));
+conferir("popup com o nome do cClassTrib, o CST e o indicador do grupo", estadoDoPopup().texto.includes("Situações tributadas integralmente pelo IBS e CBS.")
+  && estadoDoPopup().texto.includes("000 - Tributação integral") && estadoDoPopup().texto.includes("E0860"), estadoDoPopup().texto);
 tecla("Escape");
 [...document.querySelectorAll(".modo-botao")].find((b) => b.textContent.includes("indOp")).click();
 await digitar(document.querySelector('.tela input[type="search"]'), "100301");
@@ -325,11 +328,23 @@ await digitar(document.querySelector('.tela input[type="search"]'), "030103");
 conferir("indOp só do Anexo C aparece com o aviso", document.querySelector(".ibscbs-resultado .card-header .badge")?.textContent === "Fora do anexo VII");
 const linhaDoIndOp = (codigo) => document.querySelector(`.recolhido tr[data-indop="${codigo}"]`)?.textContent || "";
 conferir("tabela completa marca o código novo e o que sai", linhaDoIndOp("020102").includes("Novo no anexo VII") && linhaDoIndOp("050201").endsWith("Sai"));
-conferir("situação da tabela com vigência e fontes no popup", [...document.querySelectorAll(".tela .situacao .badge")].map((selo) => selo.textContent).join() === "Em produção,Ainda não disponível"
+conferir("busca por indOp mostra a situação e a vigência da tabela", selosDaTela() === "Em produção"
   && document.querySelector(".tela").textContent.includes("Vigência a partir de 01/11/2026"));
 conferir("fontes da tela com endereço oficial", document.querySelectorAll('.tela .lista-de-fontes a[href^="https://www.gov.br/nfse/"]').length >= 4);
 await digitar(document.querySelector('.tela input[type="search"]'), "100301");
 conferir("regra das operações não onerosas e do exterior disponível", [...document.querySelectorAll(".recolhido")].at(-1)?.textContent.includes("100301"));
+[...document.querySelectorAll(".modo-botao")].find((b) => b.textContent.includes("CST")).click();
+conferir("trocar o modo da busca limpa o resultado e troca a situação", document.querySelector(".ibscbs-resultado").textContent === ""
+  && document.querySelector(".tela .situacao")?.textContent.includes("CST") && !document.querySelector(".tela .aviso-caixa"));
+const cartaoDoCst = () => document.querySelector(".ibscbs-resultado .card")?.textContent || "";
+await digitar(document.querySelector('.tela input[type="search"]'), "400");
+conferir("CST sem tributação avisa que o grupo e o cIndOp não se aplicam", cartaoDoCst().includes("Isenção") && cartaoDoCst().includes("Sem gIBSCBS e cIndOp")
+  && cartaoDoCst().includes("E0859") && cartaoDoCst().includes("E0961") && cartaoDoCst().includes("No leiaute 1.01"));
+await digitar(document.querySelector('.tela input[type="search"]'), "200028");
+conferir("cClassTrib com o grupo aplicável, a redução e a marca de NFS-e", cartaoDoCst().includes("Com gIBSCBS e cIndOp") && cartaoDoCst().includes("60%")
+  && document.querySelectorAll(".ibscbs-resultado tbody tr").length === 1);
+await digitar(document.querySelector('.tela input[type="search"]'), "220001");
+conferir("cClassTrib fora da NFS-e e com vigência encerrada", cartaoDoCst().includes("fora da NFS-e") && cartaoDoCst().includes("até 01/01/2026"));
 
 console.log("\n== validador ==");
 await abrir("validador");

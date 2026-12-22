@@ -22,6 +22,10 @@
   não aceita. A tela e o achado "fora da correlação" repetem o aviso do Portal:
   o anexo é um trabalho inicial, sem regra de negócio baseada nele. A busca por
   `99.03` traz os cinco itens de locação.
+- Pesquisa nova por CST e cClassTrib, com a tabela oficial da SVRS: diz quando
+  `gIBSCBS` e `cIndOp` se aplicam (NT 009, item 2.16), quais códigos valem para
+  a NFS-e, as reduções de alíquota e a vigência. O nome do cClassTrib passa a
+  ser o oficial em todas as pesquisas.
 - **NFSe por chave de acesso** e **DPS por identificador** mostram a situação do
   ambiente 2 da produção e avisam que a consulta ainda vai só ao ambiente 1.
 
@@ -43,8 +47,10 @@
   fontes públicas e não mexe mais no de-para quando falta a lib.
 - `ferramentas/tabelas_ibscbs.py` lê os anexos VII e VIII, o Anexo C e a aba de
   códigos de operação do Anexo I pelo papel no manifesto e pelo título das
-  colunas; coluna que some interrompe a geração. `ibscbs.json` passa à versão
-  2, e o anexo VIII 1.01.00 sai de `fontes/nacional`.
+  colunas, e a tabela de CST e cClassTrib; coluna que some interrompe a
+  geração. `ibscbs.json` passa à versão 2, e o anexo VIII 1.01.00 sai de
+  `fontes/nacional`. Os cartões da tela ficam em `js/cartoes-ibscbs.js`, e as
+  buscas, sem DOM, em `js/relacao-ibscbs.js`.
 
 ## 4.2.0 (dezembro de 2026): adequação às políticas corporativas
 

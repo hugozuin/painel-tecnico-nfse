@@ -355,6 +355,23 @@ conferir_caso("nome geral vence o nome com complemento, e a diferença vai para 
 conferir_caso("coluna que some do anexo VIII para a geração", "COD_ATIV_SN" in erro_de(lambda: tabelas_ibscbs.ler_correlacao(
     livro_com("tabela geral", [[titulo for titulo in COLUNAS_DO_VIII if titulo not in ("COD_ATIV_SN", "DESCRIÇÃO ATIV_SN")]]))))
 conferir_caso("anexo VIII sem relação para a geração", "nenhuma relação" in erro_de(lambda: tabelas_ibscbs.ler_correlacao(livro_com("tabela geral", [COLUNAS_DO_VIII]))))
+
+
+def classificacoes_de(cst, **valores):
+    registro = {"CodClassTrib": "000009", "NomeClassTrib": "Nome completo", "NomeReduzido": "Nome", "PercRedIbs": 0.0, "PercRedCbs": 0.0, "IndNfse": True,
+                "DthIniVig": "2026-01-01T00:00:00", "DthFimVig": None, **valores}
+    with tempfile.NamedTemporaryFile("w", suffix=".json", encoding="utf-8") as arquivo:
+        json.dump([{"Cst": cst, "NomeCst": "Fictício", "IndExigeTrib": False, "ClassificacoesTributarias": [registro]}], arquivo)
+        arquivo.flush()
+        return tabelas_ibscbs.ler_classificacoes(Path(arquivo.name))
+
+
+conferir_caso("CST com o indicador e cClassTrib só com o que tem valor", classificacoes_de("000") == (
+    {"000": {"nome": "Fictício", "exigeGrupo": False}}, {"000009": {"nome": "Nome completo", "nfse": True, "desde": "2026-01-01", "resumo": "Nome"}}))
+conferir_caso("cClassTrib com fim de vigência e redução, sem repetir o nome no resumo", classificacoes_de(
+    "000", NomeReduzido="Nome completo", PercRedIbs=60.0, DthFimVig="2026-02-01T00:00:00")[1]["000009"]
+    == {"nome": "Nome completo", "nfse": True, "desde": "2026-01-01", "ate": "2026-02-01", "reducaoIbs": 60.0})
+conferir_caso("cClassTrib de outro CST para a geração", "não começa com o CST 200" in erro_de(lambda: classificacoes_de("200")))
 regra = tabelas_ibscbs.ler_regra_dos_indop(livro_com("REGRA NOVA", [
     ["Título", "Título", "Título"], ["ONEROSA", "EXTERIOR", "EXTERIOR"], ["ONEROSA", "NÃO", "SIM"], ["SIM", "100101", "100102"]]))
 conferir_caso("regra dos indOp com título e colunas de duas linhas", regra == {
