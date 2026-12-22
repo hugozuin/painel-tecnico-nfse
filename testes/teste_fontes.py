@@ -171,35 +171,40 @@ ibscbs = json.load(open(RAIZ / "definicoes" / "ibscbs.json", encoding="utf-8"))
 de_para = json.load(open(RAIZ / "definicoes" / "de-para-nacional.json", encoding="utf-8"))
 
 print("\n== anexo VIII, correlação ==")
-livro = openpyxl.load_workbook(BASE / "anexoviii-correlacaoitemnbsindopcclasstrib_ibscbs_v1-01-00.xlsx")
-aba = livro["tabela geral"]
+livro_da_correlacao = openpyxl.load_workbook(BASE / por_papel["anexo-viii"]["arquivo"], data_only=True)
+aba = aba_do_livro(livro_da_correlacao, "tabela geral")
 ler = mapa_de_mesclagens(aba)
-esperadas = set()
-for linha in range(2, aba.max_row + 1):
-    item, nbs = limpo(ler(linha, 1)), limpo(ler(linha, 3))
-    if not item and not nbs:
-        continue
-    indop = limpo(ler(linha, 7))
-    indop = indop.split(".")[0].zfill(6) if indop else ""
-    classificacao = limpo(ler(linha, 9))
-    classificacao = classificacao.zfill(6) if classificacao.isdigit() else classificacao
-    esperadas.add((item, nbs, limpo(ler(linha, 5)), limpo(ler(linha, 6)), indop, limpo(ler(linha, 8)), classificacao))
-geradas = {(r[0], r[1], r[2], r[3], r[4], limpo(ibscbs["locais"][r[5]]) if r[5] >= 0 else "", r[6]) for r in ibscbs["relacoes"]}
-conferir("mesmo conjunto de relações", esperadas == geradas,
-         f"faltam {len(esperadas - geradas)}, sobram {len(geradas - esperadas)}")
-conferir("quantidade de relações", len(esperadas) == len(ibscbs["relacoes"]), f"{len(esperadas)} x {len(ibscbs['relacoes'])}")
-amostra = {(r[0], r[1], r[6]) for r in esperadas if r[0] == "01.01" and r[1] == "1.1502.90.00"}
-conferir("NBS mesclado recebe as três classificações", {c for _, _, c in amostra} == {"000001", "200043", "200044"}, str(amostra))
+COLUNAS_DA_CORRELACAO = ["ITEM LC 116", "NBS", "COD_ATIV_SN", "INDOP", "LOCAL INCIDÊNCIA IBS", "CCLASSTRIB"]
+item_, nbs_, atividade_, indop_, local_, classificacao_ = (coluna_do_titulo(aba, titulo) for titulo in COLUNAS_DA_CORRELACAO)
 
-for linha in range(2, aba.max_row + 1):
-    codigo = limpo(ler(linha, 9))
-    if codigo:
-        codigo = codigo.zfill(6) if codigo.isdigit() else codigo
-        if limpo(ibscbs["cClassTrib"].get(codigo)) != limpo(ler(linha, 10)):
-            conferir(f"nome do cClassTrib {codigo}", False)
-            break
-else:
-    conferir("nomes de todos os cClassTrib iguais à planilha", True)
+
+def com_seis_digitos(valor):
+    numero = limpo(valor).split(".")[0]
+    return numero.zfill(6) if numero.isdigit() else limpo(valor)
+
+
+esperadas = {(limpo(ler(linha, item_)), limpo(ler(linha, nbs_)), limpo(ler(linha, atividade_)), com_seis_digitos(ler(linha, indop_)),
+              limpo(ler(linha, local_)), com_seis_digitos(ler(linha, classificacao_)))
+             for linha in range(2, aba.max_row + 1) if limpo(ler(linha, item_)) or limpo(ler(linha, nbs_))}
+geradas = {(*r[:4], limpo(ibscbs["locais"][r[4]]) if r[4] >= 0 else "", r[5]) for r in ibscbs["relacoes"]}
+conferir("mesmo conjunto de relações", esperadas == geradas, f"faltam {len(esperadas - geradas)}, sobram {len(geradas - esperadas)}")
+conferir("nenhuma relação repetida", len(geradas) == len(ibscbs["relacoes"]), f"{len(geradas)} x {len(ibscbs['relacoes'])}")
+amostra = {r[5] for r in esperadas if r[0] == "01.01" and r[1] == "1.1502.90.00"}
+conferir("NBS mesclado recebe as três classificações", amostra == {"000001", "200043", "200044"}, str(amostra))
+for tabela, codigo_, nome_ in (("itens", item_, "DESCRIÇÃO ITEM"), ("nbs", nbs_, "DESCRIÇÃO NBS"), ("atividadesSN", atividade_, "DESCRIÇÃO ATIV_SN"),
+                               ("cClassTrib", classificacao_, "NOME CCLASSTRIB")):
+    nomes, coluna = {}, coluna_do_titulo(aba, nome_)
+    for linha in range(2, aba.max_row + 1):
+        codigo = com_seis_digitos(ler(linha, codigo_)) if tabela == "cClassTrib" else limpo(ler(linha, codigo_))
+        if codigo and limpo(ler(linha, coluna)):
+            nomes.setdefault(codigo, set()).add(limpo(ler(linha, coluna)))
+    conferir(f"{tabela}: todos os códigos, com nome que está na planilha", set(nomes) == set(ibscbs[tabela])
+             and all(limpo(nome) in nomes[codigo] for codigo, nome in ibscbs[tabela].items()))
+codigos_da_regra = {limpo(valor) for linha in aba_do_livro(livro_da_correlacao, "REGRA").iter_rows(values_only=True) for valor in linha
+                    if re.fullmatch(r"\d{6}", limpo(valor))}
+conferir("regra das operações não onerosas com os mesmos códigos",
+         codigos_da_regra == {valor for linha in ibscbs["regraDosIndOp"]["linhas"] for valor in linha if re.fullmatch(r"\d{6}", valor)})
+conferir("aviso do Portal sobre o anexo VIII no catálogo", "trabalho inicial" in situacao["fontes"]["anexo-viii"]["aviso"])
 
 print("\n== anexo VII, indOp ==")
 
@@ -233,7 +238,7 @@ conferir("marcas de antes e de depois da troca, do Anexo I",
          {c: marcas[tuple(v for v in linha if v in ("V", "X"))[:2]] for c, linha in na_troca.items()}
          == {c: i["noAnexoI"] for c, i in {**publicados, **fora_da_tabela}.items() if "noAnexoI" in i})
 conferir("código fora da tabela não está no anexo VII", fora_da_tabela and not set(fora_da_tabela) & set(na_tabela))
-conferir("fontes das tabelas no catálogo de situação", {f for f in ibscbs["fontes"].values() if not f.endswith(".xlsx")} <= set(situacao["fontes"]))
+conferir("fontes das tabelas no catálogo de situação", set(ibscbs["fontes"].values()) <= set(situacao["fontes"]))
 
 print("\n== anexo VI, leiaute e regras ==")
 livro = openpyxl.load_workbook(BASE / "anexovi-leiautesrn_rtc_ibscbs-v1-04-00-2013-nt009.xlsx")

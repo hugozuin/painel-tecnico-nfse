@@ -299,6 +299,13 @@ conferir("item encontrado com a descrição", cartao?.textContent.includes("Aná
 conferir("NBS listados", cartao?.textContent.includes("1.1502.10.00") && cartao?.textContent.includes("1.1502.90.00"));
 const linha90 = [...cartao.querySelectorAll("tbody tr")].find((l) => l.textContent.includes("1.1502.90.00"));
 conferir("três cClassTrib no NBS mesclado", linha90?.querySelectorAll(".chips .codigo-info").length === 3);
+const iconeAtividade = [...linha90.querySelectorAll(".info-icone")].find((icone) => icone.dataset.info.startsWith("cAtvSN:"));
+evento("mouseover", iconeAtividade);
+await esperar(30);
+conferir("atividade do Simples Nacional com a descrição e a situação do campo", estadoDoPopup().texto.includes("Prestação de serviços")
+  && estadoDoPopup().texto.includes("NT 009, item 2.4") && estadoDoPopup().texto.includes("Ainda não disponível"), estadoDoPopup().texto);
+tecla("Escape");
+conferir("aviso do Portal sobre o anexo VIII na tela", document.querySelector(".tela .aviso-caixa")?.textContent.includes("apenas um trabalho inicial"));
 const iconeClass = linha90.querySelector(".chips .info-icone");
 evento("mouseover", iconeClass);
 await esperar(30);
@@ -318,11 +325,11 @@ await digitar(document.querySelector('.tela input[type="search"]'), "030103");
 conferir("indOp só do Anexo C aparece com o aviso", document.querySelector(".ibscbs-resultado .card-header .badge")?.textContent === "Fora do anexo VII");
 const linhaDoIndOp = (codigo) => document.querySelector(`.recolhido tr[data-indop="${codigo}"]`)?.textContent || "";
 conferir("tabela completa marca o código novo e o que sai", linhaDoIndOp("020102").includes("Novo no anexo VII") && linhaDoIndOp("050201").endsWith("Sai"));
-conferir("situação da tabela com vigência e fontes no popup", document.querySelector(".tela .situacao .badge")?.textContent === "Em produção"
+conferir("situação da tabela com vigência e fontes no popup", [...document.querySelectorAll(".tela .situacao .badge")].map((selo) => selo.textContent).join() === "Em produção,Ainda não disponível"
   && document.querySelector(".tela").textContent.includes("Vigência a partir de 01/11/2026"));
 conferir("fontes da tela com endereço oficial", document.querySelectorAll('.tela .lista-de-fontes a[href^="https://www.gov.br/nfse/"]').length >= 4);
 await digitar(document.querySelector('.tela input[type="search"]'), "100301");
-conferir("regra do inciso X disponível", [...document.querySelectorAll(".recolhido")].at(-1)?.textContent.includes("100301"));
+conferir("regra das operações não onerosas e do exterior disponível", [...document.querySelectorAll(".recolhido")].at(-1)?.textContent.includes("100301"));
 
 console.log("\n== validador ==");
 await abrir("validador");

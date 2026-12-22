@@ -32,6 +32,7 @@ export function criarContexto(dados) {
   });
   return {
     porChave, porJson, porJsonDireto, nomesDaLib, ibscbs: dados.ibscbs || null,
+    avisoDaCorrelacao: dados.situacao?.fontes[dados.ibscbs?.fontes.correlacao]?.aviso || "",
     entradasComPlugNotas: entradas.filter((entrada) => entrada.plugnotas?.situacao === "preenchida"),
     versaoDaDocumentacao: dados.dePara?.fontes?.api || "",
     regrasDeclarativas: dados.regras?.regras || [], apelidos: dados.regras?.apelidos || {}

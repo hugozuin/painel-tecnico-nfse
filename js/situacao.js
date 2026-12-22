@@ -64,11 +64,14 @@ export function listaDeFontes(ids) {
   return criar("ul", { class: "lista-de-fontes" }, ids.map((id) => definicoes.situacao.fontes[id]).filter(Boolean).map(linhaDaFonte));
 }
 
+export function textoDaSituacao(item) {
+  return [`${definicoes.situacao.situacoes[item.situacao].rotulo}.`, textoDasDatas(item), item.release ? `${item.release}.` : ""].filter(Boolean).join(" ");
+}
+
 export function conteudoDaSituacao(item) {
-  const { situacoes, situacoesNoPlugNotas } = definicoes.situacao;
-  const release = item.release ? ` ${item.release}.` : "";
+  const { situacoesNoPlugNotas } = definicoes.situacao;
   return conteudoDoPopup(nomeDoItem(item), [
-    ...secaoDoPopup("No Nacional", `${situacoes[item.situacao].rotulo}. ${textoDasDatas(item)}${release}`),
+    ...secaoDoPopup("No Nacional", textoDaSituacao(item)),
     ...secaoDoPopup("No PlugNotas", `${situacoesNoPlugNotas[item.plugnotas.situacao]}. ${item.plugnotas.detalhe}`),
     ...(item.observacao ? secaoDoPopup("Observação", item.observacao) : []),
     criar("h4", { texto: "Fontes" }),
@@ -80,6 +83,6 @@ export function iconeDaSituacao(item) {
   return iconeInfo(`situacao:${item.id}`, () => conteudoDaSituacao(item), `Situação, datas e fontes de ${nomeDoItem(item)}`);
 }
 
-export function linhaDaSituacao(item) {
-  return criar("p", { class: "situacao" }, [seloDaSituacao(item.situacao), criar("span", { texto: item.assunto }), iconeDaSituacao(item)]);
+export function linhaDaSituacao(item, prefixo = "") {
+  return criar("p", { class: "situacao" }, [seloDaSituacao(item.situacao), criar("span", { texto: `${prefixo}${item.assunto}` }), iconeDaSituacao(item)]);
 }

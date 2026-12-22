@@ -80,8 +80,17 @@ Cada código de operação (indOp) sai do anexo VII com todas as colunas e com:
 | `noAnexoI` | `mantido`, `entra` ou `sai` na troca da tabela | Aba de códigos de operação do Anexo I 1.02 |
 
 `indOpForaDaTabela` guarda os códigos que só o Anexo C traz. `trocaDoIndOpEm`
-fica vazio enquanto o Anexo I deixar a data de corte em branco. Aba sem código
-ou coluna que muda de título interrompe a geração.
+fica vazio enquanto o Anexo I deixar a data de corte em branco.
+
+A correlação sai do anexo VIII: `relacoes` é uma lista de
+`[item, NBS, atividade no Simples Nacional, indOp, posição em locais, cClassTrib]`,
+sem repetição, e os nomes ficam em `itens`, `nbs`, `atividadesSN` e
+`cClassTrib`. Código com nomes diferentes na planilha fica com o mais curto, e
+o caso vai para o relatório. `regraDosIndOp` é a aba com o indOp das operações
+não onerosas e do exterior.
+
+Aba sem código ou coluna que muda de título interrompe a geração. O que pede
+conferência fica em `tabelasDoIbsCbs`, no `relatorio-geracao.json`.
 
 ## Gerar o de-para e as tabelas do IBS e da CBS
 
@@ -210,9 +219,8 @@ uma divergência antes de gerar de novo.
    leitura com o nome da aba e da coluna.
 2. No anexo VII, passe antes o arquivo atual para o papel `anexo-vii-anterior`:
    é dele que sai o que mudou.
-3. Nos anexos VI 1.04 e VIII do de-para e da correlação, ajuste também o nome
-   no topo do gerador e, se o leiaute mudou de caminho,
-   `EQUIVALENCIAS_DA_NT009`.
+3. No anexo VI 1.04 do de-para, ajuste também o nome no topo do gerador e, se
+   o leiaute mudou de caminho, `EQUIVALENCIAS_DA_NT009`.
 4. Gere de novo. Para o de-para, com todos os parâmetros.
 5. Confira com `python testes/teste_fontes.py`, `python testes/teste_gerador.py`
    e `cd testes && npm test`.

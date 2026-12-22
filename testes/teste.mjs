@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { analisarEmissao, derivarTipoRetencao, documentoValido, arredondar, truncar, resolverCaminho, significadoDoCodigo, CHAVES } from "../js/analise.js";
-import { normalizarItem, normalizarIndOp, buscarItens, buscarIndOp, agruparRelacoes, indicadorDe, mudancaDoIndOp, todosOsIndOp } from "../js/relacao-ibscbs.js";
+import { normalizarItem, normalizarIndOp, buscarItens, buscarIndOp, agruparRelacoes, relacoesDe, indicadorDe, mudancaDoIndOp, todosOsIndOp, POSICAO } from "../js/relacao-ibscbs.js";
 import { filtrarDePara, prepararItensDePara, grupoDoCaminho, FILTROS_DO_PLUGNOTAS } from "../js/telas/depara.js";
 import { ORIGEM_PLUGNOTAS } from "../js/plugnotas.js";
 import { varianteEscolhida } from "../js/telas/variantes.js";
@@ -9,7 +9,7 @@ const ler = (nome) => JSON.parse(readFileSync(`./definicoes/${nome}.json`, "utf8
 const dePara = ler("de-para-nacional");
 const ibscbs = ler("ibscbs");
 const regras = ler("regras-validacao");
-const dados = { regras, dePara, ibscbs };
+const dados = { regras, dePara, ibscbs, situacao: ler("situacao-nt009") };
 const porChave = new Map(dePara.entradas.map((e) => [e.caminho + e.tag, e]));
 const tag = (nome, trecho = "") => dePara.entradas.find((e) => e.tag === nome && e.caminho.includes(trecho));
 
@@ -113,7 +113,7 @@ conferir("código que só está no Anexo C fica fora da tabela, com a descriçã
 conferir("lista completa em ordem, com os códigos fora da tabela", todosOsIndOp(ibscbs).map(([codigo]) => codigo).join()
   === [...Object.keys(ibscbs.indOp), ...Object.keys(ibscbs.indOpForaDaTabela)].sort().join());
 conferir("descrição do item 01.01", ibscbs.itens["01.01"] === "Análise E Desenvolvimento De Sistemas.");
-const cct = (item, nbs) => new Set(ibscbs.relacoes.filter((r) => r[0] === item && r[1] === nbs).map((r) => r[6]));
+const cct = (item, nbs) => new Set(relacoesDe(ibscbs, "item", item).filter((r) => r[POSICAO.nbs] === nbs).map((r) => r[POSICAO.classificacao]));
 conferir("NBS mesclado com três cClassTrib", [...cct("01.01", "1.1502.90.00")].sort().join() === "000001,200043,200044");
 conferir("NBS simples com um cClassTrib", [...cct("01.01", "1.1502.10.00")].join() === "000001");
 conferir("normalizar item", normalizarItem("0101") === "01.01" && normalizarItem("1.1") === "01.01" && normalizarItem("abc") === "");
@@ -123,8 +123,16 @@ conferir("buscar item por descrição sem acento", buscarItens(ibscbs, "analise 
 conferir("buscar indOp por código", JSON.stringify(buscarIndOp(ibscbs, "100301")) === '["100301"]');
 conferir("buscar indOp por descrição", buscarIndOp(ibscbs, "transporte de carga").includes("070101"));
 conferir("buscar indOp que só está no Anexo C", buscarIndOp(ibscbs, "50103").join() === "050103" && buscarIndOp(ibscbs, "999999").length === 0);
-const grupos = agruparRelacoes(ibscbs.relacoes.filter((r) => r[0] === "01.01"), (r) => r.slice(1, 6).join("|"));
-conferir("agrupamento junta cClassTrib", grupos.find((g) => g.relacao[1] === "1.1502.90.00").classificacoes.length === 3);
+conferir("buscar item da NT 009 pelos dois primeiros níveis", buscarItens(ibscbs, "99.03").length > 1
+  && buscarItens(ibscbs, "99.03").every((item) => item.startsWith("99.03.")) && buscarItens(ibscbs, "99.99").length === 0);
+conferir("atividade do Simples Nacional descrita em toda relação que a traz", ibscbs.relacoes.some((r) => r[POSICAO.atividade])
+  && ibscbs.relacoes.every((r) => !r[POSICAO.atividade] || ibscbs.atividadesSN[r[POSICAO.atividade]]));
+conferir("todo indOp da correlação está no anexo VII", ibscbs.relacoes.every((r) => !r[POSICAO.indOp] || ibscbs.indOp[r[POSICAO.indOp]]));
+conferir("regra das operações não onerosas só com códigos do anexo VII", ibscbs.regraDosIndOp.linhas.flat().filter((valor) => /^\d{6}$/.test(valor)).length > 0
+  && ibscbs.regraDosIndOp.linhas.flat().every((valor) => !/^\d{6}$/.test(valor) || ibscbs.indOp[valor])
+  && ibscbs.regraDosIndOp.linhas.every((linha) => linha.length === ibscbs.regraDosIndOp.colunas.length));
+const grupos = agruparRelacoes(relacoesDe(ibscbs, "item", "01.01"), ["nbs", "atividade", "indOp", "local"]);
+conferir("agrupamento junta cClassTrib", grupos.find((g) => g.relacao[POSICAO.nbs] === "1.1502.90.00").classificacoes.length === 3);
 
 console.log("\n== busca no de-para ==");
 const itens = prepararItensDePara(dePara.entradas);
@@ -192,7 +200,8 @@ conferir("cClassTrib ausente", tem(comIbs, "cClassTrib do IBS e da CBS ausente")
 conferir("destinatário sem identificação", tem(comIbs, "Destinatário do IBS e da CBS sem identificação"));
 conferir("grupo ibscbs na raiz fora do lugar documentado", tem(analisarEmissao({ servico: [{}], ibscbs: { codigoOperacao: "100301" } }, dados), "fora do lugar documentado"));
 const combinacao = (cct) => analisarEmissao({ servico: [{ ibscbs: { codigoOperacao: "100301", valores: { tributacao: { cst: "000", cct } } } }] }, dados);
-conferir("combinação fora da correlação", tem(combinacao("999999"), "fora da correlação"));
+conferir("combinação fora da correlação, com o aviso do Portal", combinacao("999999").some((a) => a.titulo.includes("fora da correlação")
+  && a.severidade === "informacao" && a.detalhe.includes("apenas um trabalho inicial")));
 conferir("combinação presente na correlação", !tem(combinacao("000001"), "fora da correlação"));
 conferir("apelido confirmado pela lib", analisarEmissao({ prestador: { cpfcnpj: "1" } }, dados).some((a) => a.detalhe.includes("lê este dado com o nome cpfCnpj")));
 

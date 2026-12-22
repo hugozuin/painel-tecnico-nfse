@@ -105,6 +105,13 @@
       "atualizadaEm": "2026-08-14",
       "conferidaEm": "2026-12-22"
     },
+    "anexo-viii": {
+      "titulo": "Anexo VIII 1.02.00, tabela de correlação",
+      "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/anexo_viii-tabela-correlacao-v01-02-00-20261026.xlsx",
+      "atualizadaEm": "2026-10-26",
+      "conferidaEm": "2026-12-22",
+      "aviso": "O Portal avisa que o Anexo VIII é apenas um trabalho inicial, ainda em desenvolvimento, e que não há regras de negócio baseadas nele nos ambientes do Piloto RTC e de Produção."
+    },
     "plugnotas": {
       "titulo": "Documentação da API PlugNotas, versão 2.4.2",
       "url": "https://docs.plugnotas.com.br",
@@ -232,7 +239,8 @@
         "NFSe/infNFSe/DPS/infDPS/serv/cServ/cAtvSN",
         "NFSe/infNFSe/IBSCBS/valores/vReceitaBrutaSN",
         "NFSe/infNFSe/IBSCBS/totCIBS/gTribSN/"
-      ]
+      ],
+      "tabelas": ["atividadesSN"]
     },
     {
       "id": "2.5",

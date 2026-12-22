@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import path from "node:path";
 import { analisarEmissao } from "../js/analise.js";
-import { buscarItens, buscarIndOp, agruparRelacoes } from "../js/relacao-ibscbs.js";
+import { buscarItens, buscarIndOp, agruparRelacoes, relacoesDe } from "../js/relacao-ibscbs.js";
 import { filtrarDePara, prepararItensDePara } from "../js/telas/depara.js";
 
 const ORCAMENTOS = {
@@ -70,9 +70,9 @@ conferir(`filtro do de-para abaixo de ${ORCAMENTOS.filtroDeParaMs} ms (mediana)`
 console.log("\n== relação IBS e CBS ==");
 const ibscbs = ler("ibscbs");
 const telaPorItem = (consulta) => buscarItens(ibscbs, consulta).slice(0, 20)
-  .map((item) => agruparRelacoes(ibscbs.relacoes.filter((relacao) => relacao[0] === item), (relacao) => relacao.slice(1, 6).join("|")));
+  .map((item) => agruparRelacoes(relacoesDe(ibscbs, "item", item), ["nbs", "atividade", "indOp", "local"]));
 const telaPorIndOp = (consulta) => buscarIndOp(ibscbs, consulta).slice(0, 10)
-  .map((codigo) => agruparRelacoes(ibscbs.relacoes.filter((relacao) => relacao[4] === codigo), (relacao) => relacao.slice(0, 4).join("|")));
+  .map((codigo) => agruparRelacoes(relacoesDe(ibscbs, "indOp", codigo), ["item", "nbs", "atividade"]));
 const buscas = [
   ...["01.01", "1", "servicos", "a"].map((consulta) => [`item "${consulta}"`, medianaEmMs(() => telaPorItem(consulta))]),
   ...["100301", "fornecimento", "a"].map((consulta) => [`indOp "${consulta}"`, medianaEmMs(() => telaPorIndOp(consulta))])

@@ -16,6 +16,12 @@
   de produção e o que o Anexo I 1.02 prevê na troca da tabela. Uma lista
   recolhida traz todos os códigos, inclusive os quatro que só o Anexo C tem, e
   a tela mostra a situação, a vigência e as fontes com data.
+- A correlação passa ao anexo VIII 1.02.00, com 209 itens. Saem as colunas de
+  prestação onerosa e de adquirente no exterior, que a planilha não tem mais, e
+  entra a atividade no Simples Nacional (`cAtvSN`), campo que o Nacional ainda
+  não aceita. A tela e o achado "fora da correlação" repetem o aviso do Portal:
+  o anexo é um trabalho inicial, sem regra de negócio baseada nele. A busca por
+  `99.03` traz os cinco itens de locação.
 - **NFSe por chave de acesso** e **DPS por identificador** mostram a situação do
   ambiente 2 da produção e avisam que a consulta ainda vai só ao ambiente 1.
 
@@ -35,9 +41,10 @@
   `nacional-102.json`: nome, ordem e ocorrência pelo XSD, regras pelo Anexo I,
   situação de cada tag e o que mudou de lugar entre os dois. Roda só com as
   fontes públicas e não mexe mais no de-para quando falta a lib.
-- `ferramentas/tabelas_ibscbs.py` lê o anexo VII, o Anexo C e a aba de códigos
-  de operação do Anexo I pelo papel no manifesto e pelo título das colunas.
-  `ibscbs.json` passa à versão 2.
+- `ferramentas/tabelas_ibscbs.py` lê os anexos VII e VIII, o Anexo C e a aba de
+  códigos de operação do Anexo I pelo papel no manifesto e pelo título das
+  colunas; coluna que some interrompe a geração. `ibscbs.json` passa à versão
+  2, e o anexo VIII 1.01.00 sai de `fontes/nacional`.
 
 ## 4.2.0 (dezembro de 2026): adequação às políticas corporativas
 

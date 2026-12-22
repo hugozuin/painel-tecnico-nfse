@@ -20,7 +20,7 @@ const conferir = (titulo, condicao, extra = "") => {
 };
 
 const ler = (nome) => JSON.parse(readFileSync(`./definicoes/${nome}.json`, "utf8"));
-const contexto = criarContexto({ regras: ler("regras-validacao"), dePara: ler("de-para-nacional"), ibscbs: ler("ibscbs") });
+const contexto = criarContexto({ regras: ler("regras-validacao"), dePara: ler("de-para-nacional"), ibscbs: ler("ibscbs"), situacao: ler("situacao-nt009") });
 const daNota = (conferencia, nota) => {
   const achados = [];
   conferencia(nota, contexto, (item) => achados.push(item));

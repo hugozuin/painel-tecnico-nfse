@@ -265,8 +265,6 @@
       "xnome"
     ]
   },
-  "ibscbsDivergencias": [],
-  "indOpDaCorrelacaoAusentesNoAnexoVII": [],
   "leiautes": {
     "1.01": {
       "tags": 416,
@@ -632,25 +630,48 @@
       ]
     }
   },
-  "indOpRetirados": [],
-  "indOpForaDoAnexoVII": [
-    "030103",
-    "030104",
-    "050103",
-    "050104"
-  ],
-  "indOpForaDoAnexoI": [
-    "010104",
-    "010105",
-    "010201",
-    "010202",
-    "020102",
-    "090101",
-    "090102",
-    "110101",
-    "110201",
-    "120101",
-    "130101",
-    "130201"
-  ]
+  "tabelasDoIbsCbs": {
+    "indOpRetirados": [],
+    "indOpForaDoAnexoVII": [
+      "030103",
+      "030104",
+      "050103",
+      "050104"
+    ],
+    "indOpForaDoAnexoI": [
+      "010104",
+      "010105",
+      "010201",
+      "010202",
+      "020102",
+      "090101",
+      "090102",
+      "110101",
+      "110201",
+      "120101",
+      "130101",
+      "130201"
+    ],
+    "indOpDaCorrelacaoForaDoAnexoVII": [],
+    "indOpDaCorrelacaoSemMarcaDeNFSe": [
+      "080101",
+      "130101",
+      "130201"
+    ],
+    "descricoesDiferentesNaCorrelacao": [
+      "NBS 1.0606.19.00",
+      "NBS 1.1002.10.00",
+      "NBS 1.1002.20.00",
+      "NBS 1.1105.60.00",
+      "NBS 1.1403.10.00",
+      "NBS 1.1403.29.00",
+      "NBS 1.1404.49.00",
+      "NBS 1.1405.22.00",
+      "NBS 1.1410.90.00",
+      "NBS 1.1415.00.00",
+      "NBS 1.1901.10.00",
+      "NBS 1.1901.30.00",
+      "NBS 1.2505.20.00"
+    ]
+  }
 }

@@ -64,7 +64,7 @@ export async function montar(container) {
   container.appendChild(cartaoResultado);
 
   botaoAnalisar.addEventListener("click", analisar);
-  await Promise.all([carregarDefinicao("de-para-nacional"), carregarDefinicao("ibscbs")]);
+  await Promise.all(["de-para-nacional", "ibscbs", "situacao-nt009"].map(carregarDefinicao));
   botaoAnalisar.disabled = false;
   distintivo.textContent = "Pronto para analisar";
 
@@ -83,7 +83,8 @@ export async function montar(container) {
       distintivo.textContent = "JSON inválido";
       return;
     }
-    ultimosAchados = analisarEmissao(documento, { regras: definicoes.regras, dePara: definicoes.dePara, ibscbs: definicoes.ibscbs });
+    const { regras, dePara, ibscbs, situacao } = definicoes;
+    ultimosAchados = analisarEmissao(documento, { regras, dePara, ibscbs, situacao });
     desenhar();
     const erros = ultimosAchados.filter((item) => item.severidade === "erro").length;
     distintivo.textContent = erros > 0 ? `${erros} erro(s) encontrados` : "Sem erros bloqueantes";

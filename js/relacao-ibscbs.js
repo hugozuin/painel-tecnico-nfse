@@ -1,5 +1,7 @@
 import { normalizarBusca } from "./shared.js";
 
+export const POSICAO = { item: 0, nbs: 1, atividade: 2, indOp: 3, local: 4, classificacao: 5 };
+
 export function normalizarItem(texto) {
   const valor = String(texto || "").trim();
   if (/^\d{1,2}\.\d{1,2}$/.test(valor)) {
@@ -28,7 +30,7 @@ const temTodos = (termos, texto) => termos.every((termo) => normalizarBusca(text
 
 export function buscarItens(dados, consulta) {
   const codigo = normalizarItem(consulta);
-  if (codigo) return dados.itens[codigo] !== undefined ? [codigo] : [];
+  if (codigo) return Object.keys(dados.itens).filter((item) => item === codigo || item.startsWith(`${codigo}.`));
   const prefixo = String(consulta || "").trim().match(/^(\d{1,2})\.?$/);
   if (prefixo) {
     const grupo = `${prefixo[1].padStart(2, "0")}.`;
@@ -49,12 +51,14 @@ export function buscarIndOp(dados, consulta) {
     .map(([encontrado]) => encontrado);
 }
 
-export function agruparRelacoes(relacoes, chave) {
+export const relacoesDe = (dados, coluna, codigo) => dados.relacoes.filter((relacao) => relacao[POSICAO[coluna]] === codigo);
+
+export function agruparRelacoes(relacoes, colunas) {
   const grupos = new Map();
   relacoes.forEach((relacao) => {
-    const identificador = chave(relacao);
+    const identificador = colunas.map((coluna) => relacao[POSICAO[coluna]]).join("|");
     if (!grupos.has(identificador)) grupos.set(identificador, { relacao, classificacoes: [] });
-    const classificacao = relacao[6];
+    const classificacao = relacao[POSICAO.classificacao];
     const grupo = grupos.get(identificador);
     if (classificacao && !grupo.classificacoes.includes(classificacao)) grupo.classificacoes.push(classificacao);
   });

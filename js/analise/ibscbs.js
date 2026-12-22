@@ -1,6 +1,7 @@
 import { achado, FONTES } from "./achado.js";
 import { preenchido } from "./caminhos.js";
 import { CHAVES } from "./contexto.js";
+import { POSICAO, relacoesDe } from "../relacao-ibscbs.js";
 
 function gruposDaNota(nota) {
   const servicos = Array.isArray(nota?.servico)
@@ -59,10 +60,10 @@ function conferirGrupo(grupo, caminho, contexto, registrar) {
 
   const classificacao = preenchido(tributacao?.cct) ? String(tributacao.cct).padStart(6, "0") : "";
   if (codigoOperacao && classificacao && tabelas?.indOp[codigoOperacao]) {
-    const existe = tabelas.relacoes.some((relacao) => relacao[4] === codigoOperacao && relacao[6] === classificacao);
+    const existe = relacoesDe(tabelas, "indOp", codigoOperacao).some((relacao) => relacao[POSICAO.classificacao] === classificacao);
     if (!existe) {
       registrar(achado("informacao", "Combinação de indOp e cClassTrib fora da correlação", caminho,
-        `A combinação do indOp ${codigoOperacao} com o cClassTrib ${classificacao} não aparece na tabela de correlação do anexo VIII.`,
+        `A combinação do indOp ${codigoOperacao} com o cClassTrib ${classificacao} não aparece na tabela de correlação do anexo VIII. ${contexto.avisoDaCorrelacao}`.trim(),
         FONTES.anexoVIII, [CHAVES.cIndOp, CHAVES.cClassTrib]));
     }
   }

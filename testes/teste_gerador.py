@@ -342,6 +342,25 @@ conferir_caso("data de corte em branco fica vazia", tabelas_ibscbs.ler_troca_da_
 conferir_caso("troca sem as colunas de vigência para a geração", "antes e de depois" in erro_de(
     lambda: tabelas_ibscbs.ler_troca_da_tabela(livro_com("CÓDIGO_INDICADOR_OPERAÇÃO_X", [["Antes", "Depois", "Código indOp"], *TROCA[1:]]))))
 
+COLUNAS_DO_VIII = list(tabelas_ibscbs.COLUNAS_DA_CORRELACAO.values())
+RELACAO = ["01.01", "Análise", "1.01", "Projeto (de florestas)", 9, "Fator R", 100301, "Domicílio", 1, "Integral"]
+relacoes, diferentes = tabelas_ibscbs.ler_correlacao(livro_com("tabela geral", [
+    COLUNAS_DO_VIII, RELACAO, RELACAO, [*RELACAO[:3], "Projeto", *RELACAO[4:8], "200043", "Reduzida"], ["", "", "1.02", "Sem item", "", "", "", "", "", ""],
+    ["", "", "", "", "", "", "", "Rodapé", "", ""],
+]))
+conferir_caso("relação sem repetir, com códigos de seis dígitos e linha sem item",
+              relacoes["relacoes"] == [["01.01", "1.01", "9", "100301", 0, "000001"], ["01.01", "1.01", "9", "100301", 0, "200043"], ["", "1.02", "", "", -1, ""]],
+              str(relacoes["relacoes"]))
+conferir_caso("nome geral vence o nome com complemento, e a diferença vai para o relatório", relacoes["nbs"]["1.01"] == "Projeto" and diferentes == ["NBS 1.01"])
+conferir_caso("coluna que some do anexo VIII para a geração", "COD_ATIV_SN" in erro_de(lambda: tabelas_ibscbs.ler_correlacao(
+    livro_com("tabela geral", [[titulo for titulo in COLUNAS_DO_VIII if titulo not in ("COD_ATIV_SN", "DESCRIÇÃO ATIV_SN")]]))))
+conferir_caso("anexo VIII sem relação para a geração", "nenhuma relação" in erro_de(lambda: tabelas_ibscbs.ler_correlacao(livro_com("tabela geral", [COLUNAS_DO_VIII]))))
+regra = tabelas_ibscbs.ler_regra_dos_indop(livro_com("REGRA NOVA", [
+    ["Título", "Título", "Título"], ["ONEROSA", "EXTERIOR", "EXTERIOR"], ["ONEROSA", "NÃO", "SIM"], ["SIM", "100101", "100102"]]))
+conferir_caso("regra dos indOp com título e colunas de duas linhas", regra == {
+    "titulo": "Título", "colunas": ["ONEROSA", "EXTERIOR: NÃO", "EXTERIOR: SIM"], "linhas": [["SIM", "100101", "100102"]]}, str(regra))
+conferir_caso("regra dos indOp sem código para a geração", "nenhum código" in erro_de(lambda: tabelas_ibscbs.ler_regra_dos_indop(livro_com("REGRA NOVA", [["Título"]]))))
+
 print("\n== montagem dos leiautes ==")
 RAIZ_FICTICIA = "NFSe/infNFSe/"
 
