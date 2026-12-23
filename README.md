@@ -10,7 +10,7 @@ Operações em lote na API PlugNotas, consultas ao Ambiente Nacional da NFS-e,
 de-para do XML do Nacional, relação IBS e CBS e validação do JSON de emissão,
 num único painel que roda no navegador.
 
-![Versão](https://img.shields.io/badge/vers%C3%A3o-4.4.0-4f46e5)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-4.5.0-4f46e5)
 ![Node](https://img.shields.io/badge/node-24.x-339933?logo=node.js&logoColor=white)
 ![Hospedagem](https://img.shields.io/badge/hospedagem-Vercel%20gru1-000000?logo=vercel&logoColor=white)
 ![Build](https://img.shields.io/badge/build-nenhum-6b7280)
@@ -121,8 +121,9 @@ cliente final.
 - **De-para do Nacional:** todas as tags dos leiautes 1.01 e 1.02 (NT 009), à
   escolha na tela, com nome, ordem e ocorrência do XSD e regras do Anexo I. A
   busca aceita tag, descrição, caminho, código de rejeição (ex.: `E0580`) ou
-  campo do JSON. O popup de cada tag traz as regras de negócio, o campo do JSON
-  que a preenche, a situação na NT 009 e a posição no outro leiaute.
+  campo do JSON. O popup de cada tag traz a descrição, o campo do JSON que a
+  preenche, as rejeições (fechadas, com código e resumo), a situação na NT 009 e
+  a posição no outro leiaute.
 - **Situação da NT 009:** o que cada item da nota já permite na produção, na
   produção restrita e no PlugNotas, com release, datas e fontes. O mesmo
   indicativo aparece no de-para, na relação IBS e CBS, no validador e nas
@@ -135,7 +136,7 @@ cliente final.
   pelo leiaute do `versaoEsquema` de cada nota (1.02 com `RTC009`, 1.01 com
   `RTC007` ou sem o campo) e pelo ambiente da empresa. Aponta o campo que a
   NT 009 substituiu, o que ainda não é aceito e o que a API ignora. Cada achado
-  cita a fonte e liga as tags afetadas ao popup de regras.
+  cita a fonte e liga as tags afetadas ao popup de cada uma.
 
 ### Recursos da interface
 
@@ -243,7 +244,7 @@ python testes/teste_fontes.py     # leiautes e tabelas conferidos contra os XSD 
 python testes/teste_gerador.py    # ferramentas do de-para, com insumos fictícios
 ```
 
-São 18 suítes Node, com cerca de 1.600 verificações, entre elas:
+São 19 suítes Node, com cerca de 1.700 verificações, entre elas:
 
 | Área | O que é garantido |
 |---|---|
@@ -251,7 +252,7 @@ São 18 suítes Node, com cerca de 1.600 verificações, entre elas:
 | Contrato | Rotas conferidas na documentação do PlugNotas e todo o catálogo conferido por teste genérico |
 | Validador | Toda regra com um JSON fictício que a dispara e outro que não, nos dois leiautes, e nove notas completas com a lista inteira de achados |
 | NT 009 | Catálogo com fonte, datas coerentes com a situação e tags que existem no leiaute |
-| Interface | A aplicação montada no jsdom, tela a tela |
+| Interface | A aplicação montada no jsdom, tela a tela, e o popup de cada tag dos dois leiautes |
 | Padrões | Sem comentários no código, sem `innerHTML` e afins, tela sem importar outra tela, núcleo sem DOM, gancho `pre-push` ligado, pipelines com actions fixadas por SHA e só leitura |
 | Desempenho | JS da abertura até 49 KB com gzip; buscas e validação dentro do orçamento |
 

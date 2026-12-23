@@ -256,9 +256,10 @@ PlugNotas, e o repasse só fala com os domínios do Nacional.
   também sessões na nuvem (Claude Code na web) com escrita no repositório pelo
   aplicativo do GitHub: 6 commits de autoria "Claude" em 28/09/2026 e o branch
   `claude/serene-noether-a9475t`, já incorporado ao `main`; e a adequação à
-  NT 009 (4.3.0 e 4.4.0), em dezembro de 2026, nos branches
-  `claude/dazzling-archimedes-atzhfc` e
-  `feature/nt009-ambiente-2-e-parametros-municipais`. Esta última usou fontes
+  NT 009 (4.3.0 e 4.4.0) e o popup das tags (4.5.0), em dezembro de 2026, nos
+  branches `claude/dazzling-archimedes-atzhfc`,
+  `feature/nt009-ambiente-2-e-parametros-municipais` e
+  `feature/depara-popup-ordem-e-rejeicoes`. A adequação à NT 009 usou fontes
   públicas, o que o repositório já publicava e o resultado de três scripts de
   leitura que o Hugo rodou na máquina dele: dois trazem a descrição das APIs do
   Nacional (Swagger) e as respostas a identificadores fictícios; o terceiro, do

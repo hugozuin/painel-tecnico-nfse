@@ -207,12 +207,15 @@ def construir():
                        "ao outro leiaute e Grupo, as escolhas se somam; em No PlugNotas, as tags preenchidas pelo PlugNotas "
                        "e as que têm conversão de valores precisam valer juntas.", corpo))
     h.append(Paragraph("5.2 Ícone de informação", subsecao))
-    h.append(Paragraph("Passar o mouse no ícone abre, primeiro, a situação da tag na NT 009, quando ela veio da nota, a "
-                       "posição dela no outro leiaute, quando muda, e como o PlugNotas preenche a tag (ver 5.3). Depois vêm "
-                       "as regras de negócio com código, aplicação, efeito, onde a regra é executada, texto e mensagem de "
-                       "erro, seguidas da descrição completa, das notas explicativas e das fontes. Com o "
-                       "popup aberto, a tecla Shift ou um clique no ícone o deixam fixo para rolar, selecionar e copiar. "
-                       "Esc, clique fora ou o botão de fechar soltam o popup.", corpo))
+    h.append(Paragraph("Passar o mouse no ícone abre o popup da tag, com o que mais importa primeiro: a descrição, com os "
+                       "códigos aceitos e as notas explicativas; os valores e a geração, que dizem como o PlugNotas "
+                       "preenche a tag (ver 5.3); e as rejeições. Depois vêm a situação na NT 009, quando a tag veio da nota, "
+                       "a posição no outro leiaute, quando muda, e as fontes.", corpo))
+    h.append(Paragraph("Cada rejeição aparece fechada, com o código e um resumo. Clique no quadro ou na seta para ver a "
+                       "mensagem, a regra, as observações, onde ela é executada e o efeito. Com o popup aberto, a tecla "
+                       "Shift, um clique no ícone ou abrir uma rejeição o deixam fixo para rolar, selecionar e copiar. O botão "
+                       "Copiar leva o conteúdo inteiro, inclusive o que está fechado. Esc, clique fora ou o botão de fechar "
+                       "soltam o popup.", corpo))
     h.append(Paragraph("5.3 Lado do PlugNotas", subsecao))
     h.append(Paragraph("Cada tag da DPS mostra o campo do JSON que a preenche e selos curtos: Convertido, quando a lib "
                        "muda o valor (tabela de códigos, arredondamento, data, concatenação ou soma); Condicional, quando "
@@ -227,8 +230,8 @@ def construir():
                        "popup do 1.02 avisa quando a ligação foi herdada delas. O popup também mostra a tabela de conversão, "
                        "as condições, o que a documentação da API diz do campo e as fontes, com arquivo, linha e data da leitura.", corpo))
     h.append(Paragraph("Quando as fontes discordam (por exemplo, a lib lê um campo que a documentação não traz), a tag "
-                       "mostra o aviso discreto Inconsistências nas fontes. O popup lista cada uma; para uma informação "
-                       "precisa, valide nos scripts.", corpo))
+                       "mostra o aviso discreto Inconsistências nas fontes. No popup, elas ficam recolhidas em Valores e "
+                       "geração; para uma informação precisa, valide nos scripts.", corpo))
 
     h.append(Paragraph("6. Relação IBS e CBS", secao))
     h.append(Paragraph("Escolha pesquisar por item da LC 116, por código de operação (indOp) ou por CST e cClassTrib. Pelo item, a "
@@ -245,7 +248,7 @@ def construir():
     h.append(Paragraph("Cole o corpo do POST /nfse e o painel analisa tudo no navegador. O versaoEsquema de cada nota decide o "
                        "leiaute: RTC009 é conferido pelo 1.02, e RTC007 ou nota sem o campo, pelo 1.01. Escolha também o "
                        "ambiente da empresa no PlugNotas, porque na homologação o Nacional só aceita nota com RTC009. Cada "
-                       "achado informa a fonte e liga as tags afetadas ao popup de regras.", corpo))
+                       "achado informa a fonte e liga as tags afetadas ao popup de cada uma.", corpo))
     h.append(Paragraph("Achado que vem da NT 009 mostra a situação do item e o aviso Vale só para nota emitida pelo Nacional: "
                        "o JSON não diz se a nota sai pelo Nacional ou pelo padrão do município, e parte dos campos existe nos "
                        "dois.", corpo))

@@ -1,5 +1,30 @@
 # Histórico de versões
 
+## 4.5.0 (dezembro de 2026): popup das tags reorganizado
+
+### Mudanças visíveis
+
+- O popup de cada tag, no de-para e no validador, mostra primeiro o que mais
+  importa: descrição, valores e geração (o que o PlugNotas grava) e rejeições.
+  Depois vêm a situação na NT 009, a posição no outro leiaute, as diferenças
+  entre XSD e Anexo I e as fontes.
+- Cada rejeição começa fechada, com o código e um resumo de até duas linhas, e
+  abre ao clicar no quadro ou na seta. Quando a mensagem é igual à de outra
+  rejeição da tag, o resumo mostra a regra; quando só o começo se repete, ele
+  pula para a parte que muda.
+- Notas explicativas longas, inconsistências e fontes de apoio também começam
+  recolhidas. **Copiar** leva tudo, inclusive o que está fechado.
+- O popup não cobre mais o ícone que o abriu, o que impedia clicar nele para
+  fixar. Abrir uma rejeição também fixa o popup.
+- Pelo teclado, Enter no ícone leva o foco para o conteúdo do popup, e Esc o
+  devolve ao ícone.
+- Correção no popup: "Em 1 notas" passa a "Em 1 nota conferida".
+
+### Mudanças internas
+
+- Suíte nova `teste-popup.mjs`, que abre o popup das 871 tags dos dois leiautes
+  e confere ordem, rejeições, cópia, teclado e posição na janela.
+
 ## 4.4.0 (dezembro de 2026): ambiente 2 da produção e parâmetros municipais
 
 ### Mudanças visíveis
