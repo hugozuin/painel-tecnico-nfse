@@ -1,12 +1,16 @@
 import { achado } from "./achado.js";
 import { percorrerValores } from "./caminhos.js";
 import { chaveDaEntrada, fonteDoXsd } from "./contexto.js";
+import { campoNoExterior } from "./endereco.js";
+
+const doEnderecoNoExterior = ({ caminho }) => caminho.endsWith("/endExt/");
 
 export function analisarLeiaute(nota, contexto, registrar) {
   if (contexto.porJsonDireto.size === 0) return;
   percorrerValores(nota, "", (valor, caminho) => {
     if (typeof valor !== "string" && typeof valor !== "number") return;
-    const entradas = contexto.porJsonDireto.get(caminho.replace(/\[\d+\]/g, "[]")) || [];
+    const entradas = (contexto.porJsonDireto.get(caminho.replace(/\[\d+\]/g, "[]")) || [])
+      .filter((entrada) => !doEnderecoNoExterior(entrada) || campoNoExterior(nota, caminho));
     const texto = String(valor);
     entradas.forEach((entrada) => {
       const chave = chaveDaEntrada(entrada);

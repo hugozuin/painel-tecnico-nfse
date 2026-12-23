@@ -1,12 +1,12 @@
 import { achado } from "./achado.js";
 import { resolverCaminho, preenchido } from "./caminhos.js";
 import { chaveDaEntrada, fonteDaDocumentacao, fonteDoXsd, significadoDoCodigo } from "./contexto.js";
+import { fonteDaLib } from "./conversoes.js";
+import { campoNoExterior } from "./endereco.js";
 
 const CHAVE_DO_SERVICO = "NFSe/infNFSe/DPS/infDPS/serv";
 
-function fonteDaLib(origem) {
-  return `Lib do PlugNotas${origem.linha ? ` (${origem.linha})` : ""}`;
-}
+const SO_NO_ENDERECO_NACIONAL = /\bendereco\.(cep|estado)$/;
 
 function textoDoValor(valor) {
   return typeof valor === "number" ? String(Number(valor)) : String(valor);
@@ -46,6 +46,7 @@ function conferirQuantidadeDeServicos(nota, contexto, registrar) {
 function conferirDocumentacao(nota, documentado, tags, contexto, registrar) {
   resolverCaminho(nota, documentado.campo).forEach(({ valor, caminho }) => {
     if (!preenchido(valor) || typeof valor === "object") return;
+    if (SO_NO_ENDERECO_NACIONAL.test(documentado.campo) && campoNoExterior(nota, caminho)) return;
     const texto = textoDoValor(valor);
     if (documentado.valores?.length && typeof valor !== "boolean" && !documentado.valores.map(String).includes(texto)) {
       registrar(achado("alerta", "Valor fora dos aceitos pela documentação da API", caminho,

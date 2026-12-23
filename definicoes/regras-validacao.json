@@ -17,6 +17,7 @@
       "id": "prestador-documento-obrigatorio",
       "campo": "prestador.cpfCnpj",
       "tipo": "obrigatorio",
+      "salvo": [{ "campo": "emitente.tipo", "em": ["2", "3"] }],
       "severidade": "erro",
       "titulo": "CPF ou CNPJ do prestador ausente",
       "mensagem": "O script do Nacional lê o CPF ou CNPJ do prestador e recusa valores que não tenham 11 ou 14 dígitos.",
@@ -145,6 +146,29 @@
       "mensagem": "No leiaute {leiaute}, CNPJ, CPF, NIF e cNaoNIF do grupo toma são elementos de escolha com ocorrência 1-1.",
       "fonte": "XSD {leiaute} (grupo toma)",
       "tags": ["NFSe/infNFSe/DPS/infDPS/toma/CNPJ", "NFSe/infNFSe/DPS/infDPS/toma/CPF", "NFSe/infNFSe/DPS/infDPS/toma/NIF", "NFSe/infNFSe/DPS/infDPS/toma/cNaoNIF"]
+    },
+    {
+      "id": "emissao-fora-do-prestador",
+      "campo": "emitente.tipo",
+      "tipo": "proibido",
+      "quando": [{ "campo": "emitente.tipo", "em": ["2", "3"] }],
+      "codigo": "E9996",
+      "leiautes": ["1.01"],
+      "severidade": "erro",
+      "titulo": "Nota emitida pelo tomador ou pelo intermediário no leiaute 1.01",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/tpEmit"]
+    },
+    {
+      "id": "tomador-com-pais-zz",
+      "campo": "tomador.endereco.codigoPais",
+      "tipo": "proibido",
+      "quando": [{ "campo": "tomador.endereco.codigoPais", "em": ["ZZ"] }],
+      "codigo": "E0246",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "País ZZ no endereço do tomador",
+      "mensagem": "Pela observação 2 da regra, ZZ não é permitido na DPS enviada para a Sefin.",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/toma/end/endExt/cPais"]
     },
     {
       "id": "iss-tributacao-valores",

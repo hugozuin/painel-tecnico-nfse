@@ -183,6 +183,8 @@ const CASOS = {
   "tomador-cidade-digitos": ["", { "tomador.endereco.codigoCidade": "411520" }, { "tomador.endereco.codigoPais": "US" }],
   "prestador-cep-digitos": ["", { "prestador.endereco.cep": "8701", "prestador.endereco.codigoPais": "1058" }, { "prestador.endereco.codigoPais": "PT" }],
   "tomador-cep-digitos": ["", { "tomador.endereco.cep": "8701", "tomador.endereco.codigoPais": "BR" }, { "tomador.endereco.codigoCidade": "9999999" }],
+  "emissao-fora-do-prestador": ["", { "emitente.tipo": 2 }, { "emitente.tipo": 1 }],
+  "tomador-com-pais-zz": ["RTC009", { "tomador.endereco.codigoPais": "ZZ" }, { "tomador.endereco.codigoPais": "DE" }],
   "tomador-sem-identificacao": ["", { "tomador.razaoSocial": "x" }, { "tomador.naoNif": "0" }],
   "iss-tributacao-valores": ["", { "servico[0].iss.tipoTributacao": 10 }, { "servico[0].iss.tipoTributacao": "0" }],
   "iss-exigibilidade-valores": ["", { "servico[0].iss.exigibilidade": 8 }, { "servico[0].iss.exigibilidade": 1 }],
@@ -286,10 +288,15 @@ regras.filter(({ id }) => CASOS[id]).forEach((regra) => {
 
 console.log("\n== regras conferidas em código, com JSON fictício ==");
 const CNPJ = "29062609000177";
+const NO_EXTERIOR = { codigoPais: "DE", cep: "10115", logradouro: "Rua", numero: "1", bairro: "Centro", descricaoCidade: "Berlim", estado: "Berlin" };
 const PAGAMENTO = "servico[0].valor";
+const TRIBUTACAO = "servico[0].iss.tipoTributacao";
+const DESTINATARIO = `${IBS}.destinatario`;
+const FORNECEDOR = `${DOCUMENTO}.fornecedor`;
 const locacao = (valores) => ({ [CODIGO]: "990301", [`${PAGAMENTO}.servico`]: 500, [LOCACAO]: { percentualCopropriedade: 50, valorTotalOperacao: 1000, ...valores } });
 const condominio = (valores) => ({ [CODIGO]: "990501", [`${PAGAMENTO}.servico`]: 300, [`${IBS}.condominio`]: { cobrancas: [{ tipoCobranca: "01", valorCobranca: 200 }, { tipoCobranca: "02", valorCobranca: 100 }], ...valores } });
 const desconto = (tipoDesconto) => condominio({ descontos: [{ tipoDesconto, valorDesconto: 10 }, { tipoDesconto, valorDesconto: 5.5 }] });
+const importada = { "emitente.tipo": 2, "tomador.cpfCnpj": CNPJ, [EXTERIOR]: { modoPrestacao: 1 } };
 const CASOS_EM_CODIGO = [
   ["E0433", "RTC009", { ...locacao(), [`${PAGAMENTO}.servico`]: 1000 }, { [`${PAGAMENTO}.servico`]: 500.01 }],
   ["E0434", "RTC009", { ...locacao({ valorDescontoIncondicionadoTotal: 100 }) }, { [`${PAGAMENTO}.descontoIncondicionado`]: 50 }],
@@ -299,7 +306,30 @@ const CASOS_EM_CODIGO = [
   ["E0457", "RTC009", desconto("2"), { [`${PAGAMENTO}.descontoCondicionado`]: 15.5 }],
   ["E0977", "RTC009", { ...condominio(), [`${IBS}.condominio.cobrancas[1].tipoCobranca`]: "01" }, { [`${IBS}.condominio.cobrancas[1].tipoCobranca`]: "03" }],
   ["E0981", "RTC009", { [`${COBRANCA}.valorCobranca`]: 10, [`${COBRANCA}.detalhes`]: [{ valorDetalhe: 5 }, { valorDetalhe: 4.99 }] }, { [`${COBRANCA}.detalhes[1].valorDetalhe`]: 5 }],
-  ["E0982", "RTC009", { [`${COBRANCA}.tipoCobranca`]: "03", [`${DETALHE}.tipoDetalhe`]: "001" }, { [`${DETALHE}.tipoDetalhe`]: "028" }]
+  ["E0982", "RTC009", { [`${COBRANCA}.tipoCobranca`]: "03", [`${DETALHE}.tipoDetalhe`]: "001" }, { [`${DETALHE}.tipoDetalhe`]: "028" }],
+
+  ["E0142", "RTC007", { "emitente.tipo": 2, "tomador.cpfCnpj": CNPJ, "prestador.nif": "X1" }, { "tomador.cpfCnpj": "12345678909" }],
+  ["E0142", "RTC009", { "emitente.tipo": 3, "prestador.razaoSocial": "x" }, { "prestador.endereco": NO_EXTERIOR }],
+  ["E0242", "", { "prestador.cpfCnpj": CNPJ, "tomador.codigoEstrangeiro": "X1" }, { "tomador.cpfCnpj": CNPJ }],
+  ["E0242", "RTC009", { "tomador.naoNif": "1" }, { "tomador.endereco": NO_EXTERIOR }],
+  ["E0298", "", { "prestador.cpfCnpj": CNPJ, "intermediario.nif": "X1" }, { "intermediario.endereco": NO_EXTERIOR }],
+  ["E0298", "RTC009", { "prestador.cpfCnpj": CNPJ, "intermediario.nif": "X1" }, { "prestador.cpfCnpj": "12345678909" }],
+  ["E0923", "RTC009", { [`${DESTINATARIO}.naoNif`]: 1 }, { [`${DESTINATARIO}.endereco`]: NO_EXTERIOR }],
+  ["E0498", "RTC009", { [`${FORNECEDOR}.nif`]: "X1" }, { [`${FORNECEDOR}.endereco`]: NO_EXTERIOR }],
+  ["E0113", "RTC009", { "emitente.tipo": 2, "prestador.endereco": NO_EXTERIOR }, { "prestador.nif": "X1" }],
+  ["E0223", "", { "tomador.endereco": NO_EXTERIOR }, { "tomador.codigoEstrangeiro": "X1" }],
+  ["E0281", "RTC009", { "intermediario.endereco": NO_EXTERIOR }, { "intermediario.codigoNif": "2" }],
+  ["E1538", "RTC009", { [`${FORNECEDOR}.endereco`]: NO_EXTERIOR }, { [`${FORNECEDOR}.naoNif`]: 2 }],
+  ["E0146", "RTC009", { "emitente.tipo": 2, "prestador.endereco": { codigoCidade: 9999999, codigoPais: "BR" } }, { "prestador.endereco.codigoPais": "PT" }],
+  ["E0246", "", { "tomador.endereco": { codigoCidade: "9999999", codigoPais: "1058" } }, { "tomador.endereco.codigoPais": "PT" }],
+  ["E0299", "RTC009", { "intermediario.endereco": { codigoCidade: "9999999", codigoPais: "br" } }, { "intermediario.endereco.codigoCidade": "4115200" }],
+  ["E0499", "RTC009", { [`${FORNECEDOR}.endereco`]: { codigoCidade: "9999999", codigoPais: "BR" } }, { [`${FORNECEDOR}.endereco.codigoPais`]: "PT" }],
+  ["E0226", "", { "tomador.naoNif": 0 }, { "tomador.naoNif": 1 }],
+  ["E0286", "RTC009", { "intermediario.codigoNif": "0" }, { "intermediario.nif": "X1" }],
+  ["E0490", "RTC009", { [`${FORNECEDOR}.naoNif`]: 0 }, { [`${FORNECEDOR}.cpfCnpj`]: CNPJ }],
+  ["E0330", "", { [CODIGO]: "010101", "tomador.endereco": NO_EXTERIOR }, { [`${EXTERIOR}.modoPrestacao`]: 1 }],
+  ["E0330", "RTC009", { [CODIGO]: "010101", [TRIBUTACAO]: 9 }, { [TRIBUTACAO]: 6 }],
+  ["E0331", "", { [CODIGO]: "010101", "emitente.tipo": 2, "prestador.endereco": NO_EXTERIOR }, { "prestador.endereco": { codigoCidade: "4115200" } }]
 ];
 const dadosDoValidador = { regras: { regras }, leiautes, ibscbs: ler("ibscbs"), situacao: ler("situacao-nt009") };
 const analisar = (valores) => analisarEmissao(montar(valores), dadosDoValidador);
@@ -311,15 +341,49 @@ CASOS_EM_CODIGO.forEach(([codigo, versaoEsquema, comDefeito, correcao]) => {
     && !/[{}]|undefined|NaN/.test(`${antes[0].detalhe} ${antes[0].fonte}`) && antes[0].fonte.startsWith(`Anexo I ${leiaute} (regra ${codigo} de `)
     && antes[0].escopo.includes("Nacional") && antes[0].tags.every((chave) => leiautes[leiaute].porChave.has(chave)), JSON.stringify([antes, depois]));
 });
-const MODULOS_COM_CODIGO = ["composicao", "condominio"];
+const MODULOS_COM_CODIGO = ["composicao", "condominio", "exterior"];
 const citados = MODULOS_COM_CODIGO.flatMap((modulo) => readFileSync(`js/analise/${modulo}.js`, "utf8").match(/\bE\d{4}\b/g));
 const semCasoEmCodigo = [...new Set(citados)].filter((codigo) => !CASOS_EM_CODIGO.some(([doCaso]) => doCaso === codigo));
 conferir("todo código citado nos módulos tem caso", semCasoEmCodigo.length === 0, semCasoEmCodigo.join(", "));
 
+const achadosDoValidador = (valores) => analisar(valores).map(({ severidade, titulo, campo }) => `${severidade}: ${titulo} @ ${campo}`);
+const comTitulo = (valores, titulo) => achadosDoValidador(valores).filter((texto) => texto.includes(`: ${titulo} @ `));
 const contasNaTolerancia = [condominio({ cobrancas: [{ tipoCobranca: "01", valorCobranca: 300.01 }] }), locacao({ percentualCopropriedade: 33.33, valorTotalOperacao: 1500.15 })];
 conferir("diferença de um centavo na conta fica na tolerância do leiaute", contasNaTolerancia.every((valores) => analisar({ versaoEsquema: "RTC009", ...valores }).every(({ detalhe }) => !/E0433|E0438/.test(detalhe))));
 const semParteDaConta = [locacao({ valorTotalOperacao: "" }), condominio({ cobrancas: [{ tipoCobranca: "01" }] }), { ...condominio(), [`${PAGAMENTO}.servico`]: "" }, desconto(3)];
 conferir("conta sem um dos valores não é conferida", semParteDaConta.every((valores) => analisar({ versaoEsquema: "RTC009", ...valores }).every(({ detalhe }) => !/E0433|E0438|E0456|E0457/.test(detalhe))));
+
+console.log("\n== endereço no exterior ==");
+const INCOMPLETO = "Endereço no exterior incompleto";
+const doTomador = (endereco) => ({ "tomador.codigoEstrangeiro": "X1", "tomador.endereco": endereco });
+Object.values(ESQUEMAS).forEach((versaoEsquema) => {
+  const leiaute = leiauteDoEsquema(versaoEsquema);
+  conferir(`endereço completo não tem achado (${leiaute})`, achadosDoValidador({ versaoEsquema, ...doTomador(NO_EXTERIOR) }).every((texto) => !texto.includes("tomador")),
+    achadosDoValidador({ versaoEsquema, ...doTomador(NO_EXTERIOR) }).join("\n"));
+  conferir(`o que a documentação exige é erro; o que só o XSD exige é alerta (${leiaute})`, comTitulo({ versaoEsquema, ...doTomador({ codigoPais: "DE" }) }, INCOMPLETO).join()
+    === ["bairro", "cep", "logradouro", "numero"].map((campo) => `erro: ${INCOMPLETO} @ tomador.endereco.${campo}`)
+      .concat(["descricaoCidade", "estado"].map((campo) => `alerta: ${INCOMPLETO} @ tomador.endereco.${campo}`)).join());
+  const doDestinatario = analisar({ versaoEsquema, [`${DESTINATARIO}.codigoEstrangeiro`]: "X1", [`${DESTINATARIO}.endereco.codigoPais`]: "DE" }).filter(({ titulo }) => titulo === INCOMPLETO);
+  conferir(`o endereço do destinatário usa a posição do leiaute (${leiaute})`, doDestinatario.length === 6
+    && doDestinatario.every(({ tags: [chave] }) => leiautes[leiaute].porChave.has(chave) && chave.includes(leiaute === "1.01" ? "/IBSCBS/dest/end/" : "/infDPS/dest/end/")), JSON.stringify(doDestinatario));
+});
+conferir("cidade 9999999 indica o exterior e cobra o país", comTitulo(doTomador({ ...NO_EXTERIOR, codigoPais: "", codigoCidade: "9999999" }), INCOMPLETO).join() === `alerta: ${INCOMPLETO} @ tomador.endereco.codigoPais`);
+conferir("código postal do exterior tem até 11 caracteres", comTitulo(doTomador({ ...NO_EXTERIOR, cep: "ABC 1234567" }), "Código postal do exterior acima do tamanho").length === 0
+  && comTitulo(doTomador({ ...NO_EXTERIOR, cep: "ABC 12345678" }), "Código postal do exterior acima do tamanho").length === 1);
+const NACIONAL = { codigoPais: "1058", codigoCidade: "4115200", cep: "87010000", logradouro: "Rua", numero: "1", bairro: "Centro", estado: "PR" };
+conferir("endereço nacional não é conferido pelas tags do exterior", achadosDoValidador({ "tomador.cpfCnpj": CNPJ, "tomador.endereco": NACIONAL }).every((texto) => !texto.includes("tomador")));
+conferir("UF fora da lista só é aceita no exterior", comTitulo({ "tomador.cpfCnpj": CNPJ, "tomador.endereco": { ...NACIONAL, estado: "Berlin" } }, "Valor fora dos aceitos pela documentação da API").length === 1);
+conferir("endereço do emitente da nota não é conferido", comTitulo({ "prestador.cpfCnpj": CNPJ, "prestador.endereco": { codigoPais: "DE" } }, INCOMPLETO).length === 0);
+const NO_FIM = "Operação com o exterior sem o grupo infExterior";
+const soPelaCidade = analisar({ [CODIGO]: "010101", "cidadePrestacao.codigo": "9999999" }).filter(({ titulo }) => titulo === NO_FIM);
+conferir("prestação no exterior só pela cidade é alerta e diz que falta confirmação", soPelaCidade.length === 1 && soPelaCidade[0].severidade === "alerta"
+  && soPelaCidade[0].detalhe.endsWith("mas nenhuma fonte confirma que a API preenche cPaisPrestacao com ele."), JSON.stringify(soPelaCidade));
+const comDoisMotivos = analisar({ [CODIGO]: "010101", [TRIBUTACAO]: 9, "intermediario.endereco": NO_EXTERIOR }).find(({ titulo }) => titulo === NO_FIM);
+conferir("o achado diz cada motivo, com a fonte de cada um", comDoisMotivos.detalhe.endsWith("intermediario.endereco fica no exterior. Com iss.tipoTributacao = 9, a lib grava tribISSQN = 3.")
+  && /^Anexo I 1\.01 \(regra E0330 de comExt\); Documentação da API do PlugNotas .+; Lib do PlugNotas \(/.test(comDoisMotivos.fonte), JSON.stringify(comDoisMotivos));
+conferir("prestador identificado por NIF não precisa de CNPJ quando o emitente é outro", comTitulo({ ...importada, "prestador.nif": "X1" }, "CPF ou CNPJ do prestador ausente").length === 0
+  && comTitulo({ "prestador.nif": "X1" }, "CPF ou CNPJ do prestador ausente").length === 1);
+conferir("nota sem prestador emitida pelo tomador cobra o endereço dele", analisar({ versaoEsquema: "RTC009", ...importada }).some(({ campo, detalhe }) => campo === "prestador.endereco" && detalhe.startsWith("Regra E0142")));
 
 console.log("\n== o texto oficial ainda diz o que o código confere ==");
 const textoDaRegra = (versao, tag, codigo) => (leiautes[versao].porChave.get(`${RAIZ}${tag}`)?.regras.find((oficial) => oficial.codigo === codigo)?.regra || "").replace(/\s+/g, " ");
@@ -327,6 +391,8 @@ const doTexto = (versao, codigo, tag, trechos) => {
   const texto = textoDaRegra(versao, tag, codigo);
   conferir(`${codigo} (${versao})`, trechos.every((trecho) => texto.includes(trecho)), texto || "regra ausente");
 };
+const AMBOS = ["1.01", "1.02"];
+const DOCUMENTO_NO_XML = "valores/vAjusteBC/documentos/docAjusteBC/fornec";
 doTexto("1.02", "E0433", "valores/vServPrest/vServ", ["subitem 99.03", "vServ = pCopropriedade x vTotOper"]);
 doTexto("1.02", "E0434", "valores/vDescCondIncond/vDescIncond", ["subitem 99.03", "vDescIncond = pCopropriedade x vDescIncondTot"]);
 doTexto("1.02", "E0443", "valores/vDescCondIncond/vDescCond", ["subitem 99.03", "vDescCond = pCopropriedade x vDescCondTot"]);
@@ -341,6 +407,23 @@ const detalhesAceitos = detalhesPorCobranca(textoDaRegra("1.02", DETALHE_NO_XML,
 conferir("E0982 (1.02): cada tipo de cobrança do XSD tem os detalhes lidos do texto", tiposDeCobranca.length === 6 && detalhesAceitos.size === 6
   && tiposDeCobranca.every((tipo) => detalhesAceitos.get(String(Number(tipo)))?.includes("999")) && detalhesAceitos.get("1").join() === "1,2,3,4,5,6,18,35,36,999"
   && detalhesAceitos.get("99").join() === "999", JSON.stringify([...detalhesAceitos]));
+doTexto("1.01", "E0142", "prest/end/endExt", ["NIF do prestador de serviço foi informado", "tpEmit = 2 ou 3", "identificado por CNPJ"]);
+doTexto("1.02", "E0142", "prest/end/endExt", ["Se o emitente da NFS-e for o tomador ou intermedirio (tpEmit = 2 ou 3), então"]);
+doTexto("1.01", "E0242", "toma/end/endExt", ["Se o NIF do tomador", "identificado por CNPJ"]);
+doTexto("1.02", "E0242", "toma/end/endExt", ["Se o NIF ou cNaoNIF do tomador"]);
+AMBOS.forEach((versao) => {
+  doTexto(versao, "E0298", "interm/end/endExt", ["Se o NIF do intermediário", "identificado por CNPJ"]);
+  [["E0113", "prest"], ["E0223", "toma"], ["E0281", "interm"]].forEach(([codigo, grupo]) => doTexto(versao, codigo, `${grupo}/NIF`, ["endereço no exterior", "então o NIF ou cNaoNIF"]));
+  [["E0146", "prest"], ["E0246", "toma"], ["E0299", "interm"]].forEach(([codigo, grupo]) => doTexto(versao, codigo, `${grupo}/end/endExt/cPais`, ["diferente de Brasil"]));
+  [["E0226", "toma"], ["E0286", "interm"]].forEach(([codigo, grupo]) => doTexto(versao, codigo, `${grupo}/cNaoNIF`, ["for 0, então a DPS deve ser rejeitada"]));
+  doTexto(versao, "E0330", "serv/comExt", ["tpEmit = 1", "tomador do serviço", "intermediário do serviço ou cPaisPrestacao", "tribISSQN = 3"]);
+  doTexto(versao, "E0331", "serv/comExt", ["tpEmit = 2", "tpEmit = 3", "endereço do prestador do serviço ou cPaisPrestacao"]);
+});
+doTexto("1.02", "E0923", "dest/end/endExt", ["Se o NIF ou cNaoNIF do destinatário"]);
+doTexto("1.02", "E0498", `${DOCUMENTO_NO_XML}/end/endExt`, ["Se o NIF do fornecedor foi informado"]);
+doTexto("1.02", "E0499", `${DOCUMENTO_NO_XML}/end/endExt/cPais`, ["diferente de Brasil"]);
+doTexto("1.02", "E1538", `${DOCUMENTO_NO_XML}/NIF`, ["endereço no exterior", "então o NIF ou cNaoNIF"]);
+doTexto("1.02", "E0490", `${DOCUMENTO_NO_XML}/cNaoNIF`, ["for 0, então a DPS deve ser rejeitada"]);
 
 console.log(falhas === 0 ? "\nTeste das regras do validador passou." : `\n${falhas} teste(s) falharam.`);
 process.exit(falhas === 0 ? 0 : 1);
