@@ -59,6 +59,7 @@ homologada.
 |---|---|---|
 | API PlugNotas | Todas as telas do PlugNotas | API Key do consultor, direto do navegador |
 | ADN e Sefin do Nacional (produção e produção restrita) | Telas do Nacional | A1 do consultor, exigido pelo Nacional em todas as consultas |
+| Portal da NFS-e (gov.br), SVRS e documentação da API do PlugNotas | Arquivos públicos que alimentam `definicoes/`, baixados por `ferramentas/atualizar_fontes.py` ou à mão na máquina de quem mantém; o site não os consulta | Nenhuma |
 | Vercel | Hospedagem do site e das funções | Conta do responsável técnico (em exceção) |
 | GitHub | Repositório (deploy automático a cada commit no main) e pipeline de verificação (GitHub Actions) | Conta do responsável técnico (em exceção); o pipeline só lê o repositório (`permissions: contents: read`) |
 
@@ -252,13 +253,16 @@ PlugNotas, e o repasse só fala com os domínios do Nacional.
   extensão do VS Code e na CLI, na máquina do responsável técnico. Houve
   também sessões na nuvem (Claude Code na web) com escrita no repositório pelo
   aplicativo do GitHub: 6 commits de autoria "Claude" em 28/09/2026 e o branch
-  `claude/serene-noether-a9475t`, já incorporado ao `main`.
+  `claude/serene-noether-a9475t`, já incorporado ao `main`; e a adequação à
+  NT 009 (4.3.0), em dezembro de 2026, no branch
+  `claude/dazzling-archimedes-atzhfc`. Esta última usou só fontes públicas e o
+  que o repositório já publicava, sem insumo interno nem nota real.
 - **Conta:** pessoal, não corporativa, e a homologação da ferramenta não foi
   confirmada. Fica em exceção (E4, `excecoes.md`) até a conta corporativa.
 - **Declaração no código:** os commits feitos com o agente levam o trailer
   `Co-Authored-By: Claude ...` (105 dos 116 commits do branch
   `adequacao/seguranca-politicas-corporativas` em 21/12/2026, com os da
-  adequação de segurança).
+  adequação de segurança, e todos os da adequação à NT 009).
 - **Origem e licença:** o código gerado é escrito para o projeto e passa pelas
   suítes de teste. Dependência nova só entra com aprovação, versão fixa e
   licença no repositório (`CLAUDE.md`, seção 6).
