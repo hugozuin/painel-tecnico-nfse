@@ -18,6 +18,14 @@ export function textoDasDatas(item) {
   ].filter(Boolean).join(" ");
 }
 
+const EXECUCOES = {
+  adn: "Executada só no ADN, no compartilhamento pelos municípios.",
+  nenhuma: "O Anexo I marca a regra como não executada.",
+  semMarca: "O Anexo I não diz onde a regra é executada."
+};
+
+export const textoDaExecucao = ({ execucao }) => EXECUCOES[execucao] || "";
+
 const COM_VALOR = { maiorQueZero: " quando o valor é maior que zero", diferenteDeZero: " quando o valor é diferente de zero" };
 
 function textoDoNaoAceito({ naoAceito: { item, detalhe, exceto }, soComRtc009 }) {

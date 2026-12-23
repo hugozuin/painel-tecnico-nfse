@@ -21,6 +21,6 @@ export function analisarIss(servico, caminhoServico, contexto, registrar) {
   const limite = regraDoAnexo(contexto, pAliq, "E0595");
   if (aliquota > 5 && limite && ligada) {
     registrar(achado("erro", "Alíquota de ISS acima do permitido pelo Anexo I", `${caminhoServico}.iss.aliquota`,
-      `Regra E0595: "${limite.regra}" Valor informado: ${aliquota}.`, fonteDoAnexo(contexto, "regra E0595 de pAliq"), [pAliq]));
+      `${limite.detalhe} Valor informado: ${aliquota}.`, limite.fonte, [pAliq]));
   }
 }

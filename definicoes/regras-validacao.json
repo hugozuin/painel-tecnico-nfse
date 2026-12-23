@@ -1,6 +1,6 @@
 {
-  "versao": 2,
-  "descricao": "Regras aplicadas pelo validador além das conferências calculadas em código. Cada regra informa a fonte em que se apoia. O campo tags usa o caminho completo da tag no leiaute 1.02 do Nacional e liga o achado ao popup de regras de negócio; na nota conferida no 1.01, a tag que mudou de lugar é trocada pela posição antiga. Em mensagem e fonte, {leiaute} vira a versão do leiaute conferido.",
+  "versao": 3,
+  "descricao": "Regras aplicadas pelo validador além das conferências calculadas em código. Cada regra informa a fonte em que se apoia ou o código da regra do Anexo I, que o validador cita com o texto oficial. O campo tags usa o caminho completo da tag no leiaute 1.02 do Nacional e liga o achado ao popup de regras de negócio; na nota conferida no 1.01, a tag que mudou de lugar é trocada pela posição antiga. Em mensagem e fonte, {leiaute} vira a versão do leiaute conferido, e {documentacao}, a documentação da API com a versão.",
   "apelidos": {
     "cpfcnpj": "cpfCnpj",
     "cpfCNPJ": "cpfCnpj",
@@ -80,6 +80,10 @@
       "campo": "prestador.endereco.codigoCidade",
       "tipo": "digitos",
       "quantidade": 7,
+      "salvo": [
+        { "campo": "prestador.endereco.codigoPais", "foraDe": ["BR", "1058"] },
+        { "campo": "prestador.endereco.codigoCidade", "em": ["9999999"] }
+      ],
       "severidade": "alerta",
       "titulo": "Código de cidade do prestador fora do leiaute",
       "mensagem": "O leiaute {leiaute} define cMun como numérico com tamanho 7. O script remove a máscara antes de gravar.",
@@ -91,6 +95,10 @@
       "campo": "tomador.endereco.codigoCidade",
       "tipo": "digitos",
       "quantidade": 7,
+      "salvo": [
+        { "campo": "tomador.endereco.codigoPais", "foraDe": ["BR", "1058"] },
+        { "campo": "tomador.endereco.codigoCidade", "em": ["9999999"] }
+      ],
       "severidade": "alerta",
       "titulo": "Código de cidade do tomador fora do leiaute",
       "mensagem": "O leiaute {leiaute} define cMun como numérico com tamanho 7.",
@@ -102,6 +110,10 @@
       "campo": "prestador.endereco.cep",
       "tipo": "digitos",
       "quantidade": 8,
+      "salvo": [
+        { "campo": "prestador.endereco.codigoPais", "foraDe": ["BR", "1058"] },
+        { "campo": "prestador.endereco.codigoCidade", "em": ["9999999"] }
+      ],
       "severidade": "alerta",
       "titulo": "CEP do prestador fora do leiaute",
       "mensagem": "O leiaute {leiaute} define o CEP com tamanho 8, e o script remove a máscara antes de gravar.",
@@ -113,6 +125,10 @@
       "campo": "tomador.endereco.cep",
       "tipo": "digitos",
       "quantidade": 8,
+      "salvo": [
+        { "campo": "tomador.endereco.codigoPais", "foraDe": ["BR", "1058"] },
+        { "campo": "tomador.endereco.codigoCidade", "em": ["9999999"] }
+      ],
       "severidade": "alerta",
       "titulo": "CEP do tomador fora do leiaute",
       "mensagem": "O leiaute {leiaute} define o CEP com tamanho 8, e o script remove a máscara antes de gravar.",
@@ -123,12 +139,12 @@
       "id": "tomador-sem-identificacao",
       "campo": "tomador",
       "tipo": "umDeles",
-      "alternativas": ["cpfCnpj", "codigoEstrangeiro"],
+      "alternativas": ["cpfCnpj", "codigoEstrangeiro", "naoNif"],
       "severidade": "alerta",
       "titulo": "Tomador sem identificação",
       "mensagem": "No leiaute {leiaute}, CNPJ, CPF, NIF e cNaoNIF do grupo toma são elementos de escolha com ocorrência 1-1.",
       "fonte": "XSD {leiaute} (grupo toma)",
-      "tags": ["NFSe/infNFSe/DPS/infDPS/toma/CNPJ", "NFSe/infNFSe/DPS/infDPS/toma/CPF", "NFSe/infNFSe/DPS/infDPS/toma/NIF"]
+      "tags": ["NFSe/infNFSe/DPS/infDPS/toma/CNPJ", "NFSe/infNFSe/DPS/infDPS/toma/CPF", "NFSe/infNFSe/DPS/infDPS/toma/NIF", "NFSe/infNFSe/DPS/infDPS/toma/cNaoNIF"]
     },
     {
       "id": "iss-tributacao-valores",
@@ -152,10 +168,9 @@
     },
     {
       "id": "suspensao-exige-processo",
-      "tipo": "condicional",
-      "campo": "servico[].iss.exigibilidade",
-      "quandoValorEm": [6, 7],
-      "exige": "servico[].iss.processoSuspensao",
+      "campo": "servico[].iss.processoSuspensao",
+      "tipo": "obrigatorio",
+      "quando": [{ "campo": "servico[].iss.exigibilidade", "em": [6, 7] }],
       "severidade": "erro",
       "titulo": "Exigibilidade suspensa sem número de processo",
       "mensagem": "Com exigibilidade 6 ou 7 a lib envia processoSuspensao como NumeroProcessoSuspensao, que chega a nProcesso. No leiaute {leiaute}, nProcesso tem ocorrência 1-1 no grupo exigSusp.",
@@ -164,10 +179,9 @@
     },
     {
       "id": "imunidade-sem-tipo",
-      "tipo": "condicional",
-      "campo": "servico[].iss.tipoTributacao",
-      "quandoValorEm": [2],
-      "exige": "servico[].iss.tipoImunidade",
+      "campo": "servico[].iss.tipoImunidade",
+      "tipo": "obrigatorio",
+      "quando": [{ "campo": "servico[].iss.tipoTributacao", "em": [2] }],
       "severidade": "informacao",
       "titulo": "Tributação imune sem tipo de imunidade",
       "mensagem": "Com tipoTributacao 2 a lib envia iss.tipoImunidade como TipoImunidade, que chega a tpImunidade. Sem ele o campo vai vazio. Veja as regras de tpImunidade.",

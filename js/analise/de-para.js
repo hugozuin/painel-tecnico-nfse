@@ -14,7 +14,7 @@ function textoDoValor(valor) {
 
 export function analisarPeloDePara(nota, contexto, registrar) {
   conferirQuantidadeDeServicos(nota, contexto, registrar);
-  const comRegraPropria = new Set(contexto.regrasDeclarativas.map((regra) => regra.campo));
+  const comRegraPropria = new Set(contexto.regrasDeclarativas.filter((regra) => !regra.quando).map((regra) => regra.campo));
   const documentados = new Map();
   contexto.entradasComPlugNotas.forEach((entrada) => {
     const plugnotas = entrada.plugnotas;

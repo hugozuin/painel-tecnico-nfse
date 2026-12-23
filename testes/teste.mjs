@@ -46,7 +46,7 @@ const chavesFora = Object.values(CHAVES).filter((c) => !leiautes["1.02"].porChav
 conferir("todas as CHAVES estão na posição do leiaute 1.02", chavesFora.length === 0, chavesFora.join(", "));
 const tagsDasRegrasFora = regras.regras.flatMap((r) => r.tags || []).filter((c) => !leiautes["1.02"].porChave.has(c));
 conferir("todas as tags das regras estão na posição do leiaute 1.02", tagsDasRegrasFora.length === 0, tagsDasRegrasFora.join(", "));
-conferir("toda regra declarativa cita a fonte", regras.regras.every((r) => r.fonte));
+conferir("toda regra declarativa cita a fonte ou o código do Anexo I", regras.regras.every((r) => r.fonte || r.codigo));
 
 console.log("\n== de-para: ligação com o PlugNotas ==");
 const origemDaLib = (entrada) => entrada.plugnotas.origens.find((origem) => origem.fonte === "lib");

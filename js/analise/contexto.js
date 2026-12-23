@@ -1,4 +1,5 @@
-import { FONTES } from "./achado.js";
+import { textoDaExecucao } from "../textos-nt009.js";
+import { achado, ESCOPO_NACIONAL, FONTES } from "./achado.js";
 
 const RAIZ = "NFSe/infNFSe/DPS/infDPS/";
 export const CHAVES = {
@@ -63,9 +64,43 @@ function tradutorDeChaves(leiaute) {
   return (chave) => (leiaute?.porChave.has(chave) ? chave : chaveNoOutro.get(chave) || chave);
 }
 
-function regraNoLeiaute(regra, leiaute, traduzir) {
-  const completar = (texto) => texto?.replaceAll("{leiaute}", leiaute);
-  return { ...regra, mensagem: completar(regra.mensagem), fonte: completar(regra.fonte), tags: (regra.tags || []).map(traduzir) };
+const LIMITE_DA_CITACAO = 450;
+
+function citar(regra) {
+  const texto = regra.replace(/\s+/g, " ").trim();
+  return texto.length > LIMITE_DA_CITACAO ? `${texto.slice(0, texto.lastIndexOf(" ", LIMITE_DA_CITACAO))} [...]` : texto;
+}
+
+export function regraDoAnexo(contexto, chave, codigo, trecho = "") {
+  const entrada = contexto.porChave.get(chave);
+  const regra = entrada?.regras?.find((oficial) => oficial.codigo === codigo && oficial.regra.includes(trecho));
+  return regra ? {
+    regra: regra.regra, item: contexto.comRtc009 ? regra.item || entrada.item || "" : "",
+    detalhe: [`Regra ${codigo}: "${citar(regra.regra)}"`, textoDaExecucao(regra)].filter(Boolean).join(" "),
+    fonte: fonteDoAnexo(contexto, `regra ${codigo} de ${entrada.tag}`)
+  } : null;
+}
+
+export function apontarRegra(contexto, registrar, { codigo, chave, severidade, titulo, campo, complemento, fonte }) {
+  const oficial = regraDoAnexo(contexto, chave, codigo);
+  if (!oficial) return;
+  registrar({
+    ...achado(severidade, titulo, campo, [oficial.detalhe, complemento].filter(Boolean).join(" "), [oficial.fonte, fonte].filter(Boolean).join("; "), [chave]),
+    item: oficial.item, escopo: ESCOPO_NACIONAL
+  });
+}
+
+function regraNoLeiaute(regra, contexto, traduzir) {
+  if (regra.leiautes && !regra.leiautes.includes(contexto.leiaute)) return null;
+  const completar = (texto) => texto?.replaceAll("{leiaute}", contexto.leiaute).replaceAll("{documentacao}", fonteDaDocumentacao(contexto));
+  const tags = (regra.tags || []).map(traduzir);
+  const oficial = regra.codigo ? regraDoAnexo(contexto, tags[0], regra.codigo, regra.trecho) : null;
+  if (regra.codigo && !oficial) return null;
+  return {
+    ...regra, tags, item: oficial?.item, doAnexo: Boolean(oficial),
+    mensagem: [oficial?.detalhe, completar(regra.mensagem)].filter(Boolean).join(" "),
+    fonte: [oficial?.fonte, completar(regra.fonte)].filter(Boolean).join("; ")
+  };
 }
 
 export function criarContexto(dados, esquema = "") {
@@ -86,7 +121,7 @@ export function criarContexto(dados, esquema = "") {
     noEsquema(entrada.plugnotas?.jsonCopiaDireta).forEach((caminho) => acrescentar(porJsonDireto, caminho, entrada));
     (entrada.plugnotas?.json || []).flatMap((caminho) => caminho.split(".")).forEach((parte) => nomesDaLib.add(parte.replace("[]", "")));
   });
-  return {
+  const contexto = {
     esquema, leiaute, ambiente: dados.ambiente || "producao", comRtc007: valeComo.includes("RTC007"), comRtc009: valeComo.includes("RTC009"),
     leiauteDaNt009: dados.leiautes?.[LEIAUTE_DA_NT009] || null, situacao: dados.situacao || null,
     documentacao: carregado?.documentacao || { campos: {}, grupos: {} },
@@ -95,18 +130,14 @@ export function criarContexto(dados, esquema = "") {
     chaves: Object.fromEntries(Object.entries(CHAVES).map(([nome, chave]) => [nome, traduzir(chave)])),
     avisoDaCorrelacao: dados.situacao?.fontes[dados.ibscbs?.fontes.correlacao]?.aviso || "",
     entradasComPlugNotas: entradas.filter((entrada) => entrada.plugnotas?.situacao === "preenchida"),
-    versaoDaDocumentacao: carregado?.fontes.plugnotas.api || "",
-    regrasDeclarativas: (dados.regras?.regras || []).map((regra) => regraNoLeiaute(regra, leiaute, traduzir)),
-    apelidos: dados.regras?.apelidos || {}
+    versaoDaDocumentacao: carregado?.fontes.plugnotas.api || "", apelidos: dados.regras?.apelidos || {}
   };
+  const regrasDeclarativas = (dados.regras?.regras || []).map((regra) => regraNoLeiaute(regra, contexto, traduzir)).filter(Boolean);
+  return { ...contexto, regrasDeclarativas };
 }
 
 export function chavesDoJson(contexto, caminhoJson) {
   return (contexto.porJson.get(caminhoJson) || []).map(chaveDaEntrada);
-}
-
-export function regraDoAnexo(contexto, chave, codigo) {
-  return contexto.porChave.get(chave)?.regras?.find((regra) => regra.codigo === codigo) || null;
 }
 
 export function significadoDoCodigo(entrada, codigo) {

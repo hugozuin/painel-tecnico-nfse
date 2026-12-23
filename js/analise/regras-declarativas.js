@@ -1,5 +1,6 @@
-import { achado } from "./achado.js";
-import { noMesmoItem, preenchido, resolverCaminho } from "./caminhos.js";
+import { achado, ESCOPO_NACIONAL } from "./achado.js";
+import { informado, noMesmoItem, preenchido, resolverCaminho } from "./caminhos.js";
+import { ordenavel, regraVale } from "./condicoes.js";
 
 const FONTE_PADRAO_DAS_REGRAS = "definicoes/regras-validacao.json";
 
@@ -9,7 +10,7 @@ const CONFERENCIAS_POR_VALOR = {
     ? `${regra.mensagem} O valor tem ${texto.length} caracteres.` : null),
   faixa: (regra, texto, valor) => {
     const numero = Number(valor);
-    const fora = !Number.isFinite(numero) || (regra.minimo !== undefined && numero < regra.minimo) || (regra.maximo !== undefined && numero > regra.maximo);
+    const fora = !Number.isFinite(numero) || numero < regra.minimo || numero > regra.maximo || numero <= regra.acimaDe;
     return fora ? `${regra.mensagem} Valor informado: ${texto}.` : null;
   },
   enumerado: (regra, texto) => ((regra.valores || []).map(String).includes(texto) ? null : `${regra.mensagem} Valor informado: ${texto}.`),
@@ -19,49 +20,74 @@ const CONFERENCIAS_POR_VALOR = {
   }
 };
 
+const CONFERENCIAS_DA_REGRA = {
+  obrigatorio: conferirObrigatorio,
+  proibido: apontarInformado,
+  aviso: apontarInformado,
+  umDeles: conferirUmDeles,
+  soUmDeles: conferirSoUmDeles,
+  limite: conferirLimite
+};
+
+export const TIPOS_QUE_CONFEREM_VALOR = Object.keys(CONFERENCIAS_POR_VALOR);
+
+export const TIPOS_DE_REGRA = [...Object.keys(CONFERENCIAS_DA_REGRA), ...TIPOS_QUE_CONFEREM_VALOR];
+
 export function aplicarRegrasDeclarativas(nota, contexto, registrar) {
-  contexto.regrasDeclarativas.forEach((regra) => aplicarRegra(nota, regra).forEach(registrar));
+  contexto.regrasDeclarativas.forEach((regra) => aplicarRegra(nota, regra, (campo, detalhe) => registrar({
+    ...achado(regra.severidade, regra.titulo, campo, detalhe, regra.fonte || FONTE_PADRAO_DAS_REGRAS, regra.tags),
+    ...(regra.item && { item: regra.item }), ...(regra.doAnexo && { escopo: ESCOPO_NACIONAL })
+  })));
 }
 
-function aplicarRegra(documento, regra) {
-  const resultados = [];
-  const registrar = (campo, detalhe) => resultados.push(
-    achado(regra.severidade, regra.titulo, campo, detalhe, regra.fonte || FONTE_PADRAO_DAS_REGRAS, regra.tags || []));
-  if (regra.tipo === "condicional") conferirCondicional(documento, regra, registrar);
-  else if (regra.tipo === "umDeles") conferirUmDeles(documento, regra, registrar);
-  else if (regra.tipo === "obrigatorio") conferirObrigatorio(documento, regra, registrar);
-  else conferirCadaValor(documento, regra, registrar);
-  return resultados;
+function aplicarRegra(documento, regra, registrar) {
+  const conferir = CONFERENCIAS_DA_REGRA[regra.tipo] || (Object.hasOwn(CONFERENCIAS_POR_VALOR, regra.tipo) ? conferirCadaValor : null);
+  conferir?.(documento, regra, registrar);
 }
 
-function conferirCondicional(documento, regra, registrar) {
-  resolverCaminho(documento, regra.campo).forEach(({ valor, caminho }) => {
-    const dispara = regra.quandoPreenchido ? preenchido(valor) : (regra.quandoValorEm || []).map(String).includes(String(valor));
-    if (!dispara) return;
-    const exigido = noMesmoItem(caminho, regra.exige);
-    if (!resolverCaminho(documento, exigido).some((ponto) => preenchido(ponto.valor))) registrar(exigido, regra.mensagem);
+const pontosDaRegra = (documento, regra, caminho = regra.campo) => resolverCaminho(documento, caminho)
+  .filter((ponto) => regraVale(documento, ponto.caminho, regra));
+
+function conferirObrigatorio(documento, regra, registrar) {
+  const lista = regra.campo.slice(0, regra.campo.lastIndexOf("[]") + 2);
+  const itens = regra.campo.includes("[]") ? resolverCaminho(documento, lista) : [{ caminho: "" }];
+  if (itens.length === 0 && !regra.quando) registrar(regra.campo, regra.mensagem);
+  itens.filter(({ caminho }) => regraVale(documento, caminho, regra)).forEach(({ caminho }) => {
+    const exigido = noMesmoItem(caminho, regra.campo);
+    if (!resolverCaminho(documento, exigido).some(({ valor }) => informado(valor))) registrar(exigido, regra.mensagem);
   });
+}
+
+function apontarInformado(documento, regra, registrar) {
+  pontosDaRegra(documento, regra).filter(({ valor }) => informado(valor)).forEach(({ caminho }) => registrar(caminho, regra.mensagem));
 }
 
 function conferirUmDeles(documento, regra, registrar) {
-  resolverCaminho(documento, regra.campo).forEach(({ valor, caminho }) => {
-    if (!valor || typeof valor !== "object") return;
-    if (!(regra.alternativas || []).some((chave) => preenchido(valor[chave]))) {
-      registrar(`${caminho}.${(regra.alternativas || []).join(" ou ")}`, regra.mensagem);
-    }
+  pontosDaRegra(documento, regra).filter(({ valor }) => valor && typeof valor === "object").forEach(({ valor, caminho }) => {
+    if (!regra.alternativas.some((chave) => informado(valor[chave]))) registrar(`${caminho}.${regra.alternativas.join(" ou ")}`, regra.mensagem);
   });
 }
 
-function conferirObrigatorio(documento, regra, registrar) {
-  if (!resolverCaminho(documento, regra.campo).some(({ valor }) => preenchido(valor))) registrar(regra.campo, regra.mensagem);
+function conferirSoUmDeles(documento, regra, registrar) {
+  pontosDaRegra(documento, regra).filter(({ valor }) => valor && typeof valor === "object").forEach(({ valor, caminho }) => {
+    const presentes = regra.alternativas.filter((chave) => informado(valor[chave]));
+    if (presentes.length > 1) registrar(`${caminho}.${presentes.join(" e ")}`, regra.mensagem);
+  });
+}
+
+function conferirLimite(documento, regra, registrar) {
+  pontosDaRegra(documento, regra).forEach(({ valor, caminho }) => {
+    const [teto] = resolverCaminho(documento, noMesmoItem(caminho, regra.ate));
+    const [informadoNoCampo, limite] = [valor, teto?.valor].map(ordenavel);
+    if (informadoNoCampo === null || limite === null || typeof informadoNoCampo !== typeof limite || informadoNoCampo <= limite) return;
+    registrar(caminho, `${regra.mensagem} Valor informado: ${valor}. Limite: ${teto.valor}, em ${teto.caminho}.`);
+  });
 }
 
 function conferirCadaValor(documento, regra, registrar) {
-  if (!Object.hasOwn(CONFERENCIAS_POR_VALOR, regra.tipo)) return;
-  const conferir = CONFERENCIAS_POR_VALOR[regra.tipo];
-  resolverCaminho(documento, regra.campo).forEach(({ valor, caminho }) => {
+  pontosDaRegra(documento, regra).forEach(({ valor, caminho }) => {
     if (!preenchido(valor) || typeof valor === "object") return;
-    const detalhe = conferir(regra, String(valor), valor);
+    const detalhe = CONFERENCIAS_POR_VALOR[regra.tipo](regra, String(valor), valor);
     if (detalhe) registrar(caminho, detalhe);
   });
 }

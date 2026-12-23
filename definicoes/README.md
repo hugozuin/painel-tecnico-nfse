@@ -214,28 +214,58 @@ marcas de `plugnotas-nacional.json` (`js/analise/nt009.js`).
 
 | Atributo | Descrição |
 |---|---|
-| `id`, `titulo`, `mensagem` | Identificação e texto do achado |
-| `campo` | Caminho no JSON; `[]` vale para cada item da lista (`servico[].iss.aliquota`), e o achado cita o caminho real (`servico[0].iss.aliquota`) |
+| `id`, `titulo` | Identificação e título do achado |
+| `campo` | Caminho no JSON em que o achado aparece; `[]` vale para cada item da lista (`servico[].iss.aliquota`), e o achado cita o caminho real (`servico[0].iss.aliquota`) |
 | `tipo` | Tipo da conferência (abaixo) |
+| `quando` | Condições para a regra valer; todas precisam ser verdadeiras no mesmo item da lista |
+| `salvo` | Condições que tiram a regra; basta uma |
+| `leiautes` | Só para a regra que vale em um leiaute: `["1.02"]` |
+| `codigo` | Código da regra no Anexo I. O validador procura o código na primeira das `tags` e cita o texto oficial, a fonte e o item da NT 009 |
+| `trecho` | Parte do texto oficial, quando a mesma tag repete o código (ex.: E0949) |
 | `severidade` | `erro`, `alerta` ou `informacao` |
-| `fonte` | **Obrigatório.** O documento que sustenta a regra |
+| `mensagem` | Texto do achado; com `codigo`, só o complemento |
+| `fonte` | O documento que sustenta a regra. **Obrigatório** sem `codigo` |
 | `tags` | Caminhos completos das tags no leiaute 1.02; ligam o achado ao popup de regras |
 
 O leiaute segue o `versaoEsquema` da nota: 1.02 com RTC009 e 1.01 com RTC007 ou
-sem o campo. Em `mensagem` e `fonte`, `{leiaute}` vira a versão conferida; na nota
-do 1.01, a tag que mudou de lugar é trocada pela posição antiga, lida dos
-leiautes gerados.
+sem o campo. Em `mensagem` e `fonte`, `{leiaute}` vira a versão conferida e
+`{documentacao}`, a documentação da API com a versão; na nota do 1.01, a tag que
+mudou de lugar é trocada pela posição antiga, lida dos leiautes gerados.
+
+```json
+{
+  "id": "suspensao-exige-processo",
+  "campo": "servico[].iss.processoSuspensao",
+  "tipo": "obrigatorio",
+  "quando": [{ "campo": "servico[].iss.exigibilidade", "em": [6, 7] }]
+}
+```
+
+| Condição | Verdadeira quando o campo |
+|---|---|
+| `em`, `foraDe` | Está na lista, ou está preenchido e fora dela. Código com zero à esquerda, pontuação ou como número é o mesmo código |
+| `comecaCom`, `naoComecaCom` | Começa, ou está preenchido e não começa, com um dos prefixos. O valor é completado até os 6 dígitos do código do serviço e do indOp |
+| `informado` | Está preenchido (`true`) ou vazio (`false`) |
+| `igualAoCampo` | Tem o mesmo valor de outro campo da nota |
+| `aPartirDe` | Traz data (AAAA-MM-DD) igual ou posterior |
 
 | Tipo | Parâmetros | Confere |
 |---|---|---|
-| `obrigatorio` | Nenhum | Campo presente e preenchido |
+| `obrigatorio` | Nenhum | Campo presente e preenchido em cada item da lista |
+| `proibido`, `aviso` | Nenhum | Campo informado quando a regra vale |
 | `digitos` | `quantidade` (número ou lista) | Quantidade de dígitos, ignorando a máscara |
 | `formato` | `expressao` | Expressão regular |
 | `tamanho` | `minimo`, `maximo` | Quantidade de caracteres |
-| `faixa` | `minimo`, `maximo` | Valor numérico |
+| `faixa` | `minimo`, `maximo`, `acimaDe` | Valor numérico; `acimaDe` não inclui o próprio valor |
 | `enumerado` | `valores` | Valor dentro da lista |
-| `condicional` | `quandoValorEm` ou `quandoPreenchido`, e `exige` | Um campo exige outro |
+| `limite` | `ate` | Número ou data até o valor de outro campo |
 | `umDeles` | `alternativas` | Ao menos um dos campos presente |
+| `soUmDeles` | `alternativas` | No máximo um dos campos presente |
+
+Toda regra tem, em `testes/teste-regras.mjs`, um JSON fictício que a dispara e
+um que não a dispara. O código citado precisa existir na tag em cada leiaute
+declarado, com o mesmo texto oficial quando vale nos dois. Regra que o Anexo I
+não diz onde é executada só vira `erro` com a documentação da API.
 
 `apelidos` lista nomes de campo escritos errado com frequência e o nome certo,
 para o validador sugerir a correção.

@@ -4,14 +4,9 @@ import { definicoes } from "./definicoes.js";
 import { chaveDaTag } from "./leiautes.js";
 import { secoesDoPlugNotas } from "./origem-plugnotas.js";
 import { citacaoDaFonte, itemPorId, listaDeFontes, seloDaSituacao, textoDaSituacao } from "./situacao.js";
-import { dataBrasileira, enumerar, nomeDoItem, referenciaDoItem, textoDasDatas } from "./textos-nt009.js";
+import { dataBrasileira, enumerar, nomeDoItem, referenciaDoItem, textoDaExecucao, textoDasDatas } from "./textos-nt009.js";
 
 const NOVIDADES = { nova: "Nova", alterada: "Mudou" };
-const EXECUCOES = {
-  adn: "Executada só no ADN, no compartilhamento pelos municípios.",
-  nenhuma: "O Anexo I marca a regra como não executada.",
-  semMarca: "O Anexo I não diz onde a regra é executada."
-};
 
 export const semRaizDaNota = (caminho) => caminho.replace("NFSe/infNFSe/", "");
 
@@ -71,7 +66,7 @@ function notasDaRegra(leiaute, regra) {
     regra.situacao ? `Está só no ${citacaoDaFonte("anexo-vi")}. O Anexo I ${leiaute.id} não traz a regra.` : "",
     regra.codigoAnterior ? `No leiaute ${leiaute.outro.id}, o código é ${regra.codigoAnterior}.` : "",
     desligamento ? `Desligada em produção em ${dataBrasileira(desligamento.desde)} (${citacaoDaFonte(desligamento.fonte)}).` : "",
-    EXECUCOES[regra.execucao],
+    textoDaExecucao(regra),
     regra.caminhoNaAbaDeRegras ? `Na aba de regras do anexo, o caminho aparece como ${regra.caminhoNaAbaDeRegras}` : ""
   ].filter(Boolean);
 }

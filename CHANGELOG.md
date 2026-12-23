@@ -58,6 +58,10 @@
 - Correção no validador: "Exigibilidade suspensa sem número de processo" e
   "Tributação imune sem tipo de imunidade" apareciam mesmo com
   `processoSuspensao` e `tipoImunidade` informados.
+- No validador, código, valor e descrição passam a ser cobrados em cada serviço,
+  não só quando faltam em todos. CEP e cidade do prestador e do tomador deixam
+  de seguir o formato nacional quando o endereço é no exterior, e `naoNif` conta
+  como identificação do tomador.
 - O validador ganha o seletor **Ambiente da empresa no PlugNotas**, com Produção
   ou Homologação. Na homologação, a nota sem RTC009 vira erro, porque a Sefin a
   rejeita com E1235.
@@ -109,6 +113,11 @@
   a chave da lib e a tag, no lugar da ligação inferida pelos nomes do
   componente. O relatório traz a forma do arquivo, sem os valores, e o que não
   achou par.
+- `regras-validacao.json` passa à versão 3: `quando` e `salvo` dizem em que caso
+  a regra vale, `codigo` cita o texto oficial da regra no Anexo I e `leiautes`
+  limita a regra a um leiaute. O tipo `condicional` sai, e entram `proibido`,
+  `aviso`, `limite` e `soUmDeles` (`js/analise/condicoes.js` e
+  `definicoes/README.md`).
 - `js/leiautes.js` junta cada leiaute ao lado do PlugNotas quando a tela ou o
   validador precisa dele, e `js/textos-nt009.js` guarda os textos da NT 009 sem
   DOM. Saem `de-para-nacional.json`, a NT 009 1.0 e os anexos VI 1.03 e 1.04.00.

@@ -142,8 +142,8 @@ function conferirVRetCSLLInformado(retencao, caminhoServico, contexto, registrar
   const regra = contraria && regraDoAnexo(contexto, vRetCSLL, codigo);
   if (!regra) return;
   registrar(achado("erro", `Código de retenção ${informado} ${temValor ? "com" : "sem"} valor em vRetCSLL`, `${caminhoServico}.retencao.tipoRetencaoPisCofinsCSLL`,
-    `Regra ${codigo}: "${regra.regra.replace(/\s+/g, " ").trim()}" ${contexto.comEsquema}, vRetCSLL recebe só retencao.csll.valor, que ${temValor ? "foi informado" : "está vazio ou zerado"}.`,
-    `${fonteDoAnexo(contexto, `regra ${codigo} de vRetCSLL`)}; ${fonteDaDocumentacao(contexto)}`, [vRetCSLL, tpRetPisCofins]));
+    `${regra.detalhe} ${contexto.comEsquema}, vRetCSLL recebe só retencao.csll.valor, que ${temValor ? "foi informado" : "está vazio ou zerado"}.`,
+    `${regra.fonte}; ${fonteDaDocumentacao(contexto)}`, [vRetCSLL, tpRetPisCofins]));
 }
 
 function conferirApuracaoPropria(servico, caminhoServico, contexto, registrar) {
