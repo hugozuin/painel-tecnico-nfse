@@ -55,13 +55,20 @@
   `numeroDUIMP`). Sem RTC009, avisa que a API ignora o campo exclusivo da
   NT 009 e aponta como erro o `modoPrestacao` 5. A lista vem das marcas da
   documentação da API, sem nada digitado, e muda sozinha na próxima geração.
+- O validador ganha 68 regras do XSD, do Anexo I e da documentação da API, com o
+  código e o texto oficial de cada uma: condomínio (99.05), locação e imóvel
+  (99.03), bens móveis (99.04.01), comércio exterior, evento e `ajusteBC`. Cada
+  nota segue as regras do seu leiaute, inclusive onde a mesma regra mudou de
+  texto entre o 1.01 e o 1.02. A regra que o Anexo I não diz onde é executada
+  avisa isso no achado.
 - Correção no validador: "Exigibilidade suspensa sem número de processo" e
   "Tributação imune sem tipo de imunidade" apareciam mesmo com
   `processoSuspensao` e `tipoImunidade` informados.
 - No validador, código, valor e descrição passam a ser cobrados em cada serviço,
   não só quando faltam em todos. CEP e cidade do prestador e do tomador deixam
   de seguir o formato nacional quando o endereço é no exterior, e `naoNif` conta
-  como identificação do tomador.
+  como identificação do tomador. O aviso "Número enviado como texto" sai dos
+  campos que a documentação da API traz como texto, como `cst` e `cct`.
 - O validador ganha o seletor **Ambiente da empresa no PlugNotas**, com Produção
   ou Homologação. Na homologação, a nota sem RTC009 vira erro, porque a Sefin a
   rejeita com E1235.

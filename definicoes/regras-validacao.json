@@ -220,6 +220,834 @@
       "mensagem": "O leiaute {leiaute} define cClassTrib como numérico com tamanho 6.",
       "fonte": "XSD {leiaute} (cClassTrib)",
       "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/cClassTrib"]
+    },
+    {
+      "id": "codigo-99-sem-rtc009",
+      "campo": "servico[].codigo",
+      "tipo": "aviso",
+      "quando": [{ "campo": "servico[].codigo", "comecaCom": ["9902", "9903", "9904", "9905"] }],
+      "leiautes": ["1.01"],
+      "severidade": "alerta",
+      "titulo": "Código 99.02 a 99.05 no leiaute 1.01",
+      "mensagem": "Pelo cronograma da NT 009, os novos fatos geradores (99.02 a 99.05) entraram com as releases 1 e 3, no leiaute 1.02. O Anexo I {leiaute} só cita o 99.01.01, e não foi possível confirmar se o ambiente do leiaute 1.01 aceita este código. Com versaoEsquema RTC009, a nota sai no 1.02.",
+      "fonte": "Cronograma das releases da NT 009 e Anexo I {leiaute} (cTribNac)",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/serv/cServ/cTribNac"]
+    },
+    {
+      "id": "condominio-ausente",
+      "campo": "servico[].ibscbs.condominio",
+      "tipo": "obrigatorio",
+      "quando": [{ "campo": "servico[].codigo", "comecaCom": ["9905"] }],
+      "codigo": "E0975",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Condomínio (99.05) sem o grupo condominio",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/condominios"]
+    },
+    {
+      "id": "condominio-fora-do-9905",
+      "campo": "servico[].ibscbs.condominio",
+      "tipo": "proibido",
+      "quando": [{ "campo": "servico[].codigo", "naoComecaCom": ["9905"] }],
+      "codigo": "E0976",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Grupo condominio fora do 99.05",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/condominios"]
+    },
+    {
+      "id": "condominio-sem-imovel",
+      "campo": "servico[].ibscbs.imovel",
+      "tipo": "obrigatorio",
+      "quando": [{ "campo": "servico[].codigo", "comecaCom": ["9905"] }],
+      "salvo": [{ "campo": "servico[].ibscbs.codigoOperacao", "em": ["020101", "020201", "020202", "020301", "020401"] }],
+      "codigo": "E0927",
+      "leiautes": ["1.02"],
+      "severidade": "alerta",
+      "titulo": "Condomínio (99.05) sem o grupo imovel",
+      "mensagem": "A documentação da API também pede o grupo imovel no 99.05.",
+      "fonte": "{documentacao}",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel"]
+    },
+    {
+      "id": "cobranca-99-sem-descricao",
+      "campo": "servico[].ibscbs.condominio.cobrancas[].descricaoCobranca",
+      "tipo": "obrigatorio",
+      "quando": [{ "campo": "servico[].ibscbs.condominio.cobrancas[].tipoCobranca", "em": ["99"] }],
+      "codigo": "E0978",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Cobrança do tipo 99 sem descrição",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/condominios/gCobranca/xTpCobranca"]
+    },
+    {
+      "id": "cobranca-descricao-fora-do-99",
+      "campo": "servico[].ibscbs.condominio.cobrancas[].descricaoCobranca",
+      "tipo": "proibido",
+      "quando": [{ "campo": "servico[].ibscbs.condominio.cobrancas[].tipoCobranca", "foraDe": ["99"] }],
+      "codigo": "E0979",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Descrição em cobrança que não é do tipo 99",
+      "mensagem": "Pela documentação da API, a nota volta com erro 400.",
+      "fonte": "{documentacao}",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/condominios/gCobranca/xTpCobranca"]
+    },
+    {
+      "id": "detalhe-999-sem-descricao",
+      "campo": "servico[].ibscbs.condominio.cobrancas[].detalhes[].descricaoDetalhe",
+      "tipo": "obrigatorio",
+      "quando": [{ "campo": "servico[].ibscbs.condominio.cobrancas[].detalhes[].tipoDetalhe", "em": ["999"] }],
+      "codigo": "E0983",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Detalhe do tipo 999 sem descrição",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/condominios/gCobranca/gDetCobranca/xTpDetCobranca"]
+    },
+    {
+      "id": "detalhe-descricao-fora-do-999",
+      "campo": "servico[].ibscbs.condominio.cobrancas[].detalhes[].descricaoDetalhe",
+      "tipo": "proibido",
+      "quando": [{ "campo": "servico[].ibscbs.condominio.cobrancas[].detalhes[].tipoDetalhe", "foraDe": ["999"] }],
+      "codigo": "E0984",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Descrição em detalhe que não é do tipo 999",
+      "mensagem": "Pela documentação da API, a nota volta com erro 400.",
+      "fonte": "{documentacao}",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/condominios/gCobranca/gDetCobranca/xTpDetCobranca"]
+    },
+    {
+      "id": "cobranca-acima-do-servico",
+      "campo": "servico[].ibscbs.condominio.cobrancas[].valorCobranca",
+      "tipo": "limite",
+      "ate": "servico[].valor.servico",
+      "codigo": "E0980",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Cobrança acima do valor do serviço",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/condominios/gCobranca/vCobranca"]
+    },
+    {
+      "id": "imovel-em-servico-de-obra",
+      "campo": "servico[].ibscbs.imovel",
+      "tipo": "proibido",
+      "quando": [{ "campo": "servico[].codigo", "comecaCom": ["070201", "070202", "070401", "070501", "070502", "070601", "070602", "070701", "070801", "071701", "071901"] }],
+      "codigo": "E0931",
+      "severidade": "erro",
+      "titulo": "Grupo imovel em serviço que não o permite",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel"]
+    },
+    {
+      "id": "indop-de-imovel-sem-imovel-101",
+      "campo": "servico[].ibscbs.imovel",
+      "tipo": "obrigatorio",
+      "quando": [
+        { "campo": "servico[].codigo", "naoComecaCom": ["070201", "070202", "070401", "070501", "070502", "070601", "070602", "070701", "070801", "071701", "071901"] },
+        { "campo": "servico[].ibscbs.codigoOperacao", "em": ["020101", "020201", "020301"] }
+      ],
+      "codigo": "E0932",
+      "leiautes": ["1.01"],
+      "severidade": "erro",
+      "titulo": "indOp de imóvel sem o grupo imovel",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel"]
+    },
+    {
+      "id": "indop-de-imovel-sem-imovel-102",
+      "campo": "servico[].ibscbs.imovel",
+      "tipo": "obrigatorio",
+      "quando": [
+        { "campo": "servico[].codigo", "naoComecaCom": ["070201", "070202", "070401", "070501", "070502", "070601", "070602", "070701", "070801", "071701", "071901"] },
+        { "campo": "servico[].ibscbs.codigoOperacao", "em": ["020101", "020201", "020202", "020301", "020401"] }
+      ],
+      "codigo": "E0932",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "indOp de imóvel sem o grupo imovel",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel"]
+    },
+    {
+      "id": "imovel-com-outro-indop-101",
+      "campo": "servico[].ibscbs.imovel",
+      "tipo": "proibido",
+      "quando": [
+        { "campo": "servico[].codigo", "naoComecaCom": ["070201", "070202", "070401", "070501", "070502", "070601", "070602", "070701", "070801", "071701", "071901"] },
+        { "campo": "servico[].ibscbs.codigoOperacao", "foraDe": ["020101", "020201", "020301"] }
+      ],
+      "codigo": "E0928",
+      "leiautes": ["1.01"],
+      "severidade": "erro",
+      "titulo": "Grupo imovel com indOp que não é de imóvel",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel"]
+    },
+    {
+      "id": "imovel-com-outro-indop-102",
+      "campo": "servico[].ibscbs.imovel",
+      "tipo": "proibido",
+      "quando": [
+        { "campo": "servico[].codigo", "naoComecaCom": ["070201", "070202", "070401", "070501", "070502", "070601", "070602", "070701", "070801", "071701", "071901"] },
+        { "campo": "servico[].ibscbs.codigoOperacao", "foraDe": ["020101", "020201", "020202", "020301", "020401"] }
+      ],
+      "salvo": [{ "campo": "servico[].codigo", "comecaCom": ["9903"] }],
+      "codigo": "E0928",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Grupo imovel com indOp que não é de imóvel",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel"]
+    },
+    {
+      "id": "indop-de-caracteristicas-especiais-na-locacao",
+      "campo": "servico[].ibscbs.codigoOperacao",
+      "tipo": "aviso",
+      "quando": [
+        { "campo": "servico[].codigo", "comecaCom": ["9903"] },
+        { "campo": "servico[].ibscbs.codigoOperacao", "em": ["020102"] }
+      ],
+      "codigo": "E0928",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Locação (99.03) com o indOp 020102",
+      "mensagem": "No 99.03, a regra E0937 exige a locação em imovel, então as duas regras não permitem o 020102, embora o anexo VIII o relacione ao 99.03 com a NBS 1.1002.20.00.",
+      "fonte": "Anexo VIII, tabela de correlação",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel", "NFSe/infNFSe/DPS/infDPS/IBSCBS/cIndOp"]
+    },
+    {
+      "id": "imovel-sem-municipio",
+      "campo": "servico[].ibscbs.imovel.codigoMunicipio",
+      "tipo": "obrigatorio",
+      "quando": [{ "campo": "servico[].ibscbs.imovel", "informado": true }],
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Grupo imovel sem o município",
+      "mensagem": "O campo codigoMunicipio chega a cMun, que tem ocorrência 1-1 no grupo imovel do leiaute {leiaute}.",
+      "fonte": "XSD {leiaute} (cMun do grupo imovel)",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/cMun"]
+    },
+    {
+      "id": "indop-da-locacao",
+      "campo": "servico[].ibscbs.codigoOperacao",
+      "tipo": "proibido",
+      "quando": [
+        { "campo": "servico[].codigo", "comecaCom": ["9903"] },
+        { "campo": "servico[].ibscbs.codigoOperacao", "naoComecaCom": ["02"] }
+      ],
+      "codigo": "E0902",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Locação (99.03) com indOp que não é de imóvel",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/cIndOp"]
+    },
+    {
+      "id": "locacao-ausente",
+      "campo": "servico[].ibscbs.imovel.locacao",
+      "tipo": "obrigatorio",
+      "quando": [{ "campo": "servico[].codigo", "comecaCom": ["9903"] }],
+      "codigo": "E0937",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Locação (99.03) sem o grupo locacao",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gLocacao"]
+    },
+    {
+      "id": "locacao-fora-do-9903",
+      "campo": "servico[].ibscbs.imovel.locacao",
+      "tipo": "proibido",
+      "quando": [{ "campo": "servico[].codigo", "naoComecaCom": ["9903"] }],
+      "codigo": "E0936",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Grupo locacao fora do 99.03",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gLocacao"]
+    },
+    {
+      "id": "copropriedade-fora-da-faixa",
+      "campo": "servico[].ibscbs.imovel.locacao.percentualCopropriedade",
+      "tipo": "faixa",
+      "minimo": 0,
+      "maximo": 100,
+      "codigo": "E0940",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Percentual de copropriedade fora de 0 a 100",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gLocacao/pCopropriedade"]
+    },
+    {
+      "id": "unidades-ausentes",
+      "campo": "servico[].ibscbs.imovel.unidadesImoveis",
+      "tipo": "obrigatorio",
+      "quando": [
+        { "campo": "servico[].ibscbs.imovel", "informado": true },
+        { "campo": "servico[].ibscbs.codigoOperacao", "em": ["020101", "020201", "020301"] }
+      ],
+      "codigo": "E0938",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Grupo imovel sem as unidades",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gUnidImob"]
+    },
+    {
+      "id": "unidade-com-cib-e-endereco",
+      "campo": "servico[].ibscbs.imovel.unidadesImoveis[]",
+      "tipo": "soUmDeles",
+      "alternativas": ["codigoCIB", "endereco"],
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Unidade com CIB e endereço",
+      "mensagem": "Na mesma unidade, codigoCIB e endereco são alternativos. Pela documentação da API, informar os dois volta com erro 400.",
+      "fonte": "{documentacao} e XSD {leiaute} (grupo gUnidImob)",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gUnidImob/cCIB", "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gUnidImob/end"]
+    },
+    {
+      "id": "ajuste-de-locacao-fora-do-9903",
+      "campo": "servico[].ibscbs.imovel.unidadesImoveis[].ajustesBCLocImoveis",
+      "tipo": "proibido",
+      "quando": [{ "campo": "servico[].codigo", "naoComecaCom": ["9903"] }],
+      "codigo": "E0939",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Ajuste de locação fora do 99.03",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gUnidImob/gAjusteBCLocImoveis"]
+    },
+    {
+      "id": "redutor-social-fora-do-residencial",
+      "campo": "servico[].ibscbs.imovel.unidadesImoveis[].ajustesBCLocImoveis[].tipoAjuste",
+      "tipo": "proibido",
+      "quando": [
+        { "campo": "servico[].ibscbs.imovel.unidadesImoveis[].ajustesBCLocImoveis[].tipoAjuste", "em": ["04"] },
+        { "campo": "servico[].codigoNbs", "foraDe": ["110021000"] }
+      ],
+      "codigo": "E0944",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Redutor social em NBS que não é residencial",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gUnidImob/gAjusteBCLocImoveis/tpAjusteBCLocImoveis"]
+    },
+    {
+      "id": "ajuste-de-locacao-com-outra-nbs",
+      "campo": "servico[].ibscbs.imovel.unidadesImoveis[].ajustesBCLocImoveis[].tipoAjuste",
+      "tipo": "aviso",
+      "quando": [
+        { "campo": "servico[].ibscbs.imovel.unidadesImoveis[].ajustesBCLocImoveis[].tipoAjuste", "em": ["01", "02", "03"] },
+        { "campo": "servico[].codigoNbs", "foraDe": ["110021000", "110022000"] }
+      ],
+      "leiautes": ["1.02"],
+      "severidade": "alerta",
+      "titulo": "Ajuste de locação com NBS não prevista",
+      "mensagem": "Na descrição de tpAjusteBCLocImoveis, o Anexo I {leiaute} prevê os tipos 01, 02 e 03 apenas para a NBS 1.1002.10.00 ou 1.1002.20.00.",
+      "fonte": "Anexo I {leiaute} (tpAjusteBCLocImoveis) e {documentacao}",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gUnidImob/gAjusteBCLocImoveis/tpAjusteBCLocImoveis"]
+    },
+    {
+      "id": "ajuste-de-locacao-99-sem-descricao",
+      "campo": "servico[].ibscbs.imovel.unidadesImoveis[].ajustesBCLocImoveis[].descricaoAjuste",
+      "tipo": "obrigatorio",
+      "quando": [{ "campo": "servico[].ibscbs.imovel.unidadesImoveis[].ajustesBCLocImoveis[].tipoAjuste", "em": ["99"] }],
+      "codigo": "E0949",
+      "trecho": "= 99",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Ajuste de locação do tipo 99 sem descrição",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gUnidImob/gAjusteBCLocImoveis/xTpAjusteBCLocImoveis"]
+    },
+    {
+      "id": "ajuste-de-locacao-descricao-fora-do-99",
+      "campo": "servico[].ibscbs.imovel.unidadesImoveis[].ajustesBCLocImoveis[].descricaoAjuste",
+      "tipo": "proibido",
+      "quando": [{ "campo": "servico[].ibscbs.imovel.unidadesImoveis[].ajustesBCLocImoveis[].tipoAjuste", "foraDe": ["99"] }],
+      "codigo": "E0949",
+      "trecho": "diferente de 99",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Descrição em ajuste de locação que não é do tipo 99",
+      "mensagem": "Pela documentação da API, a nota volta com erro 400.",
+      "fonte": "{documentacao}",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gUnidImob/gAjusteBCLocImoveis/xTpAjusteBCLocImoveis"]
+    },
+    {
+      "id": "ajuste-de-locacao-acima-da-operacao",
+      "campo": "servico[].ibscbs.imovel.unidadesImoveis[].ajustesBCLocImoveis[].valorAjuste",
+      "tipo": "limite",
+      "ate": "servico[].ibscbs.imovel.locacao.valorTotalOperacao",
+      "codigo": "E0966",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Ajuste de locação acima do valor da operação",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gUnidImob/gAjusteBCLocImoveis/vAjusteBCLocImoveis"]
+    },
+    {
+      "id": "bens-moveis-ausentes",
+      "campo": "servico[].ibscbs.bensMoveis",
+      "tipo": "obrigatorio",
+      "quando": [{ "campo": "servico[].codigo", "comecaCom": ["990401"] }],
+      "codigo": "E0963",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Locação de bens móveis (99.04.01) sem o grupo bensMoveis",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/bensMoveis"]
+    },
+    {
+      "id": "bens-moveis-fora-do-990401",
+      "campo": "servico[].ibscbs.bensMoveis",
+      "tipo": "proibido",
+      "quando": [{ "campo": "servico[].codigo", "naoComecaCom": ["990401"] }],
+      "codigo": "E0967",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Grupo bensMoveis fora do 99.04.01",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/bensMoveis"]
+    },
+    {
+      "id": "bem-movel-sem-quantidade",
+      "campo": "servico[].ibscbs.bensMoveis[].quantidade",
+      "tipo": "faixa",
+      "acimaDe": 0,
+      "codigo": "E0974",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Quantidade de bens móveis zerada",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/bensMoveis/qtdNCMBemMovel"]
+    },
+    {
+      "id": "modo-de-prestacao-desconhecido",
+      "campo": "servico[].infExterior.modoPrestacao",
+      "tipo": "proibido",
+      "quando": [{ "campo": "servico[].infExterior.modoPrestacao", "em": [0] }],
+      "codigo": "E0333",
+      "severidade": "erro",
+      "titulo": "modoPrestacao 0 (desconhecido)",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/serv/comExt/mdPrestacao"]
+    },
+    {
+      "id": "fomento-do-prestador-desconhecido",
+      "campo": "servico[].infExterior.tipoFomentoPrestador",
+      "tipo": "proibido",
+      "quando": [{ "campo": "servico[].infExterior.tipoFomentoPrestador", "em": ["00"] }],
+      "codigo": "E0341",
+      "severidade": "erro",
+      "titulo": "tipoFomentoPrestador 00 (desconhecido)",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/serv/comExt/mecAFComexP"]
+    },
+    {
+      "id": "fomento-do-tomador-desconhecido",
+      "campo": "servico[].infExterior.tipoFomentoTomador",
+      "tipo": "proibido",
+      "quando": [{ "campo": "servico[].infExterior.tipoFomentoTomador", "em": ["00"] }],
+      "codigo": "E0343",
+      "severidade": "erro",
+      "titulo": "tipoFomentoTomador 00 (desconhecido)",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/serv/comExt/mecAFComexT"]
+    },
+    {
+      "id": "movimentacao-de-bens-desconhecida",
+      "campo": "servico[].infExterior.tipoMovimentacaoBens",
+      "tipo": "proibido",
+      "quando": [{ "campo": "servico[].infExterior.tipoMovimentacaoBens", "em": [0] }],
+      "codigo": "E0345",
+      "severidade": "erro",
+      "titulo": "tipoMovimentacaoBens 0 (desconhecido)",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/serv/comExt/movTempBens"]
+    },
+    {
+      "id": "importacao-sem-declaracao",
+      "campo": "servico[].infExterior.numeroDeclaracaoImp",
+      "tipo": "obrigatorio",
+      "quando": [{ "campo": "servico[].infExterior.tipoMovimentacaoBens", "em": [2] }],
+      "codigo": "E0352",
+      "leiautes": ["1.01"],
+      "severidade": "erro",
+      "titulo": "Importação de bens sem o número da declaração",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/serv/comExt/nDUIMP"]
+    },
+    {
+      "id": "importacao-sem-duimp",
+      "campo": "servico[].infExterior.numeroDUIMP",
+      "tipo": "obrigatorio",
+      "quando": [{ "campo": "servico[].infExterior.tipoMovimentacaoBens", "em": [2] }],
+      "codigo": "E0352",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Importação de bens sem a DUIMP",
+      "mensagem": "Pela documentação da API, a nota volta com erro 400.",
+      "fonte": "{documentacao}",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/serv/comExt/nDUIMP"]
+    },
+    {
+      "id": "declaracao-sem-movimentacao",
+      "campo": "servico[].infExterior.numeroDeclaracaoImp",
+      "tipo": "proibido",
+      "quando": [{ "campo": "servico[].infExterior.tipoMovimentacaoBens", "em": [1] }],
+      "codigo": "E0354",
+      "leiautes": ["1.01"],
+      "severidade": "erro",
+      "titulo": "Declaração de importação sem movimentação de bens",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/serv/comExt/nDUIMP"]
+    },
+    {
+      "id": "registro-sem-movimentacao",
+      "campo": "servico[].infExterior.numeroRegistroExp",
+      "tipo": "proibido",
+      "quando": [{ "campo": "servico[].infExterior.tipoMovimentacaoBens", "em": [1] }],
+      "codigo": "E0354",
+      "leiautes": ["1.01"],
+      "severidade": "erro",
+      "titulo": "Registro de exportação sem movimentação de bens",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/serv/comExt/nDUE"]
+    },
+    {
+      "id": "duimp-sem-movimentacao",
+      "campo": "servico[].infExterior.numeroDUIMP",
+      "tipo": "proibido",
+      "quando": [{ "campo": "servico[].infExterior.tipoMovimentacaoBens", "em": [1] }],
+      "codigo": "E0354",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "DUIMP sem movimentação de bens",
+      "mensagem": "Pela documentação da API, a nota volta com erro 400.",
+      "fonte": "{documentacao}",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/serv/comExt/nDUIMP"]
+    },
+    {
+      "id": "due-sem-movimentacao",
+      "campo": "servico[].infExterior.numeroDUE",
+      "tipo": "proibido",
+      "quando": [{ "campo": "servico[].infExterior.tipoMovimentacaoBens", "em": [1] }],
+      "codigo": "E0354",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "DU-E sem movimentação de bens",
+      "mensagem": "Pela documentação da API, a nota volta com erro 400.",
+      "fonte": "{documentacao}",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/serv/comExt/nDUE"]
+    },
+    {
+      "id": "exportacao-sem-registro",
+      "campo": "servico[].infExterior.numeroRegistroExp",
+      "tipo": "obrigatorio",
+      "quando": [{ "campo": "servico[].infExterior.tipoMovimentacaoBens", "em": [3] }],
+      "codigo": "E0356",
+      "leiautes": ["1.01"],
+      "severidade": "erro",
+      "titulo": "Exportação de bens sem o registro",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/serv/comExt/nDUE"]
+    },
+    {
+      "id": "exportacao-sem-due",
+      "campo": "servico[].infExterior.numeroDUE",
+      "tipo": "obrigatorio",
+      "quando": [{ "campo": "servico[].infExterior.tipoMovimentacaoBens", "em": [3] }],
+      "codigo": "E0356",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Exportação de bens sem a DU-E",
+      "mensagem": "Pela documentação da API, a nota volta com erro 400.",
+      "fonte": "{documentacao}",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/serv/comExt/nDUE"]
+    },
+    {
+      "id": "modo-de-prestacao-que-mudou",
+      "campo": "servico[].infExterior.modoPrestacao",
+      "tipo": "aviso",
+      "quando": [{ "campo": "servico[].infExterior.modoPrestacao", "em": [3, 4] }],
+      "leiautes": ["1.02"],
+      "severidade": "informacao",
+      "titulo": "modoPrestacao que mudou de significado",
+      "mensagem": "No leiaute {leiaute}, 3 é Movimento Temporário de Pessoas Físicas e 4 é Consumo no Exterior. Pela documentação da API, antes da Release 2 da NT 009, 3 era Presença Comercial no Exterior e 4 era Movimento Temporário de Pessoas Físicas. Confira o código enviado.",
+      "fonte": "XSD {leiaute} (mdPrestacao) e {documentacao}",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/serv/comExt/mdPrestacao"]
+    },
+    {
+      "id": "evento-ausente-101",
+      "campo": "servico[].evento",
+      "tipo": "obrigatorio",
+      "quando": [{ "campo": "servico[].codigo", "comecaCom": ["12"] }],
+      "codigo": "E0390",
+      "leiautes": ["1.01"],
+      "severidade": "erro",
+      "titulo": "Serviço do item 12 sem o grupo evento",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/serv/atvEvento"]
+    },
+    {
+      "id": "evento-ausente-102",
+      "campo": "servico[].evento",
+      "tipo": "obrigatorio",
+      "quando": [{ "campo": "servico[].codigo", "comecaCom": ["12", "1710"] }],
+      "codigo": "E0390",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Serviço do item 12 ou 17.10 sem o grupo evento",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/serv/atvEvento"]
+    },
+    {
+      "id": "evento-fora-do-item-101",
+      "campo": "servico[].evento",
+      "tipo": "proibido",
+      "quando": [{ "campo": "servico[].codigo", "naoComecaCom": ["12", "990101"] }],
+      "codigo": "E0392",
+      "leiautes": ["1.01"],
+      "severidade": "erro",
+      "titulo": "Grupo evento em serviço que não o permite",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/serv/atvEvento"]
+    },
+    {
+      "id": "evento-fora-do-item-102",
+      "campo": "servico[].evento",
+      "tipo": "proibido",
+      "quando": [{ "campo": "servico[].codigo", "naoComecaCom": ["12", "1710", "990101"] }],
+      "codigo": "E0392",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Grupo evento em serviço que não o permite",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/serv/atvEvento"]
+    },
+    {
+      "id": "cidade-do-evento-fora-do-subitem",
+      "campo": "servico[].evento.codigoCidade",
+      "tipo": "proibido",
+      "quando": [{ "campo": "servico[].codigo", "naoComecaCom": ["1213", "1710"] }],
+      "codigo": "E0393",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Cidade do evento fora do 12.13 e do 17.10",
+      "mensagem": "Pela documentação da API, a Sefin rejeita a nota.",
+      "fonte": "{documentacao}",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/serv/atvEvento/cMun"]
+    },
+    {
+      "id": "cidade-do-evento-igual-a-da-prestacao",
+      "campo": "servico[].evento.codigoCidade",
+      "tipo": "proibido",
+      "quando": [{ "campo": "servico[].evento.codigoCidade", "igualAoCampo": "cidadePrestacao.codigo" }],
+      "codigo": "E0394",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Cidade do evento igual à da prestação",
+      "mensagem": "Pela documentação da API, a Sefin rejeita a nota: o campo só vai quando o evento é em outro município.",
+      "fonte": "{documentacao}",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/serv/atvEvento/cMun"]
+    },
+    {
+      "id": "cidade-do-evento-igual-a-do-prestador",
+      "campo": "servico[].evento.codigoCidade",
+      "tipo": "proibido",
+      "quando": [
+        { "campo": "cidadePrestacao.codigo", "informado": false },
+        { "campo": "servico[].evento.codigoCidade", "igualAoCampo": "prestador.endereco.codigoCidade" }
+      ],
+      "codigo": "E0394",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Cidade do evento igual à da prestação",
+      "mensagem": "Sem cidadePrestacao.codigo, a API usa a cidade do prestador como local da prestação. Pela documentação, a Sefin rejeita a nota.",
+      "fonte": "{documentacao}",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/serv/atvEvento/cMun"]
+    },
+    {
+      "id": "ajuste-por-percentual-fora-da-faixa",
+      "campo": "servico[].ibscbs.percentualAjusteBCISSQN",
+      "tipo": "faixa",
+      "acimaDe": 0,
+      "maximo": 100,
+      "quando": [{ "campo": "servico[].ibscbs.percentualAjusteBCISSQN", "foraDe": [0] }],
+      "codigo": "E0453",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Percentual de ajuste do ISSQN fora da faixa",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/pAjusteBCISSQN"]
+    },
+    {
+      "id": "ajuste-por-percentual-zerado",
+      "campo": "servico[].ibscbs.percentualAjusteBCISSQN",
+      "tipo": "aviso",
+      "quando": [{ "campo": "servico[].ibscbs.percentualAjusteBCISSQN", "em": [0] }],
+      "codigo": "E0453",
+      "leiautes": ["1.02"],
+      "severidade": "alerta",
+      "titulo": "Percentual de ajuste do ISSQN zerado",
+      "mensagem": "Não foi possível confirmar se a API envia a tag com zero. Sem ajuste, não informe o campo.",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/pAjusteBCISSQN"]
+    },
+    {
+      "id": "ajuste-por-percentual-e-valor",
+      "campo": "servico[].ibscbs",
+      "tipo": "soUmDeles",
+      "alternativas": ["percentualAjusteBCISSQN", "valorAjusteBCISSQN"],
+      "leiautes": ["1.02"],
+      "severidade": "alerta",
+      "titulo": "Ajuste do ISSQN por percentual e por valor",
+      "mensagem": "No leiaute {leiaute}, pAjusteBCISSQN e vAjusteBCISSQN são elementos de escolha do grupo vAjusteBC: só um deles cabe no XML.",
+      "fonte": "XSD {leiaute} (grupo vAjusteBC)",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/pAjusteBCISSQN", "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/vAjusteBCISSQN"]
+    },
+    {
+      "id": "documento-com-ajuste-por-percentual",
+      "campo": "servico[].ibscbs.ajusteBC[].tipoAjuste",
+      "tipo": "proibido",
+      "quando": [
+        { "campo": "servico[].ibscbs.ajusteBC[].tipoAjuste", "em": ["2", "5", "6", "7", "8", "9", "99"] },
+        { "campo": "servico[].ibscbs.percentualAjusteBCISSQN", "foraDe": [0] }
+      ],
+      "codigo": "E0462",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Ajuste do ISSQN por documento e por percentual",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/tpAjusteBC"]
+    },
+    {
+      "id": "documento-com-ajuste-por-valor",
+      "campo": "servico[].ibscbs.ajusteBC[].tipoAjuste",
+      "tipo": "proibido",
+      "quando": [
+        { "campo": "servico[].ibscbs.ajusteBC[].tipoAjuste", "em": ["2", "5", "6", "7", "8", "9", "99"] },
+        { "campo": "servico[].ibscbs.valorAjusteBCISSQN", "foraDe": [0] }
+      ],
+      "codigo": "E0462",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Ajuste do ISSQN por documento e por valor",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/tpAjusteBC"]
+    },
+    {
+      "id": "tipo-de-ajuste-do-item-6",
+      "campo": "servico[].ibscbs.ajusteBC[].tipoAjuste",
+      "tipo": "proibido",
+      "quando": [
+        { "campo": "servico[].codigo", "comecaCom": ["0601", "0602"] },
+        { "campo": "servico[].ibscbs.ajusteBC[].tipoAjuste", "foraDe": ["9", "199"] }
+      ],
+      "codigo": "E0463",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Tipo de ajuste não previsto para o 6.01 e o 6.02",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/tpAjusteBC"]
+    },
+    {
+      "id": "ajuste-sem-descricao",
+      "campo": "servico[].ibscbs.ajusteBC[].descricaoAjuste",
+      "tipo": "obrigatorio",
+      "quando": [{ "campo": "servico[].ibscbs.ajusteBC[].tipoAjuste", "em": ["99", "199"] }],
+      "codigo": "E0465",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Ajuste do tipo 99 ou 199 sem descrição",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/xTpAjusteBC"]
+    },
+    {
+      "id": "ajuste-com-descricao-indevida",
+      "campo": "servico[].ibscbs.ajusteBC[].descricaoAjuste",
+      "tipo": "proibido",
+      "quando": [{ "campo": "servico[].ibscbs.ajusteBC[].tipoAjuste", "foraDe": ["99", "199"] }],
+      "codigo": "E0464",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Descrição em ajuste que não é do tipo 99 nem 199",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/xTpAjusteBC"]
+    },
+    {
+      "id": "ajuste-acima-do-servico",
+      "campo": "servico[].ibscbs.ajusteBC[].valorAjusteAplicado",
+      "tipo": "limite",
+      "ate": "servico[].valor.servico",
+      "codigo": "E0467",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Ajuste aplicado acima do valor do serviço",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/vAjusteAplic"]
+    },
+    {
+      "id": "ajuste-acima-do-documento",
+      "campo": "servico[].ibscbs.ajusteBC[].valorAjusteAplicado",
+      "tipo": "limite",
+      "ate": "servico[].ibscbs.ajusteBC[].valorTotalDocumento",
+      "codigo": "E0469",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Ajuste aplicado acima do valor do documento",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/vAjusteAplic"]
+    },
+    {
+      "id": "ajuste-com-mais-de-um-documento",
+      "campo": "servico[].ibscbs.ajusteBC[]",
+      "tipo": "soUmDeles",
+      "alternativas": ["nacional", "fiscal", "naoFiscal"],
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Ajuste com mais de um documento",
+      "mensagem": "A documentação da API aceita no máximo um documento por ajuste: nacional, fiscal ou naoFiscal. No leiaute {leiaute}, os três são elementos de escolha.",
+      "fonte": "{documentacao} e XSD {leiaute} (grupo docAjusteBC)",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/dFeNacional", "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/docFiscalOutro", "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/docOutro"]
+    },
+    {
+      "id": "ajuste-sem-documento-fiscal",
+      "campo": "servico[].ibscbs.ajusteBC[]",
+      "tipo": "umDeles",
+      "alternativas": ["nacional", "fiscal"],
+      "quando": [{ "campo": "servico[].ibscbs.ajusteBC[].tipoAjuste", "em": ["101", "103", "104", "199"] }],
+      "codigo": "E0479",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Ajuste que exige documento fiscal",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/docOutro"]
+    },
+    {
+      "id": "ajuste-com-documento-fiscal-recente",
+      "campo": "servico[].ibscbs.ajusteBC[].fiscal",
+      "tipo": "proibido",
+      "quando": [{ "campo": "servico[].ibscbs.ajusteBC[].dataCompetencia", "aPartirDe": "2026-01-01" }],
+      "codigo": "E0476",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Documento fiscal fora do repositório nacional a partir de 2026",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/docFiscalOutro"]
+    },
+    {
+      "id": "ajuste-com-competencia-depois-da-emissao",
+      "campo": "servico[].ibscbs.ajusteBC[].dataCompetencia",
+      "tipo": "limite",
+      "ate": "servico[].ibscbs.ajusteBC[].dataEmissao",
+      "codigo": "E0474",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Competência do documento depois da emissão",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/dtCompDoc"]
+    },
+    {
+      "id": "chave-9-sem-descricao",
+      "campo": "servico[].ibscbs.ajusteBC[].nacional.descricaoChave",
+      "tipo": "obrigatorio",
+      "quando": [{ "campo": "servico[].ibscbs.ajusteBC[].nacional.tipoChave", "em": [9] }],
+      "codigo": "E0470",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Documento do tipo Outro sem descrição",
+      "mensagem": "No XSD {leiaute} e na documentação da API, o código de Outro é 9.",
+      "fonte": "XSD {leiaute} (tipoChaveDFe) e {documentacao}",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/dFeNacional/xTipoChaveDFe"]
+    },
+    {
+      "id": "chave-de-nfse-fora-do-tamanho",
+      "campo": "servico[].ibscbs.ajusteBC[].nacional.chave",
+      "tipo": "tamanho",
+      "minimo": 50,
+      "maximo": 50,
+      "quando": [{ "campo": "servico[].ibscbs.ajusteBC[].nacional.tipoChave", "em": [1] }],
+      "codigo": "E0460",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Chave de NFS-e sem 50 posições",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/dFeNacional/chaveDFe"]
+    },
+    {
+      "id": "chave-de-nfe-ou-cte-fora-do-tamanho",
+      "campo": "servico[].ibscbs.ajusteBC[].nacional.chave",
+      "tipo": "tamanho",
+      "minimo": 44,
+      "maximo": 44,
+      "quando": [{ "campo": "servico[].ibscbs.ajusteBC[].nacional.tipoChave", "em": [2, 3] }],
+      "codigo": "E0460",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Chave de NF-e ou CT-e sem 44 posições",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/dFeNacional/chaveDFe"]
     }
   ]
 }

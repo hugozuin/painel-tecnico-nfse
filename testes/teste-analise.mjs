@@ -100,7 +100,7 @@ for (const esquema of ESQUEMAS) {
     const tamanho = mensagem.match(/tamanho (\d+)/)?.[1];
     const escolha = mensagem.includes("elementos de escolha");
     return entradas.every((entrada) => (!ocorrencia || entrada.ocorrencia === ocorrencia) && (!tamanho || entrada.tamanho === tamanho)
-      && (!escolha || entrada.elemento === "CE")) ? [] : [id];
+      && (!escolha || ["CE", "CG"].includes(entrada.elemento))) ? [] : [id];
   });
   conferir(`${nome}: ocorrência, tamanho e escolha citados nas regras conferem com o leiaute`, divergentes.length === 0, divergentes.join(", "));
 }
@@ -223,8 +223,10 @@ const nomes = daNota(analisarNomesDeCampo, { prestador: { cpfcnpj: "290626090001
 conferir("nome de campo com grafia diferente da lib", tem(nomes, "alerta", "Nome de campo diferente do esperado", "prestador.cpfcnpj"), resumo(nomes));
 const tipos = daNota(analisarTiposTrocados, { servico: [{ valor: { servico: "100" } }] });
 conferir("número enviado como texto", tem(tipos, "informacao", "Número enviado como texto", "servico[0].valor.servico"), resumo(tipos));
-conferir("campos limpos sem achado", daNota(analisarNomesDeCampo, notaLimpa).length === 0 && daNota(analisarTiposTrocados, notaLimpaSemIbsCbs).length === 0,
-  resumo([...daNota(analisarNomesDeCampo, notaLimpa), ...daNota(analisarTiposTrocados, notaLimpaSemIbsCbs)]));
+const emTexto = daNota(analisarTiposTrocados, { servico: [{ ibscbs: { condominio: { descontos: [{ descricaoDesconto: "10", valorDesconto: "10" }] }, valores: { tributacao: { cst: "000", cct: "000001" } } } }] });
+conferir("campo que a documentação traz como texto não vira número enviado como texto", emTexto.map((item) => item.campo).join() === "servico[0].ibscbs.condominio.descontos[0].valorDesconto", resumo(emTexto));
+conferir("campos limpos sem achado", daNota(analisarNomesDeCampo, notaLimpa).length === 0 && daNota(analisarTiposTrocados, notaLimpa).length === 0,
+  resumo([...daNota(analisarNomesDeCampo, notaLimpa), ...daNota(analisarTiposTrocados, notaLimpa)]));
 
 console.log("\n== documentos ==");
 conferir("documentoValido confere CNPJ e CPF", documentoValido("29062609000177") && !documentoValido("29062609000178") && documentoValido("12345678909") && !documentoValido("11111111111"));

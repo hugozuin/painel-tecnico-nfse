@@ -136,6 +136,11 @@ conferir("todo código citado existe na tag, em cada leiaute declarado", semText
 const textoOficial = (versao, regra) => oficialNo(versao, { ...regra, mensagem: "" }).mensagem;
 const comTextoDiferente = comCodigoOficial.filter((regra) => !regra.leiautes && textoOficial("1.01", regra) !== textoOficial("1.02", regra)).map(({ id }) => id);
 conferir("regra que vale nos dois leiautes tem o mesmo texto oficial nos dois", comTextoDiferente.length === 0, comTextoDiferente.join(", "));
+const restritaSemMotivo = comCodigoOficial.filter(({ leiautes: declarados }) => declarados?.length === 1).filter((regra) => {
+  const outro = Object.keys(leiautes).find((versao) => !regra.leiautes.includes(versao));
+  return oficialNo(outro, regra) && textoOficial(outro, regra) === textoOficial(regra.leiautes[0], regra);
+}).map(({ id }) => id);
+conferir("regra de um leiaute só não existe igual no outro", restritaSemMotivo.length === 0, restritaSemMotivo.join(", "));
 const execucoes = comCodigoOficial.flatMap((regra) => (regra.leiautes || Object.keys(leiautes)).map((versao) => {
   const { tags: [chave] } = oficialNo(versao, regra);
   const oficial = leiautes[versao].porChave.get(chave).regras.find(({ codigo, regra: texto }) => codigo === regra.codigo && texto.includes(regra.trecho || ""));
@@ -146,6 +151,20 @@ conferir("regra sem marca de execução só vira erro com a documentação da AP
   execucao !== "semMarca" || regra.severidade !== "erro" || regra.fonte?.includes("{documentacao}")));
 
 console.log("\n== cada regra publicada, com JSON fictício ==");
+const CODIGO = "servico[0].codigo";
+const NBS = "servico[0].codigoNbs";
+const IBS = "servico[0].ibscbs";
+const INDOP = `${IBS}.codigoOperacao`;
+const COBRANCA = `${IBS}.condominio.cobrancas[0]`;
+const DETALHE = `${COBRANCA}.detalhes[0]`;
+const VENCIMENTO = `${IBS}.condominio.dataVencimentoOriginal`;
+const MUNICIPIO = `${IBS}.imovel.codigoMunicipio`;
+const LOCACAO = `${IBS}.imovel.locacao`;
+const UNIDADE = `${IBS}.imovel.unidadesImoveis[0]`;
+const AJUSTE = `${UNIDADE}.ajustesBCLocImoveis[0]`;
+const EXTERIOR = "servico[0].infExterior";
+const EVENTO = "servico[0].evento";
+const DOCUMENTO = `${IBS}.ajusteBC[0]`;
 const CASOS = {
   "prestador-documento-obrigatorio": ["", { "prestador.razaoSocial": "x" }, { "prestador.cpfCnpj": "29062609000177" }],
   "prestador-documento-digitos": ["", { "prestador.cpfCnpj": "123" }, { "prestador.cpfCnpj": "12345678909" }],
@@ -164,7 +183,81 @@ const CASOS = {
   "imunidade-sem-tipo": ["", { "servico[0].iss.tipoTributacao": 2 }, { "servico[0].iss.tipoImunidade": 0 }],
   "ibscbs-indop-digitos": ["", { "servico[0].ibscbs.codigoOperacao": "1003" }, { "servico[0].ibscbs.codigoOperacao": "100301" }],
   "ibscbs-cst-digitos": ["", { "servico[0].ibscbs.valores.tributacao.cst": "0" }, { "servico[0].ibscbs.valores.tributacao.cst": "000" }],
-  "ibscbs-cct-digitos": ["", { "servico[0].ibscbs.valores.tributacao.cct": "1" }, { "servico[0].ibscbs.valores.tributacao.cct": "000001" }]
+  "ibscbs-cct-digitos": ["", { "servico[0].ibscbs.valores.tributacao.cct": "1" }, { "servico[0].ibscbs.valores.tributacao.cct": "000001" }],
+  "codigo-99-sem-rtc009": ["RTC007", { [CODIGO]: "99.03.01" }, { [CODIGO]: "990101" }],
+
+  "condominio-ausente": ["RTC009", { [CODIGO]: "990501" }, { [VENCIMENTO]: "2026-12-10" }],
+  "condominio-fora-do-9905": ["RTC009", { [CODIGO]: "010101", [VENCIMENTO]: "2026-12-10" }, { [CODIGO]: "99.05.01" }],
+  "condominio-sem-imovel": ["RTC009", { [CODIGO]: "990501" }, { [MUNICIPIO]: 4115200 }],
+  "cobranca-99-sem-descricao": ["RTC009", { [`${COBRANCA}.tipoCobranca`]: "99" }, { [`${COBRANCA}.descricaoCobranca`]: "Taxa" }],
+  "cobranca-descricao-fora-do-99": ["RTC009", { [`${COBRANCA}.tipoCobranca`]: "01", [`${COBRANCA}.descricaoCobranca`]: "Taxa" }, { [`${COBRANCA}.tipoCobranca`]: "99" }],
+  "detalhe-999-sem-descricao": ["RTC009", { [`${DETALHE}.tipoDetalhe`]: "999" }, { [`${DETALHE}.descricaoDetalhe`]: "Taxa" }],
+  "detalhe-descricao-fora-do-999": ["RTC009", { [`${DETALHE}.tipoDetalhe`]: "001", [`${DETALHE}.descricaoDetalhe`]: "Taxa" }, { [`${DETALHE}.descricaoDetalhe`]: "" }],
+  "cobranca-acima-do-servico": ["RTC009", { "servico[0].valor.servico": 100, [`${COBRANCA}.valorCobranca`]: 100.01 }, { [`${COBRANCA}.valorCobranca`]: 100 }],
+
+  "imovel-em-servico-de-obra": ["", { [CODIGO]: "07.02.01", [`${IBS}.imovel.codigoCIB`]: "x" }, { [CODIGO]: "010101" }],
+  "indop-de-imovel-sem-imovel-101": ["", { [CODIGO]: "010101", [INDOP]: "020301" }, { [INDOP]: "020401" }],
+  "indop-de-imovel-sem-imovel-102": ["RTC009", { [CODIGO]: "010101", [INDOP]: "020401" }, { [MUNICIPIO]: 4115200 }],
+  "imovel-com-outro-indop-101": ["RTC007", { [CODIGO]: "010101", [`${IBS}.imovel.codigoCIB`]: "x", [INDOP]: "020202" }, { [INDOP]: "020201" }],
+  "imovel-com-outro-indop-102": ["RTC009", { [CODIGO]: "010101", [MUNICIPIO]: 4115200, [INDOP]: "100301" }, { [INDOP]: "020202" }],
+  "indop-de-caracteristicas-especiais-na-locacao": ["RTC009", { [CODIGO]: "990302", [INDOP]: "020102" }, { [INDOP]: "020101" }],
+  "imovel-sem-municipio": ["RTC009", { [`${UNIDADE}.codigoCIB`]: "x" }, { [MUNICIPIO]: 4115200 }],
+  "indop-da-locacao": ["RTC009", { [CODIGO]: "990301", [INDOP]: "100301" }, { [INDOP]: "020101" }],
+  "locacao-ausente": ["RTC009", { [CODIGO]: "990301" }, { [`${LOCACAO}.valorTotalOperacao`]: 100 }],
+  "locacao-fora-do-9903": ["RTC009", { [CODIGO]: "990501", [`${LOCACAO}.valorTotalOperacao`]: 100 }, { [CODIGO]: "990305" }],
+  "copropriedade-fora-da-faixa": ["RTC009", { [`${LOCACAO}.percentualCopropriedade`]: 100.01 }, { [`${LOCACAO}.percentualCopropriedade`]: 100 }],
+  "unidades-ausentes": ["RTC009", { [INDOP]: "020101", [MUNICIPIO]: 4115200 }, { [`${UNIDADE}.codigoCIB`]: "x" }],
+  "unidade-com-cib-e-endereco": ["RTC009", { [`${UNIDADE}.codigoCIB`]: "x", [`${UNIDADE}.endereco.cep`]: "87010000" }, { [`${UNIDADE}.codigoCIB`]: "" }],
+  "ajuste-de-locacao-fora-do-9903": ["RTC009", { [CODIGO]: "990501", [`${AJUSTE}.tipoAjuste`]: "01" }, { [CODIGO]: "990301" }],
+  "redutor-social-fora-do-residencial": ["RTC009", { [NBS]: "110022000", [`${AJUSTE}.tipoAjuste`]: "04" }, { [NBS]: "1.1002.10.00" }],
+  "ajuste-de-locacao-com-outra-nbs": ["RTC009", { [NBS]: "110021100", [`${AJUSTE}.tipoAjuste`]: "03" }, { [NBS]: "110022000" }],
+  "ajuste-de-locacao-99-sem-descricao": ["RTC009", { [`${AJUSTE}.tipoAjuste`]: "99" }, { [`${AJUSTE}.descricaoAjuste`]: "Taxa" }],
+  "ajuste-de-locacao-descricao-fora-do-99": ["RTC009", { [`${AJUSTE}.tipoAjuste`]: "01", [`${AJUSTE}.descricaoAjuste`]: "Taxa" }, { [`${AJUSTE}.tipoAjuste`]: "99" }],
+  "ajuste-de-locacao-acima-da-operacao": ["RTC009", { [`${LOCACAO}.valorTotalOperacao`]: 100, [`${AJUSTE}.valorAjuste`]: 101 }, { [`${AJUSTE}.valorAjuste`]: 100 }],
+
+  "bens-moveis-ausentes": ["RTC009", { [CODIGO]: "990401" }, { [`${IBS}.bensMoveis[0].ncm`]: "84713012" }],
+  "bens-moveis-fora-do-990401": ["RTC009", { [CODIGO]: "990301", [`${IBS}.bensMoveis[0].ncm`]: "84713012" }, { [CODIGO]: "990401" }],
+  "bem-movel-sem-quantidade": ["RTC009", { [`${IBS}.bensMoveis[0].quantidade`]: 0 }, { [`${IBS}.bensMoveis[0].quantidade`]: 1 }],
+
+  "modo-de-prestacao-desconhecido": ["", { [`${EXTERIOR}.modoPrestacao`]: 0 }, { [`${EXTERIOR}.modoPrestacao`]: 1 }],
+  "fomento-do-prestador-desconhecido": ["", { [`${EXTERIOR}.tipoFomentoPrestador`]: "00" }, { [`${EXTERIOR}.tipoFomentoPrestador`]: "01" }],
+  "fomento-do-tomador-desconhecido": ["RTC009", { [`${EXTERIOR}.tipoFomentoTomador`]: "00" }, { [`${EXTERIOR}.tipoFomentoTomador`]: "10" }],
+  "movimentacao-de-bens-desconhecida": ["RTC009", { [`${EXTERIOR}.tipoMovimentacaoBens`]: 0 }, { [`${EXTERIOR}.tipoMovimentacaoBens`]: 1 }],
+  "importacao-sem-declaracao": ["", { [`${EXTERIOR}.tipoMovimentacaoBens`]: 2 }, { [`${EXTERIOR}.numeroDeclaracaoImp`]: "1" }],
+  "importacao-sem-duimp": ["RTC009", { [`${EXTERIOR}.tipoMovimentacaoBens`]: 2 }, { [`${EXTERIOR}.numeroDUIMP`]: "1" }],
+  "declaracao-sem-movimentacao": ["", { [`${EXTERIOR}.tipoMovimentacaoBens`]: 1, [`${EXTERIOR}.numeroDeclaracaoImp`]: "1" }, { [`${EXTERIOR}.tipoMovimentacaoBens`]: 2 }],
+  "registro-sem-movimentacao": ["RTC007", { [`${EXTERIOR}.tipoMovimentacaoBens`]: 1, [`${EXTERIOR}.numeroRegistroExp`]: "1" }, { [`${EXTERIOR}.tipoMovimentacaoBens`]: 3 }],
+  "duimp-sem-movimentacao": ["RTC009", { [`${EXTERIOR}.tipoMovimentacaoBens`]: 1, [`${EXTERIOR}.numeroDUIMP`]: "1" }, { [`${EXTERIOR}.tipoMovimentacaoBens`]: 2 }],
+  "due-sem-movimentacao": ["RTC009", { [`${EXTERIOR}.tipoMovimentacaoBens`]: 1, [`${EXTERIOR}.numeroDUE`]: "1" }, { [`${EXTERIOR}.tipoMovimentacaoBens`]: 3 }],
+  "exportacao-sem-registro": ["", { [`${EXTERIOR}.tipoMovimentacaoBens`]: 3 }, { [`${EXTERIOR}.numeroRegistroExp`]: "1" }],
+  "exportacao-sem-due": ["RTC009", { [`${EXTERIOR}.tipoMovimentacaoBens`]: 3 }, { [`${EXTERIOR}.numeroDUE`]: "1" }],
+  "modo-de-prestacao-que-mudou": ["RTC009", { [`${EXTERIOR}.modoPrestacao`]: 4 }, { [`${EXTERIOR}.modoPrestacao`]: 5 }],
+
+  "evento-ausente-101": ["", { [CODIGO]: "120701" }, { [CODIGO]: "171001" }],
+  "evento-ausente-102": ["RTC009", { [CODIGO]: "171001" }, { [`${EVENTO}.descricao`]: "Feira" }],
+  "evento-fora-do-item-101": ["", { [CODIGO]: "171001", [`${EVENTO}.descricao`]: "Feira" }, { [CODIGO]: "990101" }],
+  "evento-fora-do-item-102": ["RTC009", { [CODIGO]: "010101", [`${EVENTO}.descricao`]: "Feira" }, { [CODIGO]: "171001" }],
+  "cidade-do-evento-fora-do-subitem": ["RTC009", { [CODIGO]: "120701", [`${EVENTO}.codigoCidade`]: "4115200" }, { [CODIGO]: "121301" }],
+  "cidade-do-evento-igual-a-da-prestacao": ["RTC009", { [CODIGO]: "171001", [`${EVENTO}.codigoCidade`]: "4115200", "cidadePrestacao.codigo": 4115200 }, { "cidadePrestacao.codigo": "4106902" }],
+  "cidade-do-evento-igual-a-do-prestador": ["RTC009", { [CODIGO]: "171001", [`${EVENTO}.codigoCidade`]: "4115200", "prestador.endereco.codigoCidade": "4115200" }, { "cidadePrestacao.codigo": "4106902" }],
+
+  "ajuste-por-percentual-fora-da-faixa": ["RTC009", { [`${IBS}.percentualAjusteBCISSQN`]: 101 }, { [`${IBS}.percentualAjusteBCISSQN`]: 40 }],
+  "ajuste-por-percentual-zerado": ["RTC009", { [`${IBS}.percentualAjusteBCISSQN`]: 0 }, { [`${IBS}.percentualAjusteBCISSQN`]: 0.01 }],
+  "ajuste-por-percentual-e-valor": ["RTC009", { [`${IBS}.percentualAjusteBCISSQN`]: 40, [`${IBS}.valorAjusteBCISSQN`]: 10 }, { [`${IBS}.valorAjusteBCISSQN`]: "" }],
+  "documento-com-ajuste-por-percentual": ["RTC009", { [`${DOCUMENTO}.tipoAjuste`]: "7", [`${IBS}.percentualAjusteBCISSQN`]: 40 }, { [`${DOCUMENTO}.tipoAjuste`]: "105" }],
+  "documento-com-ajuste-por-valor": ["RTC009", { [`${DOCUMENTO}.tipoAjuste`]: "99", [`${IBS}.valorAjusteBCISSQN`]: 40 }, { [`${IBS}.valorAjusteBCISSQN`]: 0 }],
+  "tipo-de-ajuste-do-item-6": ["RTC009", { [CODIGO]: "060101", [`${DOCUMENTO}.tipoAjuste`]: "2" }, { [`${DOCUMENTO}.tipoAjuste`]: "9" }],
+  "ajuste-sem-descricao": ["RTC009", { [`${DOCUMENTO}.tipoAjuste`]: "199" }, { [`${DOCUMENTO}.descricaoAjuste`]: "Repasse" }],
+  "ajuste-com-descricao-indevida": ["RTC009", { [`${DOCUMENTO}.tipoAjuste`]: "2", [`${DOCUMENTO}.descricaoAjuste`]: "Materiais" }, { [`${DOCUMENTO}.tipoAjuste`]: "99" }],
+  "ajuste-acima-do-servico": ["RTC009", { "servico[0].valor.servico": 100, [`${DOCUMENTO}.valorAjusteAplicado`]: 101 }, { "servico[0].valor.servico": 101 }],
+  "ajuste-acima-do-documento": ["RTC009", { [`${DOCUMENTO}.valorTotalDocumento`]: 50, [`${DOCUMENTO}.valorAjusteAplicado`]: 60 }, { [`${DOCUMENTO}.valorTotalDocumento`]: 60 }],
+  "ajuste-com-mais-de-um-documento": ["RTC009", { [`${DOCUMENTO}.nacional.chave`]: "x", [`${DOCUMENTO}.fiscal.numero`]: "1" }, { [`${DOCUMENTO}.fiscal.numero`]: "" }],
+  "ajuste-sem-documento-fiscal": ["RTC009", { [`${DOCUMENTO}.tipoAjuste`]: "103", [`${DOCUMENTO}.naoFiscal.numero`]: "1" }, { [`${DOCUMENTO}.tipoAjuste`]: "105" }],
+  "ajuste-com-documento-fiscal-recente": ["RTC009", { [`${DOCUMENTO}.fiscal.numero`]: "1", [`${DOCUMENTO}.dataCompetencia`]: "2026-01-01" }, { [`${DOCUMENTO}.dataCompetencia`]: "2025-12-31" }],
+  "ajuste-com-competencia-depois-da-emissao": ["RTC009", { [`${DOCUMENTO}.dataEmissao`]: "2026-11-30", [`${DOCUMENTO}.dataCompetencia`]: "2026-12-01" }, { [`${DOCUMENTO}.dataEmissao`]: "2026-12-01" }],
+  "chave-9-sem-descricao": ["RTC009", { [`${DOCUMENTO}.nacional.tipoChave`]: 9 }, { [`${DOCUMENTO}.nacional.descricaoChave`]: "BP-e" }],
+  "chave-de-nfse-fora-do-tamanho": ["RTC009", { [`${DOCUMENTO}.nacional.tipoChave`]: 1, [`${DOCUMENTO}.nacional.chave`]: "9".repeat(44) }, { [`${DOCUMENTO}.nacional.chave`]: "A".repeat(50) }],
+  "chave-de-nfe-ou-cte-fora-do-tamanho": ["RTC009", { [`${DOCUMENTO}.nacional.tipoChave`]: 3, [`${DOCUMENTO}.nacional.chave`]: "9".repeat(50) }, { [`${DOCUMENTO}.nacional.chave`]: "9".repeat(44) }]
 };
 const semCaso = regras.filter(({ id }) => !CASOS[id]).map(({ id }) => id);
 conferir("toda regra publicada tem um JSON que dispara e um que não dispara", semCaso.length === 0 && Object.keys(CASOS).every((id) => regras.some((regra) => regra.id === id)), semCaso.join(", "));
