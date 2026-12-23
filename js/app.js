@@ -20,7 +20,7 @@ const telasFixas = [
   },
   {
     id: "validador", grupo: "Ferramentas", titulo: "Validador de JSON", tela: "validador", ordem: 3,
-    resumo: "Confere o corpo de emissão antes do envio. Cada achado informa a fonte: anexos do Nacional, lib, script ou cálculo."
+    resumo: "Confere o corpo de emissão antes do envio. Cada achado informa a fonte: XSD e anexos do Nacional, documentação da API, lib, script ou cálculo."
   },
   {
     id: "situacao", grupo: "Ferramentas", titulo: "Situação da NT 009", tela: "situacao", ordem: 4,

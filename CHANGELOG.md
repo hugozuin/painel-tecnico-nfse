@@ -1,6 +1,6 @@
 # Histórico de versões
 
-## 4.3.0 (em preparação): adequação à Nota Técnica 009
+## 4.3.0 (dezembro de 2026): adequação à Nota Técnica 009
 
 ### Mudanças visíveis
 
@@ -172,6 +172,15 @@
   reembolso; a data do documento de reembolso passa a
   `documentosReferenciados[].dataEmissao`; e `cPaisResult` ganha o campo que a
   documentação cita.
+- O teste que barra trecho de código interno passa a cobrir também o que o
+  gerador guarda da leitura dos insumos e os dois relatórios.
+
+### Documentação
+
+- README, `CLAUDE.md`, documentos de governança e o manual em PDF descrevem os
+  dois leiautes, a situação da NT 009 e o validador por `versaoEsquema`, com o
+  que ainda falta: consulta no ambiente 2, novos parâmetros municipais, leitura
+  dos insumos com RTC009 e CNPJ com letras.
 
 ## 4.2.0 (dezembro de 2026): adequação às políticas corporativas
 
