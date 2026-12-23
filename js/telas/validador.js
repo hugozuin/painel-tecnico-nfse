@@ -1,5 +1,5 @@
 import { criar, mostrarAviso, registrarLog, copiarTexto, lerArquivoTexto } from "../shared.js";
-import { analisarEmissao, esquemaDaNota, leiauteDoEsquema } from "../analise.js";
+import { AMBIENTES, analisarEmissao, esquemaDaNota, leiauteDoEsquema } from "../analise.js";
 import { definicoes, carregarDefinicao } from "../definicoes.js";
 import { carregarLeiaute } from "../leiautes.js";
 import { distintivoDoItem, iconeDaSituacao, itemPorId, textoDaSituacao } from "../situacao.js";
@@ -18,6 +18,8 @@ export async function montar(container) {
     class: "text-area code-area", rows: 14, spellcheck: false,
     placeholder: '{ "prestador": { ... }, "tomador": { ... }, "servico": [ { ..., "ibscbs": { ... } } ] }'
   });
+  const seletorDeAmbiente = criar("select", { class: "text-input select-input", id: "validadorAmbiente" },
+    Object.entries(AMBIENTES).map(([id, rotulo]) => criar("option", { value: id, texto: rotulo })));
   const distintivo = criar("span", { class: "badge badge-neutral", texto: "Carregando referências" });
   const botaoAnalisar = criar("button", { type: "button", class: "btn btn-primary", texto: "Analisar JSON", disabled: true });
   const resumo = criar("div", { class: "findings-summary" });
@@ -31,6 +33,9 @@ export async function montar(container) {
 
   container.appendChild(montarCartao({ titulo: "JSON de emissão", cabecalho: [distintivo] }, [
       criar("p", { class: "field-hint", texto: "Cole o corpo enviado no POST /nfse. A análise acontece no seu navegador e nada é enviado para a API nem para o servidor desta ferramenta." }),
+      criar("div", { class: "config-row" }, [
+        criar("div", { class: "config-field" }, [criar("label", { class: "field-label", htmlFor: "validadorAmbiente", texto: "Ambiente da empresa no PlugNotas" }), seletorDeAmbiente])
+      ]),
       area,
       criar("div", { class: "card-actions" }, [
         botaoAnalisar,
@@ -65,11 +70,12 @@ export async function montar(container) {
           }
         })
       ]),
-      criar("p", { class: "field-hint", texto: `Regras declarativas: ${definicoes.regras?.regras?.length || 0}, em definicoes/regras-validacao.json. O leiaute do Nacional segue o versaoEsquema de cada nota: 1.02 com RTC009 e 1.01 com RTC007 ou sem o campo.` })
+      criar("p", { class: "field-hint", texto: `Regras declarativas: ${definicoes.regras?.regras?.length || 0}, em definicoes/regras-validacao.json. O leiaute do Nacional segue o versaoEsquema de cada nota: 1.02 com RTC009 e 1.01 com RTC007 ou sem o campo. Na homologação, o Nacional só aceita a nota com RTC009.` })
   ]));
   container.appendChild(cartaoResultado);
 
   botaoAnalisar.addEventListener("click", analisar);
+  seletorDeAmbiente.addEventListener("change", () => { if (!cartaoResultado.hidden) analisar(); });
   const [carregados] = await Promise.all([Promise.all(LEIAUTES.map(carregarLeiaute)), ...["ibscbs", "situacao-nt009"].map(carregarDefinicao)]);
   const leiautes = Object.fromEntries(LEIAUTES.map((id, posicao) => [id, carregados[posicao]]));
   botaoAnalisar.disabled = false;
@@ -92,8 +98,9 @@ export async function montar(container) {
       return;
     }
     const { regras, ibscbs, situacao } = definicoes;
-    ultimosAchados = analisarEmissao(documento, { regras, leiautes, ibscbs, situacao });
-    notaDoLeiaute.textContent = textoDosLeiautes(documento);
+    const ambiente = seletorDeAmbiente.value;
+    ultimosAchados = analisarEmissao(documento, { regras, leiautes, ibscbs, situacao, ambiente });
+    notaDoLeiaute.textContent = `${textoDosLeiautes(documento)} Ambiente: ${AMBIENTES[ambiente]}.`.trim();
     desenhar();
     const erros = ultimosAchados.filter((item) => item.severidade === "erro").length;
     distintivo.textContent = erros > 0 ? `${erros} erro(s) encontrados` : "Sem erros bloqueantes";

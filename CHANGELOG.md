@@ -49,6 +49,9 @@
   `versaoEsquema` não é um dos aceitos pela documentação. O achado ligado à
   NT 009 mostra a situação do item, com datas e fontes, e diz que vale só para
   nota emitida pelo Nacional.
+- O validador ganha o seletor **Ambiente da empresa no PlugNotas**, com Produção
+  ou Homologação. Na homologação, a nota sem RTC009 vira erro, porque a Sefin a
+  rejeita com E1235.
 - Os achados de retenção deixam de dizer "se a conta usa o esquema RTC007". Com
   RTC007 ou RTC009, dizem a soma que a API envia em `vRetCSLL` e o
   `tpRetPisCofins` que ela calcula. Sem o campo, avisam que PIS e COFINS de

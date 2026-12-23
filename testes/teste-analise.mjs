@@ -107,6 +107,18 @@ conferir("valor fora da documentação vira alerta e segue o 1.01", tem(esquemaT
   && esquemaTrocado[0].escopo.includes("Nacional"), resumo(esquemaTrocado));
 conferir("sem o campo, vazio ou com valor aceito não há alerta", [{}, { versaoEsquema: "" }, { versaoEsquema: "RTC007" }, { versaoEsquema: "RTC009" }]
   .every((nota) => daNota(analisarEsquema, nota).length === 0));
+const naHomologacao = (nota) => {
+  const achados = [];
+  analisarEsquema(nota, criarContexto({ ...dados, ambiente: "homologacao" }, esquemaDaNota(nota)), (item) => achados.push(item));
+  return achados;
+};
+for (const versaoEsquema of [undefined, "RTC007"]) {
+  const recusada = naHomologacao({ versaoEsquema });
+  conferir(`homologação com versaoEsquema ${versaoEsquema || "ausente"} é erro E1235`, tem(recusada, "erro", "Homologação sem versaoEsquema RTC009", "versaoEsquema")
+    && recusada[0].detalhe.includes("E1235") && recusada[0].fonte.startsWith("Documentação da API") && recusada[0].escopo.includes("Nacional"), resumo(recusada));
+}
+conferir("homologação com RTC009 sem achado", naHomologacao({ versaoEsquema: "RTC009" }).length === 0);
+conferir("homologação com valor fora da lista traz o alerta e o erro", naHomologacao({ versaoEsquema: "RTC09" }).map((item) => item.severidade).join() === "alerta,erro");
 
 console.log("\n== regras declarativas ==");
 const declarativas = daNota(aplicarRegrasDeclarativas, { prestador: { cpfcnpj: "1" }, servico: [{ codigo: "01.01" }] });

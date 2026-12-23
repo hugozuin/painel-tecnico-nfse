@@ -453,6 +453,15 @@ conferir("popup de regras no chip", estadoDoPopup().texto.includes("E0595"));
 tecla("Escape");
 const cartaoDosAchados = () => document.querySelector(".findings-list").closest(".card");
 conferir("diz o leiaute conferido", cartaoDosAchados().textContent.includes("Nota conferida no leiaute 1.01 (sem versaoEsquema).") && cartaoDosAchados().textContent.includes("Tags do XML 1.01:"));
+const seletorDeAmbiente = document.getElementById("validadorAmbiente");
+const temE1235 = () => document.querySelector(".findings-list").textContent.includes("E1235");
+conferir("validador abre em Produção, sem a regra da homologação", seletorDeAmbiente.value === "producao" && cartaoDosAchados().textContent.includes("Ambiente: Produção.") && !temE1235());
+seletorDeAmbiente.value = "homologacao";
+evento("change", seletorDeAmbiente);
+conferir("trocar para Homologação refaz a análise e traz a E1235", temE1235() && cartaoDosAchados().textContent.includes("Ambiente: Homologação."));
+seletorDeAmbiente.value = "producao";
+evento("change", seletorDeAmbiente);
+conferir("voltar para Produção tira a E1235", !temE1235());
 const analisarNaTela = async (documento) => {
   document.querySelector(".tela textarea").value = JSON.stringify(documento);
   botao.click();

@@ -25,6 +25,8 @@ const ESQUEMAS = {
 
 export const ESQUEMAS_ACEITOS = Object.keys(ESQUEMAS).filter(Boolean);
 
+export const AMBIENTES = { producao: "Produção", homologacao: "Homologação" };
+
 export function esquemaDaNota(nota) {
   const informado = nota?.versaoEsquema ?? "";
   return Object.hasOwn(ESQUEMAS, informado) ? String(informado) : "";
@@ -83,7 +85,7 @@ export function criarContexto(dados, esquema = "") {
     (entrada.plugnotas?.json || []).flatMap((caminho) => caminho.split(".")).forEach((parte) => nomesDaLib.add(parte.replace("[]", "")));
   });
   return {
-    esquema, leiaute, comRtc007: valeComo.includes("RTC007"), comEsquema: esquema ? `Com versaoEsquema ${esquema}` : "Sem versaoEsquema",
+    esquema, leiaute, ambiente: dados.ambiente || "producao", comRtc007: valeComo.includes("RTC007"), comEsquema: esquema ? `Com versaoEsquema ${esquema}` : "Sem versaoEsquema",
     porChave: carregado?.porChave || new Map(), porJson, porJsonDireto, nomesDaLib, ibscbs: dados.ibscbs || null,
     chaves: Object.fromEntries(Object.entries(CHAVES).map(([nome, chave]) => [nome, traduzir(chave)])),
     avisoDaCorrelacao: dados.situacao?.fontes[dados.ibscbs?.fontes.correlacao]?.aviso || "",

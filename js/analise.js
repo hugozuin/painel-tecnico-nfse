@@ -12,7 +12,7 @@ import { analisarIbsCbs } from "./analise/ibscbs.js";
 import { analisarPeloDePara } from "./analise/de-para.js";
 import { ESCOPO_NACIONAL } from "./analise/achado.js";
 
-export { CHAVES, esquemaDaNota, leiauteDoEsquema, significadoDoCodigo } from "./analise/contexto.js";
+export { AMBIENTES, CHAVES, esquemaDaNota, leiauteDoEsquema, significadoDoCodigo } from "./analise/contexto.js";
 export { resolverCaminho } from "./analise/caminhos.js";
 export { documentoValido } from "./analise/documentos.js";
 export { arredondar, truncar } from "./analise/valores.js";
