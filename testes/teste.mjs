@@ -206,6 +206,27 @@ const preenchidasComConversao = filtrarDePara(itens, "", { plugnotas: ["preenchi
 conferir("características do PlugNotas precisam valer todas", preenchidasComConversao.length > 0
   && preenchidasComConversao.every((item) => FILTROS_DO_PLUGNOTAS.preenchidas.aceita(item.entrada.plugnotas) && FILTROS_DO_PLUGNOTAS.conversao.aceita(item.entrada.plugnotas)));
 conferir("filtro de inconsistência removido", Object.keys(FILTROS_DO_PLUGNOTAS).join() === "preenchidas,conversao");
+const contarEm = (versao, condicao) => publicados[versao].entradas.filter(condicao).length;
+const situacoesDasTags = [...new Set(publicados["1.02"].entradas.map((e) => e.situacao).filter(Boolean))];
+const totalPorSituacao = situacoesDasTags.map((situacao) => filtrarDePara(itens, "", { situacoes: [situacao] }).length);
+conferir("filtro por situação na NT 009", situacoesDasTags.length > 1
+  && situacoesDasTags.every((situacao, posicao) => totalPorSituacao[posicao] === contarEm("1.02", (e) => e.situacao === situacao)));
+conferir("duas situações somam as tags", filtrarDePara(itens, "", { situacoes: situacoesDasTags }).length === totalPorSituacao.reduce((soma, total) => soma + total));
+const filtrarPorMudanca = (versao, ...mudancas) => filtrarDePara(prepararItensDePara(leiautes[versao].entradas), "", { mudancas }).map((i) => chaveDaTag(i.entrada));
+for (const [versao, outra] of [["1.01", "1.02"], ["1.02", "1.01"]]) {
+  const mudou = filtrarPorMudanca(versao, "lugar");
+  const ausentes = filtrarPorMudanca(versao, "ausente");
+  const semMesmaPosicao = leiautes[versao].entradas.filter((e) => e.situacao !== "indisponivel").map(chaveDaTag)
+    .filter((chave) => !leiautes[outra].porChave.has(chave));
+  conferir(`${versao}: "mudou de lugar" e "não existe no outro" cobrem as tags em vigor sem a mesma posição no ${outra}`,
+    mudou.length > 0 && semMesmaPosicao.every((chave) => mudou.includes(chave) || ausentes.includes(chave)));
+  conferir(`${versao}: "não existe no outro" nunca traz tag que está no ${outra}`, ausentes.length > 0 && !ausentes.some((chave) => leiautes[outra].porChave.has(chave)));
+  conferir(`${versao}: "mudou a ocorrência" só com a mesma tag nos dois`, filtrarPorMudanca(versao, "ocorrencia")
+    .every((chave) => leiautes[versao].porChave.get(chave).ocorrencia !== leiautes[outra].porChave.get(chave).ocorrencia));
+  conferir(`${versao}: duas mudanças somam as tags`, filtrarPorMudanca(versao, "lugar", "ausente").length === mudou.length + ausentes.length);
+}
+conferir("situação, mudança e grupo valem juntos", filtrarDePara(itens, "", { situacoes: ["producao"], mudancas: ["lugar"], grupos: ["DPS · IBSCBS"] })
+  .every((i) => i.entrada.situacao === "producao" && i.entrada.outroLeiaute.caminhos.length > 0 && i.grupo === "DPS · IBSCBS"));
 
 console.log("\n== validador ==");
 conferir("CNPJ válido", documentoValido("29062609000177") && !documentoValido("29062609000178"));

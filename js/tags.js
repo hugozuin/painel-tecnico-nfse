@@ -3,8 +3,8 @@ import { iconeInfo, conteudoDoPopup, secaoDoPopup } from "./info.js";
 import { definicoes } from "./definicoes.js";
 import { chaveDaTag } from "./leiautes.js";
 import { secoesDoPlugNotas } from "./origem-plugnotas.js";
-import { citacaoDaFonte, itemPorId, listaDeFontes, seloDaSituacao } from "./situacao.js";
-import { dataBrasileira, enumerar, referenciaDoItem } from "./textos-nt009.js";
+import { citacaoDaFonte, itemPorId, listaDeFontes, seloDaSituacao, textoDaSituacao } from "./situacao.js";
+import { dataBrasileira, enumerar, nomeDoItem, referenciaDoItem, textoDasDatas } from "./textos-nt009.js";
 
 const NOVIDADES = { nova: "Nova", alterada: "Mudou" };
 const EXECUCOES = {
@@ -37,6 +37,16 @@ export function textosDoOutroLeiaute(leiaute, entrada) {
   ].filter(Boolean);
 }
 
+function secaoDaSituacao(item) {
+  if (!item) return [];
+  const noPlugNotas = definicoes.situacao.situacoesNoPlugNotas[item.plugnotas.situacao];
+  return [
+    criar("h4", { texto: "Situação na NT 009" }),
+    criar("p", { class: "situacao" }, [seloDaSituacao(item.situacao), criar("span", { class: "popup-mensagem", texto: nomeDoItem(item) })]),
+    criar("p", { class: "popup-mensagem", texto: [textoDasDatas(item), item.release ? `${item.release}.` : "", `No PlugNotas: ${noPlugNotas}.`].filter(Boolean).join(" ") })
+  ];
+}
+
 function secaoDoOutroLeiaute(leiaute, entrada) {
   const textos = textosDoOutroLeiaute(leiaute, entrada);
   return textos.length ? [criar("h4", { texto: `No leiaute ${leiaute.outro.id}` }), ...textos.map((texto) => criar("p", { class: "popup-mensagem", texto }))] : [];
@@ -55,7 +65,9 @@ function notasDaRegra(leiaute, regra) {
   const desligamento = regra.desligadaEm
     ? definicoes.situacao.regrasDesligadas.find((registro) => registro.leiaute === leiaute.id && registro.regras.includes(regra.codigo))
     : null;
+  const item = itemPorId(regra.item);
   return [
+    item ? `${nomeDoItem(item)}. ${textoDaSituacao(item)}` : "",
     regra.situacao ? `Está só no ${citacaoDaFonte("anexo-vi")}. O Anexo I ${leiaute.id} não traz a regra.` : "",
     regra.codigoAnterior ? `No leiaute ${leiaute.outro.id}, o código é ${regra.codigoAnterior}.` : "",
     desligamento ? `Desligada em produção em ${dataBrasileira(desligamento.desde)} (${citacaoDaFonte(desligamento.fonte)}).` : "",
@@ -108,7 +120,9 @@ export function textoDasFontesDoPlugNotas(leiaute) {
 }
 
 function conteudoDaTag(leiaute, entrada) {
+  const item = itemPorId(entrada.item || entrada.outroLeiaute?.item);
   return conteudoDoPopup([criar("code", { texto: entrada.tag }), ` ${entrada.titulo}`], [
+    ...secaoDaSituacao(item),
     ...secaoDoOutroLeiaute(leiaute, entrada),
     ...secaoDasDivergencias(entrada),
     ...secoesDoPlugNotas(entrada),
@@ -116,7 +130,7 @@ function conteudoDaTag(leiaute, entrada) {
     ...(entrada.descricao ? secaoDoPopup("Descrição", entrada.descricao) : []),
     ...(entrada.notas ? secaoDoPopup("Notas explicativas", entrada.notas) : []),
     criar("h4", { texto: "Fontes" }),
-    listaDeFontes(leiaute.fontes.nacional),
+    listaDeFontes([...new Set([...leiaute.fontes.nacional, ...(item?.fontes || [])])]),
     criar("p", { class: "popup-mensagem", texto: `No PlugNotas: ${textoDasFontesDoPlugNotas(leiaute)}.` })
   ]);
 }
@@ -132,7 +146,7 @@ export function iconeDaTag(leiaute, entrada) {
 }
 
 export function chipDaTag(leiaute, chave) {
-  const entrada = leiaute.porChave.get(chave);
+  const entrada = leiaute?.porChave.get(chave);
   if (!entrada) return criar("span", { class: "tag-xml", texto: chave.split("/").pop() });
   return criar("span", { class: "tag-xml", title: entrada.titulo }, [criar("span", { texto: entrada.tag }), iconeDaTag(leiaute, entrada)]);
 }

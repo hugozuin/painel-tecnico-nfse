@@ -33,6 +33,12 @@
   regras novas, as que mudaram e as desligadas, e lista as fontes com data. A
   busca também acha a tag pelo nome que ela tem no outro leiaute e, quando não
   acha nada, diz quantas tags o outro tem.
+- Cada tag da NT 009 mostra a situação ("Em produção", "Só em produção restrita",
+  "Ainda não disponível" ou "Não confirmado") com o item da nota, e a posição e a
+  ocorrência que tem no outro leiaute. O popup traz as datas, a situação no
+  PlugNotas e as fontes. O seletor ganha os filtros por situação e por mudança
+  entre os leiautes: mudou de lugar ou de nome, mudou a ocorrência ou não existe
+  no outro.
 - O selo do lado do PlugNotas diz com qual `versaoEsquema` o preenchimento muda
   (RTC007 ou RTC009) e avisa quando a API ainda não aceita o campo. O popup
   repete o que a documentação da API marca em cada campo: ainda não aceito, já

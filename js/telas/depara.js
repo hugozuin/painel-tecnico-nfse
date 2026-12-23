@@ -4,6 +4,7 @@ import { carregarLeiaute, chaveDaTag } from "../leiautes.js";
 import { iconeDaTag } from "../tags.js";
 import { montarCartao } from "../componentes.js";
 import { resumoDoPlugNotas, temConversao } from "../origem-plugnotas.js";
+import { distintivoDoItem, itemPorId } from "../situacao.js";
 
 const POR_PAGINA = 100;
 const SEM_FILTRO = "Todas as tags";
@@ -11,6 +12,12 @@ const SEM_FILTRO = "Todas as tags";
 export const FILTROS_DO_PLUGNOTAS = {
   preenchidas: { rotulo: "Preenchidas pelo PlugNotas", aceita: (plugnotas) => plugnotas?.situacao === "preenchida" },
   conversao: { rotulo: "Com conversão de valores", aceita: temConversao }
+};
+
+export const FILTROS_ENTRE_LEIAUTES = {
+  lugar: { rotulo: "Mudou de lugar ou de nome", aceita: (mudanca) => mudanca?.caminhos?.length > 0 },
+  ocorrencia: { rotulo: "Mudou a ocorrência", aceita: (mudanca) => Boolean(mudanca?.ocorrencia) },
+  ausente: { rotulo: "Não existe no outro leiaute", aceita: (mudanca) => mudanca?.caminhos?.length === 0 }
 };
 
 export function grupoDoCaminho(caminho) {
@@ -22,15 +29,15 @@ export function grupoDoCaminho(caminho) {
   return "NFS-e";
 }
 
-export function filtrarDePara(itens, consulta, filtros = {}) {
+export function filtrarDePara(itens, consulta, { situacoes = [], mudancas = [], plugnotas = [], grupos = [] } = {}) {
   const termos = normalizarBusca(consulta).split(/\s+/).filter(Boolean);
   const primeiro = termos[0] || "";
-  const grupos = filtros.grupos || [];
-  const criterios = (filtros.plugnotas || []).map((nome) => FILTROS_DO_PLUGNOTAS[nome]?.aceita).filter(Boolean);
   return itens
-    .filter((item) => (grupos.length === 0 || grupos.includes(item.grupo))
-      && criterios.every((aceita) => aceita(item.entrada.plugnotas))
-      && termos.every((termo) => item.busca.includes(termo)))
+    .filter(({ entrada, grupo, busca }) => (situacoes.length === 0 || situacoes.includes(entrada.situacao))
+      && (mudancas.length === 0 || mudancas.some((nome) => FILTROS_ENTRE_LEIAUTES[nome].aceita(entrada.outroLeiaute)))
+      && plugnotas.every((nome) => FILTROS_DO_PLUGNOTAS[nome].aceita(entrada.plugnotas))
+      && (grupos.length === 0 || grupos.includes(grupo))
+      && termos.every((termo) => busca.includes(termo)))
     .map((item, posicao) => {
       const tag = normalizarBusca(item.entrada.tag);
       const peso = !primeiro ? 2 : tag === primeiro ? 0 : tag.startsWith(primeiro) ? 1 : 2;
@@ -100,9 +107,8 @@ export async function montar(container) {
     }
     leiaute = dados;
     itens = prepararItensDePara(dados.entradas);
-    const grupos = [...new Set(itens.map((item) => item.grupo))].sort((a, b) => a.localeCompare(b, "pt-BR"));
     const anterior = filtros;
-    filtros = montarSeletorDeFiltros(grupos, reiniciar, anterior?.valores());
+    filtros = montarSeletorDeFiltros(secoesDosFiltros(catalogo.situacoes, dados.outro.id, itens), reiniciar, anterior?.valores());
     if (anterior) anterior.seletor.replaceWith(filtros.seletor);
     else busca.after(filtros.seletor);
     const fontes = dados.fontes.nacional.map((fonte) => catalogo.fontes[fonte].titulo).join("; ");
@@ -174,27 +180,35 @@ function montarSeletorDeLeiaute(leiautes, aoEscolher) {
   }
 }
 
-function montarSeletorDeFiltros(grupos, aoMudar, marcados = []) {
-  const opcao = (tipo, valor, rotulo) => criar("label", { class: "checkbox-row" }, [
+function secoesDosFiltros(situacoes, idDoOutro, itens) {
+  const usadas = new Set(itens.map(({ entrada }) => entrada.situacao));
+  const grupos = [...new Set(itens.map(({ grupo }) => grupo))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  const rotulosDe = (filtros) => Object.entries(filtros).map(([valor, { rotulo }]) => ({ valor, rotulo }));
+  return [
+    { tipo: "situacoes", titulo: "Situação na NT 009", opcoes: rotulosDe(situacoes).filter(({ valor }) => usadas.has(valor)) },
+    { tipo: "mudancas", titulo: `Em relação ao ${idDoOutro}`, opcoes: rotulosDe(FILTROS_ENTRE_LEIAUTES) },
+    { tipo: "plugnotas", titulo: "No PlugNotas", opcoes: rotulosDe(FILTROS_DO_PLUGNOTAS) },
+    { tipo: "grupos", titulo: "Grupo", opcoes: grupos.map((grupo) => ({ valor: grupo, rotulo: grupo })) }
+  ].filter(({ opcoes }) => opcoes.length > 0);
+}
+
+function montarSeletorDeFiltros(secoes, aoMudar, marcados = []) {
+  const opcao = (tipo, { valor, rotulo }) => criar("label", { class: "checkbox-row" }, [
     criar("input", { type: "checkbox", value: valor, dados: { tipo }, checked: marcados.includes(valor) }),
     criar("span", { texto: rotulo })
   ]);
   const resumo = criar("summary", { class: "text-input select-input", texto: SEM_FILTRO });
   const seletor = criar("details", { class: "seletor-multiplo filtro-tipo" }, [
     resumo,
-    criar("div", { class: "seletor-multiplo-opcoes" }, [
-      criar("p", { class: "seletor-multiplo-titulo", texto: "No PlugNotas" }),
-      ...Object.entries(FILTROS_DO_PLUGNOTAS).map(([valor, filtro]) => opcao("plugnotas", valor, filtro.rotulo)),
-      criar("p", { class: "seletor-multiplo-titulo", texto: "Grupo" }),
-      ...grupos.map((grupo) => opcao("grupo", grupo, grupo))
-    ])
+    criar("div", { class: "seletor-multiplo-opcoes" }, secoes.flatMap(({ tipo, titulo, opcoes }) => [
+      criar("p", { class: "seletor-multiplo-titulo", texto: titulo }),
+      ...opcoes.map((escolha) => opcao(tipo, escolha))
+    ]))
   ]);
 
   const marcadas = () => [...seletor.querySelectorAll("input:checked")];
-  const escolhidos = () => ({
-    grupos: marcadas().filter((caixa) => caixa.dataset.tipo === "grupo").map((caixa) => caixa.value),
-    plugnotas: marcadas().filter((caixa) => caixa.dataset.tipo === "plugnotas").map((caixa) => caixa.value)
-  });
+  const escolhidos = () => Object.fromEntries(secoes.map(({ tipo }) =>
+    [tipo, marcadas().filter((caixa) => caixa.dataset.tipo === tipo).map((caixa) => caixa.value)]));
   const resumir = () => {
     const rotulos = marcadas().map((caixa) => caixa.nextSibling.textContent);
     resumo.textContent = rotulos.length === 0 ? SEM_FILTRO : rotulos.length === 1 ? rotulos[0] : `${rotulos.length} filtros`;
@@ -216,11 +230,23 @@ function montarSeletorDeFiltros(grupos, aoMudar, marcados = []) {
   return { seletor, escolhidos, valores: () => marcadas().map((caixa) => caixa.value) };
 }
 
+function linhaDaMudanca(idDoOutro, { caminhos, doGrupo } = {}) {
+  if (!caminhos) return null;
+  if (caminhos.length === 0) return criar("p", { class: "tag-meta", texto: `Não existe no ${idDoOutro}.` });
+  return criar("p", { class: "tag-meta" }, [
+    `No ${idDoOutro}${doGrupo ? ", no grupo" : ""}: `,
+    ...caminhos.flatMap((caminho, posicao) => [posicao ? " e " : "", criar("code", { class: "tag-caminho", texto: caminho })])
+  ]);
+}
+
 function montarItemDePara(leiaute, entrada) {
+  const { id: idDoOutro } = leiaute.outro;
+  const mudanca = entrada.outroLeiaute;
+  const item = itemPorId(entrada.item);
   const meta = [
     `Elemento ${entrada.elemento}`,
     entrada.tipo ? `Tipo ${entrada.tipo}` : "",
-    `Ocorrência ${entrada.ocorrencia}`,
+    `Ocorrência ${entrada.ocorrencia}${mudanca?.ocorrencia ? ` (no ${idDoOutro}, ${mudanca.ocorrencia})` : ""}`,
     entrada.tamanho ? `Tamanho ${entrada.tamanho}` : ""
   ].filter(Boolean).join(" · ");
 
@@ -228,9 +254,11 @@ function montarItemDePara(leiaute, entrada) {
     criar("header", {}, [
       criar("code", { class: "tag-nome", texto: entrada.tag }),
       criar("span", { class: "tag-titulo", texto: entrada.titulo }),
-      iconeDaTag(leiaute, entrada)
+      iconeDaTag(leiaute, entrada),
+      item ? distintivoDoItem(item) : null
     ]),
     criar("p", { class: "tag-caminho", texto: chaveDaTag(entrada) }),
+    linhaDaMudanca(idDoOutro, mudanca),
     criar("p", { class: "tag-meta", texto: meta }),
     resumoDoPlugNotas(entrada)
   ]);

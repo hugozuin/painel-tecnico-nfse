@@ -250,6 +250,7 @@ const chipConhecido = chipDaTag(leiauteDeTeste, "DPS/infDPS/tagNova");
 const chipDesconhecido = chipDaTag(leiauteDeTeste, "DPS/infDPS/tagAntiga");
 conferir("chip da tag do leiaute abre o popup; o de tag que não está nele mostra só o nome",
   chipConhecido.querySelector(".info-icone") && !chipDesconhecido.querySelector(".info-icone") && chipDesconhecido.textContent === "tagAntiga");
+conferir("sem o leiaute carregado, o chip mostra só o nome", chipDaTag(null, "DPS/infDPS/tagNova").textContent === "tagNova");
 
 console.log(falhas === 0 ? "\nTeste dos componentes passou." : `\n${falhas} teste(s) falharam.`);
 process.exit(falhas === 0 ? 0 : 1);

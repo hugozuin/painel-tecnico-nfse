@@ -280,6 +280,35 @@ await digitar(busca, "docAjusteBC/dFeNacional/chaveDFe");
 const popupDaChave = await abrirPopupDaTag("dFeNacional/chaveDFe");
 conferir("popup diz qual campo do JSON foi trocado",
   popupDaChave.includes("Entra no lugar de servico[].ibscbs.valores.operacao.documentosReferenciados[].nacional.chave."), popupDaChave.slice(0, 700));
+
+const itemDaLista = (caminho) => [...document.querySelectorAll(".depara-item")].find((item) => item.querySelector(".tag-caminho").textContent.endsWith(caminho));
+await digitar(busca, "IBSCBS/valores/trib/CST");
+const tagQueMudou = itemDaLista("IBSCBS/valores/trib/CST");
+conferir("a lista mostra a situação e o item da NT 009, com o assunto e as datas ao passar o mouse",
+  tagQueMudou.querySelector(".situacao").textContent === "Em produçãoNT 009, item 2.16"
+  && ["CST e cClassTrib", "Produção desde 08/12/2026"].every((texto) => tagQueMudou.querySelector(".situacao").title.includes(texto)), tagQueMudou.textContent);
+conferir("a lista mostra a posição no outro leiaute",
+  tagQueMudou.textContent.includes("No 1.01: NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/CST"), tagQueMudou.textContent);
+const popupDaSituacao = await abrirPopupDaTag("IBSCBS/valores/trib/CST");
+conferir("popup traz situação, datas, situação no PlugNotas e a fonte do cronograma",
+  ["Situação na NT 009", "Em produção", "item 2.16", "Produção restrita desde 20/10/2026. Produção desde 08/12/2026. Release 1.", "No PlugNotas: ", "Cronograma"]
+    .every((texto) => popupDaSituacao.includes(texto)), popupDaSituacao);
+await digitar(busca, "toma/xNome");
+conferir("a lista mostra a ocorrência no outro leiaute", itemDaLista("/toma/xNome").textContent.includes("(no 1.01, 1-1)"), itemDaLista("/toma/xNome").textContent);
+await digitar(busca, "E0433");
+const popupDaRegra = await abrirPopupDaTag(document.querySelector(".depara-item .tag-caminho").textContent);
+conferir("regra ligada a um item da NT 009 diz a situação e as datas",
+  popupDaRegra.includes("NT 009, item 2.6: Operações com bens imóveis e locação (99.03). Em produção."), popupDaRegra.slice(0, 1200));
+await digitar(busca, "");
+await alternarFiltro("indisponivel");
+const indisponiveis = ler("nacional-102").entradas.filter((entrada) => entrada.situacao === "indisponivel");
+conferir("filtro das tags ainda não disponíveis", contarTags() === indisponiveis.length
+  && [...document.querySelectorAll(".depara-item")].every((item) => item.querySelector(".situacao").textContent.startsWith("Ainda não disponível")), String(contarTags()));
+await alternarFiltro("indisponivel");
+await alternarFiltro("ausente");
+conferir("filtro das tags que não existem no outro leiaute", contarTags() > 0
+  && [...document.querySelectorAll(".depara-item")].every((item) => item.textContent.includes("Não existe no 1.01.")), String(contarTags()));
+await alternarFiltro("ausente");
 await digitar(busca, "E0675");
 await aguardarAte(() => document.querySelector(".depara-lista button"));
 conferir("busca sem resultado diz quantas tags o outro leiaute tem", nomesNaLista().length === 0
@@ -289,6 +318,9 @@ await aguardarAte(() => nomesNaLista().length > 0);
 conferir("botão troca o leiaute e mantém a busca", leiauteNaTela() === "1.01" && busca.value === "E0675" && nomesNaLista().join() === "tribFed", nomesNaLista().join());
 conferir("escolha gravada no navegador", localStorage.getItem(chaveDoLeiaute) === "1.01");
 const popupDaDesligada = await abrirPopupDaTag("/tribFed");
+conferir("no 1.01, o seletor não oferece situação, porque a NT 009 só vale no 1.02",
+  ![...document.querySelectorAll(".seletor-multiplo-titulo")].some((titulo) => titulo.textContent.includes("NT 009"))
+  && [...document.querySelectorAll(".seletor-multiplo-titulo")].some((titulo) => titulo.textContent === "Em relação ao 1.02"));
 conferir("regra desligada com a data e a fonte", ["E0675", "Desligada", "Desligada em produção em 13/03/2026"].every((texto) => popupDaDesligada.includes(texto)), popupDaDesligada.slice(0, 900));
 await digitar(busca, "");
 await alternarFiltro("preenchidas");

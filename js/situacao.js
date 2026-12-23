@@ -1,7 +1,7 @@
 import { criar } from "./shared.js";
 import { definicoes } from "./definicoes.js";
 import { iconeInfo, conteudoDoPopup, secaoDoPopup } from "./info.js";
-import { dataBrasileira, nomeDoItem, textoDasDatas } from "./textos-nt009.js";
+import { dataBrasileira, nomeDoItem, referenciaDoItem, textoDasDatas } from "./textos-nt009.js";
 
 const CLASSE_DA_SITUACAO = {
   producao: "badge-success",
@@ -62,6 +62,13 @@ export function listaDeFontes(ids) {
 
 export function textoDaSituacao(item) {
   return [`${definicoes.situacao.situacoes[item.situacao].rotulo}.`, textoDasDatas(item), item.release ? `${item.release}.` : ""].filter(Boolean).join(" ");
+}
+
+export function distintivoDoItem(item) {
+  return criar("span", { class: "situacao", title: `${nomeDoItem(item)}. ${textoDasDatas(item)}` }, [
+    seloDaSituacao(item.situacao),
+    criar("span", { class: "tag-meta", texto: referenciaDoItem(item) })
+  ]);
 }
 
 export function conteudoDaSituacao(item) {
