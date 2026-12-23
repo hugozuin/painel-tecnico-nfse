@@ -243,9 +243,9 @@ vercel.json             cabeçalhos HTTP
 ```
 
 Tamanho atual dos módulos maiores: `telas/resolve.js` 509 linhas, `fluxo-resolve.js` 395,
-`credencial.js` 352, `shared.js` 331, `app.js` 279, `api/proxy.js` 277, `telas/depara.js` 265,
-`origem-plugnotas.js` 256, `telas/lote/retorno.js` 246, `cartoes-ibscbs.js` 217, `info.js` 191, `tags.js` 184,
-`analise/retencoes.js` 163, `analise/contexto.js` 148, `perfis.js` 113, `styles.css` 1128.
+`credencial.js` 352, `shared.js` 333, `app.js` 279, `api/proxy.js` 277, `telas/depara.js` 265,
+`origem-plugnotas.js` 256, `telas/lote/retorno.js` 246, `cartoes-ibscbs.js` 217, `info.js` 207, `tags.js` 207,
+`analise/retencoes.js` 163, `analise/contexto.js` 148, `perfis.js` 113, `styles.css` 1130.
 
 ## 5. Arquitetura e fluxos
 
@@ -787,15 +787,21 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
 
 - Popup de informação: passar o mouse abre; Shift ou clique fixam; Esc, clique
   fora ou o botão fecham. Abre abaixo ou acima do ícone, onde houver mais
-  espaço, sem cobri-lo; em janela baixa demais, vale a altura legível. Pelo
-  teclado, Enter no ícone leva o foco para o conteúdo, e Esc o devolve ao ícone.
+  espaço, sem cobri-lo; em janela baixa demais, vale a altura legível. Depois de
+  aberto, só o clique num bloco recalcula a posição (o evento `toggle` também vem
+  de bloco que já nasce aberto e do **Copiar**). Pelo teclado, Enter no ícone
+  leva o foco para o conteúdo, e Esc o devolve ao ícone.
 - Popup das tags, no de-para e no validador, nesta ordem: descrição, valores e
   geração (com as inconsistências recolhidas), rejeições, situação na NT 009,
   posição no outro leiaute, diferenças entre XSD e Anexo I e fontes. Cada
   rejeição começa fechada, com código e resumo (`resumosDasRegras`, em
   `js/tags.js`: a mensagem; a regra, se a mensagem se repete na tag; sem o começo
   igual ao de outra, se for longo). Abrir uma fixa o popup, e **Copiar** leva
-  também o que está fechado.
+  também o que está fechado. Se a busca do de-para traz o código inteiro dela
+  (ou, no 1.02, o que ela tinha no 1.01, `codigoAnterior`), a rejeição vem em
+  primeiro e aberta, com o popup rolado até ela. **Copiar rejeição** leva só a
+  que está aberta, com código, leiaute, tag, caminho e fonte, sem o campo do
+  JSON, porque parte das ligações é inferida.
 - Logs: histórico da sessão num painel lateral aberto pelo botão **Logs** do
   cabeçalho, com contador. Traz Identificar-se, Exportar (TXT) e Limpar. O
   histórico fica em `js/registro.js`, sem DOM; `app.js` assina com `ouvirLogs`
@@ -1067,6 +1073,7 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
 | Grupo `ibscbs` ausente é alerta, nunca erro; antes do prazo do Ato Conjunto, informação | Plano da NT 009, 22/12/2026: a E0855 exige o grupo, e o Portal diz que a falta não rejeita a nota até 31/12/2026 |
 | Regra que o Portal desligou depois de publicar o Anexo I continua no leiaute, com a data e a fonte | Plano da NT 009, 22/12/2026 |
 | Popup das tags na ordem descrição, valores e geração e rejeições, com o resto depois; cada rejeição fechada, aberta na seta | Pedido do Hugo em 23/12/2026: mostrar primeiro o que importa, em todas as tags dos dois leiautes |
+| Código buscado no de-para abre o popup com a rejeição dele em primeiro e aberta; botão que copia uma rejeição só, para o atendimento | Escolha do Hugo em 23/12/2026, entre as ideias de melhoria do popup |
 | `main` sem proteção no servidor até o GitLab, sem assinar o GitHub Pro | Decisão delegada pelo Hugo em 14/12/2026: o Pro seria custo novo numa conta pessoal que a política quer tirar de uso; compensam o gancho `pre-push`, as regras do agente, a integração só pelo Hugo e as Deployment Checks (exceção E3) |
 | Expurgo das 11 versões antigas do histórico sem esperar a origem dos dados, feito pelo Hugo com `ferramentas/expurgar_historico.mjs` | Decisão delegada pelo Hugo em 14/12/2026: na dúvida vale a classificação mais restritiva (Dados §4), e o guia do GitHub recomenda reescrever o histórico quando o dado não pode ser revogado |
 

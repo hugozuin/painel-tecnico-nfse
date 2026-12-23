@@ -122,8 +122,9 @@ cliente final.
   escolha na tela, com nome, ordem e ocorrência do XSD e regras do Anexo I. A
   busca aceita tag, descrição, caminho, código de rejeição (ex.: `E0580`) ou
   campo do JSON. O popup de cada tag traz a descrição, o campo do JSON que a
-  preenche, as rejeições (fechadas, com código e resumo), a situação na NT 009 e
-  a posição no outro leiaute.
+  preenche, as rejeições (fechadas, com código e resumo; a do código buscado já
+  vem aberta), a situação na NT 009 e a posição no outro leiaute. Dá para copiar
+  o popup inteiro ou uma rejeição só.
 - **Situação da NT 009:** o que cada item da nota já permite na produção, na
   produção restrita e no PlugNotas, com release, datas e fontes. O mesmo
   indicativo aparece no de-para, na relação IBS e CBS, no validador e nas

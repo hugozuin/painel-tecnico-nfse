@@ -201,7 +201,8 @@ def construir():
     h.append(Paragraph("5.1 Busca", subsecao))
     h.append(Paragraph("A busca aceita o nome da tag, parte da descrição (com ou sem acento), o caminho no XML, o código "
                        "de rejeição e o campo do JSON. Digitar E0580 traz a tag que tem essa regra, o que ajuda quando o "
-                       "cliente manda só o código da rejeição. Confira o leiaute antes de responder: o mesmo código pode ter "
+                       "cliente manda só o código da rejeição: ao abrir o ícone da tag, ela já aparece aberta e em primeiro. "
+                       "Confira o leiaute antes de responder: o mesmo código pode ter "
                        "outro sentido no outro. Quando a busca também encontra tags no outro leiaute, a tela diz quantas e "
                        "oferece a troca. O seletor de filtros aceita mais de uma escolha: em Situação na NT 009, Em relação "
                        "ao outro leiaute e Grupo, as escolhas se somam; em No PlugNotas, as tags preenchidas pelo PlugNotas "
@@ -214,8 +215,9 @@ def construir():
     h.append(Paragraph("Cada rejeição aparece fechada, com o código e um resumo. Clique no quadro ou na seta para ver a "
                        "mensagem, a regra, as observações, onde ela é executada e o efeito. Com o popup aberto, a tecla "
                        "Shift, um clique no ícone ou abrir uma rejeição o deixam fixo para rolar, selecionar e copiar. O botão "
-                       "Copiar leva o conteúdo inteiro, inclusive o que está fechado. Esc, clique fora ou o botão de fechar "
-                       "soltam o popup.", corpo))
+                       "Copiar leva o conteúdo inteiro, inclusive o que está fechado. Copiar rejeição, na rejeição aberta, "
+                       "leva só ela, com o código, o leiaute, a tag e a fonte, para colar no atendimento. Esc, clique fora ou "
+                       "o botão de fechar soltam o popup.", corpo))
     h.append(Paragraph("5.3 Lado do PlugNotas", subsecao))
     h.append(Paragraph("Cada tag da DPS mostra o campo do JSON que a preenche e selos curtos: Convertido, quando a lib "
                        "muda o valor (tabela de códigos, arredondamento, data, concatenação ou soma); Condicional, quando "

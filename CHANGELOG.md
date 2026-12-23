@@ -12,6 +12,11 @@
   abre ao clicar no quadro ou na seta. Quando a mensagem é igual à de outra
   rejeição da tag, o resumo mostra a regra; quando só o começo se repete, ele
   pula para a parte que muda.
+- Ao buscar um código de rejeição no de-para (ex.: `E0531`) e abrir a tag, a
+  rejeição dele vem em primeiro e já aberta, com o popup rolado até ela. No
+  1.02, vale também o código que ela tem no 1.01, quando mudou.
+- **Copiar rejeição**, na rejeição aberta, leva só ela, com código, leiaute, tag,
+  caminho e fonte, para colar no atendimento.
 - Notas explicativas longas, inconsistências e fontes de apoio também começam
   recolhidas. **Copiar** leva tudo, inclusive o que está fechado.
 - O popup não cobre mais o ícone que o abriu, o que impedia clicar nele para
@@ -30,7 +35,7 @@
 ### Mudanças internas
 
 - Suíte nova `teste-popup.mjs`, que abre o popup das 871 tags dos dois leiautes
-  e confere ordem, rejeições, cópia, teclado e posição na janela.
+  e confere ordem, rejeições, código buscado, cópia, teclado e posição na janela.
 - A conferência de notas do gerador roda sem a lib, com a última leitura dela, e
   aceita zip, JSON copiado do Mongo e XML da NFS-e (`leitura_das_notas.py`).
 - No gerador, valor curto ou zerado que coincide numa nota não acrescenta campo
