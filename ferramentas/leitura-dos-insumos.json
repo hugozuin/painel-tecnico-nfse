@@ -1,6 +1,7 @@
 {
  "versao": 1,
  "geradoEm": "2026-09-29T17:30:42+00:00",
+ "componenteLidoEm": "2026-12-23",
  "fontes": {
   "lib": "buildTx2/padrao-NACIONAL/props",
   "getRps": "buildTx2/getRps.js",
@@ -2682,18 +2683,6 @@
  ],
  "componente": {
   "1.01": {
-   "NFSe/infNFSe/DPS/versao": {
-    "datasets": [
-     "versao"
-    ],
-    "tx2": [
-     "Versao"
-    ],
-    "linhas": [
-     96,
-     97
-    ]
-   },
    "NFSe/infNFSe/DPS/infDPS/Id": {
     "datasets": [
      "IdDPS"
@@ -2707,6 +2696,18 @@
     ],
     "linhas": [
      157
+    ]
+   },
+   "NFSe/infNFSe/DPS/versao": {
+    "datasets": [
+     "versao"
+    ],
+    "tx2": [
+     "Versao"
+    ],
+    "linhas": [
+     96,
+     97
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/tpAmb": {
@@ -2780,17 +2781,6 @@
     ],
     "linhas": [
      128
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/IBSCBS/finNFSe": {
-    "datasets": [
-     "finNFSe"
-    ],
-    "tx2": [
-     "FinalidadeNFSe"
-    ],
-    "linhas": [
-     947
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/cLocEmi": {
@@ -3048,9 +3038,9 @@
      "OptanteSimplesNacional"
     ],
     "linhas": [
-     696,
-     701,
-     720
+     698,
+     703,
+     722
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/prest/regTrib/regApTribSN": {
@@ -3061,7 +3051,7 @@
      "RegimeApuracaoTributaria"
     ],
     "linhas": [
-     705
+     707
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/prest/regTrib/regEspTrib": {
@@ -3072,8 +3062,8 @@
      "RegimeEspecialTributacao"
     ],
     "linhas": [
-     730,
-     731
+     732,
+     733
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/toma/CNPJ": {
@@ -3162,10 +3152,11 @@
      "cMunTomador"
     ],
     "tx2": [
-     "CodigoCidadeTomador"
+     "CodigoCidadeTomador",
+     "PaisTomador"
     ],
     "linhas": [
-     290
+     292
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/toma/end/endNac/CEP": {
@@ -3176,7 +3167,7 @@
      "CepTomador"
     ],
     "linhas": [
-     291
+     293
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/toma/end/endExt/cPais": {
@@ -3232,7 +3223,7 @@
     ],
     "linhas": [
      286,
-     292
+     294
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/toma/end/nro": {
@@ -3244,7 +3235,7 @@
     ],
     "linhas": [
      285,
-     293
+     295
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/toma/end/xCpl": {
@@ -3255,7 +3246,7 @@
      "ComplementoTomador"
     ],
     "linhas": [
-     294
+     296
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/toma/end/xBairro": {
@@ -3267,7 +3258,7 @@
     ],
     "linhas": [
      284,
-     295
+     297
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/toma/fone": {
@@ -3278,7 +3269,7 @@
      "TelefoneTomador"
     ],
     "linhas": [
-     298
+     300
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/toma/email": {
@@ -3289,7 +3280,7 @@
      "EmailTomador"
     ],
     "linhas": [
-     299
+     301
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/interm/CNPJ": {
@@ -3300,7 +3291,7 @@
      "CpfCnpjIntermediario"
     ],
     "linhas": [
-     310
+     312
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/interm/CPF": {
@@ -3311,7 +3302,7 @@
      "CpfCnpjIntermediario"
     ],
     "linhas": [
-     309
+     311
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/interm/NIF": {
@@ -3322,7 +3313,7 @@
      "NifIntermediario"
     ],
     "linhas": [
-     314
+     316
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/interm/cNaoNIF": {
@@ -3333,7 +3324,7 @@
      "MotivoNaoNifIntermediario"
     ],
     "linhas": [
-     316
+     318
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/interm/CAEPF": {
@@ -3344,7 +3335,7 @@
      "NumeroCAEPFIntermediario"
     ],
     "linhas": [
-     322
+     324
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/interm/IM": {
@@ -3355,7 +3346,7 @@
      "InscricaoMunicipalIntermediario"
     ],
     "linhas": [
-     323
+     325
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/interm/xNome": {
@@ -3366,7 +3357,7 @@
      "RazaoSocialIntermediario"
     ],
     "linhas": [
-     324
+     326
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/interm/end/endNac/cMun": {
@@ -3377,7 +3368,7 @@
      "CodigoCidadeIntermediario"
     ],
     "linhas": [
-     337
+     339
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/interm/end/endNac/CEP": {
@@ -3388,7 +3379,7 @@
      "CepIntermediario"
     ],
     "linhas": [
-     338
+     340
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/interm/end/endExt/cPais": {
@@ -3399,7 +3390,7 @@
      "PaisIntermediario"
     ],
     "linhas": [
-     330
+     332
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/interm/end/endExt/cEndPost": {
@@ -3410,7 +3401,7 @@
      "CepIntermediario"
     ],
     "linhas": [
-     331
+     333
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/interm/end/endExt/xCidade": {
@@ -3421,7 +3412,7 @@
      "DescricaoCidadeIntermediario"
     ],
     "linhas": [
-     332
+     334
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/interm/end/endExt/xEstProvReg": {
@@ -3432,7 +3423,7 @@
      "RegiaoIntermediario"
     ],
     "linhas": [
-     333
+     335
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/interm/end/xLgr": {
@@ -3443,7 +3434,7 @@
      "EnderecoIntermediario"
     ],
     "linhas": [
-     339
+     341
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/interm/end/nro": {
@@ -3454,7 +3445,7 @@
      "NumeroIntermediario"
     ],
     "linhas": [
-     340
+     342
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/interm/end/xCpl": {
@@ -3465,7 +3456,7 @@
      "ComplementoIntermediario"
     ],
     "linhas": [
-     341
+     343
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/interm/end/xBairro": {
@@ -3476,7 +3467,7 @@
      "BairroIntermediario"
     ],
     "linhas": [
-     342
+     344
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/interm/fone": {
@@ -3487,7 +3478,7 @@
      "TelefoneIntermediario"
     ],
     "linhas": [
-     345
+     347
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/interm/email": {
@@ -3498,7 +3489,7 @@
      "EmailIntermediario"
     ],
     "linhas": [
-     346
+     348
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/locPrest/cLocPrestacao": {
@@ -3509,7 +3500,7 @@
      "CodigoCidadePrestacao"
     ],
     "linhas": [
-     349
+     351
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/locPrest/cPaisPrestacao": {
@@ -3520,7 +3511,7 @@
      "CodigoPais"
     ],
     "linhas": [
-     353
+     355
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/cServ/cTribNac": {
@@ -3531,7 +3522,7 @@
      "CodigoItemListaServico"
     ],
     "linhas": [
-     361
+     363
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/cServ/cTribMun": {
@@ -3542,29 +3533,7 @@
      "CodigoTributacaoMunicipio"
     ],
     "linhas": [
-     363
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/serv/cServ/cNBS": {
-    "datasets": [
-     "cNBS"
-    ],
-    "tx2": [
-     "CodigoNbs"
-    ],
-    "linhas": [
      365
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/serv/cServ/cIntContrib": {
-    "datasets": [
-     "cIntContrib"
-    ],
-    "tx2": [
-     "CodigoContribuinte"
-    ],
-    "linhas": [
-     366
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/cServ/xDescServ": {
@@ -3575,7 +3544,29 @@
      "DiscriminacaoServico"
     ],
     "linhas": [
-     364
+     366
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/cServ/cNBS": {
+    "datasets": [
+     "cNBS"
+    ],
+    "tx2": [
+     "CodigoNbs"
+    ],
+    "linhas": [
+     367
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/serv/cServ/cIntContrib": {
+    "datasets": [
+     "cIntContrib"
+    ],
+    "tx2": [
+     "CodigoContribuinte"
+    ],
+    "linhas": [
+     368
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/comExt/mdPrestacao": {
@@ -3586,7 +3577,7 @@
      "CodigoModoPrestacao"
     ],
     "linhas": [
-     370
+     372
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/comExt/vincPrest": {
@@ -3597,7 +3588,7 @@
      "CodigoVinculoPrestacao"
     ],
     "linhas": [
-     383
+     385
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/comExt/tpMoeda": {
@@ -3608,7 +3599,7 @@
      "TipoMoedaEstrangeira"
     ],
     "linhas": [
-     396
+     398
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/comExt/vServMoeda": {
@@ -3619,7 +3610,7 @@
      "ValorServicosEstrangeiro"
     ],
     "linhas": [
-     397
+     399
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/comExt/mecAFComexP": {
@@ -3630,7 +3621,7 @@
      "TipoFomentoPrestador"
     ],
     "linhas": [
-     399
+     401
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/comExt/mecAFComexT": {
@@ -3641,7 +3632,7 @@
      "TipoFomentoTomador"
     ],
     "linhas": [
-     400
+     402
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/comExt/movTempBens": {
@@ -3652,7 +3643,7 @@
      "TipoMovimentacaoBens"
     ],
     "linhas": [
-     404
+     406
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/comExt/nDI": {
@@ -3663,7 +3654,7 @@
      "NumeroDeclaracaoImp"
     ],
     "linhas": [
-     414
+     416
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/comExt/nRE": {
@@ -3674,7 +3665,7 @@
      "NumeroRegistroExp"
     ],
     "linhas": [
-     415
+     417
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/comExt/mdic": {
@@ -3685,7 +3676,7 @@
      "TipoMDIC"
     ],
     "linhas": [
-     419
+     421
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/obra/inscImobFisc": {
@@ -3696,7 +3687,7 @@
      "CodigoInscImobFisc"
     ],
     "linhas": [
-     427
+     429
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/obra/cObra": {
@@ -3707,7 +3698,7 @@
      "CodigoObra"
     ],
     "linhas": [
-     428
+     430
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/obra/end/CEP": {
@@ -3718,7 +3709,7 @@
      "CepObra"
     ],
     "linhas": [
-     438
+     440
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/obra/end/endExt/cEndPost": {
@@ -3729,7 +3720,7 @@
      "CodigoEnderecoObra"
     ],
     "linhas": [
-     433
+     435
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/obra/end/endExt/xCidade": {
@@ -3740,7 +3731,7 @@
      "DescricaoCidadeObra"
     ],
     "linhas": [
-     434
+     436
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/obra/end/endExt/xEstProvReg": {
@@ -3751,7 +3742,7 @@
      "RegiaoObra"
     ],
     "linhas": [
-     435
+     437
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/obra/end/xLgr": {
@@ -3762,7 +3753,7 @@
      "EnderecoObra"
     ],
     "linhas": [
-     439
+     441
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/obra/end/nro": {
@@ -3773,7 +3764,7 @@
      "NumeroObra"
     ],
     "linhas": [
-     440
+     442
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/obra/end/xCpl": {
@@ -3784,7 +3775,7 @@
      "ComplementoObra"
     ],
     "linhas": [
-     441
+     443
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/obra/end/xBairro": {
@@ -3795,7 +3786,7 @@
      "BairroObra"
     ],
     "linhas": [
-     442
+     444
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/xNome": {
@@ -3813,7 +3804,7 @@
      "DataInicioEvento"
     ],
     "linhas": [
-     454
+     456
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/dtFim": {
@@ -3824,7 +3815,7 @@
      "DataFinalEvento"
     ],
     "linhas": [
-     460
+     462
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/idAtvEvt": {
@@ -3842,7 +3833,7 @@
      "CepEvento"
     ],
     "linhas": [
-     462
+     464
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/end/endExt/cEndPost": {
@@ -3853,7 +3844,7 @@
      "CodigoPostalEvento"
     ],
     "linhas": [
-     463
+     465
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/end/endExt/xCidade": {
@@ -3864,7 +3855,7 @@
      "CidadeExteriorEvento"
     ],
     "linhas": [
-     464
+     466
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/end/endExt/xEstProvReg": {
@@ -3875,7 +3866,7 @@
      "RegiaoEvento"
     ],
     "linhas": [
-     465
+     467
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/end/xLgr": {
@@ -3886,7 +3877,7 @@
      "EnderecoEvento"
     ],
     "linhas": [
-     466
+     468
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/end/nro": {
@@ -3897,7 +3888,7 @@
      "NumeroEvento"
     ],
     "linhas": [
-     467
+     469
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/end/xCpl": {
@@ -3908,7 +3899,7 @@
      "ComplementoEvento"
     ],
     "linhas": [
-     468
+     470
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/atvEvento/end/xBairro": {
@@ -3919,7 +3910,7 @@
      "BairroEvento"
     ],
     "linhas": [
-     469
+     471
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/infoCompl/idDocTec": {
@@ -3930,7 +3921,7 @@
      "IdDocTec"
     ],
     "linhas": [
-     520
+     522
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/infoCompl/docRef": {
@@ -3941,7 +3932,7 @@
      "DocReferencia"
     ],
     "linhas": [
-     521
+     523
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/serv/infoCompl/xInfComp": {
@@ -3952,7 +3943,7 @@
      "InformacoesComplementares"
     ],
     "linhas": [
-     522
+     524
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/valores/vServPrest/vReceb": {
@@ -3963,7 +3954,7 @@
      "ValorServicosIntermediario"
     ],
     "linhas": [
-     525
+     527
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/valores/vServPrest/vServ": {
@@ -3974,7 +3965,7 @@
      "ValorServicos"
     ],
     "linhas": [
-     526
+     528
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/valores/vDescCondIncond/vDescIncond": {
@@ -3985,7 +3976,7 @@
      "DescontoIncondicionado"
     ],
     "linhas": [
-     528
+     530
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/valores/vDescCondIncond/vDescCond": {
@@ -3996,353 +3987,29 @@
      "DescontoCondicionado"
     ],
     "linhas": [
-     529
+     531
     ]
    },
-   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/tpDedRed": {
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/pDR": {
     "datasets": [
-     "tpDedRed"
+     "pDR"
     ],
     "tx2": [
-     "TipoDeducaoReducao"
+     "ValorPercDeducoes"
     ],
     "linhas": [
-     567,
-     570
+     533
     ]
    },
-   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/tpReeRepRes": {
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/vDR": {
     "datasets": [
-     "tpReeRepRes"
+     "vDR"
     ],
     "tx2": [
-     "TipoValorDedutivel"
+     "ValorDeducoes"
     ],
     "linhas": [
-     1186,
-     1189
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/dtEmiDoc": {
-    "datasets": [
-     "dtEmiDoc"
-    ],
-    "tx2": [
-     "DataDocDeducoes"
-    ],
-    "linhas": [
-     560
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/dtEmiDoc": {
-    "datasets": [
-     "dtEmiDocDedutivel"
-    ],
-    "tx2": [
-     "DataEmissaoDedutivel"
-    ],
-    "linhas": [
-     1180
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/dtCompDoc": {
-    "datasets": [
-     "dtCompDoc"
-    ],
-    "tx2": [
-     "DataCompetenciaDedutivel"
-    ],
-    "linhas": [
-     1181
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/dFeNacional/tipoChaveDFe": {
-    "datasets": [
-     "tipoChaveDFe"
-    ],
-    "tx2": [
-     "TipoChaveDF"
-    ],
-    "linhas": [
-     1130,
-     1133
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/dFeNacional/xTipoChaveDFe": {
-    "datasets": [
-     "xTipoChaveDFe"
-    ],
-    "tx2": [
-     "DescricaoTipoChaveDFe"
-    ],
-    "linhas": [
-     1134
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/dFeNacional/chaveDFe": {
-    "datasets": [
-     "chaveDFe"
-    ],
-    "tx2": [
-     "ChaveDFe"
-    ],
-    "linhas": [
-     1145
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/docFiscalOutro/cMunDocFiscal": {
-    "datasets": [
-     "cMunDocFiscal"
-    ],
-    "tx2": [
-     "MunicipioDocumentoFiscal"
-    ],
-    "linhas": [
-     1149
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/docFiscalOutro/nDocFiscal": {
-    "datasets": [
-     "nDocFiscal"
-    ],
-    "tx2": [
-     "NumeroDocumentoFiscal"
-    ],
-    "linhas": [
-     1150
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/docFiscalOutro/xDocFiscal": {
-    "datasets": [
-     "xDocFiscal"
-    ],
-    "tx2": [
-     "DescricaoDocumentoFiscal"
-    ],
-    "linhas": [
-     1151
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/docOutro/nDoc": {
-    "datasets": [
-     "nDocNaoFiscal"
-    ],
-    "tx2": [
-     "NumeroDocumentoNaoFiscal"
-    ],
-    "linhas": [
-     1155
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/docOutro/xDoc": {
-    "datasets": [
-     "xDocNaoFiscal"
-    ],
-    "tx2": [
-     "DescricaoDocumentoNaoFiscal"
-    ],
-    "linhas": [
-     1156
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/CNPJ": {
-    "datasets": [
-     "CNPJFornecedor"
-    ],
-    "tx2": [
-     "CpfCnpjFornecedor"
-    ],
-    "linhas": [
-     591
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/fornec/CNPJ": {
-    "datasets": [
-     "CNPJFornecedorDocRef"
-    ],
-    "tx2": [
-     "CpfCnpjFornecedor"
-    ],
-    "linhas": [
-     1162
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/CPF": {
-    "datasets": [
-     "CPFFornecedor"
-    ],
-    "tx2": [
-     "CpfCnpjFornecedor"
-    ],
-    "linhas": [
-     590
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/fornec/CPF": {
-    "datasets": [
-     "CPFFornecedorDocRef"
-    ],
-    "tx2": [
-     "CpfCnpjFornecedor"
-    ],
-    "linhas": [
-     1163
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/NIF": {
-    "datasets": [
-     "NIFFornecedor"
-    ],
-    "tx2": [
-     "NifFornecedor"
-    ],
-    "linhas": [
-     595
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/fornec/NIF": {
-    "datasets": [
-     "NIFFornecedorDocRef"
-    ],
-    "tx2": [
-     "NifFornecedor"
-    ],
-    "linhas": [
-     1168
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/cNaoNIF": {
-    "datasets": [
-     "cNaoNIFFornecedor"
-    ],
-    "tx2": [
-     "CodigoNifFornecedor",
-     "MotivoNaoNifFornecedor"
-    ],
-    "linhas": [
-     597
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/fornec/cNaoNIF": {
-    "datasets": [
-     "cNaoNIFFornecedorDocRef"
-    ],
-    "tx2": [
-     "CodigoNifFornecedor",
-     "MotivoNaoNifFornecedor"
-    ],
-    "linhas": [
-     1173
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/xNome": {
-    "datasets": [
-     "xNomeFornecedor"
-    ],
-    "tx2": [
-     "RazaoSocialFornecedor"
-    ],
-    "linhas": [
-     605
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/fornec/xNome": {
-    "datasets": [
-     "xNomeFornecedorDocRef"
-    ],
-    "tx2": [
-     "RazaoSocialFornecedor"
-    ],
-    "linhas": [
-     1178
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/end/endNac/cMun": {
-    "datasets": [
-     "cMunFornecedor"
-    ],
-    "tx2": [
-     "CodigoCidadeFornecedor"
-    ],
-    "linhas": [
-     618
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/end/endNac/CEP": {
-    "datasets": [
-     "CEPFornecedor"
-    ],
-    "tx2": [
-     "CepFornecedor"
-    ],
-    "linhas": [
-     619
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/end/endExt/cPais": {
-    "datasets": [
-     "cPaisFornecedor"
-    ],
-    "tx2": [
-     "PaisFornecedor"
-    ],
-    "linhas": [
-     611
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/end/endExt/cEndPost": {
-    "datasets": [
-     "cEndPostFornecedor"
-    ],
-    "tx2": [
-     "CepFornecedor"
-    ],
-    "linhas": [
-     612
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/end/endExt/xCidade": {
-    "datasets": [
-     "xCidadeFornecedor"
-    ],
-    "tx2": [
-     "DescricaoCidadeFornecedor"
-    ],
-    "linhas": [
-     613
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/end/endExt/xEstProvReg": {
-    "datasets": [
-     "xEstProvRegFornecedor"
-    ],
-    "tx2": [
-     "RegiaoFornecedor"
-    ],
-    "linhas": [
-     614
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/fone": {
-    "datasets": [
-     "foneFornecedor"
-    ],
-    "tx2": [
-     "TelefoneFornecedor"
-    ],
-    "linhas": [
-     626
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/email": {
-    "datasets": [
-     "emailFornecedor"
-    ],
-    "tx2": [
-     "EmailFornecedor"
-    ],
-    "linhas": [
-     627
+     534
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/tribISSQN": {
@@ -4353,10 +4020,10 @@
      "ExigibilidadeISS"
     ],
     "linhas": [
-     643,
-     644,
-     647,
-     654
+     645,
+     646,
+     649,
+     656
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/cPaisResult": {
@@ -4367,40 +4034,7 @@
      "CodigoPais"
     ],
     "linhas": [
-     649
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/tpImunidade": {
-    "datasets": [
-     "tpImunidade"
-    ],
-    "tx2": [
-     "TipoImunidade"
-    ],
-    "linhas": [
-     656
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/exigSusp/tpSusp": {
-    "datasets": [
-     "tpSusp"
-    ],
-    "tx2": [
-     "ExigibilidadeISS"
-    ],
-    "linhas": [
-     670
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/exigSusp/nProcesso": {
-    "datasets": [
-     "nProcesso"
-    ],
-    "tx2": [
-     "NumeroProcessoSuspensao"
-    ],
-    "linhas": [
-     671
+     651
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/BM/nBM": {
@@ -4411,7 +4045,7 @@
      "NumeroBeneficioMunicipal"
     ],
     "linhas": [
-     637
+     639
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/BM/vRedBCBM": {
@@ -4422,7 +4056,7 @@
      "ValorReducaoBCBM"
     ],
     "linhas": [
-     638
+     640
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/BM/pRedBCBM": {
@@ -4433,7 +4067,52 @@
      "ValorPercReducaoBCBM"
     ],
     "linhas": [
-     639
+     641
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/exigSusp/tpSusp": {
+    "datasets": [
+     "tpSusp"
+    ],
+    "tx2": [
+     "ExigibilidadeISS"
+    ],
+    "linhas": [
+     672
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/exigSusp/nProcesso": {
+    "datasets": [
+     "nProcesso"
+    ],
+    "tx2": [
+     "NumeroProcessoSuspensao"
+    ],
+    "linhas": [
+     673
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/tpImunidade": {
+    "datasets": [
+     "tpImunidade"
+    ],
+    "tx2": [
+     "TipoImunidade"
+    ],
+    "linhas": [
+     658
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/pAliq": {
+    "datasets": [
+     "pAliq"
+    ],
+    "tx2": [
+     "AliquotaISS"
+    ],
+    "linhas": [
+     692,
+     720
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/tpRetISSQN": {
@@ -4445,20 +4124,8 @@
      "TipoTributacao"
     ],
     "linhas": [
-     761,
-     763
-    ]
-   },
-   "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/pAliq": {
-    "datasets": [
-     "pAliq"
-    ],
-    "tx2": [
-     "AliquotaISS"
-    ],
-    "linhas": [
-     690,
-     718
+     763,
+     765
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/CST": {
@@ -4469,8 +4136,6 @@
      "TipoCST"
     ],
     "linhas": [
-     833,
-     834,
      835,
      836,
      837,
@@ -4502,7 +4167,9 @@
      863,
      864,
      865,
-     866
+     866,
+     867,
+     868
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/vBCPisCofins": {
@@ -4515,7 +4182,7 @@
      "BaseCalculoCOFINS"
     ],
     "linhas": [
-     775
+     777
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/pAliqPis": {
@@ -4527,8 +4194,8 @@
      "AliquotaPis"
     ],
     "linhas": [
-     778,
-     780
+     780,
+     782
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/pAliqCofins": {
@@ -4540,8 +4207,8 @@
      "AliquotaCofins"
     ],
     "linhas": [
-     783,
-     785
+     785,
+     787
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/vPis": {
@@ -4553,8 +4220,8 @@
      "ValorPis"
     ],
     "linhas": [
-     788,
-     790
+     790,
+     792
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/vCofins": {
@@ -4566,8 +4233,8 @@
      "ValorCofins"
     ],
     "linhas": [
-     793,
-     795
+     795,
+     797
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/tpRetPisCofins": {
@@ -4578,7 +4245,7 @@
      "TipoRetPisCofins"
     ],
     "linhas": [
-     800
+     802
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/vRetCP": {
@@ -4589,7 +4256,7 @@
      "ValorCPP"
     ],
     "linhas": [
-     906
+     908
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/vRetIRRF": {
@@ -4600,7 +4267,7 @@
      "ValorIR"
     ],
     "linhas": [
-     907
+     909
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/vRetCSLL": {
@@ -4612,8 +4279,8 @@
      "ValorCSLL"
     ],
     "linhas": [
-     910,
-     912
+     912,
+     914
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/vTotTrib/vTotTribFed": {
@@ -4624,7 +4291,7 @@
      "ValorTotalTribFed"
     ],
     "linhas": [
-     918
+     920
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/vTotTrib/vTotTribEst": {
@@ -4635,7 +4302,7 @@
      "ValorTotalTribEst"
     ],
     "linhas": [
-     919
+     921
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/vTotTrib/vTotTribMun": {
@@ -4646,7 +4313,7 @@
      "ValorTotalTribMun"
     ],
     "linhas": [
-     920
+     922
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/pTotTrib/pTotTribFed": {
@@ -4657,7 +4324,7 @@
      "ValorPercTotalTribFed"
     ],
     "linhas": [
-     927
+     929
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/pTotTrib/pTotTribEst": {
@@ -4668,7 +4335,7 @@
      "ValorPercTotalTribEst"
     ],
     "linhas": [
-     928
+     930
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/pTotTrib/pTotTribMun": {
@@ -4679,7 +4346,7 @@
      "ValorPercTotalTribMun"
     ],
     "linhas": [
-     929
+     931
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/indTotTrib": {
@@ -4688,7 +4355,7 @@
     ],
     "tx2": [],
     "linhas": [
-     934
+     936
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/pTotTribSN": {
@@ -4699,7 +4366,390 @@
      "ValorPercAliqSN"
     ],
     "linhas": [
-     932
+     934
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/chNFSe": {
+    "datasets": [
+     "chNFSe"
+    ],
+    "tx2": [
+     "ChaveNFSeDeducoes"
+    ],
+    "linhas": [
+     546
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/chNFe": {
+    "datasets": [
+     "chNFe"
+    ],
+    "tx2": [
+     "ChaveNFeDeducoes"
+    ],
+    "linhas": [
+     547
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/NFSeMun/cMunNFSeMun": {
+    "datasets": [
+     "cMunNFSeMun"
+    ],
+    "tx2": [
+     "CodigoCidadeNFSe"
+    ],
+    "linhas": [
+     551
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/NFSeMun/nNFSeMun": {
+    "datasets": [
+     "nNFSeMun"
+    ],
+    "tx2": [
+     "NumeroNFSeDeducoes"
+    ],
+    "linhas": [
+     552,
+     557
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/NFSeMun/cVerifNFSeMun": {
+    "datasets": [
+     "cVerifNFSeMun"
+    ],
+    "tx2": [
+     "CodigoVerificacaoDeducoes"
+    ],
+    "linhas": [
+     553
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/NFNFS/nNFS": {
+    "datasets": [
+     "nNFS"
+    ],
+    "tx2": [],
+    "linhas": []
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/NFNFS/modNFS": {
+    "datasets": [
+     "modNFS"
+    ],
+    "tx2": [
+     "ModeloNFSeDeducoes"
+    ],
+    "linhas": [
+     558
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/NFNFS/serieNFS": {
+    "datasets": [
+     "serieNFS"
+    ],
+    "tx2": [
+     "SerieNFSeDeducoes"
+    ],
+    "linhas": [
+     559
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/nDocFisc": {
+    "datasets": [
+     "nDocFisc"
+    ],
+    "tx2": [
+     "IdentificadorDocFiscal"
+    ],
+    "linhas": [
+     560
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/nDoc": {
+    "datasets": [
+     "nDoc"
+    ],
+    "tx2": [
+     "IdentificadorDoc"
+    ],
+    "linhas": [
+     561
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/tpDedRed": {
+    "datasets": [
+     "tpDedRed"
+    ],
+    "tx2": [
+     "TipoDeducaoReducao"
+    ],
+    "linhas": [
+     569,
+     572
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/xDescOutDed": {
+    "datasets": [
+     "xDescOutDed"
+    ],
+    "tx2": [
+     "DescricaoOutrasDeducoes"
+    ],
+    "linhas": [
+     573
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/dtEmiDoc": {
+    "datasets": [
+     "dtEmiDoc"
+    ],
+    "tx2": [
+     "DataDocDeducoes"
+    ],
+    "linhas": [
+     562
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/vDedutivelRedutivel": {
+    "datasets": [
+     "vDedutivelRedutivel"
+    ],
+    "tx2": [
+     "ValorTotalDoc"
+    ],
+    "linhas": [
+     563
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/vDeducaoReducao": {
+    "datasets": [
+     "vDeducaoReducao"
+    ],
+    "tx2": [
+     "ValorDeducoesDoc"
+    ],
+    "linhas": [
+     564
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/CNPJ": {
+    "datasets": [
+     "CNPJFornecedor"
+    ],
+    "tx2": [
+     "CpfCnpjFornecedor"
+    ],
+    "linhas": [
+     593
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/CPF": {
+    "datasets": [
+     "CPFFornecedor"
+    ],
+    "tx2": [
+     "CpfCnpjFornecedor"
+    ],
+    "linhas": [
+     592
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/NIF": {
+    "datasets": [
+     "NIFFornecedor"
+    ],
+    "tx2": [
+     "NifFornecedor"
+    ],
+    "linhas": [
+     597
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/cNaoNIF": {
+    "datasets": [
+     "cNaoNIFFornecedor"
+    ],
+    "tx2": [
+     "CodigoNifFornecedor"
+    ],
+    "linhas": [
+     599
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/CAEPF": {
+    "datasets": [
+     "CAEPFFornecedor"
+    ],
+    "tx2": [
+     "NumeroCAEPFFornecedor"
+    ],
+    "linhas": [
+     605
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/IM": {
+    "datasets": [
+     "IMFornecedor"
+    ],
+    "tx2": [
+     "InscricaoMunicipalFornecedor"
+    ],
+    "linhas": [
+     606
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/xNome": {
+    "datasets": [
+     "xNomeFornecedor"
+    ],
+    "tx2": [
+     "RazaoSocialFornecedor"
+    ],
+    "linhas": [
+     607
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/end/endNac/cMun": {
+    "datasets": [
+     "cMunFornecedor"
+    ],
+    "tx2": [
+     "CodigoCidadeFornecedor"
+    ],
+    "linhas": [
+     620
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/end/endNac/CEP": {
+    "datasets": [
+     "CEPFornecedor"
+    ],
+    "tx2": [
+     "CepFornecedor"
+    ],
+    "linhas": [
+     621
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/end/endExt/cPais": {
+    "datasets": [
+     "cPaisFornecedor"
+    ],
+    "tx2": [
+     "PaisFornecedor"
+    ],
+    "linhas": [
+     613
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/end/endExt/cEndPost": {
+    "datasets": [
+     "cEndPostFornecedor"
+    ],
+    "tx2": [
+     "CepFornecedor"
+    ],
+    "linhas": [
+     614
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/end/endExt/xCidade": {
+    "datasets": [
+     "xCidadeFornecedor"
+    ],
+    "tx2": [
+     "DescricaoCidadeFornecedor"
+    ],
+    "linhas": [
+     615
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/end/endExt/xEstProvReg": {
+    "datasets": [
+     "xEstProvRegFornecedor"
+    ],
+    "tx2": [
+     "RegiaoFornecedor"
+    ],
+    "linhas": [
+     616
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/end/xLgr": {
+    "datasets": [
+     "xLgrFornecedor"
+    ],
+    "tx2": [
+     "EnderecoFornecedor"
+    ],
+    "linhas": [
+     622
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/end/nro": {
+    "datasets": [
+     "nroFornecedor"
+    ],
+    "tx2": [
+     "NumeroFornecedor"
+    ],
+    "linhas": [
+     623
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/end/xCpl": {
+    "datasets": [
+     "xCplFornecedor"
+    ],
+    "tx2": [
+     "ComplementoFornecedor"
+    ],
+    "linhas": [
+     624
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/end/xBairro": {
+    "datasets": [
+     "xBairroFornecedor"
+    ],
+    "tx2": [
+     "BairroFornecedor"
+    ],
+    "linhas": [
+     625
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/fone": {
+    "datasets": [
+     "foneFornecedor"
+    ],
+    "tx2": [
+     "TelefoneFornecedor"
+    ],
+    "linhas": [
+     628
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/valores/vDedRed/documentos/docDedRed/fornec/email": {
+    "datasets": [
+     "emailFornecedor"
+    ],
+    "tx2": [
+     "EmailFornecedor"
+    ],
+    "linhas": [
+     629
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/finNFSe": {
+    "datasets": [
+     "finNFSe"
+    ],
+    "tx2": [
+     "FinalidadeNFSe"
+    ],
+    "linhas": [
+     949
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/IBSCBS/indFinal": {
@@ -4710,7 +4760,7 @@
      "OperacaoPessoal"
     ],
     "linhas": [
-     954
+     956
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/IBSCBS/cIndOp": {
@@ -4721,8 +4771,8 @@
      "CodigoOperacao"
     ],
     "linhas": [
-     963,
-     975
+     965,
+     977
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/IBSCBS/tpOper": {
@@ -4733,7 +4783,7 @@
      "TipoOperacao"
     ],
     "linhas": [
-     972
+     974
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/IBSCBS/gRefNFSe/refNFSe": {
@@ -4744,7 +4794,7 @@
      "ChaveNFSe"
     ],
     "linhas": [
-     1113
+     1115
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/IBSCBS/tpEnteGov": {
@@ -4755,7 +4805,7 @@
      "TipoEnteGovernamental"
     ],
     "linhas": [
-     988
+     990
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/IBSCBS/indDest": {
@@ -4766,7 +4816,7 @@
      "IndicadorDestinatario"
     ],
     "linhas": [
-     997
+     999
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/CNPJ": {
@@ -4777,7 +4827,7 @@
      "CpfCnpjDestinatario"
     ],
     "linhas": [
-     1008
+     1010
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/CPF": {
@@ -4788,7 +4838,7 @@
      "CpfCnpjDestinatario"
     ],
     "linhas": [
-     1007
+     1009
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/NIF": {
@@ -4799,7 +4849,7 @@
      "NifDestinatario"
     ],
     "linhas": [
-     1013
+     1015
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/cNaoNIF": {
@@ -4810,7 +4860,7 @@
      "MotivoNaoNifDestinatario"
     ],
     "linhas": [
-     1018
+     1020
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/xNome": {
@@ -4821,7 +4871,7 @@
      "RazaoSocialDestinatario"
     ],
     "linhas": [
-     1023
+     1025
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/endNac/cMun": {
@@ -4832,7 +4882,7 @@
      "CodigoCidadeDestinatario"
     ],
     "linhas": [
-     1040
+     1042
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/endNac/CEP": {
@@ -4843,7 +4893,7 @@
      "CepDestinatario"
     ],
     "linhas": [
-     1041
+     1043
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/endExt/cPais": {
@@ -4882,7 +4932,7 @@
      "EnderecoDestinatario"
     ],
     "linhas": [
-     1044
+     1046
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/nro": {
@@ -4893,7 +4943,7 @@
      "NumeroDestinatario"
     ],
     "linhas": [
-     1045
+     1047
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/xCpl": {
@@ -4904,7 +4954,7 @@
      "ComplementoDestinatario"
     ],
     "linhas": [
-     1046
+     1048
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/end/xBairro": {
@@ -4915,7 +4965,7 @@
      "BairroDestinatario"
     ],
     "linhas": [
-     1047
+     1049
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/fone": {
@@ -4926,7 +4976,7 @@
      "TelefoneDestinatario"
     ],
     "linhas": [
-     1048
+     1050
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/IBSCBS/dest/email": {
@@ -4937,7 +4987,7 @@
      "EmailDestinatario"
     ],
     "linhas": [
-     1049
+     1051
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/inscImobFisc": {
@@ -4948,7 +4998,7 @@
      "InscricaoFiscalImovel"
     ],
     "linhas": [
-     1055
+     1057
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/cCIB": {
@@ -4959,7 +5009,295 @@
      "CodigoCIB"
     ],
     "linhas": [
-     1061
+     1063
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/end/CEP": {
+    "datasets": [
+     "CepImovel"
+    ],
+    "tx2": [
+     "CepImovel"
+    ],
+    "linhas": [
+     1072
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/end/endExt/cEndPost": {
+    "datasets": [
+     "cEndPostImovel"
+    ],
+    "tx2": [
+     "CepImovel"
+    ],
+    "linhas": [
+     1077
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/end/endExt/xCidade": {
+    "datasets": [
+     "xCidadeImovel"
+    ],
+    "tx2": [
+     "DescricaoCidadeImovel"
+    ],
+    "linhas": [
+     1078
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/end/endExt/xEstProvReg": {
+    "datasets": [
+     "xEstProvRegImovel"
+    ],
+    "tx2": [
+     "RegiaoImovel"
+    ],
+    "linhas": [
+     1079
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/end/xLgr": {
+    "datasets": [
+     "xLgrImovel"
+    ],
+    "tx2": [
+     "EnderecoImovel"
+    ],
+    "linhas": [
+     1082
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/end/nro": {
+    "datasets": [
+     "nroImovel"
+    ],
+    "tx2": [
+     "NumeroImovel"
+    ],
+    "linhas": [
+     1083
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/end/xCpl": {
+    "datasets": [
+     "xCplImovel"
+    ],
+    "tx2": [
+     "ComplementoImovel"
+    ],
+    "linhas": [
+     1084
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/end/xBairro": {
+    "datasets": [
+     "xBairroImovel"
+    ],
+    "tx2": [
+     "BairroImovel"
+    ],
+    "linhas": [
+     1085
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/dFeNacional/tipoChaveDFe": {
+    "datasets": [
+     "tipoChaveDFe"
+    ],
+    "tx2": [
+     "TipoChaveDF"
+    ],
+    "linhas": [
+     1132,
+     1135
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/dFeNacional/xTipoChaveDFe": {
+    "datasets": [
+     "xTipoChaveDFe"
+    ],
+    "tx2": [
+     "DescricaoTipoChaveDFe"
+    ],
+    "linhas": [
+     1136
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/dFeNacional/chaveDFe": {
+    "datasets": [
+     "chaveDFe"
+    ],
+    "tx2": [
+     "ChaveDFe"
+    ],
+    "linhas": [
+     1147
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/docFiscalOutro/cMunDocFiscal": {
+    "datasets": [
+     "cMunDocFiscal"
+    ],
+    "tx2": [
+     "MunicipioDocumentoFiscal"
+    ],
+    "linhas": [
+     1151
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/docFiscalOutro/nDocFiscal": {
+    "datasets": [
+     "nDocFiscal"
+    ],
+    "tx2": [
+     "NumeroDocumentoFiscal"
+    ],
+    "linhas": [
+     1152
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/docFiscalOutro/xDocFiscal": {
+    "datasets": [
+     "xDocFiscal"
+    ],
+    "tx2": [
+     "DescricaoDocumentoFiscal"
+    ],
+    "linhas": [
+     1153
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/docOutro/nDoc": {
+    "datasets": [
+     "nDocNaoFiscal"
+    ],
+    "tx2": [
+     "NumeroDocumentoNaoFiscal"
+    ],
+    "linhas": [
+     1157
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/docOutro/xDoc": {
+    "datasets": [
+     "xDocNaoFiscal"
+    ],
+    "tx2": [
+     "DescricaoDocumentoNaoFiscal"
+    ],
+    "linhas": [
+     1158
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/fornec/CNPJ": {
+    "datasets": [
+     "CNPJFornecedorDocRef"
+    ],
+    "tx2": [
+     "CpfCnpjFornecedor"
+    ],
+    "linhas": [
+     1164
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/fornec/CPF": {
+    "datasets": [
+     "CPFFornecedorDocRef"
+    ],
+    "tx2": [
+     "CpfCnpjFornecedor"
+    ],
+    "linhas": [
+     1165
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/fornec/NIF": {
+    "datasets": [
+     "NIFFornecedorDocRef"
+    ],
+    "tx2": [
+     "NifFornecedor"
+    ],
+    "linhas": [
+     1170
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/fornec/cNaoNIF": {
+    "datasets": [
+     "cNaoNIFFornecedorDocRef"
+    ],
+    "tx2": [
+     "MotivoNaoNifFornecedor"
+    ],
+    "linhas": [
+     1175
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/fornec/xNome": {
+    "datasets": [
+     "xNomeFornecedorDocRef"
+    ],
+    "tx2": [
+     "RazaoSocialFornecedor"
+    ],
+    "linhas": [
+     1180
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/dtEmiDoc": {
+    "datasets": [
+     "dtEmiDocDedutivel"
+    ],
+    "tx2": [
+     "DataEmissaoDedutivel"
+    ],
+    "linhas": [
+     1182
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/dtCompDoc": {
+    "datasets": [
+     "dtCompDoc"
+    ],
+    "tx2": [
+     "DataCompetenciaDedutivel"
+    ],
+    "linhas": [
+     1183
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/tpReeRepRes": {
+    "datasets": [
+     "tpReeRepRes"
+    ],
+    "tx2": [
+     "TipoValorDedutivel"
+    ],
+    "linhas": [
+     1188,
+     1191
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/xTpReeRepRes": {
+    "datasets": [
+     "xTpReeRepRes"
+    ],
+    "tx2": [
+     "DescricaoValorDedutivel"
+    ],
+    "linhas": [
+     1192
+    ]
+   },
+   "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/gReeRepRes/documentos/vlrReeRepRes": {
+    "datasets": [
+     "vlrReeRepRes"
+    ],
+    "tx2": [
+     "ValorDedutivel"
+    ],
+    "linhas": [
+     1199
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/CST": {
@@ -4970,7 +5308,7 @@
      "SituacaoTributariaIbsCbs"
     ],
     "linhas": [
-     1091
+     1093
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/cClassTrib": {
@@ -4981,7 +5319,7 @@
      "ClassificacaoTributariaIbsCbs"
     ],
     "linhas": [
-     1092
+     1094
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/cCredPres": {
@@ -4992,7 +5330,7 @@
      "CodigoCreditoPresumidoIbsCbs"
     ],
     "linhas": [
-     1093
+     1095
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gTribRegular/CSTReg": {
@@ -5003,7 +5341,7 @@
      "SituacaoTributariaRegularIbsCbs"
     ],
     "linhas": [
-     1096
+     1098
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gTribRegular/cClassTribReg": {
@@ -5014,7 +5352,7 @@
      "ClassifTributariaRegularIbsCbs"
     ],
     "linhas": [
-     1097
+     1099
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gDif/pDifUF": {
@@ -5025,7 +5363,7 @@
      "ValorPercDiferimentoEstadual"
     ],
     "linhas": [
-     1100
+     1102
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gDif/pDifMun": {
@@ -5036,7 +5374,7 @@
      "ValorPercDiferimentoMunicipal"
     ],
     "linhas": [
-     1101
+     1103
     ]
    },
    "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/gDif/pDifCBS": {
@@ -5047,7 +5385,7 @@
      "ValorPercDiferimentoCbs"
     ],
     "linhas": [
-     1102
+     1104
     ]
    }
   }

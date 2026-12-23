@@ -166,13 +166,15 @@ usa o que ele guardou, por isso uma release nova da NT 009 ou uma mudança na
 documentação da API não depende dos insumos.
 
 > [!NOTE]
-> O `leitura-dos-insumos.json` de hoje foi montado a partir do de-para que
-> estava publicado, com a leitura de 29/09/2026. Ele não tem o que aquele
-> de-para não mostrava: 64 chaves da lib e 40 campos do mapeamento que não
-> tinham tag no anexo VI 1.04 (`insumos.semLugarNoDeParaAnterior`, no
-> `relatorio-geracao.json`) e as leituras do getRps iguais às da lib. Por isso,
-> endereço do imóvel e parte de `docDedRed` aparecem sem campo no 1.01. Gerar
-> uma vez com os insumos resolve.
+> A lib e o getRps do `leitura-dos-insumos.json` de hoje são da leitura de
+> 29/09/2026, montada a partir do de-para que estava publicado. Falta o que
+> aquele de-para não mostrava: 64 chaves da lib que não tinham tag no anexo VI
+> 1.04 (`insumos.semLugarNoDeParaAnterior`, no `relatorio-geracao.json`) e as
+> leituras do getRps iguais às da lib. Por isso, endereço do imóvel e parte de
+> `docDedRed` aparecem sem campo no 1.01. Os nomes do componente são de
+> 23/12/2026 (`componenteLidoEm`), lidos à parte, só do script e do mapeamento
+> do 1.01: naquela data o componente ainda não tinha o do 1.02. Gerar uma vez
+> com os insumos traz tudo com a mesma data.
 
 ### Como a ligação é montada
 
@@ -239,7 +241,7 @@ DPS (caminho e tag):
 
 | Campo | Conteúdo |
 |---|---|
-| `situacao` | `preenchida`, `semCampoJson` (fixo, numeração ou cadastro), `camposPrefeitura` (só pelos campos da prefeitura, via `@`, com o nome em `campoPrefeitura`) ou `semOrigem` |
+| `situacao` | `preenchida`, `semCampoJson` (fixo, numeração ou cadastro), `camposPrefeitura` (só pelos campos da prefeitura, via `@`, com o nome em `campoPrefeitura`) ou `semOrigem`, inclusive quando o script lê do TX2 um campo sem chave na leitura da lib |
 | `json`, `jsonCopiaDireta` | Campos do JSON; os de cópia direta recebem a conferência de tamanho e tipo no validador |
 | `origens` | Fonte (`lib`, `getRps` ou `json`), chave, arquivo e linha, campos com modo e condições, tabelas, `ligacao` e `notas` da conferência. `herdadaDo` marca a ligação que veio do 1.01 sem nota que a confirme no 1.02 |
 | `origens[].ligacao` | `conferencia`, `mapping`, `documentacao`, `componente`, `nome` ou `substituicao` (com o campo antigo em `trocaDe`) |
@@ -252,6 +254,7 @@ DPS (caminho e tag):
 | Tema | Função | Regra |
 |---|---|---|
 | Descoberta nas notas | `escolher_descobertas` | Valor longo: fica o candidato igual em todas as notas e presente no maior número delas; com uma nota só, o de nome mais parecido com a tag. Código curto (até 2 caracteres): só com nome parecido (`semelhanca`, sem palavras genéricas como "tipo") e em pelo menos 3 notas, ou com semelhança forte. Se o escolhido por valor curto ou zerado já tem a própria tag, confirmada por valor maior, a descoberta não vale |
+| Nome só no componente | `chaves_da_tag` | Sai da tag quando uma chave confirmada por valor longo explica todas as notas em que a tag aparece, porque o script também lê campos só para decidir (ex.: o país do tomador, em `cMun`). O nome continua no apoio |
 | Elo do `Mapping.json` | `chaves_da_tag` | Com o elo, outra chave da lib só fica se as notas a confirmarem. Se as notas contradizem o elo, os dois aparecem, com a inconsistência |
 | Domínio | `dentro_do_dominio` | Chave com tabela só liga a tag cujos códigos cobrem todas as saídas. Valem os códigos do XSD e, sem eles, os da descrição |
 | Bloqueio da descoberta | `descobrir_nas_notas` | Com uma chave da lib já confirmada, outra só entra se ler os mesmos campos |

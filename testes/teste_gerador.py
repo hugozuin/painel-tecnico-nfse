@@ -416,6 +416,37 @@ conferir_caso("o elo preenche a tag que estava sem campo, e o 1.02 o herda", ori
               and origens_com_elos["1.02"]["prest/xNada"] == [("FinalidadeTeste", "mapping", "1.01")], str(origens_com_elos["1.02"]["prest/xNada"]))
 conferir_caso("elo com chave que a sondagem não viu não muda a tag", blocos_com_elos["1.01"][DPS + "prest/xFixo"]["situacao"] == "semCampoJson")
 
+PAIS_TESTE = "servico[].exterior.pais"
+nomes_a_mais = {DPS + "serv/comExt/nAntigo": {"datasets": ["NumeroAntigo"], "tx2": ["NumeroAntigo", "PaisTeste"], "linhas": [10]},
+                DPS + "prest/xNada": {"datasets": ["xNada"], "tx2": ["NomeSemChave"], "linhas": [30]}}
+leitura_com_pais = {**leitura_ficticia, "sondagem": {"1.01": {**leitura_ficticia["sondagem"]["1.01"], "PaisTeste": chave_ficticia(PAIS_TESTE)}},
+                    "componente": {"1.01": {**leitura_ficticia["componente"]["1.01"], **nomes_a_mais}}}
+
+
+def montar_com_pais(presente, ligacoes_da_tag):
+    conferencia = {"tags": {DPS + "serv/comExt/nAntigo": {"presente": presente, "ligacoes": ligacoes_da_tag}}}
+    montados, _ = plugnotas_nacional.montar_os_leiautes(
+        leiautes_ficticios, documentacao_nt009, leitura_com_pais, lambda contexto: conferencia if contexto["leiaute"] == "1.01" else {})
+    return {versao: {tag.removeprefix(DPS): bloco for tag, bloco in por_tag.items()} for versao, por_tag in montados.items()}
+
+
+def chaves_da_origem(bloco):
+    return [origem.get("chave") for origem in bloco["origens"]]
+
+
+sem_notas = montar_com_pais(0, {})["1.01"]["serv/comExt/nAntigo"]
+conferir_caso("sem nota, valem os dois nomes que o script lê para a tag", chaves_da_origem(sem_notas) == ["NumeroAntigo", "PaisTeste"], str(chaves_da_origem(sem_notas)))
+com_notas = montar_com_pais(4, {"lib:NumeroAntigo": confirmacoes(4)})
+conferir_caso("chave que explica todas as notas dispensa a que só tem o nome no script, que continua no apoio",
+              chaves_da_origem(com_notas["1.01"]["serv/comExt/nAntigo"]) == ["NumeroAntigo"] and PAIS_TESTE not in com_notas["1.01"]["serv/comExt/nAntigo"]["json"]
+              and com_notas["1.01"]["serv/comExt/nAntigo"]["apoio"]["tx2"] == ["NumeroAntigo", "PaisTeste"], str(com_notas["1.01"]["serv/comExt/nAntigo"]))
+for caso, presente, avaliada in (("nota sem explicação", 5, confirmacoes(4)), ("valor curto ou zerado", 4, confirmacoes(4, True))):
+    parcial = montar_com_pais(presente, {"lib:NumeroAntigo": avaliada})["1.01"]["serv/comExt/nAntigo"]
+    conferir_caso(f"com {caso}, a chave que só tem o nome no script continua", chaves_da_origem(parcial) == ["NumeroAntigo", "PaisTeste"], str(chaves_da_origem(parcial)))
+conferir_caso("script que lê do TX2 um campo sem chave na lib não diz que a tag é preenchida",
+              all(com_notas[versao]["prest/xNada"]["situacao"] == "semOrigem" and com_notas[versao]["prest/xNada"]["apoio"]["tx2"] == ["NomeSemChave"] for versao in com_notas),
+              str(com_notas["1.02"]["prest/xNada"]))
+
 print("\n== geração em dois passos ==")
 leiautes_da_nota = {versao: [
     tag_ficticia("prest/fone", titulo="Telefone de contato do prestador"), tag_ficticia("prest/regTrib/regEspTrib"), tag_ficticia("valores/vServPrest/vServ"), tag_ficticia("serv/cServ/xDescServ"),
@@ -438,7 +469,7 @@ try:
                   (conferencias["1.01"]["geradoEm"][:10], conferencias["1.01"]["pares"]) == ("2026-02-03", 1) and conferencias["1.02"]["pares"] == 3)
     conferir_caso("telefone ligado pela nota", primeira(gerado["leiautes"]["1.01"][DPS + "prest/fone"]).get("chave") == "ContatoPrestador")
     conferir_caso("fontes dizem de onde veio e se a lib foi sondada com RTC009", gerado["fontes"]["api"] == "api.json 9.9.9-teste"
-                  and gerado["fontes"]["insumosLidosEm"] == "2026-02-03" and gerado["fontes"]["libSondadaComRtc009"] is False
+                  and gerado["fontes"]["insumosLidosEm"] == gerado["fontes"]["componenteLidoEm"] == "2026-02-03" and gerado["fontes"]["libSondadaComRtc009"] is False
                   and gerado["fontes"]["conferencia"]["1.01"] == {"pares": 1, "data": "2026-02-03", "verAplic": ["TESTE_1"]}, str(gerado["fontes"]))
     conferir_caso("campos da documentação sem o texto da descrição", all("descricao" not in campo for campo in gerado["campos"].values()) and "prestador.cpfCnpj" in gerado["campos"])
     so_com_api = argparse.Namespace(api=FIXTURES / "api.json", notas=None, saida=pasta_da_geracao, **dict.fromkeys(gerador.ORIGEM_DOS_INSUMOS))
@@ -446,6 +477,10 @@ try:
     gerador.gravar_lado_do_plugnotas(so_com_api, leiautes_da_nota, "2026-03-04T00:00:00+00:00")
     conferir_caso("sem os insumos, a leitura guardada dá o mesmo arquivo", (pasta_da_geracao / "plugnotas-nacional.json").read_bytes() == antes)
     guardado = gerador.LEITURA_DOS_INSUMOS.read_text(encoding="utf-8") + antes.decode("utf-8")
+    gerador.LEITURA_DOS_INSUMOS.write_text(json.dumps({**json.loads(gerador.LEITURA_DOS_INSUMOS.read_text(encoding="utf-8")), "componenteLidoEm": "2026-02-20"}), encoding="utf-8")
+    gerador.gravar_lado_do_plugnotas(so_com_api, leiautes_da_nota, "2026-03-04T00:00:00+00:00")
+    com_componente_novo = json.loads((pasta_da_geracao / "plugnotas-nacional.json").read_text(encoding="utf-8"))["fontes"]
+    conferir_caso("componente lido depois da lib tem data própria", (com_componente_novo["insumosLidosEm"], com_componente_novo["componenteLidoEm"]) == ("2026-02-03", "2026-02-20"))
     conferir_caso("nenhum trecho de código no que foi gravado", not any(marca in guardado for marca in ("=>", "require(", "module.exports", "SetarCampo", "function")))
 finally:
     for nome, arquivo in arquivos_do_gerador.items():

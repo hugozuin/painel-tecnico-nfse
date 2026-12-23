@@ -415,7 +415,12 @@ def unica_chave_com_o_nome_da_tag(entrada, sondagem, codigos):
     return None
 
 
-def chaves_da_tag(entrada, contexto, propostas, ligacoes, codigos):
+def explica_todas_as_notas(dados, presente):
+    return confirmada(dados) and not dados["trivial"] and dados["iguais"] == presente
+
+
+def chaves_da_tag(entrada, contexto, propostas, registro_das_notas, codigos):
+    ligacoes = registro_das_notas.get("ligacoes", {})
     herdadas = contexto["herdadas"].get(chave(entrada), {})
     da_lib = [c for c in propostas if c.startswith("lib:") and c[4:] in contexto["sondagem"]]
     com_elo = [c for c in da_lib if "mapping" in propostas[c]] or [c for c in da_lib if herdadas.get(c) == "mapping"]
@@ -424,7 +429,12 @@ def chaves_da_tag(entrada, contexto, propostas, ligacoes, codigos):
     achadas, campos = [], []
     if not com_elo or contradito:
         achadas, campos = descobrir_nas_notas(entrada, contexto, propostas, ligacoes, codigos)
-    propostas_da_lib = com_elo + confirmadas if com_elo else da_lib
+    if com_elo:
+        propostas_da_lib = com_elo + confirmadas
+    elif any(explica_todas_as_notas(avaliacao(ligacoes, c), registro_das_notas.get("presente", 0)) for c in confirmadas):
+        propostas_da_lib = [c for c in da_lib if c in confirmadas or propostas[c] != {"componente"}]
+    else:
+        propostas_da_lib = da_lib
     return list(dict.fromkeys([c[4:] for c in propostas_da_lib] + achadas)), campos
 
 
@@ -463,7 +473,7 @@ def bloco_da_tag(entrada, contexto, registro_das_notas):
         origem = {"fonte": fonte, **(extra or {}), "campos": [{"json": c} for c in campos], "ligacao": ""}
         return completar(origem, f"json:{melhor}", padrao)
 
-    chaves, campos_das_notas = chaves_da_tag(entrada, contexto, propostas, ligacoes, codigos)
+    chaves, campos_das_notas = chaves_da_tag(entrada, contexto, propostas, registro_das_notas, codigos)
     origens = [origem_da_lib(nome, "conferencia") for nome in chaves]
     if not origens and codigos and not contexto["anterior"]:
         pelo_nome = unica_chave_com_o_nome_da_tag(entrada, sondagem, codigos)
@@ -557,9 +567,9 @@ def completar_com_o_anterior(entrada, bloco, anterior):
 def situacao(origens, presente_nas_notas, do_componente):
     if origens:
         return "preenchida"
-    if presente_nas_notas or (do_componente and do_componente["linhas"]):
+    if presente_nas_notas or (do_componente and do_componente["linhas"] and not do_componente["tx2"]):
         return "semCampoJson"
-    if do_componente:
+    if do_componente and not do_componente["linhas"]:
         return "camposPrefeitura"
     return "semOrigem"
 

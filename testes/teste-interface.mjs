@@ -293,6 +293,10 @@ const popupDaSituacao = await abrirPopupDaTag("IBSCBS/valores/trib/CST");
 conferir("popup traz situação, datas, situação no PlugNotas e a fonte do cronograma",
   ["Situação na NT 009", "Em produção", "item 2.16", "Produção restrita desde 20/10/2026. Produção desde 08/12/2026. Release 1.", "No PlugNotas: ", "Cronograma"]
     .every((texto) => popupDaSituacao.includes(texto)), popupDaSituacao);
+const datasDosInsumos = ler("plugnotas-nacional").fontes;
+conferir("popup diz quando a lib e o componente foram lidos",
+  [["lida em", datasDosInsumos.insumosLidosEm], ["nomes do componente, lidos em", datasDosInsumos.componenteLidoEm]]
+    .every(([texto, data]) => popupDaSituacao.includes(`${texto} ${data.split("-").reverse().join("/")}`)), popupDaSituacao);
 await digitar(busca, "toma/xNome");
 conferir("a lista mostra a ocorrência no outro leiaute", itemDaLista("/toma/xNome").textContent.includes("(no 1.01, 1-1)"), itemDaLista("/toma/xNome").textContent);
 await digitar(busca, "E0433");

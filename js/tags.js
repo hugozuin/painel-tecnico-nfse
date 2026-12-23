@@ -105,12 +105,13 @@ function secaoDasRegras(leiaute, entrada) {
 }
 
 export function textoDasFontesDoPlugNotas(leiaute) {
-  const { api, lib, mappingJson, insumosLidosEm, libSondadaComRtc009, conferencia } = leiaute.fontes.plugnotas;
+  const { api, lib, script, mappingJson, insumosLidosEm, componenteLidoEm, libSondadaComRtc009, conferencia } = leiaute.fontes.plugnotas;
   const notas = conferencia?.[leiaute.id];
   return [
     `documentação da API (${api})`,
     lib ? `lib do PlugNotas (${lib}), lida em ${dataBrasileira(insumosLidosEm)}${libSondadaComRtc009 ? "" : " sem RTC009"}` : "",
     mappingJson ? `ligação das chaves pelo ${mappingJson}` : "",
+    script ? `nomes do componente, lidos em ${dataBrasileira(componenteLidoEm)}` : "",
     notas ? `conferência de ${notas.pares} notas em ${dataBrasileira(notas.data)}` : ""
   ].filter(Boolean).join("; ");
 }

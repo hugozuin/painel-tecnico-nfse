@@ -135,6 +135,7 @@ def gravar_lado_do_plugnotas(argumentos, leiautes, agora):
             "api": f"api.json {documentacao['versao']}",
             **leitura["fontes"],
             "insumosLidosEm": leitura["geradoEm"][:10],
+            "componenteLidoEm": leitura.get("componenteLidoEm", leitura["geradoEm"][:10]),
             "libSondadaComRtc009": esquemas.get("1.02") == ESQUEMA_RTC009,
             "conferencia": {leiaute: {"pares": dados["pares"], "data": dados["geradoEm"][:10], "verAplic": sorted(dados["verAplic"])}
                             for leiaute, dados in conferencia["leiautes"].items()},
