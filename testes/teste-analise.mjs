@@ -311,17 +311,71 @@ conferir("ISS limpo sem achado", doServico(analisarIss, servicoLimpo).length ===
 console.log("\n== IBS e CBS ==");
 conferir("sem grupo ibscbs", tem(daNota(analisarIbsCbs, { servico: [servicoLimpo] }), "alerta", "JSON sem o grupo ibscbs", "servico[0].ibscbs"));
 const ibscbs = daNota(analisarIbsCbs, { servico: [{ ibscbs: { codigoOperacao: "999999", valores: { tributacao: { cst: "000" } }, destinatario: { razaoSocial: "Y" } } }] });
-conferir("indOp fora do anexo VII, cClassTrib ausente e destinatário sem identificação",
-  tem(ibscbs, "alerta", "indOp fora da tabela do anexo VII", "servico[0].ibscbs.codigoOperacao")
+conferir("indOp fora da tabela, cClassTrib ausente e destinatário sem identificação",
+  tem(ibscbs, "erro", "indOp fora da tabela", "servico[0].ibscbs.codigoOperacao")
   && tem(ibscbs, "erro", "cClassTrib do IBS e da CBS ausente", "servico[0].ibscbs.valores.tributacao.cct")
   && tem(ibscbs, "alerta", "Destinatário do IBS e da CBS sem identificação", "servico[0].ibscbs.destinatario"), resumo(ibscbs));
 const naRaiz = daNota(analisarIbsCbs, { servico: [servicoLimpo], ibscbs: { codigoOperacao: "999999" } });
 conferir("grupo ibscbs na raiz: aviso de lugar e conferência do conteúdo",
-  tem(naRaiz, "alerta", "Grupo ibscbs fora do lugar documentado", "ibscbs") && tem(naRaiz, "alerta", "indOp fora da tabela do anexo VII", "ibscbs.codigoOperacao"), resumo(naRaiz));
+  tem(naRaiz, "alerta", "Grupo ibscbs fora do lugar documentado", "ibscbs") && tem(naRaiz, "erro", "indOp fora da tabela", "ibscbs.codigoOperacao"), resumo(naRaiz));
 conferir("IBS e CBS da correlação sem achado", daNota(analisarIbsCbs, notaLimpa).length === 0, resumo(daNota(analisarIbsCbs, notaLimpa)));
-const cstAusente = (versaoEsquema) => daNota(analisarIbsCbs, { versaoEsquema, servico: [{ ibscbs: { valores: { tributacao: { cct: "000001" } } } }] })[0];
+const comTributacao = (versaoEsquema, tributacao, codigoOperacao = "100301", resto = {}) => daNota(analisarIbsCbs,
+  { versaoEsquema, servico: [{ ibscbs: { codigoOperacao, valores: { tributacao }, ...resto } }] });
+const cstAusente = (versaoEsquema) => comTributacao(versaoEsquema, { cct: "000001" })[0];
 conferir("CST ausente cita o grupo e a posição de cada leiaute", cstAusente("RTC007").detalhe === "No leiaute 1.01, CST tem ocorrência 1-1 no grupo gIBSCBS."
   && cstAusente("RTC009").detalhe === "No leiaute 1.02, CST tem ocorrência 1-1 no grupo trib." && cstAusente("RTC009").tags.join().endsWith("IBSCBS/valores/trib/CST"), cstAusente("RTC009").detalhe);
+const soComDestinatario = (versaoEsquema) => daNota(analisarIbsCbs, { versaoEsquema, servico: [{ ibscbs: { destinatario: { naoNif: 1 } } }] });
+conferir("grupo sem tributação cobra o que o XSD exige: o indOp só no 1.01", resumo(soComDestinatario("")) === ["codigoOperacao", "valores.tributacao.cst", "valores.tributacao.cct"]
+  .map((campo, posicao) => `[erro] ${["indOp", "CST", "cClassTrib"][posicao]} do IBS e da CBS ausente @servico[0].ibscbs.${campo}`).join(" | ")
+  && soComDestinatario("RTC009").length === 2, `${resumo(soComDestinatario(""))} || ${resumo(soComDestinatario("RTC009"))}`);
+conferir("grupo vazio conta como ausente", tem(daNota(analisarIbsCbs, { servico: [{ ibscbs: { valores: { tributacao: { cst: "" } } } }] }), "alerta", "JSON sem o grupo ibscbs", "servico[0].ibscbs"));
+conferir("destinatário identificado por documento, NIF ou motivo da falta dele", ["cpfCnpj", "codigoEstrangeiro", "naoNif"].every((campo) =>
+  comTributacao("RTC009", { cst: "000", cct: "000001" }, "100301", { destinatario: { [campo]: campo === "naoNif" ? 0 : "1" } }).length === 0));
+
+const tabelas = dados.ibscbs;
+const pelaTabela = (codigo, versaoEsquema) => comTributacao(versaoEsquema, { cst: "000", cct: "000001" }, codigo).filter(({ campo }) => campo.endsWith("codigoOperacao"));
+const resultadoDo = (codigo, versaoEsquema) => pelaTabela(codigo, versaoEsquema).map(({ severidade, titulo }) => `${severidade}: ${titulo}`).join();
+const todosOsCodigos = Object.entries({ ...tabelas.indOp, ...tabelas.indOpForaDaTabela });
+const divergentes = (versaoEsquema, esperado) => todosOsCodigos.filter(([codigo, info]) => resultadoDo(codigo, versaoEsquema) !== esperado(codigo, info)).map(([codigo]) => codigo);
+conferir("1.01: vale o Anexo C, e o código só da tabela nova é alerta", divergentes("", (codigo, { noAnexoC }) => (noAnexoC ? "" : "alerta: indOp fora do Anexo C")).length === 0
+  && pelaTabela("020102", "RTC007")[0].fonte === "Anexo I 1.01 (regra E0901 de cIndOp); Anexo C 1.01, tabela cIndOp da documentação de produção",
+divergentes("", (codigo, { noAnexoC }) => (noAnexoC ? "" : "alerta: indOp fora do Anexo C")).join());
+const noAmbiente2 = (codigo, { indNFSe }) => {
+  if (!tabelas.indOp[codigo]) return "alerta: indOp fora do Anexo VII";
+  return indNFSe ? "" : "alerta: indOp sem a marca de NFS-e";
+};
+conferir("1.02: vale o Anexo VII, com a marca de NFS-e", divergentes("RTC009", noAmbiente2).length === 0
+  && pelaTabela("030103", "RTC009")[0].fonte === "Anexo I 1.02 (regra E0901 de cIndOp); Anexo VII 1.03.00, tabela cIndOp", divergentes("RTC009", noAmbiente2).join());
+conferir("código que sai da tabela diz que a data de corte está em branco", pelaTabela("030103", "RTC009")[0].detalhe
+  .endsWith("O código 030103 só consta no Anexo C 1.01. O Anexo I 1.02 prevê a saída dele, com a data de corte em branco."), pelaTabela("030103", "RTC009")[0].detalhe);
+const comCorte = [];
+analisarIbsCbs({ servico: [{ ibscbs: { codigoOperacao: "030103", valores: { tributacao: { cst: "000", cct: "000001" } } } }] },
+  criarContexto({ ...dados, ibscbs: { ...tabelas, trocaDoIndOpEm: "2027-01-04" } }, "RTC009"), (item) => comCorte.push(item));
+conferir("com a data de corte preenchida, o achado diz a data", comCorte[0].detalhe.endsWith("prevê a saída dele, em 04/01/2027."), comCorte[0].detalhe);
+conferir("código sem marca diz quando o anexo VIII o usa e quando a marca é da NFS-e Via", pelaTabela("080101", "RTC009")[0].detalhe
+  .endsWith("o código 080101 não tem a marca indNFSe, só a indNFSe Via. O Anexo VIII 1.02.00, porém, relaciona o código a serviços.")
+  && pelaTabela("010201", "RTC009")[0].detalhe.endsWith("o código 010201 não tem a marca indNFSe."), pelaTabela("080101", "RTC009")[0].detalhe);
+
+const semGrupo = Object.keys(tabelas.cst).filter((cst) => !tabelas.cst[cst].exigeGrupo);
+const doCst = (versaoEsquema, cst, codigoOperacao, campos = {}) => comTributacao(versaoEsquema, { cst, cct: `${cst}001`, ...campos }, codigoOperacao)
+  .filter(({ campo }) => !campo.endsWith(".cct") && !campo.endsWith("ibscbs"));
+const todosOsCst = (condicao) => Object.keys(tabelas.cst).filter((cst) => !condicao(cst, semGrupo.includes(cst)));
+conferir("1.02: indOp proibido no CST sem tributação e obrigatório nos demais", semGrupo.length > 3 && todosOsCst((cst, sem) => {
+  const [comCodigo, semCodigo] = [doCst("RTC009", cst, "100301"), doCst("RTC009", cst, "")];
+  return sem ? comCodigo[0].detalhe.startsWith("Regra E0859") && semCodigo.length === 0 : comCodigo.length === 0 && semCodigo[0].detalhe.startsWith("Regra E0860");
+}).length === 0);
+conferir("1.01: o XSD exige o indOp em qualquer CST, e as regras do 1.02 não aparecem", todosOsCst((cst) => doCst("", cst, "100301", { codigoCreditoPresumido: "01" }).length === 0
+  && resumo(doCst("", cst, "")) === "[erro] indOp do IBS e da CBS ausente @servico[0].ibscbs.codigoOperacao").length === 0);
+const comGrupoNo400 = doCst("RTC009", "400", "", { codigoCreditoPresumido: "01", regular: { cst: "000" }, diferimento: { percentualCBS: 1 } });
+conferir("CST sem gIBSCBS recusa cada campo do grupo", comGrupoNo400.map(({ campo }) => campo.split(".").at(-1)).join() === "codigoCreditoPresumido,regular,diferimento"
+  && comGrupoNo400.every(({ detalhe, item }) => detalhe.startsWith("Regra E0961") && detalhe.includes("o CST 400 (Isenção) tem ind_gIBSCBS = 0") && item === "2.16"), resumo(comGrupoNo400));
+conferir("CST sem gIBSCBS com o grupo vazio não tem achado", doCst("RTC009", "410", "", { regular: {}, diferimento: { percentualCBS: "" } }).length === 0);
+const daClassificacao = (versaoEsquema, cct) => comTributacao(versaoEsquema, { cst: cct.slice(0, 3), cct }).filter(({ campo }) => campo.endsWith(".cct")).length;
+conferir("cClassTrib vale quando a tabela oficial o marca para a NFS-e, nos dois leiautes", ["", "RTC009"].every((versaoEsquema) =>
+  Object.entries(tabelas.cClassTrib).every(([codigo, { nfse }]) => daClassificacao(versaoEsquema, codigo) === (nfse ? 0 : 1))));
+const foraDaCorrelacao = (indOp, cct) => tem(comTributacao("RTC009", { cst: cct.slice(0, 3), cct }, indOp), "informacao", "Combinação de indOp e cClassTrib fora da correlação", "servico[0].ibscbs");
+conferir("a correlação só é conferida com códigos que valem", foraDaCorrelacao("100301", "200048") && !foraDaCorrelacao("030101", "200048")
+  && !foraDaCorrelacao("999999", "000001") && !foraDaCorrelacao("100301", "999999") && !foraDaCorrelacao("100301", "400001"));
 
 console.log("\n== conferências tiradas do de-para ==");
 conferir("nota limpa sem alerta do de-para", daNota(analisarPeloDePara, notaLimpa).filter((item) => item.severidade !== "informacao").length === 0,

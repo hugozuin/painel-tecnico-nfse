@@ -79,6 +79,13 @@
   tributável (E0435) ou com regime especial (E0445), ajuste de importação ou
   exportação fora dessas operações (E0500) e serviço do item 99 sem a não
   incidência do ISSQN (E0532).
+- No grupo `ibscbs`, o validador usa as tabelas oficiais de cada leiaute: o indOp
+  segue o Anexo C no 1.01 e o anexo VII 1.03.00 no 1.02 (E0901), e o cClassTrib
+  precisa valer para a NFS-e (E0958) e ser do mesmo CST (E0959). Com RTC009, diz o
+  que a nota não pode ter quando o CST não tem tributação do IBS e da CBS (E0859 e
+  E0961) e cobra o indOp nos demais (E0860). A falta de CST, cClassTrib e, no
+  1.01, indOp é cobrada mesmo sem `valores.tributacao`, e o destinatário com
+  `naoNif` deixa de aparecer como sem identificação.
 - Correção no validador: "Exigibilidade suspensa sem número de processo" e
   "Tributação imune sem tipo de imunidade" apareciam mesmo com
   `processoSuspensao` e `tipoImunidade` informados.

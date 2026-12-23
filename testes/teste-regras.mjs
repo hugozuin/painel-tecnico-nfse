@@ -292,6 +292,8 @@ const CNPJ = "29062609000177";
 const NO_EXTERIOR = { codigoPais: "DE", cep: "10115", logradouro: "Rua", numero: "1", bairro: "Centro", descricaoCidade: "Berlim", estado: "Berlin" };
 const PAGAMENTO = "servico[0].valor";
 const TRIBUTACAO = "servico[0].iss.tipoTributacao";
+const CST = `${IBS}.valores.tributacao`;
+const comCst = (cst, resto = {}) => ({ [`${CST}.cst`]: cst, [`${CST}.cct`]: `${cst}001`, ...resto });
 const DESTINATARIO = `${IBS}.destinatario`;
 const FORNECEDOR = `${DOCUMENTO}.fornecedor`;
 const locacao = (valores) => ({ [CODIGO]: "990301", [`${PAGAMENTO}.servico`]: 500, [LOCACAO]: { percentualCopropriedade: 50, valorTotalOperacao: 1000, ...valores } });
@@ -332,6 +334,16 @@ const CASOS_EM_CODIGO = [
   ["E0330", "RTC009", { [CODIGO]: "010101", [TRIBUTACAO]: 9 }, { [TRIBUTACAO]: 6 }],
   ["E0331", "", { [CODIGO]: "010101", "emitente.tipo": 2, "prestador.endereco": NO_EXTERIOR }, { "prestador.endereco": { codigoCidade: "4115200" } }],
 
+  ["E0859", "RTC009", comCst("400", { [INDOP]: "100301" }), { [INDOP]: "" }],
+  ["E0860", "RTC009", comCst("000"), { [INDOP]: "100301" }],
+  ["E0901", "", comCst("000", { [INDOP]: "999999" }), { [INDOP]: "030103" }],
+  ["E0901", "RTC009", comCst("000", { [INDOP]: "999999" }), { [INDOP]: "100301" }],
+  ["E0958", "", comCst("000", { [`${CST}.cct`]: "000002" }), { [`${CST}.cct`]: "000001" }],
+  ["E0958", "RTC009", comCst("011", { [`${CST}.cct`]: "011001" }), { [`${CST}.cct`]: "011003" }],
+  ["E0959", "", comCst("000", { [`${CST}.cct`]: "200001" }), { [`${CST}.cst`]: "200" }],
+  ["E0959", "RTC009", comCst("200", { [`${CST}.cct`]: "000001" }), { [`${CST}.cct`]: "200001" }],
+  ["E0961", "RTC009", comCst("410", { [`${CST}.diferimento.percentualCBS`]: 10 }), { [`${CST}.cst`]: "000" }],
+
   ["E0435", "RTC009", { [TRIBUTACAO]: 3, [`${IBS}.percentualAjusteBCISSQN`]: 10 }, { [TRIBUTACAO]: 6 }],
   ["E0445", "RTC009", { "prestador.regimeTributarioEspecial": 1, [`${DOCUMENTO}.tipoAjuste`]: 7 }, { [`${DOCUMENTO}.tipoAjuste`]: "105" }],
   ["E0500", "RTC009", { [`${IBS}.valorAjusteBCIBSCBSComExt`]: 10 }, { [TRIBUTACAO]: 9 }],
@@ -350,7 +362,7 @@ CASOS_EM_CODIGO.forEach(([codigo, versaoEsquema, comDefeito, correcao]) => {
     && !/[{}]|undefined|NaN/.test(`${antes[0].detalhe} ${antes[0].fonte}`) && antes[0].fonte.startsWith(`Anexo I ${leiaute} (regra ${codigo} de `)
     && antes[0].escopo.includes("Nacional") && antes[0].tags.every((chave) => leiautes[leiaute].porChave.has(chave)), JSON.stringify([antes, depois]));
 });
-const MODULOS_COM_CODIGO = ["ajuste-bc", "composicao", "condominio", "exterior"];
+const MODULOS_COM_CODIGO = ["ajuste-bc", "composicao", "condominio", "exterior", "tabelas-ibscbs"];
 const citados = MODULOS_COM_CODIGO.flatMap((modulo) => readFileSync(`js/analise/${modulo}.js`, "utf8").match(/\bE\d{4}\b/g));
 const semCasoEmCodigo = [...new Set(citados)].filter((codigo) => !CASOS_EM_CODIGO.some(([doCaso]) => doCaso === codigo));
 conferir("todo código citado nos módulos tem caso", semCasoEmCodigo.length === 0, semCasoEmCodigo.join(", "));
@@ -439,6 +451,15 @@ doTexto("1.02", "E0490", `${DOCUMENTO_NO_XML}/cNaoNIF`, ["for 0, então a DPS de
 });
 doTexto("1.02", "E0500", "valores/vAjusteBC/vAjusteBCIBSCBSComExt", ["somente pode ser informado se tpEmit = 1 e tribISSQN = 3 ou tpEmit = 2 ou 3 e tribISSQN = 1"]);
 doTexto("1.02", "E0501", "valores/vAjusteBC/vAjusteBCIBSCBSComExt", ["for negativo", "menor ou igual ao valor do serviço"]);
+doTexto("1.02", "E0859", "IBSCBS/cIndOp", ["Não é permitido informar cIndOp", "ind_gIBSCBS = 0"]);
+doTexto("1.02", "E0860", "IBSCBS/cIndOp", ["É obrigatório informar cIndOp", "ind_gIBSCBS = 1"]);
+doTexto("1.02", "E0961", "IBSCBS/valores/trib/gIBSCBS", ["Não é permitido", "ind_gIBSCBS = 0"]);
+doTexto("1.01", "E0901", "IBSCBS/cIndOp", ["deve constar na tabela de códigos conforme ANEXO C"]);
+doTexto("1.02", "E0901", "IBSCBS/cIndOp", ["não é suportado para as operações de prestação de serviços", "/documentacao-tecnica/rtc"]);
+[["1.01", "IBSCBS/valores/trib/gIBSCBS/cClassTrib"], ["1.02", "IBSCBS/valores/trib/cClassTrib"]].forEach(([versao, tag]) => {
+  doTexto(versao, "E0958", tag, ["não é suportado para as operações de prestação de serviços"]);
+  doTexto(versao, "E0959", tag, ["3 primeiros dígitos do cClassTrib devem ser iguais ao CST"]);
+});
 doTexto("1.01", "E0532", "valores/trib/tribMun/tribISSQN", ["99.01.01", "tribISSQN = 4"]);
 doTexto("1.02", "E0532", "valores/trib/tribMun/tribISSQN", ["99.XX.XX", "tribISSQN = 4"]);
 

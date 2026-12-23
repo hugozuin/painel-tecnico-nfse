@@ -281,12 +281,12 @@ const comIbs = analisarEmissao({
     ibscbs: { codigoOperacao: "999999", valores: { tributacao: { cst: "000" } }, destinatario: { razaoSocial: "Y" } }
   }]
 }, dados);
-conferir("indOp fora do anexo VII", tem(comIbs, "fora da tabela do anexo VII"));
+conferir("indOp fora da tabela", tem(comIbs, "indOp fora da tabela"));
 conferir("cClassTrib ausente", tem(comIbs, "cClassTrib do IBS e da CBS ausente"));
 conferir("destinatário sem identificação", tem(comIbs, "Destinatário do IBS e da CBS sem identificação"));
 conferir("grupo ibscbs na raiz fora do lugar documentado", tem(analisarEmissao({ servico: [{}], ibscbs: { codigoOperacao: "100301" } }, dados), "fora do lugar documentado"));
 const combinacao = (cct) => analisarEmissao({ servico: [{ ibscbs: { codigoOperacao: "100301", valores: { tributacao: { cst: "000", cct } } } }] }, dados);
-conferir("combinação fora da correlação, com o aviso do Portal", combinacao("999999").some((a) => a.titulo.includes("fora da correlação")
+conferir("combinação fora da correlação, com o aviso do Portal", combinacao("000006").some((a) => a.titulo.includes("fora da correlação")
   && a.severidade === "informacao" && a.detalhe.includes("apenas um trabalho inicial")));
 conferir("combinação presente na correlação", !tem(combinacao("000001"), "fora da correlação"));
 conferir("apelido confirmado pela lib", analisarEmissao({ prestador: { cpfcnpj: "1" } }, dados).some((a) => a.detalhe.includes("lê este dado com o nome cpfCnpj")));
