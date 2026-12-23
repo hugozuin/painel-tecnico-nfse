@@ -49,6 +49,7 @@ const PADROES = [
   { nome: "chave de acesso de 44 dígitos", expressao: /(?<!\d)\d{44}(?!\d)/g, confirma: (valor) => !sequenciaTrivial(valor) },
   { nome: "chave de acesso com separadores", expressao: /(?<!\d)(?:\d{4}[ .-]){10}\d{4}(?!\d)/g, confirma: (valor) => !sequenciaTrivial(soDigitos(valor)) },
   { nome: "chave da NFS-e de 50 dígitos", expressao: /(?<!\d)\d{50}(?!\d)/g, confirma: (valor) => !sequenciaTrivial(valor) },
+  { nome: "chave da NFS-e com letras", expressao: /(?<!\d)\d{9}[0-9A-Z]{14}\d{22}[0-9A-Z]{4}\d(?![0-9A-Za-z])/g, confirma: (valor) => /[A-Z]/.test(valor) },
   { nome: "sequência de 15 ou mais dígitos", expressao: /(?<!\d)\d{15,}(?!\d)/g, confirma: (valor) => ![44, 50].includes(valor.length) && !sequenciaTrivial(valor) },
   { nome: "CNPJ", expressao: /(?<!\d)\d{14}(?!\d)/g, confirma: cnpjValido },
   { nome: "CNPJ formatado", expressao: /(?<!\d)\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}(?!\d)/g, confirma: cnpjValido },

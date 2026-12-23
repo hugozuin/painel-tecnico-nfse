@@ -92,8 +92,8 @@ certificado e reprova a suíte que passar de 180 s sem terminar.
   pergunta, chave do perfil ativo trocada em outra aba, operações seguidas na
   fila, perfis ilegíveis (formato alterado ou chave apagada), IndexedDB
   indisponível e a chave do perfil fora do armazenamento da aba e dos logs;
-- varredura de dados sensíveis (IDs do Mongo, UUIDs, chaves de acesso, tokens,
-  CNPJs, CPFs e e-mails) em tudo o que o Git versiona;
+- varredura de dados sensíveis (IDs do Mongo, UUIDs, chaves de acesso,
+  inclusive a da NFS-e com letras, tokens, CNPJs, CPFs e e-mails) em tudo o que o Git versiona;
 - CSV exportado sem fórmula executável;
 - mensagem de erro da API só entra no log da sessão pela máscara de CPF e e-mail;
 - limites do assistente de IA em `.claude/settings.json`: nenhuma regra

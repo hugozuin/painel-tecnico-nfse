@@ -161,6 +161,8 @@
   `teste-regras.mjs` (um JSON que dispara e um que não dispara cada regra) e
   `teste-cenarios.mjs` (nove notas fictícias completas, em
   `testes/fixtures/validador/`, com a lista inteira de achados).
+- A varredura de dados sensíveis reconhece a chave da NFS-e com letras, formato
+  que o leiaute 1.02 aceita.
 - `js/leiautes.js` junta cada leiaute ao lado do PlugNotas quando a tela ou o
   validador precisa dele, e `js/textos-nt009.js` guarda os textos da NT 009 sem
   DOM. Saem `de-para-nacional.json`, a NT 009 1.0 e os anexos VI 1.03 e 1.04.00.

@@ -965,6 +965,7 @@ const exemplosSensiveis = {
   "chave de acesso de 44 dígitos": digitosEmZigueZague(44),
   "chave de acesso com separadores": digitosEmZigueZague(44).match(/.{4}/g).join(" "),
   "chave da NFS-e de 50 dígitos": digitosEmZigueZague(50),
+  "chave da NFS-e com letras": `NFS${digitosEmZigueZague(9)}${cnpjAlfanumericoSintetico}${digitosEmZigueZague(22)}0AB10`,
   "sequência de 15 ou mais dígitos": digitosEmZigueZague(18),
   CNPJ: `/empresa/${cnpjSintetico}/webhook`,
   "CNPJ formatado": cnpjSintetico.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5"),
