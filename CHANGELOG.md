@@ -79,6 +79,10 @@
   internos e guarda nomes, linhas e tabelas em
   `ferramentas/leitura-dos-insumos.json`; o outro monta as ligações com fontes
   públicas. A conferência de notas fica separada pela versão da DPS.
+- A sondagem da lib passa a ter três cenários: sem `versaoEsquema` e com RTC007,
+  no 1.01, e com RTC009, no 1.02. O `versaoEsquema` vai para toda função das
+  props que o cita, e o relatório da geração lista as funções que a sondagem não
+  chamou ou que falharam. O efeito no de-para depende de gerar com os insumos.
 - `js/leiautes.js` junta cada leiaute ao lado do PlugNotas quando a tela ou o
   validador precisa dele, e `js/textos-nt009.js` guarda os textos da NT 009 sem
   DOM. Saem `de-para-nacional.json`, a NT 009 1.0 e os anexos VI 1.03 e 1.04.00.

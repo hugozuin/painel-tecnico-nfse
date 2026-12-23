@@ -251,6 +251,21 @@ const chipDesconhecido = chipDaTag(leiauteDeTeste, "DPS/infDPS/tagAntiga");
 conferir("chip da tag do leiaute abre o popup; o de tag que não está nele mostra só o nome",
   chipConhecido.querySelector(".info-icone") && !chipDesconhecido.querySelector(".info-icone") && chipDesconhecido.textContent === "tagAntiga");
 conferir("sem o leiaute carregado, o chip mostra só o nome", chipDaTag(null, "DPS/infDPS/tagNova").textContent === "tagNova");
+const { secoesDoPlugNotas } = await import("../js/origem-plugnotas.js");
+const comLigacaoHerdada = {
+  ...entradaDaTag("NFSe/infNFSe/DPS/infDPS/", "tagNova"),
+  plugnotas: { situacao: "preenchida", json: ["campo.novo"], origens: [
+    { fonte: "lib", chave: "ChaveDeTeste", campos: [{ json: "campo.novo" }], ligacao: "componente", herdadaDo: "1.01" },
+    { fonte: "json", campos: [{ json: "campo.novo" }], ligacao: "documentacao", herdadaDo: "1.01" }
+  ] }
+};
+const textosDaHeranca = (libComRtc009) => secoesDoPlugNotas(comLigacaoHerdada, libComRtc009)
+  .flatMap((secao) => [...secao.querySelectorAll(".popup-nota")]).map((nota) => nota.textContent).filter((texto) => texto.startsWith("Ligação lida no leiaute 1.01."));
+const [pelaLibSemRtc009, peloJsonSemRtc009] = textosDaHeranca(false);
+const [pelaLibComRtc009, peloJsonComRtc009] = textosDaHeranca(true);
+conferir("ligação herdada diz que falta a lib com RTC009", pelaLibSemRtc009.includes("falta confirmar na lib com RTC009") && peloJsonSemRtc009 === pelaLibSemRtc009);
+conferir("com a lib sondada com RTC009, só a origem da lib diz que o campo foi lido nela",
+  pelaLibComRtc009 === "Ligação lida no leiaute 1.01. O campo do JSON foi lido na lib com RTC009." && peloJsonComRtc009 === peloJsonSemRtc009);
 
 console.log(falhas === 0 ? "\nTeste dos componentes passou." : `\n${falhas} teste(s) falharam.`);
 process.exit(falhas === 0 ? 0 : 1);

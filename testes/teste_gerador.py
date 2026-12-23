@@ -27,11 +27,11 @@ import tabelas_ibscbs
 from conferir_notas import comparar, conferir, dependencias_da_sondagem, formas, ler_pares, separar_por_leiaute
 from documentacao_api import ler_documentacao, nomes_no_xml, valores_da_descricao
 from leitura_componente import ler_componente, ler_script
-from leitura_dos_insumos import ler_insumos
+from leitura_dos_insumos import ler_insumos, ler_lib
 from leitura_getrps import ler_getrps
 from leitura_planilhas import abrir_planilha, ler_leiaute, ler_regras
 from leitura_xsd import ler_xsd
-from sondar_lib import sondar
+from sondar_lib import diagnosticar, sondar
 
 falhas = 0
 
@@ -49,6 +49,10 @@ def origem(dados, campo):
 
 def tabela(dados, campo):
     return next((t for t in dados["tabelas"] if t["json"] == campo), None)
+
+
+def origem_unica(dados):
+    return (dados["origens"][0]["json"], dados["origens"][0]["condicoes"]) if len(dados["origens"]) == 1 else dados["origens"]
 
 
 print("\n== documentação da API ==")
@@ -136,6 +140,27 @@ conferir_caso("soma de campos no RTC007",
 conferir_caso("exige número", sondagem["ModoServico"]["exigeNumero"] == ["servico[].modo"])
 conferir_caso("linha da chave", sondagem["ValorServico"]["linha"].startswith("servico.js:"))
 
+print("\n== sondagem nos três cenários ==")
+lida = ler_lib(FIXTURES / "props-rtc009", documentacao_nt009, [])
+antes_da_nt, com_a_nt = lida["sondagem"]["1.01"], lida["sondagem"]["1.02"]
+conferir_caso("lib que conhece o RTC009 é sondada com ele", lida["esquemaDaSondagem"] == {"1.02": "RTC009"})
+conferir_caso("cada leiaute com o campo que a lib lê no esquema dele", [origem_unica(sondada["NumeroDeclaracao"]) for sondada in (antes_da_nt, com_a_nt)]
+              == [("servico[].exterior.numeroAntigo", []), ("servico[].exterior.numeroNovo", [])], str(com_a_nt["NumeroDeclaracao"]))
+conferir_caso("versaoEsquema chega a toda função que o cita", [origem_unica(sondada["MunicipioImovel"]) for sondada in (antes_da_nt, com_a_nt)]
+              == [("servico[].ibscbs.imovel.endereco.cep", []), ("servico[].ibscbs.imovel.municipio", [])], str(com_a_nt["MunicipioImovel"]))
+conferir_caso("tabela que some com RTC009", tabela(antes_da_nt["ModoExterior"], "servico[].exterior.modo")["valores"]["5"] == "0"
+              and not com_a_nt["ModoExterior"]["tabelas"] and origem_unica(com_a_nt["ModoExterior"]) == ("servico[].exterior.modo", []))
+conferir_caso("campo que a API recusa com RTC009 fica fora da sondagem", "ReducaoServico" in antes_da_nt and "ReducaoServico" not in com_a_nt)
+diagnostico = diagnosticar(FIXTURES / "props-rtc009", marcados)
+conferir_caso("diagnóstico traz as funções que a sondagem não chama e as que recebem o esquema",
+              diagnostico == {"funcoesSemChamada": ["getMoveisProps"], "funcoesComEsquema": ["getServicoProps", "getIbsCbsProps"], "funcoesComErro": {}}, str(diagnostico))
+conferir_caso("diagnóstico traz a função que quebra", diagnosticar(FIXTURES / "props-rtc009", {"servico[].codigo": {"tipo": "string"}})["funcoesComErro"]
+              == {esquema: ["getServicoProps", "getIbsCbsProps"] for esquema in ("sem versaoEsquema", "RTC007", "RTC009")})
+sem_o_rtc009 = ler_lib(FIXTURES / "props", documentacao, [])
+conferir_caso("lib que não muda com RTC009 fica com o que faz no RTC007, sem a condição", sem_o_rtc009["esquemaDaSondagem"] == {"1.02": "RTC007"}
+              and origem_unica(sem_o_rtc009["sondagem"]["1.02"]["ValorImposto"]) == ("servico[].proprio.valor", []), str(sem_o_rtc009["sondagem"]["1.02"]["ValorImposto"]))
+conferir_caso("tabela sem relação com o esquema não ganha condição", tabela(sem_o_rtc009["sondagem"]["1.01"]["RegimePrestador"], "prestador.regime").keys() == {"json", "valores"})
+
 print("\n== conferência de notas ==")
 pares = ler_pares(FIXTURES / "notas")
 conferir_caso("par escolhe a nota mais parecida com o XML", len(pares) == 1 and pares[0][0]["prestador"]["cpfCnpj"] == "DOCUMENTO-FICTICIO")
@@ -152,6 +177,10 @@ descricao = tags["NFSe/infNFSe/DPS/infDPS/serv/cServ/xDescServ"]["ligacoes"]["js
 conferir_caso("texto igual sem sinais", descricao["iguais"] == 1 and descricao["semSinais"] == 1, str(descricao))
 conferir_caso("verAplic do XML e nota no leiaute da versão da DPS",
               relatorio["verAplic"] == {"TESTE_1": 1} and {v: len(p) for v, p in separar_por_leiaute(pares).items()} == {"1.01": 1})
+nota_com_rtc009 = [({"versaoEsquema": "RTC009", "servico": [{"proprio": {"valor": 12.5}, "retido": {"valor": 99}}]}, {"NFSe/infNFSe/DPS/infDPS/valores/vTeste": ["12.50"]})]
+conferidas = [conferir(nota_com_rtc009, FIXTURES / "props", dependencias_da_sondagem(sondagem), esquema=esquema)["tags"]["NFSe/infNFSe/DPS/infDPS/valores/vTeste"]["ligacoes"]
+              for esquema in (None, "RTC007")]
+conferir_caso("nota com RTC009 e lib que não o conhece: vale o esquema da sondagem", ["lib:ValorImposto" in ligacoes for ligacoes in conferidas] == [False, True], str(conferidas))
 texto_do_relatorio = json.dumps(relatorio, ensure_ascii=False)
 conferir_caso("relatório sem valores das notas", not any(valor in texto_do_relatorio for valor in ("DOCUMENTO-FICTICIO", "4439990000", "Linha um", "150.5")))
 conferir_caso("formas: CNPJ com máscara", "d:12345678000100" in formas("12.345.678/0001-00"))
@@ -318,8 +347,9 @@ leiautes_da_nota = {versao: [
     tag_ficticia("prest/xNome"), tag_ficticia("trib/CST")] for versao in ("1.01", "1.02")}
 insumos_ficticios = {"lib": FIXTURES / "props", "getRps": FIXTURES / "getRps.js", "script": FIXTURES / "LoadEnvio.txt", "mapeamento": FIXTURES / "Mapping.txt"}
 leitura, relatorio_da_leitura = ler_insumos(insumos_ficticios, documentacao, leiautes_da_nota)
-conferir_caso("leitura guarda só a sondagem, o getRps e os nomes do componente", set(leitura) == {"sondagem", "getRps", "componente"}
-              and list(leitura["componente"]) == ["1.01"] and set(relatorio_da_leitura) == {"camposLidosForaDaDocumentacao", "componente"})
+conferir_caso("leitura guarda só a sondagem, o esquema dela, o getRps e os nomes do componente",
+              set(leitura) == {"sondagem", "esquemaDaSondagem", "getRps", "componente"} and list(leitura["componente"]) == ["1.01"]
+              and set(relatorio_da_leitura) == {"camposLidosForaDaDocumentacao", "lib", "componente"})
 pasta_da_geracao = Path(tempfile.mkdtemp(prefix="geracao-"))
 arquivos_do_gerador = {nome: getattr(gerador, nome) for nome in ("LEITURA_DOS_INSUMOS", "RELATORIO_DA_CONFERENCIA")}
 try:

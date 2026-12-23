@@ -142,11 +142,16 @@ def dependencias_da_sondagem(sondagem):
     }
 
 
-def conferir(pares, pasta_props=None, dependencias=None, propostas=None, publicaveis=None, canonizar=None):
+def no_esquema(nota, esquema):
+    return {**nota, "versaoEsquema": esquema} if esquema else nota
+
+
+def conferir(pares, pasta_props=None, dependencias=None, propostas=None, publicaveis=None, canonizar=None, esquema=None):
     dependencias = dependencias or {}
     canonizar = canonizar or (lambda caminho: caminho)
     propostas = {tag: set(lista) for tag, lista in (propostas or {}).items()}
-    saidas = aplicar_lib(pasta_props, [com_endereco_do_prestador(nota) for nota, _ in pares]) if pasta_props else [None] * len(pares)
+    notas_para_a_lib = [no_esquema(com_endereco_do_prestador(nota), esquema) for nota, _ in pares]
+    saidas = aplicar_lib(pasta_props, notas_para_a_lib) if pasta_props else [None] * len(pares)
     relatorio = {"pares": len(pares), "verAplic": {}, "errosDaLib": {}, "caminhosSemTag": [], "tags": {}}
     candidatos = {}
     sem_tag = set()

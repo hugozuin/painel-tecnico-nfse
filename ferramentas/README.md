@@ -188,11 +188,21 @@ documentação da API não depende dos insumos.
    | `recusadoComRtc009` | Com RTC009, a API recusa o campo: em `quando`, só acima de zero ou diferente de zero; em `substitutos`, os campos que o texto manda usar |
 2. **Sondagem das props** (`sondar_lib.py` e `executar_lib.cjs`). Monta notas
    sintéticas com um valor sentinela em cada campo documentado, varia um campo
-   por vez, sem e com `versaoEsquema` RTC007, e observa a saída de cada chave.
-   Daí saem a origem, a cópia direta, o arredondamento, a data, a concatenação,
-   a soma, as tabelas de conversão, as condições e os campos que a lib só lê
-   como número. `formatRounding` e `formatDate` não estão nos insumos e são
-   substituídos: o arredondamento sai como "regra não confirmada".
+   por vez e observa a saída de cada chave. Daí saem a origem, a cópia direta,
+   o arredondamento, a data, a concatenação, a soma, as tabelas de conversão,
+   as condições e os campos que a lib só lê como número. `formatRounding` e
+   `formatDate` não estão nos insumos e são substituídos: o arredondamento sai
+   como "regra não confirmada". São três cenários:
+
+   | Leiaute | `versaoEsquema` | Campos na nota sintética |
+   |---|---|---|
+   | 1.01 | Ausente e RTC007, comparados; o que muda vira condição | Sem os que a API ignora fora do RTC009 |
+   | 1.02 | RTC009. Se a lib não muda com ele, RTC007, porque a documentação diz que o RTC009 inclui todas as regras dele | Sem os que a API recusa com RTC009 |
+
+   O `versaoEsquema` vai como segundo argumento para toda função das props que
+   o cita. O relatório da geração, em `insumos.lib`, traz as funções que as
+   props exportam e a sondagem não chama, as que receberam o esquema e as que
+   falharam: nelas, a sondagem não vê as chaves.
 3. **getRps.js** (`leitura_getrps.py`). Leitura estática, só para tags que as
    props não cobrem (datas, série, número, substituição). Nas funções com ramos
    por padrão, vale o último retorno. Uso no Nacional não confirmado.
@@ -203,9 +213,7 @@ documentação da API não depende dos insumos.
 5. **Ligação no 1.02.** Herda as do 1.01 na posição nova da tag
    (`outroLeiaute`, no leiaute), sem os campos que a API recusa com RTC009, e
    recebe os campos que a documentação liga à tag. Quando a documentação troca
-   um grupo por outro, vale a mesma informação dentro do grupo novo. Enquanto a
-   lib não for sondada com RTC009, vale o que ela faz com RTC007, porque a
-   documentação diz que o RTC009 inclui todas as regras dele.
+   um grupo por outro, vale a mesma informação dentro do grupo novo.
 6. **Conferência de notas** (`conferir_notas.py`). Para cada tag do XML,
    compara o valor com os campos do JSON e com a saída da lib aplicada à mesma
    nota. Compara só quando o campo de origem está no JSON (a API completa o

@@ -38,38 +38,46 @@ Module.prototype.require = function (pedido) {
 const props = require(path.join(raizProps, "index.js"));
 const primeiroServico = (nota) => (Array.isArray(nota.servico) ? nota.servico[0] : nota.servico) || undefined;
 
-const CHAMADAS = [
-  ["prestador", "getPrestadorProps", (nota) => [nota.prestador]],
-  ["tomador", "getTomadorProps", (nota) => [nota.tomador]],
-  ["intermediario", "getIntermediarioProps", (nota) => [nota.intermediario]],
-  ["servico", "getServicoProps", (nota) => [primeiroServico(nota), { versaoEsquema: nota.versaoEsquema }]],
-  ["ibscbs", "getIbsCbsProps", (nota) => [primeiroServico(nota)?.ibscbs]]
-];
+const CHAMADAS = {
+  prestador: ["getPrestadorProps", (nota) => nota.prestador],
+  tomador: ["getTomadorProps", (nota) => nota.tomador],
+  intermediario: ["getIntermediarioProps", (nota) => nota.intermediario],
+  servico: ["getServicoProps", primeiroServico],
+  ibscbs: ["getIbsCbsProps", (nota) => primeiroServico(nota)?.ibscbs],
+  deducao: ["getDeducaoProps", (nota) => (Array.isArray(nota.deducao) ? nota.deducao : [])]
+};
+
+const existe = (funcao) => typeof props[funcao] === "function";
+const recebeOEsquema = (funcao) => funcao === "getServicoProps" || props[funcao].toString().includes("versaoEsquema");
 
 function aplicar(nota) {
   const resultado = { erros: [] };
-  for (const [grupo, funcao, argumentos] of CHAMADAS) {
-    if (typeof props[funcao] !== "function") continue;
+  const { versaoEsquema } = nota;
+  for (const [grupo, [funcao, parteDaNota]] of Object.entries(CHAMADAS)) {
+    if (!existe(funcao)) continue;
+    const chamar = (parte) => (recebeOEsquema(funcao) ? props[funcao](parte, { versaoEsquema }) : props[funcao](parte));
+    const parte = parteDaNota(nota);
     try {
-      resultado[grupo] = props[funcao](...argumentos(nota));
+      resultado[grupo] = grupo === "deducao" ? parte.map(chamar) : chamar(parte);
     } catch {
       resultado.erros.push(funcao);
     }
   }
-  if (typeof props.getDeducaoProps === "function") {
-    try {
-      resultado.deducao = (Array.isArray(nota.deducao) ? nota.deducao : []).map((item) => props.getDeducaoProps(item));
-    } catch {
-      resultado.erros.push("getDeducaoProps");
-    }
-  }
   return resultado;
+}
+
+function listarFuncoes() {
+  const chamadas = Object.values(CHAMADAS).map(([funcao]) => funcao);
+  return {
+    semChamada: Object.keys(props).filter((funcao) => existe(funcao) && !chamadas.includes(funcao)).sort(),
+    comEsquema: chamadas.filter((funcao) => existe(funcao) && recebeOEsquema(funcao))
+  };
 }
 
 let entrada = "";
 process.stdin.setEncoding("utf8");
 process.stdin.on("data", (parte) => { entrada += parte; });
 process.stdin.on("end", () => {
-  const notas = JSON.parse(entrada);
-  process.stdout.write(JSON.stringify(notas.map(aplicar)));
+  const resposta = modo === "funcoes" ? listarFuncoes() : JSON.parse(entrada).map(aplicar);
+  process.stdout.write(JSON.stringify(resposta));
 });

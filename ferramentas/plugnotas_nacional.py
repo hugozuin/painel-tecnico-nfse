@@ -14,8 +14,9 @@ da documentação pública da API.
         informação dentro do grupo novo (ligação por substituição). A leitura
         que era só apoio de um campo recusado sai junto com ele
 
-Enquanto a lib não for sondada com RTC009, o 1.02 usa o que ela faz com RTC007,
-porque a documentação da API diz que o RTC009 inclui todas as regras dele."""
+Sem uma leitura da lib que conheça o RTC009, o 1.02 usa o que ela faz com
+RTC007, porque a documentação da API diz que o RTC009 inclui todas as regras
+dele."""
 
 import json
 import re

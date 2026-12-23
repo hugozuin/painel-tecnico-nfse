@@ -125,7 +125,7 @@ function conteudoDaTag(leiaute, entrada) {
     ...secaoDaSituacao(item),
     ...secaoDoOutroLeiaute(leiaute, entrada),
     ...secaoDasDivergencias(entrada),
-    ...secoesDoPlugNotas(entrada),
+    ...secoesDoPlugNotas(entrada, leiaute.fontes.plugnotas.libSondadaComRtc009),
     ...secaoDasRegras(leiaute, entrada),
     ...(entrada.descricao ? secaoDoPopup("Descrição", entrada.descricao) : []),
     ...(entrada.notas ? secaoDoPopup("Notas explicativas", entrada.notas) : []),

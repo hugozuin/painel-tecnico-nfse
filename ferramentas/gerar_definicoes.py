@@ -53,6 +53,7 @@ from documentacao_api import MARCAS_DA_NT009, ler_documentacao
 from leiaute_nacional import gerar_leiautes
 from leitura_dos_insumos import ler_insumos
 from plugnotas_nacional import campos_lidos, canonizador, montar_os_leiautes
+from sondar_lib import ESQUEMA_RTC009
 from tabelas_ibscbs import gerar_tabelas
 
 LEITURA_DOS_INSUMOS = Path(__file__).with_name("leitura-dos-insumos.json")
@@ -94,7 +95,7 @@ def gravar_leitura_dos_insumos(argumentos, documentacao, leiautes, agora):
     return relatorio
 
 
-def conferidor(argumentos, publicaveis, agora):
+def conferidor(argumentos, publicaveis, agora, esquemas):
     conferencia = ler_json(RELATORIO_DA_CONFERENCIA, {"leiautes": {}})
     pares = separar_por_leiaute(ler_pares(argumentos.notas)) if argumentos.notas else {}
 
@@ -103,7 +104,8 @@ def conferidor(argumentos, publicaveis, agora):
         if leiaute in pares:
             conferencia["leiautes"][leiaute] = {"geradoEm": agora, **conferir(
                 pares.pop(leiaute), argumentos.lib, dependencias_da_sondagem(contexto["sondagem"]),
-                {tag: set(candidatos) for tag, candidatos in contexto["propostas"].items()}, publicaveis, canonizador(contexto["entradas"]))}
+                {tag: set(candidatos) for tag, candidatos in contexto["propostas"].items()}, publicaveis, canonizador(contexto["entradas"]),
+                esquemas.get(leiaute))}
         return conferencia["leiautes"].get(leiaute, {})
 
     return conferencia, pares, conferir_leiaute
@@ -115,7 +117,8 @@ def gravar_lado_do_plugnotas(argumentos, leiautes, agora):
     if argumentos.lib:
         relatorio["insumos"] = gravar_leitura_dos_insumos(argumentos, documentacao, leiautes, agora)
     leitura = ler_json(LEITURA_DOS_INSUMOS)
-    conferencia, pares, conferir_leiaute = conferidor(argumentos, set(documentacao["campos"]) | campos_lidos(leitura), agora)
+    esquemas = leitura.get("esquemaDaSondagem", {})
+    conferencia, pares, conferir_leiaute = conferidor(argumentos, set(documentacao["campos"]) | campos_lidos(leitura), agora, esquemas)
     blocos, relatorio["plugnotas"] = montar_os_leiautes(leiautes, documentacao, leitura, conferir_leiaute)
     if argumentos.notas:
         gravar_json(RELATORIO_DA_CONFERENCIA, conferencia, recuo=1)
@@ -129,7 +132,7 @@ def gravar_lado_do_plugnotas(argumentos, leiautes, agora):
             "api": f"api.json {documentacao['versao']}",
             **leitura["fontes"],
             "insumosLidosEm": leitura["geradoEm"][:10],
-            "libSondadaComRtc009": "1.02" in leitura["sondagem"],
+            "libSondadaComRtc009": esquemas.get("1.02") == ESQUEMA_RTC009,
             "conferencia": {leiaute: {"pares": dados["pares"], "data": dados["geradoEm"][:10], "verAplic": sorted(dados["verAplic"])}
                             for leiaute, dados in conferencia["leiautes"].items()},
         },

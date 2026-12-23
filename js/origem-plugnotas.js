@@ -157,7 +157,13 @@ function textosDasNotas(origem) {
   return textos;
 }
 
-function blocoDaOrigem(origem) {
+function textoDaHeranca(origem, libComRtc009) {
+  const ligacao = `Ligação lida no leiaute ${origem.herdadaDo}.`;
+  if (libComRtc009 && origem.fonte === "lib") return `${ligacao} O campo do JSON foi lido na lib com RTC009.`;
+  return `${ligacao} Vale aqui porque o RTC009 inclui as regras do RTC007; falta confirmar na lib com RTC009.`;
+}
+
+function blocoDaOrigem(origem, libComRtc009) {
   const linhas = [criar("p", { class: "popup-regra-detalhes", texto: textoDaFonte(origem) })];
   (origem.campos || []).forEach((campo) => {
     const modo = textoDoModo(campo);
@@ -170,9 +176,7 @@ function blocoDaOrigem(origem) {
   if (marcas.length) linhas.push(criar("p", { class: "popup-mensagem", texto: `O getRps.js ${listaDeValores(marcas)}.` }));
   if (LIGACOES[origem.ligacao]) linhas.push(criar("p", { class: "popup-nota", texto: LIGACOES[origem.ligacao] }));
   if (origem.trocaDe?.length) linhas.push(criar("p", { class: "popup-nota", texto: `Entra no lugar de ${enumerar(origem.trocaDe)}.` }));
-  if (origem.herdadaDo) {
-    linhas.push(criar("p", { class: "popup-nota", texto: `Ligação lida no leiaute ${origem.herdadaDo}. Vale aqui porque o RTC009 inclui as regras do RTC007; falta confirmar na lib com RTC009.` }));
-  }
+  if (origem.herdadaDo) linhas.push(criar("p", { class: "popup-nota", texto: textoDaHeranca(origem, libComRtc009) }));
   textosDasNotas(origem).forEach((texto) => linhas.push(criar("p", { class: "popup-nota", texto })));
   return criar("div", { class: "popup-regra" }, linhas);
 }
@@ -197,8 +201,8 @@ function blocoDasInconsistencias(inconsistencias) {
   ];
 }
 
-function blocoDoApoio(apoio) {
-  const linhas = (apoio.origens || []).map(blocoDaOrigem);
+function blocoDoApoio(apoio, libComRtc009) {
+  const linhas = (apoio.origens || []).map((origem) => blocoDaOrigem(origem, libComRtc009));
   if (apoio.tx2?.length) linhas.push(criar("p", { class: "popup-mensagem", texto: `Campos do TX2 lidos pelo script: ${apoio.tx2.join(", ")}.` }));
   if (apoio.datasets?.length) linhas.push(criar("p", { class: "popup-mensagem", texto: `Campos do mapeamento: ${apoio.datasets.join(", ")}.` }));
   if (apoio.linhas?.length) linhas.push(criar("p", { class: "popup-mensagem", texto: `Script do Nacional (LoadEnvio.txt), linha(s) ${apoio.linhas.join(", ")}.` }));
@@ -207,7 +211,7 @@ function blocoDoApoio(apoio) {
   return [criar("details", { class: "popup-apoio" }, [criar("summary", { texto: "Fontes de apoio (componente e getRps.js)" }), ...linhas])];
 }
 
-export function secoesDoPlugNotas(entrada) {
+export function secoesDoPlugNotas(entrada, libComRtc009 = false) {
   if (!ehDaDps(entrada)) return [criar("h4", { texto: "No PlugNotas" }), criar("p", { class: "popup-vazio", texto: "Tag gerada pelo Nacional na autorização da NFS-e; não vem do JSON." })];
   const plugnotas = entrada.plugnotas;
   if (!plugnotas) return [];
@@ -215,7 +219,7 @@ export function secoesDoPlugNotas(entrada) {
   if (plugnotas.situacao !== "preenchida") {
     blocos.push(criar("p", { class: "popup-vazio", texto: (TEXTOS_DA_SITUACAO[plugnotas.situacao] || TEXTOS_DA_SITUACAO.semOrigem)(plugnotas) }));
   }
-  origens(plugnotas).forEach((origem) => blocos.push(blocoDaOrigem(origem)));
+  origens(plugnotas).forEach((origem) => blocos.push(blocoDaOrigem(origem, libComRtc009)));
   if (plugnotas.documentacao?.length) {
     blocos.push(criar("h4", { texto: "Na documentação da API" }), ...plugnotas.documentacao.flatMap(blocoDaDocumentacao));
   }
@@ -223,6 +227,6 @@ export function secoesDoPlugNotas(entrada) {
   if ((plugnotas.inconsistencias || []).some((item) => item.tipo === "divergenciaNasNotas")) {
     blocos.push(criar("p", { class: "popup-nota", texto: "A conferência compara o JSON enviado com o XML. A API pode completar dados do prestador pelo cadastro e calcular valores antes da lib; nesses casos o valor não bate." }));
   }
-  blocos.push(...blocoDoApoio(plugnotas.apoio || {}));
+  blocos.push(...blocoDoApoio(plugnotas.apoio || {}, libComRtc009));
   return blocos;
 }

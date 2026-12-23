@@ -222,7 +222,7 @@ itens_da_nota = {item["item"] for item in situacao["itens"]}
 citados = {info[marca]["item"] for info in {**plugnotas["grupos"], **documentados}.values() for marca in ("naoAceito", "liberado") if marca in info}
 conferir("itens da NT 009 citados na documentação da API estão no catálogo", citados and citados <= itens_da_nota, str(sorted(citados - itens_da_nota)))
 conferir("fontes do de-para iguais às dos arquivos de que ele saiu",
-         plugnotas["fontes"]["insumosLidosEm"] == leitura["geradoEm"][:10] and plugnotas["fontes"]["libSondadaComRtc009"] == ("1.02" in leitura["sondagem"])
+         plugnotas["fontes"]["insumosLidosEm"] == leitura["geradoEm"][:10] and plugnotas["fontes"]["libSondadaComRtc009"] == (leitura.get("esquemaDaSondagem") == {"1.02": "RTC009"})
          and {l: (f["pares"], f["data"]) for l, f in plugnotas["fontes"]["conferencia"].items()} == {l: (c["pares"], c["geradoEm"][:10]) for l, c in conferencia.items()})
 
 TEXTO_DE_CODIGO = re.compile(r"=>|;|\{|\}|\(\)|\brequire\(|\bfunction\b|module\.exports|SetarCampo|CampoTecno|formatRounding\(")
