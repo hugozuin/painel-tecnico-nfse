@@ -4,14 +4,35 @@
     {
       "id": "producao",
       "rotulo": "Produção",
-      "adn": "https://adn.nfse.gov.br",
-      "sefin": "https://sefin.nfse.gov.br"
+      "adn": [
+        {
+          "endereco": "https://adn.nfse.gov.br"
+        }
+      ],
+      "sefin": [
+        {
+          "rotulo": "Ambiente 1 (leiaute 1.01)",
+          "endereco": "https://sefin.nfse.gov.br/SefinNacional"
+        },
+        {
+          "rotulo": "Ambiente 2 (leiaute 1.02)",
+          "endereco": "https://sefin.nfse.gov.br/v2"
+        }
+      ]
     },
     {
       "id": "restrita",
       "rotulo": "Produção restrita",
-      "adn": "https://adn.producaorestrita.nfse.gov.br",
-      "sefin": "https://sefin.producaorestrita.nfse.gov.br"
+      "adn": [
+        {
+          "endereco": "https://adn.producaorestrita.nfse.gov.br"
+        }
+      ],
+      "sefin": [
+        {
+          "endereco": "https://sefin.producaorestrita.nfse.gov.br/SefinNacional"
+        }
+      ]
     }
   ],
   "rotas": [
@@ -142,10 +163,10 @@
       "grupo": "Nacional",
       "titulo": "NFSe por chave de acesso",
       "resumo": "Busca a nota no Nacional pela chave de acesso.",
-      "observacao": "Em produção, a consulta vai ao ambiente 1 (leiaute 1.01). A nota emitida com RTC009 fica no ambiente 2 (/v2), que esta tela ainda não consulta.",
+      "observacao": "Em produção, a consulta começa pelo ambiente 1 (/SefinNacional, leiaute 1.01) e, se ele não encontrar, segue para o ambiente 2 (/v2, leiaute 1.02), onde fica a nota emitida com RTC009. O Retorno mostra a resposta de cada um. O campo tipoAmbiente não diz qual dos dois respondeu: 1 é produção e 2, produção restrita.",
       "metodo": "GET",
       "servidor": "sefin",
-      "caminho": "/SefinNacional/nfse/{item}",
+      "caminho": "/nfse/{item}",
       "entrada": {
         "tipo": "lote",
         "rotulo": "Chaves de acesso",
@@ -161,14 +182,15 @@
       "grupo": "Nacional",
       "titulo": "DPS por identificador",
       "resumo": "Consulta a declaração de prestação de serviço pelo identificador.",
-      "observacao": "Em produção, a consulta vai ao ambiente 1 (leiaute 1.01). A nota emitida com RTC009 fica no ambiente 2 (/v2), que esta tela ainda não consulta.",
+      "observacao": "Em produção, a consulta começa pelo ambiente 1 (/SefinNacional, leiaute 1.01) e, se ele não encontrar, segue para o ambiente 2 (/v2, leiaute 1.02), onde fica a nota emitida com RTC009. O Retorno mostra a resposta de cada um. O campo tipoAmbiente não diz qual dos dois respondeu: 1 é produção e 2, produção restrita.",
       "metodo": "GET",
       "servidor": "sefin",
-      "caminho": "/SefinNacional/dps/{item}",
+      "caminho": "/dps/{item}",
       "entrada": {
         "tipo": "lote",
         "rotulo": "Identificadores de DPS",
-        "exemplo": "Identificador da DPS, um por linha"
+        "exemplo": "Identificador da DPS, com ou sem o prefixo DPS, um por linha",
+        "removerPrefixo": "DPS"
       },
       "resultado": {
         "tipo": "json"

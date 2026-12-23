@@ -49,8 +49,8 @@ export function montar(container, rota, contexto) {
 
     try {
       contexto.travarControles?.(true);
-      const base = contexto.base(rota);
-      const contextoDoLote = { ...contexto, base: () => base };
+      const bases = contexto.bases(rota);
+      const contextoDoLote = { ...contexto, bases: () => bases };
       registrarLog(`${rota.titulo}: iniciando com ${formulario ? "1 requisição" : `${pedido.itens.length} item(ns)`}.`);
       if (requisicao.entrada.tipo === "lote-conjunto") await executarLoteConjunto(pedido, contextoDoLote);
       else await executarLoteItemAItem(pedido, contextoDoLote);

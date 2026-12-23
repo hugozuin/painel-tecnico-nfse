@@ -25,7 +25,9 @@ const validadores = {
   "rotas-nacional": (dados) => {
     if (!dados || !Array.isArray(dados.ambientes) || !Array.isArray(dados.rotas)) return "estrutura fora do formato";
     const invalida = dados.rotas.find((rota) => !rota.servidor || !rota.caminho);
-    return invalida ? `rota sem servidor ou caminho: ${invalida.id || "sem id"}` : "";
+    if (invalida) return `rota sem servidor ou caminho: ${invalida.id || "sem id"}`;
+    const semEndereco = dados.ambientes.find((ambiente) => dados.rotas.some((rota) => !ambiente[rota.servidor]?.[0]?.endereco));
+    return semEndereco ? `ambiente sem endereço de servidor: ${semEndereco.id || "sem id"}` : "";
   },
   "regras-validacao": (dados) => {
     if (!dados || !Array.isArray(dados.regras) || !Array.isArray(dados.prazoDoIbsCbs?.prazos)) return "estrutura fora do formato";

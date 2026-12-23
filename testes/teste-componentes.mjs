@@ -82,16 +82,19 @@ conferir("fonte do popup cita a origem", popup.querySelector(".popup-fonte").tex
 console.log("\n== lote: entrada e execução ==");
 conferir("rótulo da ação por tipo de rota",
   rotuloAcao({ resultado: { tipo: "arquivo" } }) === "Baixar arquivos" && rotuloAcao({ metodo: "GET" }) === "Consultar" && rotuloAcao({}) === "Consultar" && rotuloAcao({ metodo: "POST" }) === "Executar");
-const contexto = { base: () => "https://api.exemplo.invalid" };
+const enderecoDeTeste = "https://api.exemplo.invalid";
 const dadosVazios = { caminho: {}, corpo: {}, consulta: {} };
-conferir("item vai codificado no caminho", montarEndereco({ caminho: "/nfse/{item}" }, contexto, "a b/c", dadosVazios).url === "https://api.exemplo.invalid/nfse/a%20b%2Fc");
-conferir("campo de caminho substitui a marcação", montarEndereco({ caminho: "/nfse/consultar/{item}/{cnpj}" }, contexto, "INT1", { ...dadosVazios, caminho: { cnpj: "12345678000195" } }).url
+conferir("item vai codificado no caminho", montarEndereco({ caminho: "/nfse/{item}" }, enderecoDeTeste, "a b/c", dadosVazios).url === "https://api.exemplo.invalid/nfse/a%20b%2Fc");
+conferir("campo de caminho substitui a marcação", montarEndereco({ caminho: "/nfse/consultar/{item}/{cnpj}" }, enderecoDeTeste, "INT1", { ...dadosVazios, caminho: { cnpj: "12345678000195" } }).url
   === "https://api.exemplo.invalid/nfse/consultar/INT1/12345678000195");
-conferir("parametroItem e campos de consulta vão na URL", montarEndereco({ caminho: "/nfse/consultar/periodo", parametroItem: "consulta.cpfCnpj" }, contexto, "12345678000195", { ...dadosVazios, consulta: { dataInicial: "2026-01-01" } }).url
+conferir("parametroItem e campos de consulta vão na URL", montarEndereco({ caminho: "/nfse/consultar/periodo", parametroItem: "consulta.cpfCnpj" }, enderecoDeTeste, "12345678000195", { ...dadosVazios, consulta: { dataInicial: "2026-01-01" } }).url
   === "https://api.exemplo.invalid/nfse/consultar/periodo?dataInicial=2026-01-01&cpfCnpj=12345678000195");
-conferir("GET sai sem corpo", montarEndereco({ caminho: "/x", metodo: "GET" }, contexto, "", { ...dadosVazios, corpo: { a: 1 } }).corpo === undefined);
-conferir("POST sem campos de corpo sai sem corpo", montarEndereco({ caminho: "/x", metodo: "POST" }, contexto, "", dadosVazios).corpo === undefined);
-conferir("POST com campos leva o corpo", JSON.stringify(montarEndereco({ caminho: "/x", metodo: "POST" }, contexto, "", { ...dadosVazios, corpo: { reenvio: true } }).corpo) === '{"reenvio":true}');
+const rotaSemPrefixo = { caminho: "/dps/{item}", entrada: { removerPrefixo: "DPS" } };
+conferir("prefixo declarado na entrada sai do endereço, e item sem ele segue igual",
+  ["DPS35041072", "35041072", "35DPS"].map((item) => montarEndereco(rotaSemPrefixo, enderecoDeTeste, item, dadosVazios).url.split("/dps/")[1]).join() === "35041072,35041072,35DPS");
+conferir("GET sai sem corpo", montarEndereco({ caminho: "/x", metodo: "GET" }, enderecoDeTeste, "", { ...dadosVazios, corpo: { a: 1 } }).corpo === undefined);
+conferir("POST sem campos de corpo sai sem corpo", montarEndereco({ caminho: "/x", metodo: "POST" }, enderecoDeTeste, "", dadosVazios).corpo === undefined);
+conferir("POST com campos leva o corpo", JSON.stringify(montarEndereco({ caminho: "/x", metodo: "POST" }, enderecoDeTeste, "", { ...dadosVazios, corpo: { reenvio: true } }).corpo) === '{"reenvio":true}');
 conferir("pedido padrão usa método da rota", JSON.stringify(prepararPedido({ metodo: "POST" }, {}, { url: "u", corpo: { a: 1 } })) === '{"url":"u","metodo":"POST","corpo":{"a":1}}');
 conferir("contexto pode trocar o pedido (repasse do Nacional)", prepararPedido({}, { prepararPedido: (alvo) => ({ url: `api/proxy?url=${alvo.url}` }) }, { url: "x" }).url === "api/proxy?url=x");
 
@@ -103,7 +106,7 @@ global.fetch = async (url, opcoes = {}) => {
   aoPedir();
   return { ok: true, status: 200, headers: { get: () => "application/json" }, text: async () => '{"ok":true}' };
 };
-const contextoPlugNotas = { base: () => "https://api.plugnotas.com.br" };
+const contextoPlugNotas = { bases: () => [{ endereco: "https://api.plugnotas.com.br" }] };
 const estadoNovo = () => ({ pool: criarPoolExecucao(2), sessao: criarSessaoRequisicoes(), registros: [] });
 const respostas = [];
 const progresso = [];
@@ -113,7 +116,7 @@ await executarItemAItem({
   aoResponder: (registro) => respostas.push(registro), aoAvancar: (percentual) => progresso.push(percentual)
 });
 conferir("uma chamada e uma resposta por item, com a URL de destino",
-  pedidos.length === 3 && respostas.length === 3 && respostas.every((registro) => registro.resposta.ok && registro.resposta.destino.endsWith(`/nfse/consultar/${registro.item}`)));
+  pedidos.length === 3 && respostas.length === 3 && respostas.every(({ item, resposta: { ok, consultas } }) => ok && consultas.length === 1 && consultas[0].destino.endsWith(`/nfse/consultar/${item}`)));
 conferir("progresso termina em 100%", progresso.at(-1) === 100 && progresso.length === 3, progresso.join());
 pedidos.length = 0;
 const estadoCancelado = estadoNovo();
@@ -153,6 +156,51 @@ const conjunto = await executarConjunto({
 });
 conferir("conjunto faz uma chamada com a lista no corpo", pedidos.length === 1 && pedidos[0].metodo === "POST"
   && JSON.stringify(pedidos[0].corpo) === '["S1","S2"]' && conjunto.destino === "https://api.plugnotas.com.br/nfse/sincronizar" && conjunto.resposta.ok);
+
+console.log("\n== lote: segundo ambiente só quando o primeiro não encontra ==");
+const doisAmbientes = { bases: () => [{ rotulo: "Ambiente 1", endereco: `${enderecoDeTeste}/SefinNacional` }, { rotulo: "Ambiente 2", endereco: `${enderecoDeTeste}/v2` }] };
+const consultarAmbientes = async (statusDeCadaUm, aoChamar = () => {}) => {
+  const fetchAnterior = global.fetch;
+  const estado = estadoNovo();
+  const enderecos = [];
+  const registros = [];
+  const avancos = [];
+  global.fetch = async (url) => {
+    const status = statusDeCadaUm[enderecos.push(String(url)) - 1];
+    aoChamar(estado);
+    if (!status) throw new Error("conexão recusada");
+    return { ok: status === 200, status, headers: { get: () => "application/json" }, text: async () => JSON.stringify({ ambiente: enderecos.length }) };
+  };
+  await executarItemAItem({
+    rota: { titulo: "NFSe por chave", caminho: "/nfse/{item}", metodo: "GET" }, contexto: doisAmbientes, estado,
+    itens: ["N1"], dados: dadosVazios, credencial: "", aoResponder: (registro) => registros.push(registro), aoAvancar: (percentual) => avancos.push(percentual)
+  });
+  global.fetch = fetchAnterior;
+  const [{ resposta }] = registros;
+  return {
+    chamados: enderecos.map((endereco) => endereco.replace(enderecoDeTeste, "")).join(),
+    respostas: resposta.consultas.map(({ rotulo, status }) => `${rotulo}: ${status}`).join(),
+    final: `${resposta.status} ${resposta.dados?.ambiente ?? resposta.mensagem}`,
+    umSo: registros.length === 1 && avancos.join() === "100"
+  };
+};
+const achouNoPrimeiro = await consultarAmbientes([200]);
+conferir("nota no ambiente 1 não chega ao ambiente 2", achouNoPrimeiro.chamados === "/SefinNacional/nfse/N1" && achouNoPrimeiro.respostas === "Ambiente 1: 200" && achouNoPrimeiro.final === "200 1", JSON.stringify(achouNoPrimeiro));
+const achouNoSegundo = await consultarAmbientes([404, 200]);
+conferir("404 no ambiente 1 consulta o ambiente 2, e vale a resposta dele",
+  achouNoSegundo.chamados === "/SefinNacional/nfse/N1,/v2/nfse/N1" && achouNoSegundo.respostas === "Ambiente 1: 404,Ambiente 2: 200" && achouNoSegundo.final === "200 2", JSON.stringify(achouNoSegundo));
+conferir("dois ambientes contam como um item no Retorno e no progresso", achouNoSegundo.umSo && achouNoPrimeiro.umSo);
+const naoAchou = await consultarAmbientes([404, 404]);
+conferir("nota em nenhum dos dois fica com o 404 e o status de cada um", naoAchou.respostas === "Ambiente 1: 404,Ambiente 2: 404" && naoAchou.final === "404 2", JSON.stringify(naoAchou));
+for (const status of [400, 403, 500, 502, null]) {
+  const falhou = await consultarAmbientes([status, 200]);
+  conferir(`${status || "falha de rede"} no ambiente 1 aparece como está, sem consultar o ambiente 2`,
+    falhou.chamados === "/SefinNacional/nfse/N1" && falhou.respostas === `Ambiente 1: ${status}` && falhou.final.startsWith(String(status)), JSON.stringify(falhou));
+}
+const falhouNoSegundo = await consultarAmbientes([404, 502]);
+conferir("falha no ambiente 2 não esconde o 404 do ambiente 1", falhouNoSegundo.respostas === "Ambiente 1: 404,Ambiente 2: 502" && falhouNoSegundo.final === "502 2", JSON.stringify(falhouNoSegundo));
+const canceladoNoPrimeiro = await consultarAmbientes([404, 200], (estado) => estado.sessao.cancelar());
+conferir("cancelar durante o ambiente 1 não consulta o ambiente 2", canceladoNoPrimeiro.chamados === "/SefinNacional/nfse/N1", JSON.stringify(canceladoNoPrimeiro));
 
 console.log("\n== lote de conjunto em partes ==");
 const listaDeIds = (quantidade) => Array.from({ length: quantidade }, (_, indice) => `I${indice + 1}`);

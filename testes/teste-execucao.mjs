@@ -55,7 +55,10 @@ global.fetch = async (url, opcoes = {}) => {
   if (endereco.includes("/nfse/interromper")) return resposta(200, { interrompidas: JSON.parse(opcoes.body).length });
   if (endereco.includes("/nfse/email/")) return resposta(200, { message: "E-mail enviado" });
   if (endereco.includes("api/proxy")) {
-    if (JSON.parse(opcoes.body || "{}").url?.includes("/cnc/")) return resposta(200, { contribuinte: { situacao: "Ativo", inscricaoFederal: "12345678000195" } });
+    const destino = JSON.parse(opcoes.body || "{}").url || "";
+    if (destino.includes("/cnc/")) return resposta(200, { contribuinte: { situacao: "Ativo", inscricaoFederal: "12345678000195" } });
+    if (destino.includes("/v2/")) return resposta(200, { origem: "ambiente 2" });
+    if (destino.includes("/SefinNacional/")) return resposta(404, { erro: { codigo: "E2401", descricao: "Chave de acesso não encontrada." } });
     return resposta(200, { convenio: { aderente: true } });
   }
   return resposta(404, { message: "nao mapeado" });
@@ -701,6 +704,48 @@ conferir("cancelar depois da primeira parte não envia as seguintes", interrupco
 conferir("partes não enviadas aparecem como falha no retorno",
   naoEnviados.length === 1 && naoEnviados[0] === "Itens 51 a 120 de 120Não enviados: execução cancelada", naoEnviados.join(" | "));
 soltarChamadas();
+
+console.log("\n== NFS-e por chave e DPS nos dois ambientes da produção ==");
+const cartaoDoAmbiente = () => [...document.querySelectorAll(".card")].find((cartaoDaTela) => cartaoDaTela.textContent.includes("Ambiente do Nacional"));
+const consultarNoNacional = async (id, lista, { ambiente = "producao", campos = {} } = {}) => {
+  await abrirTela(id);
+  const seletor = cartaoDoAmbiente().querySelector("select");
+  seletor.value = ambiente;
+  seletor.dispatchEvent(new dom.window.Event("change"));
+  document.querySelector(".tela textarea").value = lista.join("\n");
+  document.querySelector(".tela textarea").dispatchEvent(new dom.window.Event("input"));
+  for (const [rotulo, valor] of Object.entries(campos)) {
+    const campoDoNacional = campoDaTela(rotulo);
+    campoDoNacional.value = valor;
+    campoDoNacional.dispatchEvent(new dom.window.Event("input"));
+  }
+  const antes = chamadas.length;
+  clicar("Consultar");
+  await aguardarAte(() => !emExecucao() && document.querySelectorAll(".tela .retorno").length === lista.length);
+  return chamadas.slice(antes).filter((chamada) => chamada.url === "api/proxy").map((chamada) => chamada.corpo.url);
+};
+const linhasDoRetorno = () => [...document.querySelectorAll(".tela .retorno-consulta p")].map((linha) => linha.textContent);
+const naProducao = await consultarNoNacional("nfse-chave", ["CHAVE1"]);
+conferir("produção: ambiente 1 e, sem a nota nele, o /v2", naProducao.join(" ") === "https://sefin.nfse.gov.br/SefinNacional/nfse/CHAVE1 https://sefin.nfse.gov.br/v2/nfse/CHAVE1", naProducao.join(" "));
+conferir("Retorno diz a resposta e o endereço de cada ambiente", linhasDoRetorno().join(" | ") === [
+  "Ambiente 1 (leiaute 1.01): HTTP 404", "GET https://sefin.nfse.gov.br/SefinNacional/nfse/CHAVE1",
+  "Ambiente 2 (leiaute 1.02): HTTP 200", "GET https://sefin.nfse.gov.br/v2/nfse/CHAVE1"
+].join(" | "), linhasDoRetorno().join(" | "));
+conferir("um bloco só, com o status e o corpo do ambiente que achou a nota",
+  document.querySelector(".tela .retorno .badge").textContent === "HTTP 200" && document.querySelector(".tela .retorno textarea").value.includes("ambiente 2"));
+clicar("Copiar retorno");
+await aguardarAte(() => copiados.at(-1)?.startsWith("CHAVE1"), 1000);
+conferir("copiar o Retorno leva o status de cada ambiente",
+  copiados.at(-1)?.startsWith("CHAVE1\nAmbiente 1 (leiaute 1.01): HTTP 404\nAmbiente 2 (leiaute 1.02): HTTP 200\n{"), copiados.at(-1));
+const naRestrita = await consultarNoNacional("nfse-chave", ["CHAVE1"], { ambiente: "restrita" });
+conferir("produção restrita: uma consulta só, sem /v2 e sem rótulo de ambiente",
+  naRestrita.join(" ") === "https://sefin.producaorestrita.nfse.gov.br/SefinNacional/nfse/CHAVE1" && linhasDoRetorno().join() === `GET ${naRestrita[0]}`
+    && document.querySelector(".tela .retorno .badge").textContent === "HTTP 404", `${naRestrita.join(" ")} ${linhasDoRetorno().join(" | ")}`);
+const identificadorFicticio = ["4115200", "2", "12345678000195", "00001", "1".padStart(15, "0")].join("");
+const comPrefixo = await consultarNoNacional("dps", [`DPS${identificadorFicticio}`]);
+conferir("DPS colada com o prefixo do XML vai só com os 42 números aos dois ambientes",
+  comPrefixo.join(" ") === `https://sefin.nfse.gov.br/SefinNacional/dps/${identificadorFicticio} https://sefin.nfse.gov.br/v2/dps/${identificadorFicticio}`, comPrefixo.join(" "));
+conferir("Retorno mostra a DPS como foi digitada", document.querySelector(".tela .retorno header .mono").textContent === `DPS${identificadorFicticio}`);
 
 console.log("\n== destino da API Key em todos os fluxos ==");
 const comChave = chamadas.filter((c) => c.chave);

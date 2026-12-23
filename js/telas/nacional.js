@@ -40,9 +40,9 @@ export function montar(container, rota, contexto) {
 
   return montarRota(container, rota, {
     ...contexto,
-    base: () => {
+    bases: () => {
       const ambiente = ambientes.find((item) => item.id === seletor.value) || ambientes[0];
-      return ambiente?.[rota.servidor] || "";
+      return ambiente?.[rota.servidor] || [];
     },
     travarControles: (executando) => { seletor.disabled = executando; },
     impedimento: () => (certificadoAtual() ? "" : AVISO_SEM_CERTIFICADO),

@@ -85,14 +85,10 @@ function tipoDaTela(rota) {
 
 function contextoDaRota(rota) {
   if (rota.origem === "nacional") {
-    return { exigeApiKey: false, concorrencia: 3, descricaoBase: "", base: () => "" };
+    return { exigeApiKey: false, concorrencia: 3, descricaoBase: "", bases: () => [] };
   }
-  return {
-    exigeApiKey: true,
-    concorrencia: 5,
-    descricaoBase: definicoes.rotas?.base || "",
-    base: () => definicoes.rotas?.base || ""
-  };
+  const endereco = definicoes.rotas?.base || "";
+  return { exigeApiKey: true, concorrencia: 5, descricaoBase: endereco, bases: () => [{ endereco }] };
 }
 
 function cabecalhoDaPagina(rota) {

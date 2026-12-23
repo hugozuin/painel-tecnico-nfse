@@ -1094,7 +1094,7 @@ const origensNoCodigo = [...new Set(codigoDoSite.filter((arquivo) => arquivo.sta
 const origensSemLiberacao = origensNoCodigo.filter((origem) => !conexoes.includes(origem) && !ORIGENS_SO_DE_LINK.includes(origem));
 conferir("toda origem https do front está no connect-src ou só aparece em link", origensSemLiberacao.length === 0, origensSemLiberacao.join(", "));
 const ambientesDoNacional = JSON.parse(readFileSync("definicoes/rotas-nacional.json", "utf8")).ambientes
-  .flatMap((ambiente) => [ambiente.adn, ambiente.sefin]).map((endereco) => new URL(endereco));
+  .flatMap((ambiente) => [...ambiente.adn, ...ambiente.sefin]).map(({ endereco }) => new URL(endereco));
 const { DOMINIOS_LIBERADOS } = await import("../api/proxy.js");
 conferir("hosts do Nacional só pelo repasse: liberados no repasse e fora do connect-src",
   ambientesDoNacional.every((endereco) => DOMINIOS_LIBERADOS.includes(endereco.hostname) && !conexoes.includes(endereco.origin)));

@@ -364,7 +364,7 @@ for (const id of ["nfse-chave", "dps"]) {
   await aguardarAte(() => document.querySelector(".tela .situacao"));
   const linhaDaRota = document.querySelector(".tela .situacao");
   conferir(`${id}: distintivo com a situação do ambiente 2`, linhaDaRota?.querySelector(".badge")?.textContent === "Em produção" && linhaDaRota.textContent.includes("Ambiente 2 da produção (/v2)"), linhaDaRota?.textContent);
-  conferir(`${id}: aviso de que a consulta vai só ao ambiente 1`, document.querySelector(".tela .aviso-caixa")?.textContent.includes("ainda não consulta"));
+  conferir(`${id}: aviso com a ordem dos dois ambientes`, document.querySelector(".tela .aviso-caixa")?.textContent.startsWith("Em produção, a consulta começa pelo ambiente 1 (/SefinNacional, leiaute 1.01) e, se ele não encontrar, segue para o ambiente 2 (/v2, leiaute 1.02)"));
   evento("mouseover", linhaDaRota.querySelector(".info-icone"));
   await esperar(30);
   conferir(`${id}: popup com data e fonte`, estadoDoPopup().texto.includes("Produção desde 08/12/2026.") && estadoDoPopup().texto.includes("conferida em"), estadoDoPopup().texto);
