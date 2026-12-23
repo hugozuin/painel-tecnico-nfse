@@ -1,11 +1,11 @@
 import { achado, FONTES } from "./achado.js";
 import { preenchido } from "./caminhos.js";
-import { CHAVES, chavesDoJson, significadoDoCodigo } from "./contexto.js";
+import { CHAVES, chavesDoJson, fonteDoAnexo, significadoDoCodigo } from "./contexto.js";
 import { arredondar, truncar } from "./valores.js";
 
 const TRIBUTOS_RETIDOS = ["pis", "cofins", "csll", "irrf", "inss", "cpp"];
-const FONTE_DA_SOMA_EM_VRETCSLL = "Lib do PlugNotas (getRetencaoProps.js), script do Nacional (LoadEnvio.txt) e anexo VI";
-const FONTE_DO_TIPO_DE_RETENCAO = "Lib do PlugNotas (getRetencaoProps.js) e anexo VI (tpRetPisCofins)";
+
+const fonteDaRetencao = (contexto) => `${FONTES.retencaoLib} e ${fonteDoAnexo(contexto, "tpRetPisCofins")}`;
 
 export function derivarTipoRetencao(retencao) {
   const retido = (grupo) => Number(retencao?.[grupo]?.valor || 0) > 0;
@@ -78,28 +78,28 @@ function conferirSomaEmVRetCSLL(retencao, caminhoServico, contexto, registrar) {
   const temPisOuCofins = valorRetido(retencao, "pis") > 0 || valorRetido(retencao, "cofins") > 0;
   if (!(valorRetido(retencao, "csll") > 0 && temPisOuCofins)) return;
   const soma = arredondar(valorRetido(retencao, "pis") + valorRetido(retencao, "cofins") + valorRetido(retencao, "csll"));
-  const entrada = contexto.porChave.get(CHAVES.vRetCSLL);
-  const descricao = entrada?.descricao ? `, que o anexo VI descreve como "${entrada.descricao.replace(/\s+/g, " ").trim()}"` : "";
+  const nota = contexto.porChave.get(CHAVES.tpRetPisCofins)?.notas;
+  const explicacao = nota ? ` Nas notas de tpRetPisCofins, o Anexo I registra: "${nota.replace(/\s+/g, " ").trim()}"` : "";
   registrar(achado("informacao", "Soma das contribuições em vRetCSLL no esquema RTC007", `${caminhoServico}.retencao.csll.valor`,
-    `Se a conta usa o esquema RTC007, a lib envia em ValorCSLL a soma de PIS, COFINS e CSLL retidos, e o script do Nacional grava esse campo em vRetCSLL${descricao}. Aqui a soma daria ${soma.toFixed(2)}.`,
-    FONTE_DA_SOMA_EM_VRETCSLL, [CHAVES.vRetCSLL]));
+    `Se a conta usa o esquema RTC007, a lib envia em ValorCSLL a soma de PIS, COFINS e CSLL retidos, e o script do Nacional grava esse campo em vRetCSLL. Aqui a soma daria ${soma.toFixed(2)}.${explicacao}`,
+    `${fonteDaRetencao(contexto)}; script do Nacional (LoadEnvio.txt)`, [CHAVES.vRetCSLL]));
 }
 
 function conferirTipoDeRetencao(retencao, caminhoServico, contexto, registrar) {
   const derivado = derivarTipoRetencao(retencao);
   const informado = retencao.tipoRetencaoPisCofinsCSLL;
   const significado = significadoDoCodigo(contexto.porChave.get(CHAVES.tpRetPisCofins), derivado);
-  const explicacao = significado ? ` No anexo VI: "${significado}".` : "";
+  const explicacao = significado ? ` No Anexo I: "${significado}".` : "";
 
   if (preenchido(informado) && String(informado) !== derivado) {
     registrar(achado("alerta", "tipoRetencaoPisCofinsCSLL diferente dos valores retidos", `${caminhoServico}.retencao.tipoRetencaoPisCofinsCSLL`,
       `Pelos valores retidos o código seria ${derivado}.${explicacao} O JSON informa ${informado}, e a lib usa o valor informado quando ele existe.`,
-      FONTE_DO_TIPO_DE_RETENCAO, [CHAVES.tpRetPisCofins]));
+      fonteDaRetencao(contexto), [CHAVES.tpRetPisCofins]));
   }
   if (!preenchido(informado) && derivado !== "0") {
     registrar(achado("informacao", "tpRetPisCofins calculado pela lib no esquema RTC007", `${caminhoServico}.retencao`,
       `O campo tipoRetencaoPisCofinsCSLL não foi informado. Se a conta usa o esquema RTC007, a lib calcula o código pelos valores retidos: aqui daria ${derivado}.${explicacao} Fora do RTC007 a lib não envia o campo.`,
-      FONTE_DO_TIPO_DE_RETENCAO, [CHAVES.tpRetPisCofins]));
+      fonteDaRetencao(contexto), [CHAVES.tpRetPisCofins]));
   }
 }
 

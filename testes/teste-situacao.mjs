@@ -40,6 +40,10 @@ conferir("nenhuma fonte sem uso", fontesSemUso.length === 0, fontesSemUso.join("
 conferir("a data da conferência é a mais recente das fontes", catalogo.conferidoEm
   === Object.values(fontes).map((fonte) => fonte.conferidaEm).sort().at(-1));
 conferir("textos sem travessão", !/[—–]/.test(JSON.stringify(catalogo)));
+const publicados = ["nacional-101", "nacional-102"].map((nome) => ler(nome).leiaute);
+conferir("os dois leiautes publicados, com nome e significado, e o da NT 009 primeiro",
+  Object.keys(catalogo.leiautes).join() === [...publicados].reverse().join()
+  && Object.values(catalogo.leiautes).every((leiaute) => leiaute.rotulo && leiaute.significado && (!leiaute.producaoDesde || dataValida(leiaute.producaoDesde))));
 
 console.log("\n== catálogo da NT 009: situação e datas ==");
 const datasCombinam = {

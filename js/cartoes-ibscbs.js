@@ -2,7 +2,8 @@ import { criar } from "./shared.js";
 import { iconeInfo, conteudoDoPopup, secaoDoPopup, fonteDoPopup } from "./info.js";
 import { montarCartao } from "./componentes.js";
 import { agruparRelacoes, indicadorDe, mudancaDoIndOp, POSICAO, relacoesDe, todosOsIndOp } from "./relacao-ibscbs.js";
-import { dataBrasileira, itensDaTabela, nomeDoItem, textoDaSituacao } from "./situacao.js";
+import { itensDaTabela, textoDaSituacao } from "./situacao.js";
+import { dataBrasileira, nomeDoItem } from "./textos-nt009.js";
 
 const LIMITE_LINHAS = 300;
 const COLUNA_DA_ATIVIDADE = "Atividade no SN (cAtvSN)";

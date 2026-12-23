@@ -512,7 +512,7 @@ const { lerConteudoGuardado, cifrarPerfis, decifrarPerfis } = await import("../j
 const { lerChave } = await import("../js/chave-dos-perfis.js");
 const CHAVES_GRAVADAS_NOS_NAVEGADORES = [
   "apiKey", "lembrarApiKey", "perfis", "perfisCifrados", "perfilAtivo", "ids", "modo", "tentativas", "intervalo", "nacional", "esperaEvento",
-  "verificar", "verificacoes", "intervaloVerificacao", "ambienteNacional", "variantes", "usuario", "tema"
+  "verificar", "verificacoes", "intervaloVerificacao", "ambienteNacional", "variantes", "leiaute", "usuario", "tema"
 ].map((sufixo) => `resolve-tools:${sufixo}`);
 conferir("chaves do navegador são as conhecidas, porque trocar alguma exige migração",
   JSON.stringify(Object.values(CHAVES_ARMAZENAMENTO)) === JSON.stringify(CHAVES_GRAVADAS_NOS_NAVEGADORES) && chaveDaVariante("consulta") === "resolve-tools:variantes:consulta",
@@ -1017,7 +1017,7 @@ conferir("controle: hashes do forge só passam como permitidos",
 
 const varredura = varrerSigilo(permitidosPublicos);
 const essenciais = [
-  "js/telas/resolve.js", "api/proxy.js", "definicoes/de-para-nacional.json", "definicoes/ibscbs.json", "index.html",
+  "js/telas/resolve.js", "api/proxy.js", "definicoes/nacional-102.json", "definicoes/plugnotas-nacional.json", "definicoes/ibscbs.json", "index.html",
   "CLAUDE.md", "README.md", "vercel.json", ".vercelignore", "ferramentas/gerar_manual.py", "testes/teste.mjs", "testes/sigilo.mjs",
   "CHANGELOG.md", "docs/governanca/README.md", "docs/governanca/dados-e-lgpd.md"
 ];

@@ -252,8 +252,10 @@ O comportamento das telas vem dos arquivos de `definicoes/`:
 | `rotas.json` | Catálogo das rotas do PlugNotas | Escrito à mão |
 | `rotas-nacional.json` | Catálogo das consultas do Nacional | Escrito à mão |
 | `regras-validacao.json` | Regras declarativas do validador, cada uma com fonte | Escrito à mão |
+| `situacao-nt009.json` | Situação de cada item da NT 009, com fontes e datas | Escrito à mão |
 | `config.json` | Leitura remota e botão Repositório | Escrito à mão |
-| `de-para-nacional.json` | De-para do anexo VI | Gerado |
+| `nacional-101.json`, `nacional-102.json` | Leiautes 1.01 e 1.02 do Nacional: tags, posições e regras | Gerado |
+| `plugnotas-nacional.json` | Campo do JSON do PlugNotas que preenche cada tag da DPS | Gerado |
 | `ibscbs.json` | Tabelas do IBS e da CBS (anexos VII e VIII, Anexo C, Anexo I e tabela de CST e cClassTrib) | Gerado |
 
 Uma rota nova entra no catálogo, sem código novo:

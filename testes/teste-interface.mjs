@@ -221,11 +221,11 @@ const comInconsistencia = document.querySelector(".depara-item");
 conferir("aviso discreto de inconsistência na tag", comInconsistencia?.querySelector(".depara-inconsistencia")?.title.includes("valide nos scripts"));
 
 await digitar(busca, "");
-const seletorDeFiltros = document.querySelector(".seletor-multiplo");
-const resumoDosFiltros = () => seletorDeFiltros.querySelector("summary").textContent;
+const seletorDeFiltros = () => document.querySelector(".seletor-multiplo");
+const resumoDosFiltros = () => seletorDeFiltros().querySelector("summary").textContent;
 const contarTags = () => Number(document.querySelector(".tela .table-toolbar .badge-neutral").textContent.split(" ")[0]);
 const alternarFiltro = async (valor) => {
-  const caixa = seletorDeFiltros.querySelector(`input[value="${valor}"]`);
+  const caixa = seletorDeFiltros().querySelector(`input[value="${valor}"]`);
   caixa.checked = !caixa.checked;
   caixa.dispatchEvent(new dom.window.Event("change", { bubbles: true }));
   await esperar(50);
@@ -233,7 +233,7 @@ const alternarFiltro = async (valor) => {
 const todas = contarTags();
 conferir("um único seletor de filtros, sem o de inconsistência",
   document.querySelectorAll(".tela select").length === 0 && resumoDosFiltros() === "Todas as tags"
-  && !seletorDeFiltros.textContent.includes("inconsistência") && seletorDeFiltros.querySelectorAll('input[type="checkbox"]').length > 2);
+  && !seletorDeFiltros().textContent.includes("inconsistência") && seletorDeFiltros().querySelectorAll('input[type="checkbox"]').length > 2);
 await alternarFiltro("preenchidas");
 const preenchidas = contarTags();
 conferir("filtro de tags preenchidas pelo PlugNotas", preenchidas > 0 && preenchidas < todas && resumoDosFiltros() === "Preenchidas pelo PlugNotas", String(preenchidas));
@@ -248,10 +248,62 @@ conferir("grupos marcados somam as tags", caminhos.length > 0 && caminhos.length
   && caminhos.some((caminho) => caminho.includes("/prest/")) && caminhos.some((caminho) => caminho.includes("/toma/")), String(caminhos.length));
 for (const valor of ["preenchidas", "conversao", "DPS · prest", "DPS · toma"]) await alternarFiltro(valor);
 conferir("sem filtros volta a mostrar todas", contarTags() === todas && resumoDosFiltros() === "Todas as tags");
-seletorDeFiltros.open = true;
+seletorDeFiltros().open = true;
 evento("click", document.querySelector(".cabecalho-pagina"));
-conferir("clique fora fecha o seletor", !seletorDeFiltros.open);
+conferir("clique fora fecha o seletor", !seletorDeFiltros().open);
 conferir("tags da NFS-e marcadas como geradas pelo Nacional", [...document.querySelectorAll(".depara-item")].some((item) => item.textContent.includes("Gerada pelo Nacional")));
+
+console.log("\n== de-para: escolha do leiaute ==");
+const { leiautes: leiautesDoCatalogo } = ler("situacao-nt009");
+const chaveDoLeiaute = "resolve-tools:leiaute";
+const botoesDeLeiaute = () => [...document.querySelectorAll(".tela .modo-botao")];
+const leiauteNaTela = () => botoesDeLeiaute().filter((botao) => botao.getAttribute("aria-pressed") === "true").map((botao) => botao.dataset.leiaute).join();
+const nomesNaLista = () => [...document.querySelectorAll(".depara-item .tag-nome")].map((nome) => nome.textContent);
+const abrirPopupDaTag = async (caminho) => {
+  const item = [...document.querySelectorAll(".depara-item")].find((candidato) => candidato.querySelector(".tag-caminho").textContent.endsWith(caminho));
+  evento("mouseover", item.querySelector(".info-icone"));
+  await esperar(30);
+  const { texto } = estadoDoPopup();
+  tecla("Escape");
+  return texto;
+};
+conferir("abre no leiaute da NT 009, com o ambiente em que ele vale",
+  leiauteNaTela() === "1.02" && botoesDeLeiaute().length === 2 && document.querySelector(".tela").textContent.includes(leiautesDoCatalogo["1.02"].significado));
+conferir("contagem igual ao arquivo do leiaute", contarTags() === ler("nacional-102").entradas.length, String(contarTags()));
+await digitar(busca, "vAjusteBC/documentos/docAjusteBC/tpAjusteBC");
+const popupDoAjuste = await abrirPopupDaTag("docAjusteBC/tpAjusteBC");
+conferir("popup diz a posição e o campo do JSON no outro leiaute",
+  ["No leiaute 1.01", "docDedRed/tpDedRed", "NT 009, item 2.3", "documentosReferenciados[].tipoOperacao"].every((texto) => popupDoAjuste.includes(texto)), popupDoAjuste.slice(0, 500));
+conferir("popup diz que o campo só vale com RTC009", popupDoAjuste.includes("Só vale com versaoEsquema RTC009"), popupDoAjuste.slice(0, 900));
+conferir("popup traz as fontes do leiaute com link", ["XSD 1.02", "Anexo I 1.02", "conferida em"].every((texto) => popupDoAjuste.includes(texto)), popupDoAjuste.slice(-700));
+await digitar(busca, "docAjusteBC/dFeNacional/chaveDFe");
+const popupDaChave = await abrirPopupDaTag("dFeNacional/chaveDFe");
+conferir("popup diz qual campo do JSON foi trocado",
+  popupDaChave.includes("Entra no lugar de servico[].ibscbs.valores.operacao.documentosReferenciados[].nacional.chave."), popupDaChave.slice(0, 700));
+await digitar(busca, "E0675");
+await aguardarAte(() => document.querySelector(".depara-lista button"));
+conferir("busca sem resultado diz quantas tags o outro leiaute tem", nomesNaLista().length === 0
+  && document.querySelector(".depara-lista").textContent.includes("No leiaute 1.01, a busca encontra 1 tag."), document.querySelector(".depara-lista").textContent);
+document.querySelector(".depara-lista button").click();
+await aguardarAte(() => nomesNaLista().length > 0);
+conferir("botão troca o leiaute e mantém a busca", leiauteNaTela() === "1.01" && busca.value === "E0675" && nomesNaLista().join() === "tribFed", nomesNaLista().join());
+conferir("escolha gravada no navegador", localStorage.getItem(chaveDoLeiaute) === "1.01");
+const popupDaDesligada = await abrirPopupDaTag("/tribFed");
+conferir("regra desligada com a data e a fonte", ["E0675", "Desligada", "Desligada em produção em 13/03/2026"].every((texto) => popupDaDesligada.includes(texto)), popupDaDesligada.slice(0, 900));
+await digitar(busca, "");
+await alternarFiltro("preenchidas");
+botoesDeLeiaute().find((botao) => botao.dataset.leiaute === "1.02").click();
+await aguardarAte(() => nomesNaLista().length > 0);
+conferir("trocar de leiaute mantém os filtros", leiauteNaTela() === "1.02"
+  && resumoDosFiltros() === "Preenchidas pelo PlugNotas" && contarTags() < ler("nacional-102").entradas.length);
+localStorage.setItem(chaveDoLeiaute, "1.01");
+await abrir("validador");
+await abrir("depara");
+conferir("ao voltar, abre no último leiaute escolhido", leiauteNaTela() === "1.01" && contarTags() === ler("nacional-101").entradas.length);
+localStorage.setItem(chaveDoLeiaute, "9.99");
+await abrir("validador");
+await abrir("depara");
+conferir("leiaute gravado que não existe mais volta ao padrão", leiauteNaTela() === "1.02");
 
 console.log("\n== situação da NT 009 ==");
 await abrir("situacao");

@@ -1,7 +1,8 @@
 import { criar } from "../shared.js";
 import { carregarDefinicao } from "../definicoes.js";
 import { montarCartao } from "../componentes.js";
-import { dataBrasileira, iconeDaSituacao, linhaDaFonte, seloDaSituacao, seloNoPlugNotas } from "../situacao.js";
+import { iconeDaSituacao, linhaDaFonte, seloDaSituacao, seloNoPlugNotas } from "../situacao.js";
+import { dataBrasileira } from "../textos-nt009.js";
 
 const COLUNAS = ["Item", "Assunto", "Release", "No Nacional", "Produção restrita", "Produção", "No PlugNotas"];
 

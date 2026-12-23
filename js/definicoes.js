@@ -5,11 +5,16 @@ export const definicoes = {
   rotas: null,
   rotasNacional: null,
   regras: null,
-  dePara: null,
   ibscbs: null,
   situacao: null,
   origem: {}
 };
+
+function problemaNoLeiaute(dados) {
+  if (!dados?.leiaute || !Array.isArray(dados.fontes) || !Array.isArray(dados.entradas)) return "estrutura fora do formato";
+  return dados.entradas.some((entrada) => !entrada.tag || typeof entrada.caminho !== "string" || !Array.isArray(entrada.regras))
+    ? "entrada sem tag, caminho ou regras" : "";
+}
 
 const validadores = {
   rotas: (dados) => {
@@ -27,14 +32,13 @@ const validadores = {
     const invalida = dados.regras.find((regra) => !regra.tipo || !regra.id);
     return invalida ? `regra sem id ou tipo: ${invalida.id || "sem id"}` : "";
   },
-  "de-para-nacional": (dados) => {
-    if (!dados || !Array.isArray(dados.entradas)) return "estrutura fora do formato";
-    if (dados.entradas.some((entrada) => !entrada.tag || typeof entrada.caminho !== "string" || !Array.isArray(entrada.regras))) {
-      return "entrada sem tag, caminho ou regras";
-    }
-    const invalida = dados.entradas.find((entrada) => entrada.plugnotas && (typeof entrada.plugnotas.situacao !== "string"
-      || !Array.isArray(entrada.plugnotas.origens) || !Array.isArray(entrada.plugnotas.json)));
-    return invalida ? `lado do PlugNotas fora do formato em ${invalida.tag}` : "";
+  "nacional-101": problemaNoLeiaute,
+  "nacional-102": problemaNoLeiaute,
+  "plugnotas-nacional": (dados) => {
+    if (!dados?.campos || !dados.fontes || !dados.leiautes) return "estrutura fora do formato";
+    const invalida = Object.values(dados.leiautes).flatMap(Object.entries).find(([, bloco]) => typeof bloco.situacao !== "string"
+      || !Array.isArray(bloco.origens) || !Array.isArray(bloco.json));
+    return invalida ? `lado do PlugNotas fora do formato em ${invalida[0]}` : "";
   },
   ibscbs: (dados) => {
     const tabelas = ["fontes", "rotulosIndOp", "indOp", "indOpForaDaTabela", "itens", "nbs", "atividadesSN", "cst", "cClassTrib", "regraDosIndOp"];
@@ -42,7 +46,7 @@ const validadores = {
       ? "estrutura fora do formato" : "";
   },
   "situacao-nt009": (dados) => {
-    if (!dados?.situacoes || !dados.situacoesNoPlugNotas || !dados.fontes || !Array.isArray(dados.itens)) return "estrutura fora do formato";
+    if (!dados?.situacoes || !dados.situacoesNoPlugNotas || !dados.leiautes || !dados.fontes || !Array.isArray(dados.itens)) return "estrutura fora do formato";
     const invalido = dados.itens.find((item) => !item.id || !item.assunto || !dados.situacoes[item.situacao]
       || !dados.situacoesNoPlugNotas[item.plugnotas?.situacao] || !Array.isArray(item.tags)
       || !Array.isArray(item.fontes) || item.fontes.some((fonte) => !dados.fontes[fonte]));
@@ -109,7 +113,7 @@ export async function carregarDefinicoes() {
   return definicoes;
 }
 
-const destinoSobDemanda = { "de-para-nacional": "dePara", ibscbs: "ibscbs", "situacao-nt009": "situacao" };
+const destinoSobDemanda = { ibscbs: "ibscbs", "situacao-nt009": "situacao" };
 const carregamentos = new Map();
 
 export function carregarDefinicao(nome) {
@@ -117,7 +121,7 @@ export function carregarDefinicao(nome) {
     carregamentos.set(nome, (async () => {
       try {
         const dados = await carregarArquivo(nome, definicoes.config);
-        definicoes[destinoSobDemanda[nome]] = dados;
+        if (destinoSobDemanda[nome]) definicoes[destinoSobDemanda[nome]] = dados;
         informarOrigem([nome]);
         return dados;
       } catch (erro) {

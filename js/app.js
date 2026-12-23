@@ -12,7 +12,7 @@ const NOME_APLICACAO = "Painel Técnico NFS-e";
 const telasFixas = [
   {
     id: "depara", grupo: "Ferramentas", titulo: "De-para do Nacional", tela: "depara", ordem: 1,
-    resumo: "Tags do XML do Nacional com a descrição e as regras de negócio do anexo VI, e o campo do PlugNotas que preenche cada uma."
+    resumo: "Tags do XML do Nacional nos leiautes 1.02 e 1.01, com as regras de negócio e o campo do PlugNotas que preenche cada uma."
   },
   {
     id: "ibscbs", grupo: "Ferramentas", titulo: "Relação IBS e CBS", tela: "ibscbs", ordem: 2,

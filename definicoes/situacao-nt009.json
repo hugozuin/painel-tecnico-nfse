@@ -26,6 +26,18 @@
     "naoDepende": "Não depende do JSON",
     "naoConfirmado": "Não confirmado"
   },
+  "leiautes": {
+    "1.02": {
+      "rotulo": "1.02 (NT 009)",
+      "significado": "Vale no ambiente 2 da produção (/v2) e na produção restrita. No PlugNotas, é o da nota com versaoEsquema RTC009.",
+      "producaoDesde": "2026-12-08"
+    },
+    "1.01": {
+      "rotulo": "1.01 (NT 004 e NT 007)",
+      "significado": "Vale no ambiente 1 da produção (/SefinNacional). No PlugNotas, é o da nota sem versaoEsquema ou com RTC007.",
+      "producaoDesde": ""
+    }
+  },
   "fontes": {
     "cronograma": {
       "titulo": "Cronograma das Releases da Nota Técnica 009",
@@ -421,7 +433,7 @@
       "mudancas": [
         { "de": "NFSe/infNFSe/DPS/infDPS/serv/comExt/nDI", "para": "NFSe/infNFSe/DPS/infDPS/serv/comExt/nDUIMP" },
         { "de": "NFSe/infNFSe/DPS/infDPS/serv/comExt/nRE", "para": "NFSe/infNFSe/DPS/infDPS/serv/comExt/nDUE" },
-        { "de": "NFSe/infNFSe/DPS/infDPS/serv/comExt/vServMoeda", "para": "", "detalhe": "Saiu do leiaute. Quando exigido, o valor da fatura vai em vFatura.", "fonte": "plugnotas" }
+        { "de": "NFSe/infNFSe/DPS/infDPS/serv/comExt/vServMoeda", "para": "", "detalhe": "Quando exigido, o valor da fatura vai em vFatura.", "fonte": "plugnotas" }
       ]
     },
     {

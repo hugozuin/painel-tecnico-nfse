@@ -4,6 +4,7 @@ import path from "node:path";
 import { analisarEmissao } from "../js/analise.js";
 import { buscarItens, buscarIndOp, buscarCst, agruparRelacoes, relacoesDe } from "../js/relacao-ibscbs.js";
 import { filtrarDePara, prepararItensDePara } from "../js/telas/depara.js";
+import { juntarLeiaute } from "../js/leiautes.js";
 
 const ORCAMENTOS = {
   jsInicialGzipBytes: 49 * 1024,
@@ -62,9 +63,12 @@ const doDeParaNoIbsCbs = doDePara.filter((arquivo) => modulosAlcancados("js/tela
 conferir("tela de IBS e CBS não importa depara.js, tags.js nem origem-plugnotas.js", doDeParaNoIbsCbs.length === 0, doDeParaNoIbsCbs.join(", "));
 
 console.log("\n== de-para ==");
-const itensDePara = prepararItensDePara(ler("de-para-nacional").entradas);
-const filtros = ["", "e", "valor", "servico[].iss", "E0580", "tpRetISSQN"]
-  .map((consulta) => [`"${consulta}"`, medianaEmMs(() => filtrarDePara(itensDePara, consulta))]);
+const leiautes = ["nacional-101", "nacional-102"].map((nome) => juntarLeiaute(ler(nome), ler("plugnotas-nacional")));
+const filtros = leiautes.flatMap(({ id, entradas }) => {
+  const itens = prepararItensDePara(entradas);
+  return ["", "e", "valor", "servico[].iss", "E0580", "tpRetISSQN"]
+    .map((consulta) => [`${id} "${consulta}"`, medianaEmMs(() => filtrarDePara(itens, consulta))]);
+});
 conferir(`filtro do de-para abaixo de ${ORCAMENTOS.filtroDeParaMs} ms (mediana)`, pior(filtros) < ORCAMENTOS.filtroDeParaMs, descrever(filtros));
 
 console.log("\n== relação IBS e CBS ==");
@@ -81,7 +85,7 @@ const buscas = [
 conferir(`busca e relações do IBS e da CBS abaixo de ${ORCAMENTOS.buscaIbsCbsMs} ms (mediana)`, pior(buscas) < ORCAMENTOS.buscaIbsCbsMs, descrever(buscas));
 
 console.log("\n== validador ==");
-const dados = { regras: ler("regras-validacao"), dePara: ler("de-para-nacional"), ibscbs };
+const dados = { regras: ler("regras-validacao"), leiaute: leiautes[0], ibscbs };
 const notaComDezServicos = {
   prestador: { cpfCnpj: "29062609000177", endereco: { codigoCidade: "4115200", cep: "87010000" } },
   tomador: { cpfCnpj: "12345678909", email: "cliente@exemplo.com.br", endereco: { codigoCidade: "4115200", cep: "87010000" } },

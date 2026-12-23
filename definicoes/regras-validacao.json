@@ -1,6 +1,6 @@
 {
   "versao": 2,
-  "descricao": "Regras aplicadas pelo validador além das conferências calculadas em código. Cada regra informa a fonte em que se apoia. O campo tags usa o caminho completo da tag no leiaute do anexo VI e liga o achado ao popup de regras de negócio.",
+  "descricao": "Regras aplicadas pelo validador além das conferências calculadas em código. Cada regra informa a fonte em que se apoia. O campo tags usa o caminho completo da tag no leiaute 1.01 do Nacional e liga o achado ao popup de regras de negócio. Em mensagem e fonte, {leiaute} vira a versão do leiaute conferido.",
   "apelidos": {
     "cpfcnpj": "cpfCnpj",
     "cpfCNPJ": "cpfCnpj",
@@ -40,8 +40,8 @@
       "tipo": "obrigatorio",
       "severidade": "erro",
       "titulo": "Código do serviço ausente",
-      "mensagem": "O campo codigo do serviço chega a cTribNac, que tem ocorrência 1-1 no anexo VI. O script do Nacional também recusa o envio sem ele.",
-      "fonte": "Anexo VI (cTribNac) e script do Nacional (LoadEnvio.txt)",
+      "mensagem": "O campo codigo do serviço chega a cTribNac, que tem ocorrência 1-1 no leiaute {leiaute}. O script do Nacional também recusa o envio sem ele.",
+      "fonte": "XSD {leiaute} (cTribNac) e script do Nacional (LoadEnvio.txt)",
       "tags": ["NFSe/infNFSe/DPS/infDPS/serv/cServ/cTribNac"]
     },
     {
@@ -52,7 +52,7 @@
       "severidade": "erro",
       "titulo": "Código do serviço sem 6 dígitos",
       "mensagem": "O script do Nacional remove a máscara e exige exatamente 6 dígitos, como no exemplo 010101 da própria mensagem de erro do script.",
-      "fonte": "Script do Nacional (LoadEnvio.txt) e anexo VI (cTribNac, tamanho 6)",
+      "fonte": "Script do Nacional (LoadEnvio.txt) e XSD {leiaute} (cTribNac, tamanho 6)",
       "tags": ["NFSe/infNFSe/DPS/infDPS/serv/cServ/cTribNac"]
     },
     {
@@ -61,8 +61,8 @@
       "tipo": "obrigatorio",
       "severidade": "erro",
       "titulo": "Valor do serviço ausente",
-      "mensagem": "O campo valor.servico chega a vServ, que tem ocorrência 1-1 no anexo VI.",
-      "fonte": "Anexo VI (vServ)",
+      "mensagem": "O campo valor.servico chega a vServ, que tem ocorrência 1-1 no leiaute {leiaute}.",
+      "fonte": "XSD {leiaute} (vServ)",
       "tags": ["NFSe/infNFSe/DPS/infDPS/valores/vServPrest/vServ"]
     },
     {
@@ -71,8 +71,8 @@
       "tipo": "obrigatorio",
       "severidade": "erro",
       "titulo": "Descrição do serviço ausente",
-      "mensagem": "O campo discriminacao chega a xDescServ, que tem ocorrência 1-1 no anexo VI.",
-      "fonte": "Anexo VI (xDescServ)",
+      "mensagem": "O campo discriminacao chega a xDescServ, que tem ocorrência 1-1 no leiaute {leiaute}.",
+      "fonte": "XSD {leiaute} (xDescServ)",
       "tags": ["NFSe/infNFSe/DPS/infDPS/serv/cServ/xDescServ"]
     },
     {
@@ -82,8 +82,8 @@
       "quantidade": 7,
       "severidade": "alerta",
       "titulo": "Código de cidade do prestador fora do leiaute",
-      "mensagem": "O anexo VI define cMun como numérico com tamanho 7. O script remove a máscara antes de gravar.",
-      "fonte": "Anexo VI (cMun do prestador) e script do Nacional (LoadEnvio.txt)",
+      "mensagem": "O leiaute {leiaute} define cMun como numérico com tamanho 7. O script remove a máscara antes de gravar.",
+      "fonte": "XSD {leiaute} (cMun do prestador) e script do Nacional (LoadEnvio.txt)",
       "tags": ["NFSe/infNFSe/DPS/infDPS/prest/end/endNac/cMun"]
     },
     {
@@ -93,8 +93,8 @@
       "quantidade": 7,
       "severidade": "alerta",
       "titulo": "Código de cidade do tomador fora do leiaute",
-      "mensagem": "O anexo VI define cMun como numérico com tamanho 7.",
-      "fonte": "Anexo VI (cMun do tomador)",
+      "mensagem": "O leiaute {leiaute} define cMun como numérico com tamanho 7.",
+      "fonte": "XSD {leiaute} (cMun do tomador)",
       "tags": ["NFSe/infNFSe/DPS/infDPS/toma/end/endNac/cMun"]
     },
     {
@@ -104,8 +104,8 @@
       "quantidade": 8,
       "severidade": "alerta",
       "titulo": "CEP do prestador fora do leiaute",
-      "mensagem": "O anexo VI define o CEP com tamanho 8, e o script remove a máscara antes de gravar.",
-      "fonte": "Anexo VI (CEP do prestador) e script do Nacional (LoadEnvio.txt)",
+      "mensagem": "O leiaute {leiaute} define o CEP com tamanho 8, e o script remove a máscara antes de gravar.",
+      "fonte": "XSD {leiaute} (CEP do prestador) e script do Nacional (LoadEnvio.txt)",
       "tags": ["NFSe/infNFSe/DPS/infDPS/prest/end/endNac/CEP"]
     },
     {
@@ -115,8 +115,8 @@
       "quantidade": 8,
       "severidade": "alerta",
       "titulo": "CEP do tomador fora do leiaute",
-      "mensagem": "O anexo VI define o CEP com tamanho 8, e o script remove a máscara antes de gravar.",
-      "fonte": "Anexo VI (CEP do tomador) e script do Nacional (LoadEnvio.txt)",
+      "mensagem": "O leiaute {leiaute} define o CEP com tamanho 8, e o script remove a máscara antes de gravar.",
+      "fonte": "XSD {leiaute} (CEP do tomador) e script do Nacional (LoadEnvio.txt)",
       "tags": ["NFSe/infNFSe/DPS/infDPS/toma/end/endNac/CEP"]
     },
     {
@@ -126,8 +126,8 @@
       "alternativas": ["cpfCnpj", "codigoEstrangeiro"],
       "severidade": "alerta",
       "titulo": "Tomador sem identificação",
-      "mensagem": "No anexo VI, CNPJ, CPF, NIF e cNaoNIF do grupo toma aparecem como elementos de escolha (CE) com ocorrência 1-1.",
-      "fonte": "Anexo VI (grupo toma)",
+      "mensagem": "No leiaute {leiaute}, CNPJ, CPF, NIF e cNaoNIF do grupo toma são elementos de escolha com ocorrência 1-1.",
+      "fonte": "XSD {leiaute} (grupo toma)",
       "tags": ["NFSe/infNFSe/DPS/infDPS/toma/CNPJ", "NFSe/infNFSe/DPS/infDPS/toma/CPF", "NFSe/infNFSe/DPS/infDPS/toma/NIF"]
     },
     {
@@ -158,8 +158,8 @@
       "exige": "servico[].iss.processoSuspensao",
       "severidade": "erro",
       "titulo": "Exigibilidade suspensa sem número de processo",
-      "mensagem": "Com exigibilidade 6 ou 7 a lib envia processoSuspensao como NumeroProcessoSuspensao, que chega a nProcesso. No anexo VI, nProcesso tem ocorrência 1-1 no grupo exigSusp.",
-      "fonte": "Lib do PlugNotas (getIssProps.js) e anexo VI (nProcesso)",
+      "mensagem": "Com exigibilidade 6 ou 7 a lib envia processoSuspensao como NumeroProcessoSuspensao, que chega a nProcesso. No leiaute {leiaute}, nProcesso tem ocorrência 1-1 no grupo exigSusp.",
+      "fonte": "Lib do PlugNotas (getIssProps.js) e XSD {leiaute} (nProcesso)",
       "tags": ["NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/exigSusp/nProcesso"]
     },
     {
@@ -171,7 +171,7 @@
       "severidade": "informacao",
       "titulo": "Tributação imune sem tipo de imunidade",
       "mensagem": "Com tipoTributacao 2 a lib envia iss.tipoImunidade como TipoImunidade, que chega a tpImunidade. Sem ele o campo vai vazio. Veja as regras de tpImunidade.",
-      "fonte": "Lib do PlugNotas (getIssProps.js) e anexo VI (tpImunidade)",
+      "fonte": "Lib do PlugNotas (getIssProps.js) e Anexo I {leiaute} (tpImunidade)",
       "tags": ["NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/tpImunidade"]
     },
     {
@@ -181,8 +181,8 @@
       "quantidade": 6,
       "severidade": "alerta",
       "titulo": "indOp fora do tamanho do leiaute",
-      "mensagem": "O anexo VI define cIndOp como numérico com tamanho 6.",
-      "fonte": "Anexo VI (cIndOp)",
+      "mensagem": "O leiaute {leiaute} define cIndOp como numérico com tamanho 6.",
+      "fonte": "XSD {leiaute} (cIndOp)",
       "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/cIndOp"]
     },
     {
@@ -192,8 +192,8 @@
       "quantidade": 3,
       "severidade": "alerta",
       "titulo": "CST do IBS e da CBS fora do tamanho do leiaute",
-      "mensagem": "O anexo VI define o CST do grupo gIBSCBS como numérico com tamanho 3.",
-      "fonte": "Anexo VI (CST do grupo gIBSCBS)",
+      "mensagem": "O leiaute {leiaute} define o CST do grupo gIBSCBS como numérico com tamanho 3.",
+      "fonte": "XSD {leiaute} (CST do grupo gIBSCBS)",
       "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/CST"]
     },
     {
@@ -203,8 +203,8 @@
       "quantidade": 6,
       "severidade": "alerta",
       "titulo": "cClassTrib fora do tamanho do leiaute",
-      "mensagem": "O anexo VI define cClassTrib como numérico com tamanho 6.",
-      "fonte": "Anexo VI (cClassTrib)",
+      "mensagem": "O leiaute {leiaute} define cClassTrib como numérico com tamanho 6.",
+      "fonte": "XSD {leiaute} (cClassTrib)",
       "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/cClassTrib"]
     }
   ]

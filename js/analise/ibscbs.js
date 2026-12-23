@@ -1,6 +1,6 @@
 import { achado, FONTES } from "./achado.js";
 import { preenchido } from "./caminhos.js";
-import { CHAVES } from "./contexto.js";
+import { CHAVES, fonteDoAnexo, fonteDoXsd } from "./contexto.js";
 import { POSICAO, relacoesDe } from "../relacao-ibscbs.js";
 
 function gruposDaNota(nota) {
@@ -29,14 +29,10 @@ export function analisarIbsCbs(nota, contexto, registrar) {
 }
 
 function avisarAusencia(campo, contexto, registrar) {
-  const tipo = contexto.porChave.get(CHAVES.tpRetPisCofins);
-  const grupoLeiaute = contexto.porChave.get(CHAVES.grupoIbsCbs);
-  if (!tipo?.notas && !grupoLeiaute?.notas) return;
-  const trechos = [];
-  if (tipo?.notas) trechos.push(`Nas notas de tpRetPisCofins, o anexo VI registra: "${tipo.notas.replace(/\s+/g, " ").trim()}"`);
-  if (grupoLeiaute?.notas) trechos.push(`Nas notas do grupo IBSCBS: "${grupoLeiaute.notas.replace(/\s+/g, " ").trim()}"`);
-  registrar(achado("alerta", "JSON sem o grupo ibscbs", campo, trechos.join(" "),
-    "Anexo VI, notas de tpRetPisCofins e do grupo IBSCBS", [CHAVES.grupoIbsCbs, CHAVES.tpRetPisCofins]));
+  const nota = contexto.porChave.get(CHAVES.grupoIbsCbs)?.notas;
+  if (!nota) return;
+  registrar(achado("alerta", "JSON sem o grupo ibscbs", campo,
+    `Nas notas do grupo IBSCBS, o Anexo I registra: "${nota.replace(/\s+/g, " ").trim()}"`, fonteDoAnexo(contexto, "grupo IBSCBS"), [CHAVES.grupoIbsCbs]));
 }
 
 function conferirGrupo(grupo, caminho, contexto, registrar) {
@@ -46,7 +42,7 @@ function conferirGrupo(grupo, caminho, contexto, registrar) {
       const entrada = contexto.porChave.get(chave);
       if (!preenchido(tributacao[campo]) && entrada) {
         registrar(achado("erro", `${entrada.tag} do IBS e da CBS ausente`, `${caminho}.valores.tributacao.${campo}`,
-          `No anexo VI, ${entrada.tag} do grupo gIBSCBS tem ocorrência ${entrada.ocorrencia}.`, `Anexo VI, leiaute de ${entrada.tag}`, [chave]));
+          `No leiaute ${contexto.leiaute}, ${entrada.tag} do grupo gIBSCBS tem ocorrência ${entrada.ocorrencia}.`, fonteDoXsd(contexto, entrada.tag), [chave]));
       }
     });
   }
@@ -71,7 +67,7 @@ function conferirGrupo(grupo, caminho, contexto, registrar) {
   const destinatario = grupo.destinatario;
   if (destinatario && typeof destinatario === "object" && !preenchido(destinatario.cpfCnpj) && !preenchido(destinatario.codigoEstrangeiro)) {
     registrar(achado("alerta", "Destinatário do IBS e da CBS sem identificação", `${caminho}.destinatario`,
-      "No anexo VI, CNPJ, CPF, NIF e cNaoNIF do grupo dest aparecem como elementos de escolha (CE) com ocorrência 1-1.",
-      "Anexo VI, leiaute do grupo dest", [CHAVES.destCNPJ, CHAVES.destCPF, CHAVES.destNIF, CHAVES.destNaoNIF]));
+      `No leiaute ${contexto.leiaute}, CNPJ, CPF, NIF e cNaoNIF do grupo dest são elementos de escolha com ocorrência 1-1.`,
+      fonteDoXsd(contexto, "grupo dest"), [CHAVES.destCNPJ, CHAVES.destCPF, CHAVES.destNIF, CHAVES.destNaoNIF]));
   }
 }

@@ -1,6 +1,6 @@
 import { achado, FONTES } from "./achado.js";
 import { resolverCaminho, preenchido } from "./caminhos.js";
-import { significadoDoCodigo } from "./contexto.js";
+import { fonteDoXsd, significadoDoCodigo } from "./contexto.js";
 
 const CHAVE_DO_SERVICO = "NFSe/infNFSe/DPS/infDPS/serv";
 
@@ -47,8 +47,8 @@ function conferirQuantidadeDeServicos(nota, contexto, registrar) {
   if (servicos.length < 2) return;
   const grupo = contexto.porChave.get(CHAVE_DO_SERVICO);
   registrar(achado("alerta", "Mais de um serviço na mesma nota", "servico",
-    `O JSON tem ${servicos.length} serviços, e o leiaute da DPS traz um único grupo serv (ocorrência ${grupo?.ocorrencia || "0-1"}). Confirme como o PlugNotas junta os serviços na emissão pelo Nacional.`,
-    "Anexo VI, grupo serv", grupo ? [CHAVE_DO_SERVICO] : []));
+    `O JSON tem ${servicos.length} serviços, e o leiaute da DPS traz um único grupo serv${grupo ? ` (ocorrência ${grupo.ocorrencia})` : ""}. Confirme como o PlugNotas junta os serviços na emissão pelo Nacional.`,
+    fonteDoXsd(contexto, "grupo serv"), grupo ? [CHAVE_DO_SERVICO] : []));
 }
 
 function conferirDocumentacao(nota, documentado, tags, contexto, registrar) {
@@ -98,7 +98,7 @@ function conferirConversao(nota, origem, entrada, registrar) {
     if (typeof gravado !== "string" || gravado === "" || gravado === recebido || gravado !== tabela.valores.ausente) return;
     const significado = significadoDoCodigo(entrada, gravado);
     registrar(achado("informacao", `Conversão de ${tabela.json.split(".").pop()} para ${entrada.tag}`, caminho,
-      `Com ${tabela.json} = ${recebido}, a lib do Nacional grava ${entrada.tag} = ${gravado}${significado ? ` (no anexo VI: "${significado}")` : ""}.`,
+      `Com ${tabela.json} = ${recebido}, a lib do Nacional grava ${entrada.tag} = ${gravado}${significado ? ` (no Anexo I: "${significado}")` : ""}.`,
       `${fonteDaLib(origem)}, conversão obtida por sondagem da lib`, [chaveDaEntrada(entrada)]));
   });
 }

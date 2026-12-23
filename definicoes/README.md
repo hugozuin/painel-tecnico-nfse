@@ -33,7 +33,6 @@ sem mexer no código.
 | `config.json` | Leitura remota e botão Repositório | À mão |
 | `nacional-101.json`, `nacional-102.json` | Leiautes 1.01 e 1.02 do Nacional: tags, posições, regras e situação | **Gerado**, não editar |
 | `plugnotas-nacional.json` | Lado do PlugNotas: campos da documentação da API e o campo do JSON que preenche cada tag da DPS nos dois leiautes | **Gerado**, não editar |
-| `de-para-nacional.json` | De-para antigo, do anexo VI 1.04.00, que a tela e o validador ainda leem. Não é mais gerado e sai quando os dois passarem aos arquivos acima | Não editar |
 | `ibscbs.json` | Tabelas do IBS e da CBS: indOp do anexo VII, com o que mudou e onde cada código aparece, correlação do anexo VIII e tabela oficial de CST e cClassTrib | **Gerado**, não editar |
 
 Todo arquivo passa por uma conferência de formato ao abrir o painel. Se falhar,
@@ -206,7 +205,7 @@ exigem cálculo ficam em `js/analise/`.
   "severidade": "erro",
   "titulo": "Código do serviço sem 6 dígitos",
   "mensagem": "O script do Nacional remove a máscara e exige exatamente 6 dígitos.",
-  "fonte": "Script do Nacional (LoadEnvio.txt) e anexo VI (cTribNac, tamanho 6)",
+  "fonte": "Script do Nacional (LoadEnvio.txt) e XSD {leiaute} (cTribNac, tamanho 6)",
   "tags": ["NFSe/infNFSe/DPS/infDPS/serv/cServ/cTribNac"]
 }
 ```
@@ -218,7 +217,9 @@ exigem cálculo ficam em `js/analise/`.
 | `tipo` | Tipo da conferência (abaixo) |
 | `severidade` | `erro`, `alerta` ou `informacao` |
 | `fonte` | **Obrigatório.** O documento que sustenta a regra |
-| `tags` | Caminhos completos do anexo VI; ligam o achado ao popup de regras |
+| `tags` | Caminhos completos das tags no leiaute 1.01; ligam o achado ao popup de regras |
+
+Em `mensagem` e `fonte`, `{leiaute}` vira a versão do leiaute conferido.
 
 | Tipo | Parâmetros | Confere |
 |---|---|---|
@@ -278,6 +279,11 @@ itens da nota no projeto.
 
 `regrasDesligadas` lista as regras que o Portal desligou depois de publicar o
 Anexo I: `leiaute`, `regras`, `desde` e `fonte`.
+
+`leiautes` lista os leiautes que a tela do de-para oferece, na ordem do
+seletor; o primeiro é o padrão. `rotulo` é o nome do botão, `significado` diz em
+que ambiente e com qual `versaoEsquema` o leiaute vale, e `producaoDesde` é a
+data a partir da qual valem as regras novas dele, quando a fonte informa.
 
 Só entra o que tiver fonte. O que nenhuma fonte confirma fica como
 `naoConfirmado`, com o motivo em `observacao`.

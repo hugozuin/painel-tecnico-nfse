@@ -26,6 +26,19 @@
   `gIBSCBS` e `cIndOp` se aplicam (NT 009, item 2.16), quais códigos valem para
   a NFS-e, as reduções de alíquota e a vigência. O nome do cClassTrib passa a
   ser o oficial em todas as pesquisas.
+- **De-para do Nacional** passa a ter os dois leiautes, 1.02 (NT 009) e 1.01, à
+  escolha na tela, que lembra o último usado. Cada um traz as próprias tags,
+  posições e regras, tiradas do XSD e do Anexo I. O popup diz onde a informação
+  fica no outro leiaute e com qual campo do JSON ela é preenchida lá, marca as
+  regras novas, as que mudaram e as desligadas, e lista as fontes com data. A
+  busca também acha a tag pelo nome que ela tem no outro leiaute e, quando não
+  acha nada, diz quantas tags o outro tem.
+- O selo do lado do PlugNotas diz com qual `versaoEsquema` o preenchimento muda
+  (RTC007 ou RTC009) e avisa quando a API ainda não aceita o campo. O popup
+  repete o que a documentação da API marca em cada campo: ainda não aceito, já
+  liberado, só com RTC009 ou recusado com RTC009, com o substituto.
+- As conferências de leiaute do validador passam ao leiaute 1.01 e citam o XSD ou
+  o Anexo I no lugar do anexo VI, que traz itens que ainda não valem.
 - **NFSe por chave de acesso** e **DPS por identificador** mostram a situação do
   ambiente 2 da produção e avisam que a consulta ainda vai só ao ambiente 1.
 
@@ -60,6 +73,9 @@
   internos e guarda nomes, linhas e tabelas em
   `ferramentas/leitura-dos-insumos.json`; o outro monta as ligações com fontes
   públicas. A conferência de notas fica separada pela versão da DPS.
+- `js/leiautes.js` junta cada leiaute ao lado do PlugNotas quando a tela ou o
+  validador precisa dele, e `js/textos-nt009.js` guarda os textos da NT 009 sem
+  DOM. Saem `de-para-nacional.json`, a NT 009 1.0 e os anexos VI 1.03 e 1.04.00.
 - Quatro ligações mudam em relação ao de-para anterior: `vServ` perde a base de
   PIS e COFINS, que batia por coincidência; `tpDedRed` perde a leitura do
   reembolso; a data do documento de reembolso passa a

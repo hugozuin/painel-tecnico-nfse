@@ -12,6 +12,7 @@ import { derivarTipoRetencao, analisarRetencoes } from "../js/analise/retencoes.
 import { analisarIss } from "../js/analise/iss.js";
 import { analisarIbsCbs } from "../js/analise/ibscbs.js";
 import { analisarPeloDePara } from "../js/analise/de-para.js";
+import { juntarLeiaute } from "../js/leiautes.js";
 
 let falhas = 0;
 const conferir = (titulo, condicao, extra = "") => {
@@ -20,7 +21,9 @@ const conferir = (titulo, condicao, extra = "") => {
 };
 
 const ler = (nome) => JSON.parse(readFileSync(`./definicoes/${nome}.json`, "utf8"));
-const contexto = criarContexto({ regras: ler("regras-validacao"), dePara: ler("de-para-nacional"), ibscbs: ler("ibscbs"), situacao: ler("situacao-nt009") });
+const contexto = criarContexto({
+  regras: ler("regras-validacao"), leiaute: juntarLeiaute(ler("nacional-101"), ler("plugnotas-nacional")), ibscbs: ler("ibscbs"), situacao: ler("situacao-nt009")
+});
 const daNota = (conferencia, nota) => {
   const achados = [];
   conferencia(nota, contexto, (item) => achados.push(item));
@@ -56,9 +59,11 @@ conferir("resolverCaminho aceita objeto no lugar de lista", resolverCaminho({ se
 conferir("preenchido ignora espaço, nulo e indefinido", preenchido(0) && !preenchido("  ") && !preenchido(null) && !preenchido(undefined));
 
 console.log("\n== contexto ==");
-conferir("contexto indexa o de-para por chave e por campo do JSON", contexto.porChave.has(CHAVES.pAliq) && chavesDoJson(contexto, "servico[].iss.aliquota").includes(CHAVES.pAliq));
+conferir("contexto indexa o leiaute por chave e por campo do JSON", contexto.porChave.has(CHAVES.pAliq) && chavesDoJson(contexto, "servico[].iss.aliquota").includes(CHAVES.pAliq));
 conferir("regraDoAnexo acha a regra pelo código", regraDoAnexo(contexto, CHAVES.pAliq, "E0595")?.regra === "Não é permitido informar alíquota superior a 5%.");
 conferir("significadoDoCodigo lê a linha do código na descrição", significadoDoCodigo({ descricao: "1 - Um;\n2 - Dois;" }, "2") === "2 - Dois");
+conferir("fonte e mensagem das regras declarativas dizem a versão do leiaute", contexto.regrasDeclarativas.some((regra) => regra.fonte.includes("XSD 1.01"))
+  && !contexto.regrasDeclarativas.some((regra) => `${regra.mensagem} ${regra.fonte}`.includes("{leiaute}")));
 conferir("contexto sem dados não quebra", criarContexto({}).porChave.size === 0 && criarContexto({}).ibscbs === null);
 
 console.log("\n== regras declarativas ==");
@@ -109,7 +114,7 @@ conferir("serviço sem retenção sem achado", doServico(analisarRetencoes, serv
 
 console.log("\n== ISS ==");
 const iss = doServico(analisarIss, { iss: { aliquota: 8 } });
-conferir("alíquota acima do anexo VI", tem(iss, "erro", "Alíquota de ISS acima do permitido pelo anexo VI", "servico[0].iss.aliquota"), resumo(iss));
+conferir("alíquota acima do Anexo I", tem(iss, "erro", "Alíquota de ISS acima do permitido pelo Anexo I", "servico[0].iss.aliquota"), resumo(iss));
 conferir("ISS limpo sem achado", doServico(analisarIss, servicoLimpo).length === 0);
 
 console.log("\n== IBS e CBS ==");

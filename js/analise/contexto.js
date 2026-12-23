@@ -13,9 +13,18 @@ export const CHAVES = {
   destNaoNIF: `${RAIZ}IBSCBS/dest/cNaoNIF`
 };
 
+export const fonteDoXsd = (contexto, assunto) => `XSD ${contexto.leiaute} (${assunto})`;
+
+export const fonteDoAnexo = (contexto, assunto) => `Anexo I ${contexto.leiaute} (${assunto})`;
+
+function comVersaoDoLeiaute(regra, leiaute) {
+  const completar = (texto) => texto?.replaceAll("{leiaute}", leiaute);
+  return { ...regra, mensagem: completar(regra.mensagem), fonte: completar(regra.fonte) };
+}
+
 export function criarContexto(dados) {
-  const entradas = dados.dePara?.entradas || [];
-  const porChave = new Map(entradas.map((entrada) => [entrada.caminho + entrada.tag, entrada]));
+  const leiaute = dados.leiaute?.id || "";
+  const entradas = dados.leiaute?.entradas || [];
   const porJson = new Map();
   const porJsonDireto = new Map();
   const nomesDaLib = new Set();
@@ -31,11 +40,12 @@ export function criarContexto(dados) {
     (entrada.plugnotas?.jsonCopiaDireta || []).forEach((caminho) => acrescentar(porJsonDireto, caminho, entrada));
   });
   return {
-    porChave, porJson, porJsonDireto, nomesDaLib, ibscbs: dados.ibscbs || null,
+    leiaute, porChave: dados.leiaute?.porChave || new Map(), porJson, porJsonDireto, nomesDaLib, ibscbs: dados.ibscbs || null,
     avisoDaCorrelacao: dados.situacao?.fontes[dados.ibscbs?.fontes.correlacao]?.aviso || "",
     entradasComPlugNotas: entradas.filter((entrada) => entrada.plugnotas?.situacao === "preenchida"),
-    versaoDaDocumentacao: dados.dePara?.fontes?.api || "",
-    regrasDeclarativas: dados.regras?.regras || [], apelidos: dados.regras?.apelidos || {}
+    versaoDaDocumentacao: dados.leiaute?.fontes.plugnotas.api || "",
+    regrasDeclarativas: (dados.regras?.regras || []).map((regra) => comVersaoDoLeiaute(regra, leiaute)),
+    apelidos: dados.regras?.apelidos || {}
   };
 }
 

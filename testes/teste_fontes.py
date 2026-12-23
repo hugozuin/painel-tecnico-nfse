@@ -39,7 +39,7 @@ print("\n== manifesto das fontes ==")
 manifesto = json.loads((BASE / "fontes.json").read_text(encoding="utf-8"))
 registros = manifesto["arquivos"]
 na_pasta = {arquivo.name for arquivo in BASE.iterdir()} - {"fontes.json"}
-no_manifesto = {registro["arquivo"] for registro in registros} | set(manifesto.get("emSubstituicao", []))
+no_manifesto = {registro["arquivo"] for registro in registros}
 conferir("todo arquivo da pasta está no manifesto e todo arquivo do manifesto está na pasta", na_pasta == no_manifesto,
          str(sorted(na_pasta ^ no_manifesto)))
 conferir("um arquivo por papel e um papel por arquivo", len({r["papel"] for r in registros}) == len({r["arquivo"] for r in registros}) == len(registros))
@@ -238,7 +238,6 @@ conferir("conferência de notas só com nomes e contagens", not fora_da_forma
          and all(set(c) == {"geradoEm", "pares", "verAplic", "errosDaLib", "caminhosSemTag", "tags"} for c in conferencia.values()), str(fora_da_forma[:3]))
 
 ibscbs = json.load(open(RAIZ / "definicoes" / "ibscbs.json", encoding="utf-8"))
-de_para = json.load(open(RAIZ / "definicoes" / "de-para-nacional.json", encoding="utf-8"))
 
 print("\n== anexo VIII, correlação ==")
 livro_da_correlacao = openpyxl.load_workbook(BASE / por_papel["anexo-viii"]["arquivo"], data_only=True)
@@ -323,65 +322,6 @@ conferir("marcas de antes e de depois da troca, do Anexo I",
          == {c: i["noAnexoI"] for c, i in {**publicados, **fora_da_tabela}.items() if "noAnexoI" in i})
 conferir("código fora da tabela não está no anexo VII", fora_da_tabela and not set(fora_da_tabela) & set(na_tabela))
 conferir("fontes das tabelas no catálogo de situação", set(ibscbs["fontes"].values()) <= set(situacao["fontes"]))
-
-print("\n== anexo VI, leiaute e regras ==")
-livro = openpyxl.load_workbook(BASE / "anexovi-leiautesrn_rtc_ibscbs-v1-04-00-2013-nt009.xlsx")
-aba = livro["LEIAUTE DPS_NFS-e - RT"]
-ler = mapa_de_mesclagens(aba)
-por_chave = {e["caminho"] + e["tag"]: e for e in de_para["entradas"]}
-linhas_com_campo = 0
-divergentes = []
-for linha in range(2, aba.max_row + 1):
-    campo = limpo(ler(linha, 3))
-    if not campo or campo == "-":
-        continue
-    linhas_com_campo += 1
-    chave = limpo(ler(linha, 2)).replace(" ", "")
-    chave = (chave if chave.endswith("/") else chave + "/") + campo
-    entrada = por_chave.get(chave)
-    descricao = limpo(ler(linha, 8))
-    if entrada is None or limpo(entrada["descricao"]) != ("" if descricao == "-" else descricao):
-        divergentes.append(chave)
-conferir("todas as tags do leiaute presentes com a descrição da planilha", not divergentes, str(divergentes[:5]))
-conferir("mesma quantidade de tags", linhas_com_campo == len(de_para["entradas"]), f"{linhas_com_campo} x {len(de_para['entradas'])}")
-
-aba = livro["RN DPS_NFS-e"]
-ler = mapa_de_mesclagens(aba)
-regras_planilha = set()
-caminho = campo = ""
-for linha in range(4, aba.max_row + 1):
-    if limpo(ler(linha, 2)) not in ("", "-") or limpo(ler(linha, 3)) not in ("", "-"):
-        caminho, campo = limpo(ler(linha, 2)).replace(" ", ""), limpo(ler(linha, 3))
-    texto = limpo(ler(linha, 4))
-    if texto in ("", "-") or not campo:
-        continue
-    codigo = limpo(ler(linha, 8))
-    regras_planilha.add((codigo if codigo != "-" else "", texto))
-regras_json = {(r["codigo"], limpo(r["regra"])) for e in de_para["entradas"] for r in e["regras"]}
-conferir("todas as regras da planilha estão no de-para", regras_planilha <= regras_json,
-         f"faltam {len(regras_planilha - regras_json)}")
-conferir("nenhuma regra inventada", regras_json <= regras_planilha, f"sobram {len(regras_json - regras_planilha)}")
-
-print("\n== anexo VI 1.03 e NT 009, leiaute anterior ==")
-livro = openpyxl.load_workbook(BASE / "anexovi-leiautesrn_rtc_ibscbs-v1-03-00-2013-nt007.xlsx")
-aba = next(livro[nome] for nome in livro.sheetnames if nome.startswith("LEIAUTE DPS_NFS-e"))
-ler = mapa_de_mesclagens(aba)
-caminhos_anteriores = set()
-for linha in range(2, aba.max_row + 1):
-    campo = limpo(ler(linha, 3))
-    if campo and campo != "-":
-        chave = limpo(ler(linha, 2)).replace(" ", "")
-        caminhos_anteriores.add((chave if chave.endswith("/") else chave + "/") + campo)
-anteriores = [item for e in de_para["entradas"] for item in e.get("leiauteAnterior", [])]
-conferir("tags com caminho no leiaute anterior", len(anteriores) > 0, str(len(anteriores)))
-conferir("todo caminho anterior existe no anexo VI 1.03", all(item["caminho"] in caminhos_anteriores for item in anteriores),
-         str([item["caminho"] for item in anteriores if item["caminho"] not in caminhos_anteriores][:5]))
-conferir("toda equivalência cita um item da NT 009", all(re.fullmatch(r"NT 009, item 2\.\d{1,2}", item["fonte"]) for item in anteriores))
-conferir("NT 009 presente nas fontes", (BASE / "nt-009-se-cgnfse-v1-0-1.pdf").exists())
-
-texto_json = (RAIZ / "definicoes" / "de-para-nacional.json").read_text(encoding="utf-8")
-conferir("sem trecho de código no de-para publicado",
-         not any(marca in texto_json for marca in ("CampoTecno(", "SetarCampo", "=>", "formatRounding(", "require(", "module.exports")))
 
 print("\nConferência contra as planilhas passou." if falhas == 0 else f"\n{falhas} conferência(s) falharam.")
 sys.exit(1 if falhas else 0)

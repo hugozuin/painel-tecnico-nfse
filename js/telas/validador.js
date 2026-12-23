@@ -1,17 +1,19 @@
 import { criar, mostrarAviso, registrarLog, copiarTexto, lerArquivoTexto } from "../shared.js";
 import { analisarEmissao } from "../analise.js";
 import { definicoes, carregarDefinicao } from "../definicoes.js";
-import { chipDaTag, entradaPorChave } from "../tags.js";
+import { carregarLeiaute } from "../leiautes.js";
+import { chipDaTag } from "../tags.js";
 import { montarCartao } from "../componentes.js";
 
 const rotuloSeveridade = { erro: "Erro", alerta: "Alerta", informacao: "Observação" };
 const classeSeveridade = { erro: "badge-error", alerta: "badge-warning", informacao: "badge-info" };
+const LEIAUTE_CONFERIDO = "1.01";
 
 export async function montar(container) {
   let ultimosAchados = [];
   const area = criar("textarea", {
     class: "text-area code-area", rows: 14, spellcheck: false,
-    placeholder: '{ "prestador": { ... }, "tomador": { ... }, "servico": [ ... ], "ibscbs": { ... } }'
+    placeholder: '{ "prestador": { ... }, "tomador": { ... }, "servico": [ { ..., "ibscbs": { ... } } ] }'
   });
   const distintivo = criar("span", { class: "badge badge-neutral", texto: "Carregando referências" });
   const botaoAnalisar = criar("button", { type: "button", class: "btn btn-primary", texto: "Analisar JSON", disabled: true });
@@ -59,12 +61,12 @@ export async function montar(container) {
           }
         })
       ]),
-      criar("p", { class: "field-hint", texto: `Regras declarativas: ${definicoes.regras?.regras?.length || 0}, em definicoes/regras-validacao.json. As conferências de leiaute usam o de-para do Nacional.` })
+      criar("p", { class: "field-hint", texto: `Regras declarativas: ${definicoes.regras?.regras?.length || 0}, em definicoes/regras-validacao.json. As conferências de leiaute usam o leiaute ${LEIAUTE_CONFERIDO} do Nacional.` })
   ]));
   container.appendChild(cartaoResultado);
 
   botaoAnalisar.addEventListener("click", analisar);
-  await Promise.all(["de-para-nacional", "ibscbs", "situacao-nt009"].map(carregarDefinicao));
+  const [leiaute] = await Promise.all([carregarLeiaute(LEIAUTE_CONFERIDO), ...["ibscbs", "situacao-nt009"].map(carregarDefinicao)]);
   botaoAnalisar.disabled = false;
   distintivo.textContent = "Pronto para analisar";
 
@@ -83,8 +85,8 @@ export async function montar(container) {
       distintivo.textContent = "JSON inválido";
       return;
     }
-    const { regras, dePara, ibscbs, situacao } = definicoes;
-    ultimosAchados = analisarEmissao(documento, { regras, dePara, ibscbs, situacao });
+    const { regras, ibscbs, situacao } = definicoes;
+    ultimosAchados = analisarEmissao(documento, { regras, leiaute, ibscbs, situacao });
     desenhar();
     const erros = ultimosAchados.filter((item) => item.severidade === "erro").length;
     distintivo.textContent = erros > 0 ? `${erros} erro(s) encontrados` : "Sem erros bloqueantes";
@@ -103,7 +105,7 @@ export async function montar(container) {
       lista.appendChild(criar("p", { class: "field-hint", texto: "Nenhum achado nas conferências disponíveis. Isso não substitui a validação da prefeitura." }));
     }
     const fragmento = document.createDocumentFragment();
-    ultimosAchados.forEach((item) => fragmento.appendChild(montarAchado(item)));
+    ultimosAchados.forEach((item) => fragmento.appendChild(montarAchado(item, leiaute)));
     lista.appendChild(fragmento);
     cartaoResultado.hidden = false;
   }
@@ -114,7 +116,7 @@ export async function montar(container) {
       return;
     }
     const texto = ultimosAchados.map((item) => {
-      const tags = (item.tags || []).map((chave) => entradaPorChave(chave)?.tag || chave.split("/").pop());
+      const tags = (item.tags || []).map((chave) => chave.split("/").pop());
       return [
         `[${rotuloSeveridade[item.severidade]}] ${item.titulo}`,
         `Campo: ${item.campo}`,
@@ -128,8 +130,8 @@ export async function montar(container) {
   }
 }
 
-function montarAchado(item) {
-  const tags = (item.tags || []).map((chave) => chipDaTag(chave));
+function montarAchado(item, leiaute) {
+  const tags = (item.tags || []).map((chave) => chipDaTag(leiaute, chave));
   return criar("article", { class: `finding finding-${item.severidade}` }, [
     criar("header", {}, [
       criar("span", { class: `badge ${classeSeveridade[item.severidade]}`, texto: rotuloSeveridade[item.severidade] }),

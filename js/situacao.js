@@ -1,6 +1,7 @@
 import { criar } from "./shared.js";
 import { definicoes } from "./definicoes.js";
 import { iconeInfo, conteudoDoPopup, secaoDoPopup } from "./info.js";
+import { dataBrasileira, nomeDoItem, textoDasDatas } from "./textos-nt009.js";
 
 const CLASSE_DA_SITUACAO = {
   producao: "badge-success",
@@ -16,8 +17,6 @@ const CLASSE_NO_PLUGNOTAS = {
   naoConfirmado: "badge-neutral"
 };
 
-export const dataBrasileira = (data) => String(data || "").split("-").reverse().join("/");
-
 export function itensDaRota(idRota) {
   return (definicoes.situacao?.itens || []).filter((item) => item.rotas?.includes(idRota));
 }
@@ -26,16 +25,13 @@ export function itensDaTabela(tabela) {
   return (definicoes.situacao?.itens || []).filter((item) => item.tabelas?.includes(tabela));
 }
 
-export const nomeDoItem = (item) => (item.item ? `NT 009, item ${item.item}: ${item.assunto}` : item.assunto);
+export function itemPorId(id) {
+  return definicoes.situacao?.itens.find((item) => item.id === id) || null;
+}
 
-export function textoDasDatas(item) {
-  if (item.situacao === "indisponivel") {
-    return item.previsao ? `Previsão: ${dataBrasileira(item.previsao)}.` : "Sem data de implantação.";
-  }
-  return [
-    item.restritaDesde ? `Produção restrita desde ${dataBrasileira(item.restritaDesde)}.` : "",
-    item.producaoDesde ? `Produção desde ${dataBrasileira(item.producaoDesde)}.` : ""
-  ].filter(Boolean).join(" ");
+export function citacaoDaFonte(id) {
+  const { titulo, atualizadaEm } = definicoes.situacao.fontes[id];
+  return `${titulo}${atualizadaEm ? `, de ${dataBrasileira(atualizadaEm)}` : ""}`;
 }
 
 export function seloDaSituacao(situacao) {

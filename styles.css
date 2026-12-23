@@ -783,7 +783,7 @@ body { padding-left: 16rem; }
 }
 .info-popup-fechar:hover { background: var(--bg-hover); color: var(--text-strong); }
 .info-popup-fechar:focus-visible { outline: 2px solid var(--indigo-500); outline-offset: 2px; }
-.info-popup-corpo { overflow: auto; padding: 0.75rem 1rem; display: flex; flex-direction: column; gap: 0.5rem; user-select: text; }
+.info-popup-corpo { overflow: auto; padding: 0.75rem 1rem; display: flex; flex-direction: column; gap: 0.5rem; user-select: text; overflow-wrap: anywhere; }
 .info-popup-corpo h4 { font-size: 0.875rem; font-weight: 600; color: var(--indigo-700); margin-top: 0.375rem; }
 .popup-titulo { font-size: 1rem; font-weight: 700; color: var(--text-strong); }
 .popup-titulo code { font-family: var(--font-mono); color: var(--indigo-700); }
