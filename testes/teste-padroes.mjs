@@ -145,6 +145,7 @@ const NUCLEO_SEM_DOM = [
   ...listarArquivos("js/analise", ".js"),
   "js/mascaras.js",
   "js/relacao-ibscbs.js",
+  "js/colunas-ibscbs.js",
   "js/leiautes.js",
   "js/textos-nt009.js",
   "js/perfis.js",

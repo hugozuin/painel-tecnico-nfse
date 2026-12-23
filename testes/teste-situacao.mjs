@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { COLUNAS, colunaDaRegra } from "../js/colunas-ibscbs.js";
 
 let falhas = 0;
 const conferir = (titulo, condicao, extra = "") => {
@@ -37,9 +38,13 @@ const fontesUsadas = new Set([
 ]);
 const fontesSemUso = Object.keys(fontes).filter((fonte) => !fontesUsadas.has(fonte));
 conferir("nenhuma fonte sem uso", fontesSemUso.length === 0, fontesSemUso.join(", "));
+const colunas = [...Object.values(COLUNAS), ...ler("ibscbs").regraDosIndOp.colunas.map(colunaDaRegra).filter(({ explicacao }) => explicacao)];
+const colunasIncompletas = colunas.filter(({ titulo, explicacao, fontes: citadas }) => !titulo || !explicacao || !citadas.length || citadas.some((fonte) => !fontes[fonte]));
+conferir("toda coluna da relação IBS e CBS com explicação e fonte cadastrada", colunasIncompletas.length === 0, colunasIncompletas.map(({ titulo }) => titulo).join(", "));
+conferir("nenhum título de coluna com duas explicações", new Set(colunas.map(({ titulo }) => titulo)).size === new Set(colunas.map(({ titulo, explicacao }) => `${titulo} ${explicacao}`)).size);
 conferir("a data da conferência é a mais recente das fontes", catalogo.conferidoEm
   === Object.values(fontes).map((fonte) => fonte.conferidaEm).sort().at(-1));
-conferir("textos sem travessão", !/[—–]/.test(JSON.stringify(catalogo)));
+conferir("textos sem travessão", !/[—–]/.test(JSON.stringify([catalogo, colunas])));
 const publicados = ["nacional-101", "nacional-102"].map((nome) => ler(nome).leiaute);
 conferir("os dois leiautes publicados, com nome e significado, e o da NT 009 primeiro",
   Object.keys(catalogo.leiautes).join() === [...publicados].reverse().join()

@@ -411,6 +411,29 @@ await abrir("ibscbs");
 const campo = document.querySelector('.tela input[type="search"]');
 await digitar(campo, "01.01");
 const cartao = document.querySelector(".ibscbs-resultado .card");
+const abrirColuna = (tabela, titulo) => {
+  tecla("Escape");
+  evento("mouseover", tabela.querySelector(`th .info-icone[aria-label="Significado da coluna ${titulo}"]`));
+  return estadoDoPopup().texto;
+};
+const conferirColunas = (nome, tabela, titulos) => {
+  const nasColunas = [...tabela.querySelectorAll("th")].map((coluna) => {
+    const icone = coluna.querySelector(".info-icone");
+    const titulo = icone?.getAttribute("aria-label").replace("Significado da coluna ", "");
+    const popup = icone ? abrirColuna(tabela, titulo) : "";
+    return coluna.textContent === `${titulo}i` && popup.startsWith(titulo) && popup.includes("Fonte: ") ? titulo : `sem explicação: ${coluna.textContent}`;
+  });
+  tecla("Escape");
+  conferir(`${nome}: cada coluna explica o que significa, com a fonte`, nasColunas.join("|") === titulos.join("|"), nasColunas.join("|"));
+};
+conferirColunas("tabela do item", cartao, ["NBS", "indOp", "Atividade no SN (cAtvSN)", "Local incidência IBS", "cClassTrib"]);
+conferir("a coluna da atividade diz a situação dela no Nacional", dizASituacaoDaAtividade(abrirColuna(cartao, "Atividade no SN (cAtvSN)")), estadoDoPopup().texto);
+const [todosOsIndOp, regraDosIndOp] = document.querySelectorAll(".recolhido");
+conferirColunas("tabela de todos os indOp", todosOsIndOp, ["indOp", "Tipo de operação", "No anexo VII", "Marcado para NFS-e", "No Anexo C", "Na troca do Anexo I 1.02"]);
+const { colunaDaRegra } = await import("../js/colunas-ibscbs.js");
+conferirColunas("tabela da regra do anexo VIII", regraDosIndOp, ler("ibscbs").regraDosIndOp.colunas
+  .map((titulo) => (colunaDaRegra(titulo).explicacao ? titulo : `sem explicação: ${titulo}`)));
+tecla("Escape");
 conferir("item encontrado com a descrição", cartao?.textContent.includes("Análise E Desenvolvimento De Sistemas."));
 conferir("NBS listados", cartao?.textContent.includes("1.1502.10.00") && cartao?.textContent.includes("1.1502.90.00"));
 const linha90 = [...cartao.querySelectorAll("tbody tr")].find((l) => l.textContent.includes("1.1502.90.00"));
@@ -433,6 +456,7 @@ tecla("Escape");
 [...document.querySelectorAll(".modo-botao")].find((b) => b.textContent.includes("indOp")).click();
 await digitar(document.querySelector('.tela input[type="search"]'), "100301");
 const cartaoIndOp = document.querySelector(".ibscbs-resultado .card");
+conferirColunas("tabela do indOp", cartaoIndOp, ["Item LC 116", "NBS", "Atividade no SN (cAtvSN)", "cClassTrib"]);
 conferir("indOp com o tipo do anexo VII", cartaoIndOp?.textContent.includes("Demais serviços, em operações onerosas"));
 conferir("itens que usam o indOp", cartaoIndOp?.textContent.includes("01.01"));
 conferir("indOp diz em que lista oficial aparece", cartaoIndOp?.textContent.includes("Anexo C 1.01") && cartaoIndOp?.textContent.includes("Vale antes e depois na troca da tabela"));
@@ -457,9 +481,23 @@ await digitar(document.querySelector('.tela input[type="search"]'), "400");
 conferir("CST sem tributação avisa que o grupo e o cIndOp não se aplicam", cartaoDoCst().includes("Isenção") && cartaoDoCst().includes("Sem gIBSCBS e cIndOp")
   && cartaoDoCst().includes("E0859") && cartaoDoCst().includes("E0961") && cartaoDoCst().includes("No leiaute 1.01"));
 await digitar(document.querySelector('.tela input[type="search"]'), "200028");
+conferirColunas("tabela do CST", document.querySelector(".ibscbs-resultado .card"), ["cClassTrib", "Nome", "Na NFS-e", "Redução do IBS", "Redução da CBS", "Vigência"]);
 conferir("cClassTrib com o grupo aplicável, a redução e a marca de NFS-e", cartaoDoCst().includes("Com gIBSCBS e cIndOp") && cartaoDoCst().includes("60%")
   && document.querySelectorAll(".ibscbs-resultado tbody tr").length === 1);
 await digitar(document.querySelector('.tela input[type="search"]'), "220001");
+const { criarCartoes } = await import("../js/cartoes-ibscbs.js");
+const regraFicticia = { titulo: "Regra", colunas: ["P/S ONEROSA (S/N)", "ADQ EXTERIOR (S/N): NÃO", "ADQ EXTERIOR (S/N): SIM", "Coluna nova"], linhas: [["SIM", "100301", "100302", "-"]] };
+const cartoesCom = (mudancas) => criarCartoes({ ...ler("ibscbs"), ...mudancas }, catalogoDaNota.fontes);
+const colunasDaRegra = [...cartoesCom({ regraDosIndOp: regraFicticia }).daRegraDosIndOp().querySelectorAll("th")];
+conferir("regra do anexo VIII: coluna conhecida com ícone, e a que o anexo criar só com o título",
+  colunasDaRegra.map((coluna) => Boolean(coluna.querySelector(".info-icone"))).join() === "true,true,true,false" && colunasDaRegra.at(-1).textContent === "Coluna nova");
+for (const [trocaDoIndOpEm, dataNoPopup] of [["", "Em branco no anexo."], ["2027-01-15", "15/01/2027"]]) {
+  const comTroca = cartoesCom({ trocaDoIndOpEm }).deTodosOsIndOp();
+  document.body.append(comTroca);
+  conferir(`coluna da troca da tabela de indOp: ${dataNoPopup}`, abrirColuna(comTroca, "Na troca do Anexo I 1.02").includes(`Data da troca${dataNoPopup}`), estadoDoPopup().texto);
+  tecla("Escape");
+  comTroca.remove();
+}
 conferir("cClassTrib fora da NFS-e e com vigência encerrada", cartaoDoCst().includes("fora da NFS-e") && cartaoDoCst().includes("até 01/01/2026"));
 
 console.log("\n== validador ==");
