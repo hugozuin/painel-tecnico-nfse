@@ -52,7 +52,10 @@ function sempreNoGrupo(chave, { porChave, chaves }) {
 }
 
 function conferirDestinatario(destinatario, campo, contexto, registrar) {
-  if (!destinatario || typeof destinatario !== "object") return;
+  if (!grupoInformado(destinatario)) return;
+  const { indicador, ...dados } = destinatario;
+  const eOTomador = !preenchido(indicador) || Number(indicador) === 0;
+  if (eOTomador && !grupoInformado(dados)) return;
   if (["cpfCnpj", "codigoEstrangeiro", "naoNif"].some((identificacao) => preenchido(destinatario[identificacao]))) return;
   const { destCNPJ, destCPF, destNIF, destNaoNIF } = contexto.chaves;
   registrar(achado("alerta", "Destinatário do IBS e da CBS sem identificação", campo,

@@ -84,8 +84,10 @@
   precisa valer para a NFS-e (E0958) e ser do mesmo CST (E0959). Com RTC009, diz o
   que a nota não pode ter quando o CST não tem tributação do IBS e da CBS (E0859 e
   E0961) e cobra o indOp nos demais (E0860). A falta de CST, cClassTrib e, no
-  1.01, indOp é cobrada mesmo sem `valores.tributacao`, e o destinatário com
-  `naoNif` deixa de aparecer como sem identificação.
+  1.01, indOp é cobrada mesmo sem `valores.tributacao`.
+- Correção no validador: o destinatário do IBS e da CBS aparecia como sem
+  identificação quando trazia só o `indicador` 0, que diz que ele é o próprio
+  tomador, ou quando era identificado por `naoNif`.
 - O aviso "JSON sem o grupo ibscbs" passa a seguir a competência da nota e os
   prazos do Ato Conjunto RFB/CGIBS nº 4/2026, alterado pelo nº 7/2026: por
   subitem, para optante do Simples Nacional e para plataforma digital. Antes do

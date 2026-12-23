@@ -316,6 +316,12 @@ conferir("indOp fora da tabela, cClassTrib ausente e destinatário sem identific
   tem(ibscbs, "erro", "indOp fora da tabela", "servico[0].ibscbs.codigoOperacao")
   && tem(ibscbs, "erro", "cClassTrib do IBS e da CBS ausente", "servico[0].ibscbs.valores.tributacao.cct")
   && tem(ibscbs, "alerta", "Destinatário do IBS e da CBS sem identificação", "servico[0].ibscbs.destinatario"), resumo(ibscbs));
+const semIdentificacao = (destinatario) => ESQUEMAS.map((versaoEsquema) => daNota(analisarIbsCbs, { versaoEsquema, servico: [{ ibscbs: { ...notaLimpa.servico[0].ibscbs, destinatario } }] })
+  .some(({ titulo }) => titulo === "Destinatário do IBS e da CBS sem identificação"));
+conferir("indicador 0 diz que o destinatário é o tomador, sem mais nada a identificar", [{ indicador: 0 }, { indicador: "0" }, { indicador: 0, endereco: {} }, {}, { indicador: 0, cpfCnpj: "12345678909" }]
+  .every((destinatario) => !semIdentificacao(destinatario).includes(true)));
+conferir("outro destinatário, ou dado dele, precisa de identificação", [{ indicador: 1 }, { indicador: 1, razaoSocial: "Y" }, { indicador: 0, razaoSocial: "Y" }, { endereco: { cep: "87010000" } }]
+  .every((destinatario) => !semIdentificacao(destinatario).includes(false)));
 const naRaiz = daNota(analisarIbsCbs, { servico: [servicoLimpo], ibscbs: { codigoOperacao: "999999" } });
 conferir("grupo ibscbs na raiz: aviso de lugar e conferência do conteúdo",
   tem(naRaiz, "alerta", "Grupo ibscbs fora do lugar documentado", "ibscbs") && tem(naRaiz, "erro", "indOp fora da tabela", "ibscbs.codigoOperacao"), resumo(naRaiz));
