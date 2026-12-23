@@ -75,9 +75,11 @@ for (const [versao, { entradas }] of Object.entries(leiautes)) {
   conferir(`${versao}: inconsistências com texto e fonte, sem travessão`, inconsistencias.length > 0
     && inconsistencias.every((item) => item.texto && item.fontes?.length && !/[—–]/.test(item.texto)));
 }
-const textoDoLadoDoPlugNotas = JSON.stringify(plugnotas);
-conferir("lado do PlugNotas sem trecho de código",
-  !["CampoTecno(", "SetarCampo", "=>", "formatRounding(", "require(", "module.exports"].some((marca) => textoDoLadoDoPlugNotas.includes(marca)));
+const MARCAS_DE_CODIGO = ["CampoTecno(", "SetarCampo", "=>", "formatRounding(", "require(", "module.exports", "function"];
+const SAIDAS_DOS_INSUMOS = ["definicoes/plugnotas-nacional.json", "ferramentas/leitura-dos-insumos.json", "ferramentas/relatorio-geracao.json",
+  "ferramentas/conferencia-notas.json"];
+const saidasComCodigo = SAIDAS_DOS_INSUMOS.filter((arquivo) => MARCAS_DE_CODIGO.some((marca) => readFileSync(arquivo, "utf8").includes(marca)));
+conferir("nenhum trecho de código no que sai dos insumos internos", saidasComCodigo.length === 0, saidasComCodigo.join(", "));
 
 console.log("\n== de-para: o que muda entre os leiautes ==");
 definicoes.situacao = situacaoDaNota;
