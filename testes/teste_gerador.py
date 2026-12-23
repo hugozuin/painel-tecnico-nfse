@@ -24,7 +24,7 @@ import gerar_definicoes as gerador
 import leiaute_nacional
 import plugnotas_nacional
 import tabelas_ibscbs
-from conferir_notas import comparar, conferir, dependencias_da_sondagem, formas, ler_pares, separar_por_leiaute
+from conferir_notas import comparar, conferir, formas, ler_pares, separar_por_leiaute
 from documentacao_api import ler_documentacao, nomes_no_xml, valores_da_descricao
 from leitura_componente import ler_componente, ler_script
 from leitura_dos_insumos import ler_insumos, ler_lib
@@ -32,7 +32,7 @@ from leitura_getrps import ler_getrps
 from leitura_mapping import ler_mapping
 from leitura_planilhas import abrir_planilha, ler_leiaute, ler_regras
 from leitura_xsd import ler_xsd
-from sondar_lib import diagnosticar, sondar
+from sondar_lib import aplicar_leitura, aplicar_lib, diagnosticar, sondar
 
 falhas = 0
 
@@ -166,9 +166,9 @@ conferir_caso("lib que não muda com RTC009 fica com o que faz no RTC007, sem a 
 conferir_caso("tabela sem relação com o esquema não ganha condição", tabela(sem_o_rtc009["sondagem"]["1.01"]["RegimePrestador"], "prestador.regime").keys() == {"json", "valores"})
 
 print("\n== conferência de notas ==")
-pares = ler_pares(FIXTURES / "notas")
+pares, _ = ler_pares(FIXTURES / "notas")
 conferir_caso("par escolhe a nota mais parecida com o XML", len(pares) == 1 and pares[0][0]["prestador"]["cpfCnpj"] == "DOCUMENTO-FICTICIO")
-relatorio = conferir(pares, FIXTURES / "props", dependencias_da_sondagem(sondagem),
+relatorio = conferir(pares, sondagem, FIXTURES / "props",
                      {"NFSe/infNFSe/DPS/infDPS/prest/regTrib/regEspTrib": {"lib:RegimePrestador"}})
 tags = relatorio["tags"]
 fone = tags["NFSe/infNFSe/DPS/infDPS/prest/fone"]["ligacoes"]
@@ -182,13 +182,80 @@ conferir_caso("texto igual sem sinais", descricao["iguais"] == 1 and descricao["
 conferir_caso("verAplic do XML e nota no leiaute da versão da DPS",
               relatorio["verAplic"] == {"TESTE_1": 1} and {v: len(p) for v, p in separar_por_leiaute(pares).items()} == {"1.01": 1})
 nota_com_rtc009 = [({"versaoEsquema": "RTC009", "servico": [{"proprio": {"valor": 12.5}, "retido": {"valor": 99}}]}, {"NFSe/infNFSe/DPS/infDPS/valores/vTeste": ["12.50"]})]
-conferidas = [conferir(nota_com_rtc009, FIXTURES / "props", dependencias_da_sondagem(sondagem), esquema=esquema)["tags"]["NFSe/infNFSe/DPS/infDPS/valores/vTeste"]["ligacoes"]
+conferidas = [conferir(nota_com_rtc009, sondagem, FIXTURES / "props", esquema=esquema)["tags"]["NFSe/infNFSe/DPS/infDPS/valores/vTeste"]["ligacoes"]
               for esquema in (None, "RTC007")]
 conferir_caso("nota com RTC009 e lib que não o conhece: vale o esquema da sondagem", ["lib:ValorImposto" in ligacoes for ligacoes in conferidas] == [False, True], str(conferidas))
 texto_do_relatorio = json.dumps(relatorio, ensure_ascii=False)
 conferir_caso("relatório sem valores das notas", not any(valor in texto_do_relatorio for valor in ("DOCUMENTO-FICTICIO", "4439990000", "Linha um", "150.5")))
 conferir_caso("formas: CNPJ com máscara", "d:12345678000100" in formas("12.345.678/0001-00"))
 conferir_caso("comparar texto com sinais", comparar(["Olá, mundo"], ["Ola mundo"], set()) == "igualSemSinais")
+
+print("\n== conferência de notas sem a lib ==")
+pela_leitura = conferir(pares, sondagem, None, {"NFSe/infNFSe/DPS/infDPS/prest/regTrib/regEspTrib": {"lib:RegimePrestador"}})
+conferir_caso("a última leitura da lib confere igual à lib executada", pela_leitura["tags"] == relatorio["tags"]
+              and [r["libExecutada"] for r in (pela_leitura, relatorio)] == [False, True], str(pela_leitura["tags"]))
+nota_do_rtc007 = {"versaoEsquema": "RTC007", "servico": [{"modo": "1", "proprio": {"valor": 12.5}, "retido": {"valor": 99, "ativo": False}}], "prestador": {"regime": 2}}
+nota_com_mais_campos = {"servico": [{"modo": 1, "data": "2026-12-10", "codigo": "9", "retido": {"ativo": True, "valor": 0}}], "prestador": {"telefone": {"ddd": "44"}, "regime": 7}}
+notas_da_leitura = [nota_do_rtc007, {**nota_do_rtc007, "versaoEsquema": None}, nota_com_mais_campos, {"servico": [{}], "prestador": {}}]
+for chave_da_lib in sorted(sondagem):
+    executada, repetida = ([{v for v in map(str, saida["valores"].get(chave_da_lib, [])) if v not in ("", "None")} for saida in saidas]
+                           for saidas in (aplicar_lib(FIXTURES / "props", notas_da_leitura), aplicar_leitura(sondagem, notas_da_leitura)))
+    conferir_caso(f"{chave_da_lib}: a leitura repete a lib", all(uma == outra or (not uma and outra <= {"0"}) for uma, outra in zip(repetida, executada)), f"{repetida} {executada}")
+duas_tabelas = {"linha": "", "origens": [], "exigeNumero": [], "tabelas": [
+    {"json": "prestador.regime", "valores": {"ausente": "1", "5": "2"}}, {"json": "prestador.simples", "valores": {"ausente": "1", "true": "3"}}]}
+conferir_caso("tabelas que discordam não dão valor", [aplicar_leitura({"C": duas_tabelas}, [{"prestador": prestador}])[0]["valores"]["C"]
+              for prestador in ({}, {"simples": True}, {"regime": 5, "simples": True})] == [["1"], [], []])
+
+pasta_das_notas = Path(tempfile.mkdtemp(prefix="notas-"))
+XML_DA_DPS = (FIXTURES / "notas" / "nota-a.xml").read_text(encoding="utf-8")
+JSON_DA_NOTA = json.loads((FIXTURES / "notas" / "nota-a.json").read_text(encoding="utf-8"))
+NOTA_DO_SHELL = """/* 1 */
+{ _id: ObjectId('abc'), criadaEm: ISODate("2026-12-10T12:00:00Z"), nulo: null, ativo: true, vazio: [Object],
+  prestador: { cpfCnpj: 'DOCUMENTO-FICTICIO', "telefone": { ddd: "44", numero: '39990000' }, regime: NumberInt(1) },
+  servico: { codigo: '987601', discriminacao: 'Linha um\\n' +
+      'linha d\\u006fis', valor: { servico: NumberDecimal("150.50") }, retido: { ativo: true, valor: 3, aliquota: -2.5 } } }
+/* 2 */
+{ prestador: { cpfCnpj: 'OUTRO' }, servico: [] }
+/* 3 */
+{ situacao: 'CONCLUIDO', prestador: 'SO O RESUMO DA NOTA' }"""
+NOTA_DO_COMPASS = {"_id": {"$oid": "abc"}, "nfse": {"prestador": {"cpfCnpj": "DOCUMENTO-FICTICIO"}, "servico": [{"valor": {"servico": {"$numberDecimal": "150.5"}}}]}}
+
+
+def gravar_notas(arquivos):
+    shutil.rmtree(pasta_das_notas)
+    pasta_das_notas.mkdir()
+    for nome, conteudo in arquivos.items():
+        (pasta_das_notas / nome).parent.mkdir(exist_ok=True)
+        (pasta_das_notas / nome).write_bytes(conteudo if isinstance(conteudo, bytes) else conteudo.encode("utf-8"))
+    return pasta_das_notas
+
+
+try:
+    XML_DA_NFSE = f'<?xml version="1.0" encoding="UTF-8"?><NFSe xmlns="http://exemplo.invalid/nfse"><infNFSe><xLocEmi>Cidade</xLocEmi>{XML_DA_DPS}</infNFSe></NFSe>'
+    da_nfse, resumo = ler_pares(gravar_notas({"nota-a.json": json.dumps(JSON_DA_NOTA), "nota-a.xml": "\ufeff" + XML_DA_NFSE}))
+    conferir_caso("NFS-e com a DPS dentro vale como a DPS", da_nfse == pares and resumo["xmlComDps"] == 1, str(resumo))
+    pacote = pasta_das_notas / "notas.zip"
+    with zipfile.ZipFile(pacote, "w") as arquivo:
+        arquivo.writestr("tipo 1/da api.json", json.dumps(JSON_DA_NOTA))
+        arquivo.writestr("tipo 1/NFSe 123.XML", XML_DA_NFSE)
+        arquivo.writestr("tipo 2/sem par.json", json.dumps([{"servico": [{"codigo": "1"}]}]))
+        arquivo.writestr("tipo 2/municipal.xml", "<RPS><Numero>1</Numero></RPS>")
+        arquivo.writestr("tipo 2/quebrado.xml", "<DPS><a></DPS>")
+        arquivo.writestr("leia-me.pdf", b"%PDF")
+    do_zip, resumo = ler_pares(pacote)
+    conferir_caso("zip, pastas e nomes diferentes: o par é o JSON com mais valores em comum", do_zip == pares, str(resumo))
+    conferir_caso("resumo só com contagens", resumo == {"arquivos": 6, "ignorados": 1, "ilegiveis": 1, "xmlSemDps": 1, "notasEmJson": 3, "xmlComDps": 1, "pares": 1}, str(resumo))
+    do_shell, resumo = ler_pares(gravar_notas({"a.txt": NOTA_DO_SHELL.encode("utf-16"), "b.xml": XML_DA_NFSE}))
+    lida = do_shell[0][0] if do_shell else {}
+    conferir_caso("nota copiada do shell do Mongo", lida.get("prestador") == {"cpfCnpj": "DOCUMENTO-FICTICIO", "telefone": {"ddd": "44", "numero": "39990000"}, "regime": 1}
+                  and lida["servico"] == [{"codigo": "987601", "discriminacao": "Linha um\nlinha dois", "valor": {"servico": 150.5}, "retido": {"ativo": True, "valor": 3, "aliquota": -2.5}}]
+                  and resumo["notasEmJson"] == 2, str(do_shell)[:600])
+    do_compass, _ = ler_pares(gravar_notas({"a.json": json.dumps(NOTA_DO_COMPASS), "a.xml": XML_DA_DPS}))
+    conferir_caso("nota copiada do Compass, dentro de outro objeto", do_compass[0][0] == {"prestador": {"cpfCnpj": "DOCUMENTO-FICTICIO"}, "servico": [{"valor": {"servico": 150.5}}]}, str(do_compass)[:400])
+    sem_semelhanca, _ = ler_pares(gravar_notas({"a.json": json.dumps(JSON_DA_NOTA[1]), "b.xml": XML_DA_DPS}))
+    conferir_caso("sem nome igual nem valores em comum, não forma par", sem_semelhanca == [])
+finally:
+    shutil.rmtree(pasta_das_notas)
 
 print("\n== getRps.js ==")
 getrps = ler_getrps(FIXTURES / "getRps.js")

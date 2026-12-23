@@ -49,7 +49,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from conferir_notas import conferir, dependencias_da_sondagem, ler_pares, separar_por_leiaute
+from conferir_notas import conferir, ler_pares, separar_por_leiaute
 from documentacao_api import MARCAS_DA_NT009, ler_documentacao
 from leiaute_nacional import gerar_leiautes
 from leitura_dos_insumos import ler_insumos
@@ -99,13 +99,17 @@ def gravar_leitura_dos_insumos(argumentos, documentacao, leiautes, agora):
 
 def conferidor(argumentos, publicaveis, agora, esquemas):
     conferencia = ler_json(RELATORIO_DA_CONFERENCIA, {"leiautes": {}})
-    pares = separar_por_leiaute(ler_pares(argumentos.notas)) if argumentos.notas else {}
+    pares = {}
+    if argumentos.notas:
+        lidos, resumo = ler_pares(argumentos.notas)
+        pares = separar_por_leiaute(lidos)
+        print("notas:   " + ", ".join(f"{nome} {quantidade}" for nome, quantidade in resumo.items()))
 
     def conferir_leiaute(contexto):
         leiaute = contexto["leiaute"]
         if leiaute in pares:
             conferencia["leiautes"][leiaute] = {"geradoEm": agora, **conferir(
-                pares.pop(leiaute), argumentos.lib, dependencias_da_sondagem(contexto["sondagem"]),
+                pares.pop(leiaute), contexto["sondagem"], argumentos.lib,
                 {tag: set(candidatos) for tag, candidatos in contexto["propostas"].items()}, publicaveis, canonizador(contexto["entradas"]),
                 esquemas.get(leiaute))}
         return conferencia["leiautes"].get(leiaute, {})
@@ -170,10 +174,10 @@ def main():
     parser.add_argument("--situacao", default=Path("definicoes/situacao-nt009.json"), type=Path)
     parser.add_argument("--saida", default=Path("definicoes"), type=Path)
     argumentos = parser.parse_args()
-    if argumentos.lib and not argumentos.api:
-        parser.error("--lib precisa de --api: a sondagem parte dos campos da documentação.")
-    if not argumentos.lib and any((argumentos.getRps, argumentos.script, argumentos.mapeamento, argumentos.mappingJson, argumentos.notas)):
-        parser.error("--rps, --script, --mapeamento, --mapping-json e --notas só valem junto de --lib.")
+    if (argumentos.lib or argumentos.notas) and not argumentos.api:
+        parser.error("--lib e --notas precisam de --api: a sondagem e a conferência partem dos campos da documentação.")
+    if not argumentos.lib and any((argumentos.getRps, argumentos.script, argumentos.mapeamento, argumentos.mappingJson)):
+        parser.error("--rps, --script, --mapeamento e --mapping-json só valem junto de --lib.")
     agora = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
     relatorio = ler_json(RELATORIO_DA_GERACAO)

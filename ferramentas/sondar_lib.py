@@ -61,6 +61,56 @@ def achatar_saida(resultado):
     return {"valores": valores, "erros": resultado.get("erros", [])}
 
 
+def valores_no_caminho(valor, partes):
+    if not partes:
+        return [] if valor in (None, "") or isinstance(valor, (dict, list)) else [valor]
+    if not isinstance(valor, dict):
+        return []
+    nome, resto = partes[0], partes[1:]
+    if not nome.endswith("[]"):
+        return valores_no_caminho(valor.get(nome), resto)
+    itens = valor.get(nome[:-2])
+    return [achado for item in itens for achado in valores_no_caminho(item, resto)] if isinstance(itens, list) else []
+
+
+def recortes_por_item(nota, dados):
+    listas = {parte["json"].split("[]")[0] for parte in dados["origens"] + dados["tabelas"] if "[]" in parte["json"]}
+    lista = listas.pop() if len(listas) == 1 else ""
+    itens = nota.get(lista)
+    return [{**nota, lista: [item]} for item in itens] if isinstance(itens, list) else [nota]
+
+
+def repetir_a_chave(dados, nota):
+    com_rtc007 = nota.get(CAMPO_DO_ESQUEMA) == ESQUEMA_RTC007
+
+    def lidos(campo):
+        return valores_no_caminho(nota, campo.split("."))
+
+    def vale(condicao):
+        achou = any(texto(valor) in condicao["valores"] for valor in lidos(condicao["campo"]) or [AUSENTE])
+        return achou == (condicao["tipo"] == "quando")
+
+    def aceito(campo, valor):
+        return campo not in dados["exigeNumero"] or (isinstance(valor, (int, float)) and not isinstance(valor, bool))
+
+    origens = [origem for origem in dados["origens"] if all(map(vale, origem["condicoes"]))]
+    valores = [valor for origem in origens for valor in lidos(origem["json"]) if aceito(origem["json"], valor)]
+    modos = {origem["modo"] for origem in dados["origens"]} if valores else set()
+    if "concatenacao" in modos:
+        return ["".join(map(texto, valores))]
+    if "soma" in modos:
+        return [sum(valor for valor in valores if isinstance(valor, (int, float)))]
+    tabelas = [tabela for tabela in dados["tabelas"] if "esquema" not in tabela or (tabela["esquema"] == ESQUEMA_RTC007) == com_rtc007]
+    saidas = {tabela["valores"].get(texto((lidos(tabela["json"]) or [AUSENTE])[0])) for tabela in tabelas}
+    return valores + [saida for saida in saidas if saida and len(saidas) == 1]
+
+
+def aplicar_leitura(sondagem, notas):
+    return [{"erros": [], "valores": {
+        chave: [valor for recorte in recortes_por_item(nota, dados) for valor in repetir_a_chave(dados, recorte)]
+        for chave, dados in sondagem.items()}} for nota in notas]
+
+
 def atribuir(alvo, caminho, valor):
     partes = caminho.split(".")
     for indice, parte in enumerate(partes):
