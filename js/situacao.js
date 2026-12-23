@@ -34,11 +34,10 @@ export function citacaoDaFonte(id) {
   return `${titulo}${atualizadaEm ? `, de ${dataBrasileira(atualizadaEm)}` : ""}`;
 }
 
+export const rotuloDaSituacao = (situacao) => definicoes.situacao?.situacoes[situacao]?.rotulo || situacao;
+
 export function seloDaSituacao(situacao) {
-  return criar("span", {
-    class: `badge ${CLASSE_DA_SITUACAO[situacao] || "badge-neutral"}`,
-    texto: definicoes.situacao?.situacoes[situacao]?.rotulo || situacao
-  });
+  return criar("span", { class: `badge ${CLASSE_DA_SITUACAO[situacao] || "badge-neutral"}`, texto: rotuloDaSituacao(situacao) });
 }
 
 export function seloNoPlugNotas(situacao) {

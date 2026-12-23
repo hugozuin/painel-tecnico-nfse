@@ -16,7 +16,8 @@
   rejeição dele vem em primeiro e já aberta, com o popup rolado até ela. No
   1.02, vale também o código que ela tem no 1.01, quando mudou.
 - **Copiar rejeição**, na rejeição aberta, leva só ela, com código, leiaute, tag,
-  caminho e fonte, para colar no atendimento.
+  caminho e fonte, para colar no atendimento. Se a regra está só no Anexo VI, a
+  situação dela vai junto.
 - Notas explicativas longas, inconsistências e fontes de apoio também começam
   recolhidas. **Copiar** leva tudo, inclusive o que está fechado.
 - O popup não cobre mais o ícone que o abriu, o que impedia clicar nele para

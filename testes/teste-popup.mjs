@@ -224,8 +224,13 @@ conferir("o botão diz ao leitor de tela qual rejeição copia", botaoDa(rejeica
 const [antigo] = leiautes;
 await copiarRejeicaoDe(antigo.porChave.get(chaveDaTag(comVariasRegras)), 0, antigo);
 conferir("no leiaute 1.01, a cópia cita o 1.01", copiado.startsWith("Rejeição E0529 no leiaute 1.01 do Nacional") && copiado.split("\n").at(-1).startsWith("Fonte: Anexo I 1.01"), copiado.slice(0, 200));
-await copiarRejeicaoDe(tagFicticia({ codigo: "EXXX", mensagem: "Ainda sem código.", situacao: "nao-confirmado" }), 0);
-conferir("regra só do anexo VI: a cópia diz isso e cita o anexo VI", copiado.includes("O Anexo I 1.02 não traz a regra.") && copiado.split("\n").at(-1).startsWith("Fonte: Anexo VI"), copiado);
+conferir("regra em vigor: a cópia não traz linha de situação", !copiado.includes("Situação:"), copiado.slice(0, 200));
+for (const situacao of ["naoConfirmado", "indisponivel"]) {
+  await copiarRejeicaoDe(tagFicticia({ codigo: "EXXX", mensagem: "Ainda sem código.", situacao }), 0);
+  const { rotulo } = definicoes.situacao.situacoes[situacao];
+  conferir(`regra só do anexo VI: a cópia traz a situação "${rotulo}" e cita o anexo VI`, copiado.split("\n")[1] === `Situação: ${rotulo}`
+    && copiado.includes("O Anexo I 1.02 não traz a regra.") && copiado.split("\n").at(-1).startsWith("Fonte: Anexo VI"), copiado);
+}
 const escreverNaAreaDeTransferencia = navigator.clipboard.writeText;
 navigator.clipboard.writeText = async () => { throw new Error("sem permissão"); };
 document.execCommand = () => false;

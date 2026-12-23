@@ -3,7 +3,7 @@ import { blocoRecolhido, conteudoDoPopup, copiarComAviso, grupoDoPopup, iconeInf
 import { definicoes } from "./definicoes.js";
 import { chaveDaTag } from "./leiautes.js";
 import { blocoDoApoio, grupoDaGeracao } from "./origem-plugnotas.js";
-import { citacaoDaFonte, itemPorId, listaDeFontes, seloDaSituacao, textoDaSituacao } from "./situacao.js";
+import { citacaoDaFonte, itemPorId, listaDeFontes, rotuloDaSituacao, seloDaSituacao, textoDaSituacao } from "./situacao.js";
 import { dataBrasileira, enumerar, nomeDoItem, referenciaDoItem, textoDaExecucao, textoDasDatas } from "./textos-nt009.js";
 
 const NOVIDADES = { nova: "Nova", alterada: "Mudou" };
@@ -104,10 +104,11 @@ const foiBuscada = (termos, { codigo, codigoAnterior }) => [codigo, codigoAnteri
 function botaoCopiarRejeicao(leiaute, entrada, regra, paragrafos) {
   const texto = () => [
     `Rejeição ${regra.codigo} no leiaute ${leiaute.id} do Nacional`,
+    regra.situacao ? `Situação: ${rotuloDaSituacao(regra.situacao)}` : "",
     `Tag ${entrada.tag}: ${semRaizDaNota(chaveDaTag(entrada))}`,
     ...paragrafos.map(({ textContent }) => textContent),
     `Fonte: ${citacaoDaFonte(regra.situacao ? "anexo-vi" : `anexo-i-${leiaute.id}`)}.`
-  ].join("\n");
+  ].filter(Boolean).join("\n");
   const botao = criar("button", {
     type: "button", class: "btn btn-outline btn-xs popup-copiar-rejeicao", texto: "Copiar rejeição",
     aoClicar: () => copiarComAviso(texto(), `Rejeição ${regra.codigo} copiada.`)

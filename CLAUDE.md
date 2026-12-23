@@ -244,7 +244,7 @@ vercel.json             cabeçalhos HTTP
 
 Tamanho atual dos módulos maiores: `telas/resolve.js` 509 linhas, `fluxo-resolve.js` 395,
 `credencial.js` 352, `shared.js` 333, `app.js` 279, `api/proxy.js` 277, `telas/depara.js` 265,
-`origem-plugnotas.js` 256, `telas/lote/retorno.js` 246, `cartoes-ibscbs.js` 217, `info.js` 207, `tags.js` 207,
+`origem-plugnotas.js` 256, `telas/lote/retorno.js` 246, `cartoes-ibscbs.js` 217, `tags.js` 208, `info.js` 207,
 `analise/retencoes.js` 163, `analise/contexto.js` 148, `perfis.js` 113, `styles.css` 1130.
 
 ## 5. Arquitetura e fluxos
@@ -800,8 +800,9 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
   também o que está fechado. Se a busca do de-para traz o código inteiro dela
   (ou, no 1.02, o que ela tinha no 1.01, `codigoAnterior`), a rejeição vem em
   primeiro e aberta, com o popup rolado até ela. **Copiar rejeição** leva só a
-  que está aberta, com código, leiaute, tag, caminho e fonte, sem o campo do
-  JSON, porque parte das ligações é inferida.
+  que está aberta, com código, leiaute, tag, caminho e fonte (e a situação, se a
+  regra está só no anexo VI), sem o campo do JSON, porque parte das ligações é
+  inferida.
 - Logs: histórico da sessão num painel lateral aberto pelo botão **Logs** do
   cabeçalho, com contador. Traz Identificar-se, Exportar (TXT) e Limpar. O
   histórico fica em `js/registro.js`, sem DOM; `app.js` assina com `ouvirLogs`
