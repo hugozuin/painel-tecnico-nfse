@@ -255,12 +255,15 @@ const { secoesDoPlugNotas } = await import("../js/origem-plugnotas.js");
 const comLigacaoHerdada = {
   ...entradaDaTag("NFSe/infNFSe/DPS/infDPS/", "tagNova"),
   plugnotas: { situacao: "preenchida", json: ["campo.novo"], origens: [
-    { fonte: "lib", chave: "ChaveDeTeste", campos: [{ json: "campo.novo" }], ligacao: "componente", herdadaDo: "1.01" },
+    { fonte: "lib", chave: "ChaveDeTeste", campos: [{ json: "campo.novo" }], ligacao: "mapping", herdadaDo: "1.01" },
     { fonte: "json", campos: [{ json: "campo.novo" }], ligacao: "documentacao", herdadaDo: "1.01" }
   ] }
 };
-const textosDaHeranca = (libComRtc009) => secoesDoPlugNotas(comLigacaoHerdada, libComRtc009)
-  .flatMap((secao) => [...secao.querySelectorAll(".popup-nota")]).map((nota) => nota.textContent).filter((texto) => texto.startsWith("Ligação lida no leiaute 1.01."));
+const notasDaTag = (libComRtc009) => secoesDoPlugNotas(comLigacaoHerdada, libComRtc009)
+  .flatMap((secao) => [...secao.querySelectorAll(".popup-nota")]).map((nota) => nota.textContent);
+const textosDaHeranca = (libComRtc009) => notasDaTag(libComRtc009).filter((texto) => texto.startsWith("Ligação lida no leiaute 1.01."));
+conferir("cada origem diz de onde veio a ligação", notasDaTag(false).includes("Ligação pelo Mapping.json, que liga a chave da lib à tag.")
+  && notasDaTag(false).includes("Ligação pela documentação da API."), notasDaTag(false).join(" | "));
 const [pelaLibSemRtc009, peloJsonSemRtc009] = textosDaHeranca(false);
 const [pelaLibComRtc009, peloJsonComRtc009] = textosDaHeranca(true);
 conferir("ligação herdada diz que falta a lib com RTC009", pelaLibSemRtc009.includes("falta confirmar na lib com RTC009") && peloJsonSemRtc009 === pelaLibSemRtc009);

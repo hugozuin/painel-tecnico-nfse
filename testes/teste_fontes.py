@@ -202,7 +202,7 @@ for leiaute, marca_de_fora in (("1.01", "soComRtc009"), ("1.02", "recusadoComRtc
     conferir(f"{leiaute}: nenhum campo com a marca {marca_de_fora}", not fora_de_vez, str(fora_de_vez[:5]))
     origens = [origem for bloco in blocos.values() for origem in bloco["origens"] + bloco.get("apoio", {}).get("origens", [])]
     conferir(f"{leiaute}: toda origem diz de onde veio a ligação",
-             all(o["ligacao"] in ("conferencia", "documentacao", "componente", "nome", "substituicao") for o in origens))
+             all(o["ligacao"] in ("conferencia", "mapping", "documentacao", "componente", "nome", "substituicao") for o in origens))
     conferir(f"{leiaute}: origem da lib e do getRps com arquivo e linha",
              all(re.fullmatch(r"[\w./-]+\.js:\d+", o["linha"]) for o in origens if o["fonte"] != "json"))
     conferir(f"{leiaute}: ligação por nota só com valor igual em todas as notas comparadas",

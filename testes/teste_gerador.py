@@ -29,6 +29,7 @@ from documentacao_api import ler_documentacao, nomes_no_xml, valores_da_descrica
 from leitura_componente import ler_componente, ler_script
 from leitura_dos_insumos import ler_insumos, ler_lib
 from leitura_getrps import ler_getrps
+from leitura_mapping import ler_mapping
 from leitura_planilhas import abrir_planilha, ler_leiaute, ler_regras
 from leitura_xsd import ler_xsd
 from sondar_lib import diagnosticar, sondar
@@ -341,14 +342,79 @@ conferir_caso("o 1.01 também diz que a tag muda com RTC009", {tag: bloco["mudaC
 conferir_caso("cobertura conta situações e chaves sem tag", coberturas["1.01"]["folhasDaDps"] == 11 and coberturas["1.01"]["semOrigem"] == 1
               and coberturas["1.01"]["chavesDaLibSemTag"] == [], str(coberturas["1.01"]))
 
+print("\n== Mapping.json: o elo entre a chave da lib e a tag ==")
+pasta_do_mapping = Path(tempfile.mkdtemp(prefix="mapping-"))
+
+
+def elos_de(documento):
+    arquivo = pasta_do_mapping / "elos.json"
+    arquivo.write_text(json.dumps(documento), encoding="utf-8")
+    elos, relatorio_dos_elos = ler_mapping(arquivo, [*leitura_ficticia["sondagem"]["1.01"], "reducao[].Numero", "Referencias[].Numero"], leiautes_ficticios)
+    return {versao: {tag.removeprefix(DPS): nomes for tag, nomes in por_tag.items()} for versao, por_tag in elos.items()}, relatorio_dos_elos
+
+
+try:
+    TRES_ELOS = {"serv/comExt/mdTeste": ["ModoTeste"], "serv/comExt/nAntigo": ["NumeroAntigo"], "valores/vRed/email": ["EmailReducao"]}
+    formas_do_arquivo = {
+        "árvore do XML com a chave na folha": {"DPS": {"infDPS": {
+            "serv": {"comExt": {"nAntigo": "NumeroAntigo", "mdTeste": {"campo": "ModoTeste", "tipo": "texto", "tamanho": 1}}},
+            "valores": {"vRed": {"email": ["EmailReducao"]}}}}},
+        "chave com o caminho no valor": {"versao": "1.01", "campos": {
+            "NumeroAntigo": "infDPS/serv/comExt/nAntigo", "ModoTeste": {"caminho": "infDPS.serv.comExt.mdTeste"}, "emailReducao": "/DPS/infDPS/valores/vRed[0]/email"}},
+        "registros com a chave e o caminho": [
+            {"chave": "NumeroAntigo", "grupo": "infDPS/serv/comExt", "tag": "nAntigo"}, {"de": "dados.ModoTeste", "para": "serv/comExt/mdTeste"},
+            {"de": "EmailReducao", "para": "valores/vRed/email", "descricao": "E-mail do fornecedor"}],
+    }
+    for nome, documento in formas_do_arquivo.items():
+        elos, relatorio_dos_elos = elos_de(documento)
+        conferir_caso(nome, elos["1.01"] == TRES_ELOS and elos["1.02"] == {"serv/comExt/mdTeste": ["ModoTeste"]}, str(elos))
+    conferir_caso("relatório: forma do arquivo sem os valores, chaves que ficaram de fora e chaves sem tag no leiaute",
+                  relatorio_dos_elos["forma"] == {"lista": 3, "primeiro": {"objeto": 3, "exemplos": {"chave": "texto", "grupo": "texto com barra", "tag": "texto"}}}
+                  and "FinalidadeTeste" in relatorio_dos_elos["chavesDaLibForaDoArquivo"] and "ModoTeste" not in relatorio_dos_elos["chavesDaLibForaDoArquivo"]
+                  and relatorio_dos_elos["leiautes"]["1.02"] == {"tags": 1, "chaves": 1, "chavesSemTag": ["EmailReducao", "NumeroAntigo"]}, str(relatorio_dos_elos))
+    sem_par, _ = elos_de({"ModoTeste": "cMun", "NumeroAntigo": "infDPS/serv/gVelho/nAntigo", "Numero": "valores/vRed/CEP", "outra": {"campo": "TipoRet", "tipo": "texto"}})
+    conferir_caso("nome que serve a duas tags, caminho com grupo que não existe e chave repetida não formam par", sem_par == {"1.01": {}, "1.02": {}}, str(sem_par))
+    com_lista, _ = elos_de({"reducao": {"Numero": "valores/vRed/CEP"}})
+    conferir_caso("chave de lista repetida vale quando a lista aparece no caminho", com_lista["1.01"] == {"valores/vRed/CEP": ["reducao[].Numero"]}, str(com_lista))
+finally:
+    shutil.rmtree(pasta_do_mapping)
+
+leitura_com_elos = {**leitura_ficticia, "sondagem": {"1.01": {**leitura_ficticia["sondagem"]["1.01"], "NumeroCerto": chave_ficticia("servico[].exterior.numeroAntigo")}},
+                    "mapping": {"1.01": {DPS + "serv/comExt/nAntigo": ["NumeroCerto"], DPS + "prest/xNada": ["FinalidadeTeste"], DPS + "prest/xFixo": ["ChaveSemLeitura"],
+                                         DPS + "valores/trib/tpRet": ["ModoTeste"], DPS + "valores/vRed/email": ["CepReducao"]}}}
+
+
+def montar_com_elos(ligacoes_das_notas):
+    conferencia = {"tags": {DPS + tag: {"presente": 4, "ligacoes": ligacoes_da_tag} for tag, ligacoes_da_tag in ligacoes_das_notas.items()}}
+    montados, _ = plugnotas_nacional.montar_os_leiautes(
+        leiautes_ficticios, documentacao_nt009, leitura_com_elos, lambda contexto: conferencia if contexto["leiaute"] == "1.01" else {})
+    return montados, {versao: {tag.removeprefix(DPS): [(o.get("chave"), o["ligacao"], o.get("herdadaDo")) for o in bloco["origens"]]
+                               for tag, bloco in por_tag.items()} for versao, por_tag in montados.items()}
+
+
+blocos_com_elos, origens_com_elos = montar_com_elos({"valores/trib/tpRet": {"lib:TipoRet": confirmacoes(4, True)}, "valores/vRed/email": {"lib:EmailReducao": confirmacoes(4)}})
+conferir_caso("o elo vale mais que o nome do componente", origens_com_elos["1.01"]["serv/comExt/nAntigo"] == [("NumeroCerto", "mapping", None)],
+              str(origens_com_elos["1.01"]["serv/comExt/nAntigo"]))
+conferir_caso("com o elo, valor que só coincide nas notas não vira origem", origens_com_elos["1.01"]["valores/trib/tpRet"] == [("ModoTeste", "mapping", None)],
+              str(origens_com_elos["1.01"]["valores/trib/tpRet"]))
+conferir_caso("chave do componente confirmada nas notas fica junto do elo", origens_com_elos["1.01"]["valores/vRed/email"]
+              == [("CepReducao", "mapping", None), ("EmailReducao", "conferencia", None)], str(origens_com_elos["1.01"]["valores/vRed/email"]))
+contraditos, origens_contraditas = montar_com_elos({"valores/trib/tpRet": {"lib:TipoRet": confirmacoes(4, True), "lib:ModoTeste": {"ambos": 4, "iguais": 1, "trivial": True}}})
+conferir_caso("elo que as notas contradizem fica com a inconsistência e com a chave que bateu", origens_contraditas["1.01"]["valores/trib/tpRet"]
+              == [("ModoTeste", "mapping", None), ("TipoRet", "conferencia", None)]
+              and "divergenciaNasNotas" in [i["tipo"] for i in contraditos["1.01"][DPS + "valores/trib/tpRet"]["inconsistencias"]], str(origens_contraditas["1.01"]["valores/trib/tpRet"]))
+conferir_caso("o elo preenche a tag que estava sem campo, e o 1.02 o herda", origens_com_elos["1.01"]["prest/xNada"] == [("FinalidadeTeste", "mapping", None)]
+              and origens_com_elos["1.02"]["prest/xNada"] == [("FinalidadeTeste", "mapping", "1.01")], str(origens_com_elos["1.02"]["prest/xNada"]))
+conferir_caso("elo com chave que a sondagem não viu não muda a tag", blocos_com_elos["1.01"][DPS + "prest/xFixo"]["situacao"] == "semCampoJson")
+
 print("\n== geração em dois passos ==")
 leiautes_da_nota = {versao: [
     tag_ficticia("prest/fone", titulo="Telefone de contato do prestador"), tag_ficticia("prest/regTrib/regEspTrib"), tag_ficticia("valores/vServPrest/vServ"), tag_ficticia("serv/cServ/xDescServ"),
     tag_ficticia("prest/xNome"), tag_ficticia("trib/CST")] for versao in ("1.01", "1.02")}
-insumos_ficticios = {"lib": FIXTURES / "props", "getRps": FIXTURES / "getRps.js", "script": FIXTURES / "LoadEnvio.txt", "mapeamento": FIXTURES / "Mapping.txt"}
+insumos_ficticios = {"lib": FIXTURES / "props", "getRps": FIXTURES / "getRps.js", "script": FIXTURES / "LoadEnvio.txt", "mapeamento": FIXTURES / "Mapping.txt", "mappingJson": None}
 leitura, relatorio_da_leitura = ler_insumos(insumos_ficticios, documentacao, leiautes_da_nota)
 conferir_caso("leitura guarda só a sondagem, o esquema dela, o getRps e os nomes do componente",
-              set(leitura) == {"sondagem", "esquemaDaSondagem", "getRps", "componente"} and list(leitura["componente"]) == ["1.01"]
+              set(leitura) == {"sondagem", "esquemaDaSondagem", "getRps", "componente", "mapping"} and list(leitura["componente"]) == ["1.01"]
               and set(relatorio_da_leitura) == {"camposLidosForaDaDocumentacao", "lib", "componente"})
 pasta_da_geracao = Path(tempfile.mkdtemp(prefix="geracao-"))
 arquivos_do_gerador = {nome: getattr(gerador, nome) for nome in ("LEITURA_DOS_INSUMOS", "RELATORIO_DA_CONFERENCIA")}
@@ -366,7 +432,7 @@ try:
                   and gerado["fontes"]["insumosLidosEm"] == "2026-02-03" and gerado["fontes"]["libSondadaComRtc009"] is False
                   and gerado["fontes"]["conferencia"]["1.01"] == {"pares": 1, "data": "2026-02-03", "verAplic": ["TESTE_1"]}, str(gerado["fontes"]))
     conferir_caso("campos da documentação sem o texto da descrição", all("descricao" not in campo for campo in gerado["campos"].values()) and "prestador.cpfCnpj" in gerado["campos"])
-    so_com_api = argparse.Namespace(api=FIXTURES / "api.json", notas=None, saida=pasta_da_geracao, lib=None, getRps=None, script=None, mapeamento=None)
+    so_com_api = argparse.Namespace(api=FIXTURES / "api.json", notas=None, saida=pasta_da_geracao, **dict.fromkeys(gerador.ORIGEM_DOS_INSUMOS))
     antes = (pasta_da_geracao / "plugnotas-nacional.json").read_bytes()
     gerador.gravar_lado_do_plugnotas(so_com_api, leiautes_da_nota, "2026-03-04T00:00:00+00:00")
     conferir_caso("sem os insumos, a leitura guardada dá o mesmo arquivo", (pasta_da_geracao / "plugnotas-nacional.json").read_bytes() == antes)

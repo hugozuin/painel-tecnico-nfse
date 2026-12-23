@@ -11,6 +11,7 @@ import re
 from leitura_componente import ler_componente
 from leitura_da_lib import campos_lidos_pela_lib
 from leitura_getrps import ler_getrps
+from leitura_mapping import ler_mapping
 from plugnotas_nacional import canonizador, sem_vez_no_leiaute
 from sondar_lib import diagnosticar, sondar, sondar_com_rtc009
 
@@ -41,9 +42,13 @@ def ler_insumos(fontes, documentacao, leiautes):
         **ler_lib(fontes["lib"], documentacao, extras),
         "getRps": list(ler_getrps(fontes["getRps"]).values()) if fontes.get("getRps") else [],
         "componente": {},
+        "mapping": {},
     }
     relatorio = {"camposLidosForaDaDocumentacao": extras, "lib": diagnosticar(fontes["lib"], documentacao["campos"], extras), "componente": {}}
     if fontes.get("script") and fontes.get("mapeamento"):
         leitura["componente"]["1.01"], relatorio["componente"]["1.01"] = ler_componente(
             fontes["script"], fontes["mapeamento"], canonizador(leiautes["1.01"]))
+    if fontes.get("mappingJson"):
+        nomes_da_lib = {nome for chaves in leitura["sondagem"].values() for nome in chaves}
+        leitura["mapping"], relatorio["mappingJson"] = ler_mapping(fontes["mappingJson"], nomes_da_lib, leiautes)
     return leitura, relatorio

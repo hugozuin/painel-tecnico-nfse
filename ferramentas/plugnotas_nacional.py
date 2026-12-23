@@ -7,7 +7,8 @@ Não abre insumo interno: parte do que já foi lido deles
 da documentação pública da API.
 
   1.01  a ligação de cada chave da lib com a tag segue a conferência de notas,
-        a documentação da API e, por último, os nomes do componente
+        o Mapping.json, a documentação da API e, por último, os nomes do
+        componente
   1.02  herda as ligações do 1.01, na posição nova da tag, sem os campos que a
         API recusa com RTC009, e recebe os campos que a documentação liga à
         tag. Quando a documentação troca um grupo por outro, vale a mesma
@@ -91,6 +92,7 @@ def preparar(leiaute, entradas, documentacao, leitura, anterior=None):
         "componente": leitura["componente"].get(leiaute, {}), "propostas": {}, "getRpsPorTag": {}, "herdadas": {},
         "anterior": anterior,
     }
+    propor_pelo_mapping(contexto, leitura.get("mapping", {}).get(leiaute, {}))
     propor_pelos_nomes(contexto, leitura["getRps"])
     propor_pela_documentacao(contexto, pela_documentacao)
     if anterior:
@@ -174,6 +176,13 @@ def nome_para_ponte(nome):
 
 def propor(contexto, tag, candidato, motivo):
     contexto["propostas"].setdefault(tag, {}).setdefault(candidato, set()).add(motivo)
+
+
+def propor_pelo_mapping(contexto, elos):
+    for tag, nomes in elos.items():
+        for nome in nomes:
+            if nome in contexto["sondagem"]:
+                propor(contexto, tag, f"lib:{nome}", "mapping")
 
 
 def guardar_do_getrps(contexto, tag, dados):
@@ -399,6 +408,19 @@ def unica_chave_com_o_nome_da_tag(entrada, sondagem, codigos):
     return None
 
 
+def chaves_da_tag(entrada, contexto, propostas, ligacoes, codigos):
+    herdadas = contexto["herdadas"].get(chave(entrada), {})
+    da_lib = [c for c in propostas if c.startswith("lib:") and c[4:] in contexto["sondagem"]]
+    com_elo = [c for c in da_lib if "mapping" in propostas[c]] or [c for c in da_lib if herdadas.get(c) == "mapping"]
+    confirmadas = [c for c in da_lib if confirmada(avaliacao(ligacoes, c)) or herdadas.get(c) == "conferencia"]
+    contradito = any(avaliacao(ligacoes, c) and not confirmada(avaliacao(ligacoes, c)) for c in com_elo)
+    achadas, campos = [], []
+    if not com_elo or contradito:
+        achadas, campos = descobrir_nas_notas(entrada, contexto, propostas, ligacoes, codigos)
+    propostas_da_lib = com_elo + confirmadas if com_elo else da_lib
+    return list(dict.fromkeys([c[4:] for c in propostas_da_lib] + achadas)), campos
+
+
 def bloco_da_tag(entrada, contexto, registro_das_notas):
     tag, sondagem, documentacao = chave(entrada), contexto["sondagem"], contexto["documentacao"]
     propostas = contexto["propostas"].get(tag, {})
@@ -406,16 +428,13 @@ def bloco_da_tag(entrada, contexto, registro_das_notas):
     ligacoes = registro_das_notas.get("ligacoes", {})
     codigos = codigos_do_leiaute(entrada)
 
-    def ligacao_de(candidato, padrao):
-        if confirmada(avaliacao(ligacoes, candidato)):
-            return "conferencia"
+    def completar(origem, candidato, padrao):
         motivos = propostas.get(candidato, set())
-        if "documentacao" in motivos:
-            return "documentacao"
-        return herdadas.get(candidato) or ("componente" if motivos else padrao)
-
-    def completar(origem, candidato):
-        if candidato in herdadas and origem["ligacao"] == herdadas[candidato] and not avaliacao(ligacoes, candidato):
+        direta = next((motivo for motivo in ("mapping", "documentacao") if motivo in motivos), None)
+        if confirmada(avaliacao(ligacoes, candidato)):
+            direta = "conferencia"
+        origem["ligacao"] = direta or herdadas.get(candidato) or ("componente" if motivos else padrao)
+        if not direta and candidato in herdadas and not avaliacao(ligacoes, candidato):
             origem["herdadaDo"] = "1.01"
         dados = ligacoes.get(candidato)
         if dados and (dados["ambos"] or dados.get("semTag")):
@@ -424,24 +443,21 @@ def bloco_da_tag(entrada, contexto, registro_das_notas):
 
     def origem_da_lib(nome, padrao):
         dados = sondagem[nome]
-        origem = {"fonte": "lib", "chave": nome, "linha": dados["linha"], "campos": dados["origens"],
-                  "tabelas": dados["tabelas"], "ligacao": ligacao_de(f"lib:{nome}", padrao)}
+        origem = {"fonte": "lib", "chave": nome, "linha": dados["linha"], "campos": dados["origens"], "tabelas": dados["tabelas"], "ligacao": ""}
         if dados["exigeNumero"]:
             origem["exigeNumero"] = dados["exigeNumero"]
-        return completar(origem, f"lib:{nome}")
+        return completar(origem, f"lib:{nome}", padrao)
 
     def origem_do_json(campos, fonte, extra=None, padrao="componente"):
         avaliados = [(ligacoes.get(f"json:{c}") or {}, c) for c in campos]
         melhor = max(avaliados, key=lambda par: (par[0].get("ambos", 0), par[0].get("semTag", 0)))[1]
         if fonte == "getRps":
             campos = [c for c in campos if c in documentacao["campos"]] or campos
-        origem = {"fonte": fonte, **(extra or {}), "campos": [{"json": c} for c in campos],
-                  "ligacao": ligacao_de(f"json:{melhor}", padrao)}
-        return completar(origem, f"json:{melhor}")
+        origem = {"fonte": fonte, **(extra or {}), "campos": [{"json": c} for c in campos], "ligacao": ""}
+        return completar(origem, f"json:{melhor}", padrao)
 
-    propostas_da_lib = [c[4:] for c in propostas if c.startswith("lib:") and c[4:] in sondagem]
-    achadas_nas_notas, campos_das_notas = descobrir_nas_notas(entrada, contexto, propostas, ligacoes, codigos)
-    origens = [origem_da_lib(nome, "conferencia") for nome in dict.fromkeys(propostas_da_lib + achadas_nas_notas)]
+    chaves, campos_das_notas = chaves_da_tag(entrada, contexto, propostas, ligacoes, codigos)
+    origens = [origem_da_lib(nome, "conferencia") for nome in chaves]
     if not origens and codigos and not contexto["anterior"]:
         pelo_nome = unica_chave_com_o_nome_da_tag(entrada, sondagem, codigos)
         origens = [origem_da_lib(pelo_nome, "nome")] if pelo_nome else []

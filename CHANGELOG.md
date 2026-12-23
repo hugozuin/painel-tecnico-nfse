@@ -83,6 +83,10 @@
   no 1.01, e com RTC009, no 1.02. O `versaoEsquema` vai para toda função das
   props que o cita, e o relatório da geração lista as funções que a sondagem não
   chamou ou que falharam. O efeito no de-para depende de gerar com os insumos.
+- O gerador aceita o `Mapping.json` do Nacional (`--mapping-json`) como elo entre
+  a chave da lib e a tag, no lugar da ligação inferida pelos nomes do
+  componente. O relatório traz a forma do arquivo, sem os valores, e o que não
+  achou par.
 - `js/leiautes.js` junta cada leiaute ao lado do PlugNotas quando a tela ou o
   validador precisa dele, e `js/textos-nt009.js` guarda os textos da NT 009 sem
   DOM. Saem `de-para-nacional.json`, a NT 009 1.0 e os anexos VI 1.03 e 1.04.00.

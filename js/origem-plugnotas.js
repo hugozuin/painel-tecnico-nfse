@@ -13,6 +13,7 @@ const MARCAS_DO_GETRPS = {
 };
 
 const LIGACOES = {
+  mapping: "Ligação pelo Mapping.json, que liga a chave da lib à tag.",
   documentacao: "Ligação pela documentação da API.",
   componente: "Ligação inferida pelos nomes do script e do mapeamento do componente, usados só como apoio.",
   nome: "Ligação inferida pelo nome da chave e pelos códigos que a tag aceita.",

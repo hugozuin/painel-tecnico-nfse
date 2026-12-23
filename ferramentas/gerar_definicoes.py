@@ -14,6 +14,7 @@ escrito à mão:
                 que cada um diz da NT 009 (documentacao_api.py)
   lib props     buildTx2/padrao-NACIONAL: o que cada chave faz com o JSON
   getRps.js     fonte secundária, para tags que as props não cobrem
+  Mapping.json  elo entre a chave da lib e a tag do XML (leitura_mapping.py)
   Mapping.txt   apoio: campo do dataset do componente para o caminho no XML
   LoadEnvio     apoio: campo do TX2 para o campo do dataset
   notas         pares de JSON e XML do Nacional, para conferir as ligações
@@ -24,8 +25,8 @@ ferramentas/leitura-dos-insumos.json; só quem tem os insumos roda. O segundo
 junta essa leitura, a última conferência de notas e a documentação da API, e
 roda com fontes públicas.
 
-Os anexos são públicos e ficam em fontes/nacional. Lib, getRps, script,
-mapeamento e notas são internos: entram só por parâmetro e não vão para o
+Os anexos são públicos e ficam em fontes/nacional. Lib, getRps, Mapping.json,
+script, mapeamento e notas são internos: entram só por parâmetro e não vão para o
 repositório. O JSON gerado guarda nomes de campo, números de linha e
 tabelas de valores, nunca trechos de código nem dados das notas.
 
@@ -34,7 +35,7 @@ Uso:
 
   com os insumos, acrescente:
       --lib <pasta props> --rps <getRps.js> --script <LoadEnvio.txt> \\
-      --mapeamento <Mapping.txt> --notas <pasta>
+      --mapeamento <Mapping.txt> --mapping-json <Mapping.json> --notas <pasta>
 
 Sem --api, saem só os leiautes e as tabelas, e o plugnotas-nacional.json fica
 como na última geração. Sem --lib, vale a última leitura dos insumos. Sem
@@ -62,6 +63,7 @@ RELATORIO_DA_GERACAO = Path(__file__).with_name("relatorio-geracao.json")
 ORIGEM_DOS_INSUMOS = {
     "lib": "buildTx2/padrao-NACIONAL/props", "getRps": "buildTx2/getRps.js",
     "script": "Scripts/Nacional/LoadEnvio.txt", "mapeamento": "Arquivos/Esquemas/Nacional/v1.01/Mapping.txt",
+    "mappingJson": "Mapping.json",
 }
 
 
@@ -161,14 +163,15 @@ def main():
     parser.add_argument("--rps", dest="getRps", type=Path)
     parser.add_argument("--script", type=Path)
     parser.add_argument("--mapeamento", type=Path)
+    parser.add_argument("--mapping-json", dest="mappingJson", type=Path)
     parser.add_argument("--notas", type=Path)
     parser.add_argument("--situacao", default=Path("definicoes/situacao-nt009.json"), type=Path)
     parser.add_argument("--saida", default=Path("definicoes"), type=Path)
     argumentos = parser.parse_args()
     if argumentos.lib and not argumentos.api:
         parser.error("--lib precisa de --api: a sondagem parte dos campos da documentação.")
-    if not argumentos.lib and any((argumentos.getRps, argumentos.script, argumentos.mapeamento, argumentos.notas)):
-        parser.error("--rps, --script, --mapeamento e --notas só valem junto de --lib.")
+    if not argumentos.lib and any((argumentos.getRps, argumentos.script, argumentos.mapeamento, argumentos.mappingJson, argumentos.notas)):
+        parser.error("--rps, --script, --mapeamento, --mapping-json e --notas só valem junto de --lib.")
     agora = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
     relatorio = ler_json(RELATORIO_DA_GERACAO)

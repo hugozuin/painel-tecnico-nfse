@@ -19,6 +19,7 @@ inteira fica fora do deploy (`.vercelignore`).
 | [`executar_lib.cjs`](executar_lib.cjs) | Carrega as props da lib no Node, com substitutos para as utilidades ausentes | Node |
 | [`leitura_da_lib.py`](leitura_da_lib.py) | Lê nas props, sem executá-las, os campos do JSON que a lib usa, inclusive os que a documentação não traz | Python |
 | [`leitura_getrps.py`](leitura_getrps.py) | Lê o `getRps.js` sem executá-lo (fonte secundária) | Python |
+| [`leitura_mapping.py`](leitura_mapping.py) | Lê o `Mapping.json` do Nacional, o elo entre a chave da lib e a tag do XML | Python |
 | [`leitura_componente.py`](leitura_componente.py) | Lê o script e o mapeamento do componente, sem executá-los (apoio) | Python |
 | [`conferir_notas.py`](conferir_notas.py) | Compara pares de JSON e XML de notas reais com o de-para | Python, Node |
 | [`gerar_manual.py`](gerar_manual.py) | Gera o manual de uso `documentacao.pdf` | Python 3.10+, reportlab, svglib |
@@ -118,6 +119,7 @@ python ferramentas/gerar_definicoes.py --anexos fontes/nacional \
   --rps <getRps.js> \
   --script <LoadEnvio.txt> \
   --mapeamento <Mapping.txt> \
+  --mapping-json <Mapping.json> \
   --notas <pasta com pares de notas>
 ```
 
@@ -129,16 +131,17 @@ python ferramentas/gerar_definicoes.py --anexos fontes/nacional \
 | `--rps` | `buildTx2/getRps.js` | Interno |
 | `--script` | `Scripts/Nacional/LoadEnvio.txt` do componente | Interno, só apoio |
 | `--mapeamento` | `Esquemas/Nacional/v1.01/Mapping.txt` do componente | Interno, só apoio |
+| `--mapping-json` | `Mapping.json` do Nacional | Interno, opcional |
 | `--notas` | Pasta com pares `<nome>.json` (JSON de emissão) e `<nome>.xml` (DPS gerada) | Interno e sensível |
 | `--saida` | Pasta de destino dos JSON (`definicoes`, se omitido) | |
 
-Os cinco parâmetros internos só valem juntos de `--lib`. Sem `--notas`, vale o
+Os outros parâmetros internos só valem junto de `--lib`. Sem `--notas`, vale o
 último `conferencia-notas.json`; com `--notas`, cada nota entra no leiaute da
 versão da DPS dela, e só muda a conferência do leiaute que tiver nota na pasta.
 O uso completo está em `python ferramentas/gerar_definicoes.py --help`.
 
 > [!IMPORTANT]
-> Lib, getRps, script, mapeamento e notas são **internos**. Entram só por
+> Lib, getRps, `Mapping.json`, script, mapeamento e notas são **internos**. Entram só por
 > parâmetro, de uma pasta fora do repositório, e nunca vão para o Git. A
 > leitura guarda nomes de campo, números de linha e tabelas de valores; o
 > relatório da conferência guarda só nomes de tag, nomes de campo documentados
@@ -149,7 +152,7 @@ O uso completo está em `python ferramentas/gerar_definicoes.py --help`.
 
 ```mermaid
 flowchart LR
-    Insumos["Lib, getRps e<br/>componente<br/>(internos)"] -- "leitura_dos_insumos.py" --> Leitura["leitura-dos-insumos.json"]
+    Insumos["Lib, getRps, Mapping.json<br/>e componente<br/>(internos)"] -- "leitura_dos_insumos.py" --> Leitura["leitura-dos-insumos.json"]
     Notas["Notas reais<br/>(internas)"] -- "conferir_notas.py" --> Conferencia["conferencia-notas.json"]
     API["api.json"] --> Montagem["plugnotas_nacional.py"]
     Leiautes["Leiautes 1.01 e 1.02"] --> Montagem
@@ -206,15 +209,23 @@ documentação da API não depende dos insumos.
 3. **getRps.js** (`leitura_getrps.py`). Leitura estática, só para tags que as
    props não cobrem (datas, série, número, substituição). Nas funções com ramos
    por padrão, vale o último retorno. Uso no Nacional não confirmado.
-4. **Ligação no 1.01.** Em ordem de força: conferência de notas, citação na
-   documentação da API, nomes do script e do mapeamento do componente (só
-   apoio) e, para chaves com tabela de códigos, nome da chave e códigos aceitos
-   pela tag.
-5. **Ligação no 1.02.** Herda as do 1.01 na posição nova da tag
+4. **Mapping.json** (`leitura_mapping.py`). Opcional. Liga a chave da lib à tag,
+   no lugar da ligação inferida pelos nomes do componente. A estrutura do
+   arquivo não é conhecida aqui, então a leitura aceita a árvore do XML com a
+   chave na folha, a chave com o caminho no valor e registros com os dois em
+   campos separados. Caminho só vale quando aponta uma única tag do leiaute. O
+   relatório da geração, em `insumos.mappingJson`, traz a forma do arquivo, sem
+   os valores, quantas tags e chaves foram ligadas em cada leiaute e os nomes
+   das chaves que ficaram de fora: é o que basta para ajustar a leitura.
+5. **Ligação no 1.01.** Em ordem de força: conferência de notas, `Mapping.json`,
+   citação na documentação da API, nomes do script e do mapeamento do
+   componente (só apoio) e, para chaves com tabela de códigos, nome da chave e
+   códigos aceitos pela tag.
+6. **Ligação no 1.02.** Herda as do 1.01 na posição nova da tag
    (`outroLeiaute`, no leiaute), sem os campos que a API recusa com RTC009, e
    recebe os campos que a documentação liga à tag. Quando a documentação troca
    um grupo por outro, vale a mesma informação dentro do grupo novo.
-6. **Conferência de notas** (`conferir_notas.py`). Para cada tag do XML,
+7. **Conferência de notas** (`conferir_notas.py`). Para cada tag do XML,
    compara o valor com os campos do JSON e com a saída da lib aplicada à mesma
    nota. Compara só quando o campo de origem está no JSON (a API completa o
    prestador pelo cadastro e calcula valores antes da lib).
@@ -230,7 +241,7 @@ DPS (caminho e tag):
 | `situacao` | `preenchida`, `semCampoJson` (fixo, numeração ou cadastro), `camposPrefeitura` (só pelos campos da prefeitura, via `@`, com o nome em `campoPrefeitura`) ou `semOrigem` |
 | `json`, `jsonCopiaDireta` | Campos do JSON; os de cópia direta recebem a conferência de tamanho e tipo no validador |
 | `origens` | Fonte (`lib`, `getRps` ou `json`), chave, arquivo e linha, campos com modo e condições, tabelas, `ligacao` e `notas` da conferência. `herdadaDo` marca a ligação que veio do 1.01 sem nota que a confirme no 1.02 |
-| `origens[].ligacao` | `conferencia`, `documentacao`, `componente`, `nome` ou `substituicao` (com o campo antigo em `trocaDe`) |
+| `origens[].ligacao` | `conferencia`, `mapping`, `documentacao`, `componente`, `nome` ou `substituicao` (com o campo antigo em `trocaDe`) |
 | `apoio` | Origens que não viraram principais, campos do TX2, mapeamento e linhas do script. `leiaute` diz quando os nomes são do mapeamento do 1.01 |
 | `inconsistencias` | Tipo, texto e fontes; na tela, viram o aviso discreto |
 | `mudaCom` | Em que `versaoEsquema` o preenchimento muda: `RTC007`, `RTC009` ou os dois |
@@ -240,6 +251,7 @@ DPS (caminho e tag):
 | Tema | Função | Regra |
 |---|---|---|
 | Descoberta nas notas | `escolher_descobertas` | Valor longo: fica o candidato igual em todas as notas e presente no maior número delas; com uma nota só, o de nome mais parecido com a tag. Código curto (até 2 caracteres): só com nome parecido (`semelhanca`, sem palavras genéricas como "tipo") e em pelo menos 3 notas, ou com semelhança forte |
+| Elo do `Mapping.json` | `chaves_da_tag` | Com o elo, outra chave da lib só fica se as notas a confirmarem. Se as notas contradizem o elo, os dois aparecem, com a inconsistência |
 | Domínio | `dentro_do_dominio` | Chave com tabela só liga a tag cujos códigos cobrem todas as saídas. Valem os códigos do XSD e, sem eles, os da descrição |
 | Bloqueio da descoberta | `descobrir_nas_notas` | Com uma chave da lib já confirmada, outra só entra se ler os mesmos campos |
 | Fonte principal | `bloco_da_tag` | Com origem na lib, getRps e JSON que leem outro campo vão para `apoio` e geram inconsistência |
