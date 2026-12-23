@@ -131,7 +131,7 @@ export function criarContexto(dados, esquema = "") {
     traduzir, chaves: Object.fromEntries(Object.entries(CHAVES).map(([nome, chave]) => [nome, traduzir(chave)])),
     avisoDaCorrelacao: dados.situacao?.fontes[dados.ibscbs?.fontes.correlacao]?.aviso || "",
     entradasComPlugNotas: entradas.filter((entrada) => entrada.plugnotas?.situacao === "preenchida"),
-    versaoDaDocumentacao: carregado?.fontes.plugnotas.api || "", apelidos: dados.regras?.apelidos || {}
+    versaoDaDocumentacao: carregado?.fontes.plugnotas.api || "", apelidos: dados.regras?.apelidos || {}, prazoDoIbsCbs: dados.regras?.prazoDoIbsCbs || null
   };
   const regrasDeclarativas = (dados.regras?.regras || []).map((regra) => regraNoLeiaute(regra, contexto, traduzir)).filter(Boolean);
   return { ...contexto, regrasDeclarativas };

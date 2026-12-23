@@ -14,6 +14,7 @@ import { arredondar, truncar, analisarValores } from "../js/analise/valores.js";
 import { derivarTipoRetencao, analisarRetencoes } from "../js/analise/retencoes.js";
 import { analisarIss } from "../js/analise/iss.js";
 import { analisarIbsCbs } from "../js/analise/ibscbs.js";
+import { dataDaRegra } from "../js/analise/prazo-ibscbs.js";
 import { analisarPeloDePara } from "../js/analise/de-para.js";
 import { juntarLeiaute } from "../js/leiautes.js";
 
@@ -376,6 +377,43 @@ conferir("cClassTrib vale quando a tabela oficial o marca para a NFS-e, nos dois
 const foraDaCorrelacao = (indOp, cct) => tem(comTributacao("RTC009", { cst: cct.slice(0, 3), cct }, indOp), "informacao", "Combinação de indOp e cClassTrib fora da correlação", "servico[0].ibscbs");
 conferir("a correlação só é conferida com códigos que valem", foraDaCorrelacao("100301", "200048") && !foraDaCorrelacao("030101", "200048")
   && !foraDaCorrelacao("999999", "000001") && !foraDaCorrelacao("100301", "999999") && !foraDaCorrelacao("100301", "400001"));
+
+console.log("\n== prazo do IBS e da CBS ==");
+const semOGrupo = (versaoEsquema, rps, { codigo = "010101", simplesNacional } = {}) =>
+  daNota(analisarIbsCbs, { versaoEsquema, rps, prestador: { simplesNacional }, servico: [{ codigo }] })[0];
+const [ANTES, NO_DIA, DEPOIS] = ["2026-09-30", "2026-10-01", "2026-12-15"].map((competencia) => ({ competencia }));
+const { prazos, orientacao, fonte: fonteDoAto, plataformaDigital } = dados.regras.prazoDoIbsCbs;
+conferir("a data da E0855 sai do texto oficial", dataDaRegra(regraDoAnexo(contextos.RTC009, contextos.RTC009.chaves.grupoIbsCbs, "E0855").regra) === "2026-10-01"
+  && regraDoAnexo(contexto, contexto.chaves.grupoIbsCbs, "E0855") === null);
+["", "RTC007", "RTC009"].forEach((versaoEsquema) => {
+  const [antes, noDia, depois] = [ANTES, NO_DIA, DEPOIS].map((rps) => semOGrupo(versaoEsquema, rps));
+  const citaE0855 = versaoEsquema === "RTC009";
+  conferir(`antes de 01/10/2026 é informação; a partir dela, alerta (${versaoEsquema || "sem versaoEsquema"})`, antes.severidade === "informacao" && !antes.detalhe.includes("E0855")
+    && !antes.detalhe.includes(orientacao.texto) && antes.detalhe.includes("no subitem 01.01 é obrigatório a partir de 01/10/2026") && antes.detalhe.endsWith("A competência da nota é 30/09/2026.")
+    && [noDia, depois].every(({ severidade, detalhe }) => severidade === "alerta" && detalhe.includes(orientacao.texto)), `${antes.detalhe} || ${noDia.detalhe}`);
+  conferir(`E0855 e a dúvida sobre a orientação do Portal só com RTC009 (${versaoEsquema || "sem versaoEsquema"})`, depois.detalhe.startsWith("Regra E0855: ") === citaE0855
+    && depois.detalhe.includes("Não há confirmação de que isso valha no leiaute 1.02") === citaE0855 && Boolean(depois.escopo) === citaE0855
+    && depois.fonte === [citaE0855 ? "Anexo I 1.02 (regra E0855 de IBSCBS)" : "", fonteDoAto, orientacao.fonte].filter(Boolean).join("; "), depois.fonte);
+});
+conferir("sem competência, vale a data de emissão do RPS", semOGrupo("", { dataEmissao: "2026-09-30T23:59:59-03:00" }).severidade === "informacao"
+  && semOGrupo("", { competencia: "2026-10-01", dataEmissao: "2026-09-30T23:59:59-03:00" }).severidade === "alerta");
+conferir("sem nenhuma data, é alerta e diz o que falta", semOGrupo("", undefined).severidade === "alerta" && semOGrupo("", {}).detalhe.endsWith("O JSON não traz rps.competencia nem rps.dataEmissao."));
+const inicioDo = (codigo, simplesNacional) => /a partir de (\d{2}\/\d{2}\/\d{4})/.exec(semOGrupo("", ANTES, { codigo, simplesNacional }).detalhe)?.[1];
+conferir("cada subitem segue o prazo do Ato", ["010301", "010501", "010901", "160101"].every((codigo) => inicioDo(codigo) === "01/03/2027")
+  && ["990201", "990301", "990401", "990501"].every((codigo) => inicioDo(codigo) === "01/01/2027") && ["010101", "160201", "140101", 10101].every((codigo) => inicioDo(codigo) === "01/10/2026"));
+conferir("optante do Simples Nacional tem o próprio prazo", inicioDo("010101", true) === "01/01/2027" && inicioDo("010501", true) === "01/03/2027" && inicioDo("010101", false) === "01/10/2026"
+  && semOGrupo("", DEPOIS, { simplesNacional: true }).severidade === "informacao");
+const doOptante = semOGrupo("RTC009", DEPOIS, { simplesNacional: true });
+conferir("optante com RTC009: a E0855 aparece junto com a nota do Anexo I que a contradiz", doOptante.severidade === "alerta" && doOptante.detalhe.startsWith("Regra E0855: ")
+  && doOptante.detalhe.includes(contextos.RTC009.porChave.get(contextos.RTC009.chaves.grupoIbsCbs).notas), doOptante.detalhe);
+conferir("diz os outros prazos quando o JSON não decide", semOGrupo("", DEPOIS).detalhe.includes("(optante do Simples Nacional: 01/01/2027; plataforma digital: 01/03/2027)")
+  && semOGrupo("", DEPOIS, { simplesNacional: false }).detalhe.includes("a partir de 01/10/2026 (plataforma digital: 01/03/2027).")
+  && semOGrupo("", DEPOIS, { codigo: "010501" }).detalhe.includes("a partir de 01/03/2027. "));
+conferir("serviço sem código: diz o intervalo dos prazos", semOGrupo("", DEPOIS, { codigo: "" }).detalhe.includes("começa entre 01/10/2026 e 01/03/2027, conforme o serviço."));
+conferir("prazos do Ato em ordem e com data", prazos.every(({ desde, simplesNacional, servicos }) => [desde, simplesNacional, plataformaDigital].every((data) => /^\d{4}-\d{2}-\d{2}$/.test(data))
+  && desde <= simplesNacional && servicos.every((prefixo) => /^\d*$/.test(prefixo))) && prazos.at(-1).servicos.join() === ""
+  && prazos.flatMap(({ alineas }) => alineas).sort().join("") === "bcdefgh");
+conferir("com o grupo, não há aviso de prazo", ESQUEMAS.every((versaoEsquema) => !daNota(analisarIbsCbs, { ...notaLimpa, versaoEsquema }).some(({ titulo }) => titulo === "JSON sem o grupo ibscbs")));
 
 console.log("\n== conferências tiradas do de-para ==");
 conferir("nota limpa sem alerta do de-para", daNota(analisarPeloDePara, notaLimpa).filter((item) => item.severidade !== "informacao").length === 0,

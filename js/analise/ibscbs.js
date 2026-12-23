@@ -1,6 +1,7 @@
 import { achado } from "./achado.js";
 import { grupoInformado, preenchido } from "./caminhos.js";
-import { fonteDaDocumentacao, fonteDoAnexo, fonteDoXsd } from "./contexto.js";
+import { fonteDaDocumentacao, fonteDoXsd } from "./contexto.js";
+import { avisarAusencia } from "./prazo-ibscbs.js";
 import { conferirPelasTabelas } from "./tabelas-ibscbs.js";
 
 function gruposDaNota(nota) {
@@ -8,7 +9,7 @@ function gruposDaNota(nota) {
     ? nota.servico.map((servico, posicao) => [servico, `servico[${posicao}]`])
     : nota?.servico ? [[nota.servico, "servico"]] : [];
   return {
-    primeiro: servicos[0]?.[1] || "servico[0]",
+    primeiro: servicos[0] || [null, "servico[0]"],
     grupos: servicos.filter(([servico]) => grupoInformado(servico?.ibscbs)).map(([servico, caminho]) => [servico.ibscbs, `${caminho}.ibscbs`])
   };
 }
@@ -22,18 +23,11 @@ export function analisarIbsCbs(nota, contexto, registrar) {
     if (grupos.length === 0) grupos.push([nota.ibscbs, "ibscbs"]);
   }
   if (grupos.length === 0) {
-    avisarAusencia(`${primeiro}.ibscbs`, contexto, registrar);
+    const [servico, caminho] = primeiro;
+    avisarAusencia({ nota, servico, campo: `${caminho}.ibscbs` }, contexto, registrar);
     return;
   }
   grupos.forEach(([grupo, caminho]) => conferirGrupo(grupo, caminho, contexto, registrar));
-}
-
-function avisarAusencia(campo, contexto, registrar) {
-  const { grupoIbsCbs } = contexto.chaves;
-  const nota = contexto.porChave.get(grupoIbsCbs)?.notas;
-  if (!nota) return;
-  registrar(achado("alerta", "JSON sem o grupo ibscbs", campo,
-    `Nas notas do grupo IBSCBS, o Anexo I registra: "${nota.replace(/\s+/g, " ").trim()}"`, fonteDoAnexo(contexto, "grupo IBSCBS"), [grupoIbsCbs]));
 }
 
 function conferirGrupo(grupo, caminho, contexto, registrar) {

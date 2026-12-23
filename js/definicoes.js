@@ -28,7 +28,7 @@ const validadores = {
     return invalida ? `rota sem servidor ou caminho: ${invalida.id || "sem id"}` : "";
   },
   "regras-validacao": (dados) => {
-    if (!dados || !Array.isArray(dados.regras)) return "estrutura fora do formato";
+    if (!dados || !Array.isArray(dados.regras) || !Array.isArray(dados.prazoDoIbsCbs?.prazos)) return "estrutura fora do formato";
     const invalida = dados.regras.find((regra) => !regra.tipo || !regra.id);
     return invalida ? `regra sem id ou tipo: ${invalida.id || "sem id"}` : "";
   },

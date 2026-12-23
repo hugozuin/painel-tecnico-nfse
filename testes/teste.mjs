@@ -263,8 +263,8 @@ conferir("PIS diferente da alíquota", tem(comErros, "PIS diferente da alíquota
 conferir("E0595 citada literalmente", comErros.some((a) => a.detalhe.includes("Não é permitido informar alíquota superior a 5%.")));
 conferir("suspensão sem processo", tem(comErros, "sem número de processo"));
 conferir("imune sem tipo", tem(comErros, "sem tipo de imunidade"));
-conferir("sem ibscbs cita a nota do Anexo I", comErros.some((a) => a.titulo === "JSON sem o grupo ibscbs"
-  && a.detalhe.includes(porChave.get(CHAVES.grupoIbsCbs).notas.slice(0, 40)) && a.fonte === "Anexo I 1.01 (grupo IBSCBS)"));
+conferir("sem ibscbs cita o Ato e a orientação do Portal", comErros.some((a) => a.titulo === "JSON sem o grupo ibscbs"
+  && a.fonte.startsWith("Ato Conjunto RFB/CGIBS nº 4/2026") && a.detalhe.includes("obrigatório a partir de 01/10/2026")));
 conferir("soma em vRetCSLL com a nota do Anexo I", comErros.some((a) => a.titulo.includes("vRetCSLL")
   && a.detalhe.includes(porChave.get(CHAVES.tpRetPisCofins).notas) && a.fonte.includes("Anexo I 1.01 (tpRetPisCofins)")));
 conferir("achado diz o leiaute conferido, sem marcador sobrando", comErros.some((a) => a.fonte.includes("XSD 1.01"))

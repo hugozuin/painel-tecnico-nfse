@@ -86,6 +86,11 @@
   E0961) e cobra o indOp nos demais (E0860). A falta de CST, cClassTrib e, no
   1.01, indOp é cobrada mesmo sem `valores.tributacao`, e o destinatário com
   `naoNif` deixa de aparecer como sem identificação.
+- O aviso "JSON sem o grupo ibscbs" passa a seguir a competência da nota e os
+  prazos do Ato Conjunto RFB/CGIBS nº 4/2026, alterado pelo nº 7/2026: por
+  subitem, para optante do Simples Nacional e para plataforma digital. Antes do
+  prazo, é só informação. Com RTC009, cita a regra E0855 e diz que ela diverge da
+  orientação do Portal de 07/08/2026, que não previa rejeição até 31/12/2026.
 - Correção no validador: "Exigibilidade suspensa sem número de processo" e
   "Tributação imune sem tipo de imunidade" apareciam mesmo com
   `processoSuspensao` e `tipoImunidade` informados.

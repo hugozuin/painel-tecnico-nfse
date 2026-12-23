@@ -272,6 +272,14 @@ não diz onde é executada só vira `erro` com a documentação da API.
 `apelidos` lista nomes de campo escritos errado com frequência e o nome certo,
 para o validador sugerir a correção.
 
+`prazoDoIbsCbs` guarda os prazos do Ato Conjunto RFB/CGIBS nº 4/2026, com a
+redação do nº 7/2026, para o achado "JSON sem o grupo ibscbs". Em `prazos`,
+`servicos` traz os prefixos do código do serviço, e vale a primeira linha que
+serve; a última, com o prefixo vazio, cobre os demais. `simplesNacional` é a data
+do optante, e `plataformaDigital`, a dos serviços de plataforma, que o JSON não
+identifica. `orientacao` é o que o Portal informou sobre a rejeição. Ato novo só
+muda esse bloco.
+
 > [!CAUTION]
 > Regra sem fonte documentada não entra. Nada de conhecimento geral: se não for
 > possível apontar o anexo, a documentação, a lib, o script ou o cálculo que a

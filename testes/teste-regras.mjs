@@ -334,6 +334,7 @@ const CASOS_EM_CODIGO = [
   ["E0330", "RTC009", { [CODIGO]: "010101", [TRIBUTACAO]: 9 }, { [TRIBUTACAO]: 6 }],
   ["E0331", "", { [CODIGO]: "010101", "emitente.tipo": 2, "prestador.endereco": NO_EXTERIOR }, { "prestador.endereco": { codigoCidade: "4115200" } }],
 
+  ["E0855", "RTC009", { [CODIGO]: "010101", "rps.competencia": "2026-10-01" }, { "rps.competencia": "2026-09-30" }, "alerta"],
   ["E0859", "RTC009", comCst("400", { [INDOP]: "100301" }), { [INDOP]: "" }],
   ["E0860", "RTC009", comCst("000"), { [INDOP]: "100301" }],
   ["E0901", "", comCst("000", { [INDOP]: "999999" }), { [INDOP]: "030103" }],
@@ -352,17 +353,17 @@ const CASOS_EM_CODIGO = [
   ["E0532", "", { [CODIGO]: "990101", [TRIBUTACAO]: 6 }, { [CODIGO]: "010101" }],
   ["E0532", "RTC009", { [CODIGO]: "990301", [TRIBUTACAO]: 6 }, { [TRIBUTACAO]: 3 }]
 ];
-const dadosDoValidador = { regras: { regras }, leiautes, ibscbs: ler("ibscbs"), situacao: ler("situacao-nt009") };
+const dadosDoValidador = { regras: ler("regras-validacao"), leiautes, ibscbs: ler("ibscbs"), situacao: ler("situacao-nt009") };
 const analisar = (valores) => analisarEmissao(montar(valores), dadosDoValidador);
-CASOS_EM_CODIGO.forEach(([codigo, versaoEsquema, comDefeito, correcao]) => {
+CASOS_EM_CODIGO.forEach(([codigo, versaoEsquema, comDefeito, correcao, severidade = "erro"]) => {
   const acusa = (valores) => analisar({ versaoEsquema, ...valores }).filter(({ detalhe }) => detalhe.startsWith(`Regra ${codigo}: `));
   const [antes, depois] = [acusa(comDefeito), acusa({ ...comDefeito, ...correcao })];
   const leiaute = leiauteDoEsquema(versaoEsquema);
-  conferir(`${codigo} (${leiaute})${antes[0] ? `: ${antes[0].titulo}` : ""}`, antes.length === 1 && antes[0].severidade === "erro" && depois.length === 0
+  conferir(`${codigo} (${leiaute})${antes[0] ? `: ${antes[0].titulo}` : ""}`, antes.length === 1 && antes[0].severidade === severidade && depois.length === 0
     && !/[{}]|undefined|NaN/.test(`${antes[0].detalhe} ${antes[0].fonte}`) && antes[0].fonte.startsWith(`Anexo I ${leiaute} (regra ${codigo} de `)
     && antes[0].escopo.includes("Nacional") && antes[0].tags.every((chave) => leiautes[leiaute].porChave.has(chave)), JSON.stringify([antes, depois]));
 });
-const MODULOS_COM_CODIGO = ["ajuste-bc", "composicao", "condominio", "exterior", "tabelas-ibscbs"];
+const MODULOS_COM_CODIGO = ["ajuste-bc", "composicao", "condominio", "exterior", "prazo-ibscbs", "tabelas-ibscbs"];
 const citados = MODULOS_COM_CODIGO.flatMap((modulo) => readFileSync(`js/analise/${modulo}.js`, "utf8").match(/\bE\d{4}\b/g));
 const semCasoEmCodigo = [...new Set(citados)].filter((codigo) => !CASOS_EM_CODIGO.some(([doCaso]) => doCaso === codigo));
 conferir("todo código citado nos módulos tem caso", semCasoEmCodigo.length === 0, semCasoEmCodigo.join(", "));
@@ -451,6 +452,7 @@ doTexto("1.02", "E0490", `${DOCUMENTO_NO_XML}/cNaoNIF`, ["for 0, então a DPS de
 });
 doTexto("1.02", "E0500", "valores/vAjusteBC/vAjusteBCIBSCBSComExt", ["somente pode ser informado se tpEmit = 1 e tribISSQN = 3 ou tpEmit = 2 ou 3 e tribISSQN = 1"]);
 doTexto("1.02", "E0501", "valores/vAjusteBC/vAjusteBCIBSCBSComExt", ["for negativo", "menor ou igual ao valor do serviço"]);
+doTexto("1.02", "E0855", "IBSCBS", ["É obrigatório declarar informações de IBS/CBS", "igual ou posterior a 01/10/2026"]);
 doTexto("1.02", "E0859", "IBSCBS/cIndOp", ["Não é permitido informar cIndOp", "ind_gIBSCBS = 0"]);
 doTexto("1.02", "E0860", "IBSCBS/cIndOp", ["É obrigatório informar cIndOp", "ind_gIBSCBS = 1"]);
 doTexto("1.02", "E0961", "IBSCBS/valores/trib/gIBSCBS", ["Não é permitido", "ind_gIBSCBS = 0"]);

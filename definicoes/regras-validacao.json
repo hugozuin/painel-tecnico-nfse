@@ -12,6 +12,23 @@
     "tipotributacao": "tipoTributacao",
     "codigoTributacaoMunicipio": "codigoTributacao"
   },
+  "prazoDoIbsCbs": {
+    "ato": "Ato Conjunto RFB/CGIBS nº 4/2026, alterado pelo nº 7/2026",
+    "fonte": "Ato Conjunto RFB/CGIBS nº 4/2026, art. 1º, III e § 1º, com a redação do nº 7/2026",
+    "url": "https://www.cgibs.gov.br/upload/arquivos/202611/13061456-ato-conjunto-7-rfb-cgibs-alteracao-ato-4.pdf",
+    "conferidoEm": "2026-12-22",
+    "prazos": [
+      { "alineas": ["b", "c"], "servicos": ["0103", "0105", "0109", "1601"], "desde": "2027-03-01", "simplesNacional": "2027-03-01" },
+      { "alineas": ["e", "f", "g", "h"], "servicos": ["99"], "desde": "2027-01-01", "simplesNacional": "2027-01-01" },
+      { "alineas": ["d"], "servicos": [""], "desde": "2026-10-01", "simplesNacional": "2027-01-01" }
+    ],
+    "plataformaDigital": "2027-03-01",
+    "orientacao": {
+      "texto": "O Portal informou em 07/08/2026 que a falta do grupo não rejeita a nota até 31/12/2026.",
+      "fonte": "Portal da NFS-e, orientação de 07/08/2026",
+      "url": "https://www.gov.br/nfse/pt-br/noticias/cgnfs-e-orienta-sobre-os-prazos-para%20destaque-de-ibs-cbs-nas-notas-fiscais-de-servico"
+    }
+  },
   "regras": [
     {
       "id": "prestador-documento-obrigatorio",
