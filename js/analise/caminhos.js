@@ -48,3 +48,7 @@ export function noMesmoItem(caminhoReal, alvo) {
 export function preenchido(valor) {
   return valor !== undefined && valor !== null && String(valor).trim() !== "";
 }
+
+export function informado(valor) {
+  return valor !== null && typeof valor === "object" ? Object.values(valor).some(informado) : preenchido(valor);
+}

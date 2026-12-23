@@ -3,6 +3,7 @@ import { achado, FONTES } from "../js/analise/achado.js";
 import { noMesmoItem, percorrerValores, resolverCaminho, preenchido } from "../js/analise/caminhos.js";
 import { CHAVES, criarContexto, chavesDoJson, esquemaDaNota, regraDoAnexo, significadoDoCodigo } from "../js/analise/contexto.js";
 import { analisarEsquema } from "../js/analise/esquema.js";
+import { analisarPelaNt009 } from "../js/analise/nt009.js";
 import { aplicarRegrasDeclarativas } from "../js/analise/regras-declarativas.js";
 import { analisarTextos, analisarDescricao } from "../js/analise/texto.js";
 import { analisarNomesDeCampo, analisarTiposTrocados } from "../js/analise/campos.js";
@@ -130,6 +131,75 @@ for (const versaoEsquema of [undefined, "RTC007"]) {
 conferir("homologação com RTC009 sem achado", naHomologacao({ versaoEsquema: "RTC009" }).length === 0);
 conferir("homologação com valor fora da lista traz o alerta e o erro", naHomologacao({ versaoEsquema: "RTC09" }).map((item) => item.severidade).join() === "alerta,erro");
 
+console.log("\n== NT 009: campos liberados, recusados e ignorados ==");
+const MARCAS = ["naoAceito", "soComRtc009", "valoresSoComRtc009", "recusadoComRtc009"];
+const { campos: camposDaApi, grupos: gruposDaApi } = plugnotas;
+const caminhoDentroDe = (caminho, grupo) => caminho.startsWith(`${grupo}.`) || caminho.startsWith(`${grupo}[]`);
+const comMarca = (marca) => Object.entries({ ...camposDaApi, ...gruposDaApi }).filter(([caminho, registro]) => registro[marca]
+  && !Object.entries(gruposDaApi).some(([grupo, marcas]) => marcas[marca] && caminhoDentroDe(caminho, grupo)));
+const comCampo = (caminho, valor, versaoEsquema) => {
+  const nota = { ...(versaoEsquema && { versaoEsquema }) };
+  const partes = caminho.split(".");
+  partes.reduce((pai, parte, posicao) => {
+    const chave = parte.replace("[]", "");
+    const filho = posicao < partes.length - 1 ? {} : valor;
+    pai[chave] = parte.endsWith("[]") ? [filho] : filho;
+    return filho;
+  }, nota);
+  return nota;
+};
+const caminhoReal = (caminho) => caminho.replaceAll("[]", "[0]");
+const valorDeTeste = (caminho) => (gruposDaApi[caminho] ? [{ qualquer: "x" }] : camposDaApi[caminho].valoresSoComRtc009?.[0] || 1);
+const pelaNt009 = (caminho, esquema, valor = valorDeTeste(caminho)) => daNota(analisarPelaNt009, comCampo(caminho, valor, esquema));
+conferir("a documentação publicada tem as quatro marcas", MARCAS.every((marca) => comMarca(marca).length > 0));
+
+const achadoUnico = (achados, severidade, titulo, campo) => achados.length === 1 && tem(achados, severidade, titulo, caminhoReal(campo))
+  && achados[0].escopo.includes("Nacional") && achados[0].leiaute === "1.02" && achados[0].fonte.startsWith("Documentação da API")
+  && achados[0].tags.length > 0 && achados[0].tags.every((chave) => contextos.RTC009.porChave.has(chave)) && Boolean(achados[0].item);
+const semAviso = (lista) => lista.length === 0;
+const foraDoEsperado = (marca, esperar) => comMarca(marca).map(([caminho, registro]) => [caminho, esperar(caminho, registro)]).filter(([, certo]) => !certo).map(([caminho]) => caminho);
+const naoAceitos = foraDoEsperado("naoAceito", (caminho) => achadoUnico(pelaNt009(caminho, "RTC009"), "erro", "Campo ainda não aceito pela API", caminho));
+conferir("com RTC009, todo campo ainda não liberado é erro", naoAceitos.length === 0, naoAceitos.join(", "));
+const recusados = foraDoEsperado("recusadoComRtc009", (caminho, { recusadoComRtc009 }) => {
+  const achados = pelaNt009(caminho, "RTC009");
+  return achadoUnico(achados, "erro", "Campo recusado com RTC009", caminho) && recusadoComRtc009.substitutos.every((campo) => achados[0].detalhe.includes(campo))
+    && semAviso(pelaNt009(caminho, "")) && semAviso(pelaNt009(caminho, "RTC007"));
+});
+conferir("com RTC009, todo campo substituído é erro e cita o substituto; sem ele, não há aviso", recusados.length === 0, recusados.join(", "));
+const ignorados = foraDoEsperado("soComRtc009", (caminho, { naoAceito }) => ["", "RTC007"].every((esquema) => {
+  const achados = pelaNt009(caminho, esquema);
+  return achadoUnico(achados, "alerta", "Campo que a API ignora sem RTC009", caminho) && achados[0].detalhe.includes("Ainda não aceito") === Boolean(naoAceito);
+}) && (naoAceito || semAviso(pelaNt009(caminho, "RTC009"))));
+conferir("sem RTC009, todo campo exclusivo da NT 009 é alerta", ignorados.length === 0, ignorados.join(", "));
+const soComRtc009 = foraDoEsperado("valoresSoComRtc009", (caminho) => achadoUnico(pelaNt009(caminho, ""), "erro", "Valor que só vale com RTC009", caminho)
+  && semAviso(pelaNt009(caminho, "RTC009")) && semAviso(pelaNt009(caminho, "", 1)));
+conferir("modoPrestacao 5 sem RTC009 é erro, e os outros valores não", soComRtc009.length === 0 && comMarca("valoresSoComRtc009")[0][0].endsWith("modoPrestacao"), soComRtc009.join(", "));
+
+const PEDIDOS = ["deducao", "servico[].valor.deducoes", "servico[].valor.percentualDeducoes", "servico[].ibscbs.valores.operacao.documentosReferenciados",
+  "servico[].infExterior.numeroDeclaracaoImp", "servico[].infExterior.numeroRegistroExp", "servico[].infExterior.valorServicos",
+  "servico[].ibscbs.imovel.inscricaoFiscal", "servico[].ibscbs.imovel.codigoCIB", "servico[].ibscbs.imovel.endereco"];
+const recusadosNaApi = comMarca("recusadoComRtc009").map(([caminho]) => caminho);
+conferir("os campos que a NT substituiu estão marcados na documentação", PEDIDOS.every((caminho) => recusadosNaApi.includes(caminho)), PEDIDOS.filter((caminho) => !recusadosNaApi.includes(caminho)).join(", "));
+conferir("dedução zerada não é recusada, como diz a documentação", ["servico[].valor.deducoes", "servico[].valor.percentualDeducoes", "servico[].infExterior.valorServicos"]
+  .every((caminho) => semAviso(pelaNt009(caminho, "RTC009", 0))));
+conferir("grupo vazio não gera aviso", [[], [{}], {}, null, ""].every((valor) => semAviso(pelaNt009("deducao", "RTC009", valor)) && semAviso(pelaNt009("servico[].ibscbs.condominio", "", valor))));
+conferir("grupo avisa uma vez, sem repetir nos campos de dentro", daNota(analisarPelaNt009, { versaoEsquema: "RTC009", deducao: [{ tipo: 1, valor: 2 }, { tipo: 1, valor: 3 }] }).length === 1);
+conferir("finalidadeNFSe 0 passa, e 1 é erro em qualquer esquema", ESQUEMAS.every((esquema) => semAviso(pelaNt009("servico[].ibscbs.finalidadeNFSe", esquema, 0))
+  && pelaNt009("servico[].ibscbs.finalidadeNFSe", esquema, 1).map((item) => `${item.severidade} ${item.item}`).join() === "erro 2.2"));
+conferir("o substituto leva a etiqueta da tag nova", pelaNt009("servico[].infExterior.numeroDeclaracaoImp", "RTC009")[0].tags.join().endsWith("serv/comExt/nDUIMP"));
+
+const catalogoComRestrita = { ...dados.situacao, itens: dados.situacao.itens.map((item) => (item.id === "2.7" ? { ...item, situacao: "restrita", producaoDesde: "" } : item)) };
+const comItemRestrito = (ambiente, versaoEsquema) => {
+  const achados = [];
+  const nota = { versaoEsquema, servico: [{ ibscbs: { bensMoveis: [{ ncm: "12345678", quantidade: 1 }] } }] };
+  analisarPelaNt009(nota, criarContexto({ ...dados, situacao: catalogoComRestrita, ambiente }, versaoEsquema), (item) => achados.push(item));
+  return achados;
+};
+const soNaRestrita = comItemRestrito("producao", "RTC009");
+conferir("item só em produção restrita vira um erro em produção, com o texto do catálogo", soNaRestrita.length === 1 && soNaRestrita[0].severidade === "erro" && soNaRestrita[0].item === "2.7"
+  && soNaRestrita[0].campo === "servico[0].ibscbs.bensMoveis[0].ncm" && soNaRestrita[0].detalhe.includes(dados.situacao.situacoes.restrita.significado), resumo(soNaRestrita));
+conferir("na homologação o item só em produção restrita passa", semAviso(comItemRestrito("homologacao", "RTC009")));
+
 console.log("\n== regras declarativas ==");
 const declarativas = daNota(aplicarRegrasDeclarativas, { prestador: { cpfcnpj: "1" }, servico: [{ codigo: "01.01" }] });
 conferir("código do serviço fora do formato, com o caminho real da lista", tem(declarativas, "erro", "Código do serviço sem 6 dígitos", "servico[0].codigo"), resumo(declarativas));
@@ -249,7 +319,7 @@ const conversao = pelaOrigem.find((item) => item.titulo === "Conversão de tipoT
 conferir("conversão cita o significado do anexo e a sondagem da lib", conversao?.detalhe.includes("Não Incidência") && conversao?.fonte.includes("sondagem"), conversao?.detalhe);
 
 console.log("\n== formato dos achados ==");
-const todos = [...esquemaTrocado, ...declarativas, ...textos, ...nomes, ...tipos, ...documentos, ...leiaute, ...valores, ...retencoes, ...semEsquema, ...semCodigo, ...propriaSemEsquema, ...iss, ...ibscbs, ...pelaOrigem];
+const todos = [...esquemaTrocado, ...comMarca("naoAceito").flatMap(([caminho]) => pelaNt009(caminho, "RTC009")), ...soNaRestrita, ...declarativas, ...textos, ...nomes, ...tipos, ...documentos, ...leiaute, ...valores, ...retencoes, ...semEsquema, ...semCodigo, ...propriaSemEsquema, ...iss, ...ibscbs, ...pelaOrigem];
 conferir("todo achado de cada módulo traz fonte, detalhe e lista de tags", todos.length > 0 && bemFormados(todos));
 
 console.log(falhas === 0 ? "\nTeste dos módulos do validador passou." : `\n${falhas} teste(s) falharam.`);

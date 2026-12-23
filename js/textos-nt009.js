@@ -20,19 +20,26 @@ export function textoDasDatas(item) {
 
 const COM_VALOR = { maiorQueZero: " quando o valor é maior que zero", diferenteDeZero: " quando o valor é diferente de zero" };
 
-function textoDoNaoAceito({ item, detalhe, exceto }) {
+function textoDoNaoAceito({ naoAceito: { item, detalhe, exceto }, soComRtc009 }) {
   const limite = exceto ? `Por enquanto, a API só aceita ${enumerar(exceto, "ou")}` : "Ainda não aceito pela API";
-  return `${limite} (NT 009, item ${item}): ${detalhe}.`;
+  const resposta = exceto ? "Outro valor volta com erro 400."
+    : `${soComRtc009 ? "Com versaoEsquema RTC009, a" : "A"} API responde erro 400 se o campo for informado.`;
+  return `${limite} (NT 009, item ${item}): ${detalhe}. ${resposta}`;
 }
 
-export function textosDasMarcas({ naoAceito, liberado, soComRtc009, valoresSoComRtc009, recusadoComRtc009 }) {
-  return [
-    naoAceito ? textoDoNaoAceito(naoAceito) : "",
-    liberado ? `Liberado pela Sefin (NT 009, item ${liberado.item}): homologação em ${dataBrasileira(liberado.homologacao)} e produção em ${dataBrasileira(liberado.producao)}.` : "",
-    soComRtc009 ? "Só vale com versaoEsquema RTC009. Sem ele, a API ignora o campo, sem erro." : "",
-    valoresSoComRtc009 ? `O valor ${enumerar(valoresSoComRtc009, "ou")} só vale com versaoEsquema RTC009. Sem ele, a API responde erro 400.` : "",
-    recusadoComRtc009
-      ? `Com versaoEsquema RTC009, a API responde erro 400${COM_VALOR[recusadoComRtc009.quando] || ""}. Substitutos na documentação: ${recusadoComRtc009.substitutos.join(", ")}.`
-      : ""
-  ].filter(Boolean);
+const TEXTOS_DAS_MARCAS = {
+  naoAceito: textoDoNaoAceito,
+  liberado: ({ liberado: { item, homologacao, producao } }) =>
+    `Liberado pela Sefin (NT 009, item ${item}): homologação em ${dataBrasileira(homologacao)} e produção em ${dataBrasileira(producao)}.`,
+  soComRtc009: () => "Só vale com versaoEsquema RTC009. Sem ele, a API ignora o campo, sem erro.",
+  valoresSoComRtc009: ({ valoresSoComRtc009 }) =>
+    `O valor ${enumerar(valoresSoComRtc009, "ou")} só vale com versaoEsquema RTC009. Sem ele, a API responde erro 400.`,
+  recusadoComRtc009: ({ recusadoComRtc009: { quando, substitutos } }) =>
+    `Com versaoEsquema RTC009, a API responde erro 400${COM_VALOR[quando] || ""}. Substitutos na documentação: ${substitutos.join(", ")}.`
+};
+
+export const textoDaMarca = (marca, documentado) => TEXTOS_DAS_MARCAS[marca](documentado);
+
+export function textosDasMarcas(documentado) {
+  return Object.keys(TEXTOS_DAS_MARCAS).filter((marca) => documentado[marca]).map((marca) => textoDaMarca(marca, documentado));
 }

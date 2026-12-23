@@ -103,7 +103,8 @@ console.log("\n== de-para: o que a documentação da API marca ==");
 const marcasDe = (campo) => textosDasMarcas(plugnotas.campos[campo]);
 const naoAceito = Object.keys(plugnotas.campos).find((campo) => plugnotas.campos[campo].naoAceito && !plugnotas.campos[campo].naoAceito.exceto);
 conferir("campo ainda não aceito cita o item da nota", marcasDe(naoAceito)[0].startsWith(`Ainda não aceito pela API (NT 009, item ${plugnotas.campos[naoAceito].naoAceito.item}): `), marcasDe(naoAceito)[0]);
-conferir("campo que só aceita um valor", marcasDe("servico[].ibscbs.finalidadeNFSe")[0].startsWith("Por enquanto, a API só aceita 0 (NT 009, item 2.2): "));
+conferir("campo que só aceita um valor", marcasDe("servico[].ibscbs.finalidadeNFSe")[0].startsWith("Por enquanto, a API só aceita 0 (NT 009, item 2.2): ")
+  && marcasDe("servico[].ibscbs.finalidadeNFSe")[0].endsWith("Outro valor volta com erro 400."));
 conferir("campo liberado com as datas", marcasDe("servico[].evento.codigoCidade")[0] === "Liberado pela Sefin (NT 009, item 2.14): homologação em 24/11/2026 e produção em 08/12/2026.");
 conferir("campo que a API ignora sem RTC009", marcasDe("servico[].evento.codigoCidade")[1] === "Só vale com versaoEsquema RTC009. Sem ele, a API ignora o campo, sem erro.");
 conferir("valor que só vale com RTC009", marcasDe("servico[].infExterior.modoPrestacao").at(-1) === "O valor 5 só vale com versaoEsquema RTC009. Sem ele, a API responde erro 400.");

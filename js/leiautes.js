@@ -19,6 +19,7 @@ export function juntarLeiaute(nacional, plugnotas) {
     entradas,
     porChave: new Map(entradas.map((entrada) => [chaveDaTag(entrada), entrada])),
     fontes: { nacional: nacional.fontes, plugnotas: plugnotas.fontes },
+    documentacao: { campos: plugnotas.campos, grupos: plugnotas.grupos },
     outro: { id: idDoOutro, blocos: plugnotas.leiautes[idDoOutro] || {} }
   };
 }

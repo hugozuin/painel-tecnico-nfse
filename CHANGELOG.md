@@ -49,6 +49,12 @@
   `versaoEsquema` não é um dos aceitos pela documentação. O achado ligado à
   NT 009 mostra a situação do item, com datas e fontes, e diz que vale só para
   nota emitida pelo Nacional.
+- Com RTC009, o validador aponta como erro o campo que a API ainda não aceita
+  (notas de ajuste, Simples Nacional e pagamentos vinculados) e o que a NT 009
+  substituiu, citando o substituto (ex.: `numeroDeclaracaoImp` por
+  `numeroDUIMP`). Sem RTC009, avisa que a API ignora o campo exclusivo da
+  NT 009 e aponta como erro o `modoPrestacao` 5. A lista vem das marcas da
+  documentação da API, sem nada digitado, e muda sozinha na próxima geração.
 - Correção no validador: "Exigibilidade suspensa sem número de processo" e
   "Tributação imune sem tipo de imunidade" apareciam mesmo com
   `processoSuspensao` e `tipoImunidade` informados.

@@ -194,7 +194,9 @@ tela. Domínio novo também precisa entrar em `DOMINIOS_LIBERADOS`, em
 ## Regras do validador
 
 `regras-validacao.json` traz as regras declarativas. As conferências que
-exigem cálculo ficam em `js/analise/`.
+exigem cálculo ficam em `js/analise/`. Os campos da NT 009 que a API ainda não
+aceita, recusa com RTC009 ou ignora sem ele não têm regra digitada: saem das
+marcas de `plugnotas-nacional.json` (`js/analise/nt009.js`).
 
 ```json
 {

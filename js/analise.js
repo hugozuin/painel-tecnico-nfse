@@ -1,5 +1,6 @@
 import { criarContexto, esquemaDaNota } from "./analise/contexto.js";
 import { analisarEsquema } from "./analise/esquema.js";
+import { analisarPelaNt009 } from "./analise/nt009.js";
 import { aplicarRegrasDeclarativas } from "./analise/regras-declarativas.js";
 import { analisarTextos, analisarDescricao } from "./analise/texto.js";
 import { analisarNomesDeCampo, analisarTiposTrocados } from "./analise/campos.js";
@@ -19,8 +20,8 @@ export { arredondar, truncar } from "./analise/valores.js";
 export { derivarTipoRetencao } from "./analise/retencoes.js";
 
 const CONFERENCIAS_DA_NOTA = [
-  analisarEsquema, aplicarRegrasDeclarativas, analisarTextos, analisarNomesDeCampo, analisarTiposTrocados, analisarDocumentosFiscais,
-  analisarLeiaute, analisarPeloDePara
+  analisarEsquema, analisarPelaNt009, aplicarRegrasDeclarativas, analisarTextos, analisarNomesDeCampo, analisarTiposTrocados,
+  analisarDocumentosFiscais, analisarLeiaute, analisarPeloDePara
 ];
 const CONFERENCIAS_DO_SERVICO = [analisarValores, analisarRetencoes, analisarIss, analisarDescricao];
 const ORDEM_DA_SEVERIDADE = { erro: 0, alerta: 1, informacao: 2 };
