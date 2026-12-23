@@ -1,4 +1,4 @@
-import { criar } from "./shared.js";
+import { criar, normalizarBusca, termosDaBusca } from "./shared.js";
 import { blocoRecolhido, conteudoDoPopup, grupoDoPopup, iconeInfo } from "./info.js";
 import { definicoes } from "./definicoes.js";
 import { chaveDaTag } from "./leiautes.js";
@@ -99,7 +99,9 @@ function resumosDasRegras(regras) {
   });
 }
 
-function blocoDaRegra(leiaute, regra, resumo) {
+const foiBuscada = (termos, { codigo, codigoAnterior }) => [codigo, codigoAnterior].some((nome) => nome && termos.includes(normalizarBusca(nome)));
+
+function blocoDaRegra(leiaute, { regra, resumo, buscada }) {
   const detalhes = [regra.aplicacao, regra.efeito, regra.nivel ? `Nível ${regra.nivel}` : ""].filter(Boolean).join(" · ");
   const cabecalho = criar("span", { class: "popup-regra-cabecalho" }, [
     criar("span", { class: "popup-regra-topo" }, [
@@ -116,10 +118,11 @@ function blocoDaRegra(leiaute, regra, resumo) {
     ...notasDaRegra(leiaute, regra).map((texto) => criar("p", { class: "popup-nota", texto })),
     paragrafoRotulado("popup-mensagem", "Observação", regra.observacao),
     detalhes ? criar("p", { class: "popup-regra-detalhes", texto: detalhes }) : null
-  ].filter(Boolean), { classe: "popup-regra popup-rejeicao" });
+  ].filter(Boolean), { classe: "popup-regra popup-rejeicao", aberto: buscada });
 }
 
-function grupoDasRejeicoes(leiaute, { regras }) {
+function grupoDasRejeicoes(leiaute, entrada, consulta) {
+  const { regras } = entrada;
   if (regras.length === 0) {
     return grupoDoPopup("Rejeições", [criar("p", { class: "popup-vazio", texto: "As fontes do leiaute não trazem regra de negócio para esta tag." })]);
   }
@@ -128,10 +131,13 @@ function grupoDasRejeicoes(leiaute, { regras }) {
     ? `As novas e as que mudaram valem em produção desde ${dataBrasileira(definicoes.situacao.leiautes[leiaute.id].producaoDesde)}.` : "";
   const origem = [doAnexo, vigencia].filter(Boolean).join(" ");
   const resumos = resumosDasRegras(regras);
+  const termos = termosDaBusca(consulta);
+  const rejeicoes = regras.map((regra, posicao) => ({ regra, resumo: resumos[posicao], buscada: foiBuscada(termos, regra) }))
+    .sort((uma, outra) => outra.buscada - uma.buscada);
   return grupoDoPopup(`Rejeições (${regras.length})`, [
-    ...regras.map((regra, posicao) => blocoDaRegra(leiaute, regra, resumos[posicao])),
+    ...rejeicoes.map((rejeicao) => blocoDaRegra(leiaute, rejeicao)),
     origem ? criar("p", { class: "popup-mensagem", texto: origem }) : null
-  ]);
+  ], { inicial: rejeicoes[0].buscada });
 }
 
 export function textoDasFontesDoPlugNotas(leiaute) {
@@ -154,12 +160,12 @@ function grupoDasFontes(leiaute, entrada, item) {
   ]);
 }
 
-function conteudoDaTag(leiaute, entrada) {
+function conteudoDaTag(leiaute, entrada, consulta) {
   const item = itemPorId(entrada.item || entrada.outroLeiaute?.item);
   return conteudoDoPopup([criar("code", { texto: entrada.tag })], [
     grupoDaDescricao(entrada),
     grupoDaGeracao(entrada, leiaute.fontes.plugnotas.libSondadaComRtc009),
-    grupoDasRejeicoes(leiaute, entrada),
+    grupoDasRejeicoes(leiaute, entrada, consulta),
     grupoDaSituacao(item),
     grupoDoOutroLeiaute(leiaute, entrada),
     grupoDasDivergencias(entrada),
@@ -167,11 +173,11 @@ function conteudoDaTag(leiaute, entrada) {
   ].filter(Boolean));
 }
 
-export function iconeDaTag(leiaute, entrada) {
+export function iconeDaTag(leiaute, entrada, consulta = "") {
   const quantidade = entrada.regras.length;
   return iconeInfo(
     `tag:${leiaute.id}:${chaveDaTag(entrada)}`,
-    () => conteudoDaTag(leiaute, entrada),
+    () => conteudoDaTag(leiaute, entrada, consulta),
     `Descrição, geração e rejeições de ${entrada.tag}`,
     quantidade ? String(quantidade) : ""
   );

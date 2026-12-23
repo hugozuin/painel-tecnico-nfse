@@ -31,14 +31,14 @@ const CLIQUE_DO_MOUSE = { detail: 1 };
 const tecla = (nome) => document.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: nome, bubbles: true }));
 const corpo = () => document.querySelector(".info-popup-corpo");
 const botaoCopiar = () => [...document.querySelectorAll(".info-popup button")].find((botao) => botao.textContent === "Copiar");
-const colocarNaPagina = (leiaute, entrada) => {
+const colocarNaPagina = (leiaute, entrada, consulta) => {
   tecla("Escape");
-  const icone = iconeDaTag(leiaute, entrada);
+  const icone = iconeDaTag(leiaute, entrada, consulta);
   document.getElementById("lista").replaceChildren(icone);
   return icone;
 };
-const abrirTag = (leiaute, entrada) => {
-  evento("click", colocarNaPagina(leiaute, entrada), CLIQUE_DO_MOUSE);
+const abrirTag = (leiaute, entrada, consulta) => {
+  evento("click", colocarNaPagina(leiaute, entrada, consulta), CLIQUE_DO_MOUSE);
   return corpo();
 };
 const gruposDe = (conteudo) => [...conteudo.querySelectorAll(".popup-grupo")];
@@ -115,8 +115,58 @@ conferir("tag sem regra diz isso no grupo das rejeições", rejeicoesDe(semRegra
 const comNotas = (notas) => gruposDe(abrirTag(leiauteNovo, { ...tagFicticia(), notas }))[0].querySelector("details");
 conferir("notas explicativas curtas abertas e longas recolhidas", comNotas("Nota curta.").open && !comNotas("Nota longa. ".repeat(40)).open);
 
-console.log("\n== popup: abrir e fechar uma rejeição ==");
+console.log("\n== popup: código buscado ==");
+const codigoDa = (rejeicao) => rejeicao.querySelector("summary .badge-info").textContent;
+const mostrarRejeicoes = (conteudo) => rejeicoesDe(conteudo).map((rejeicao) => `${codigoDa(rejeicao)}${rejeicao.open ? " aberta" : ""}`).join(", ");
+const primeiroOsDoCodigo = (lista, codigos, codigo) => [true, false].flatMap((doCodigo) => lista.filter((_, i) => (codigos[i] === codigo) === doCodigo));
+for (const leiaute of leiautes) {
+  const problemas = [];
+  let buscas = 0;
+  leiaute.entradas.filter(({ regras }) => regras.length > 0).forEach((entrada) => {
+    const codigos = entrada.regras.map(({ codigo }) => codigo);
+    const semBusca = rejeicoesDe(abrirTag(leiaute, entrada)).map(({ textContent }) => textContent);
+    new Set(codigos).forEach((codigo) => {
+      const rejeicoes = rejeicoesDe(abrirTag(leiaute, entrada, codigo));
+      const naOrdem = rejeicoes.map(({ textContent }) => textContent).join() === primeiroOsDoCodigo(semBusca, codigos, codigo).join();
+      const soAsBuscadasAbertas = rejeicoes.every((rejeicao) => rejeicao.open === (codigoDa(rejeicao) === codigo));
+      if (!naOrdem || !soAsBuscadasAbertas) problemas.push(`${chaveDaTag(entrada)} ${codigo}: ${mostrarRejeicoes(corpo())}`);
+      buscas += 1;
+    });
+  });
+  conferir(`leiaute ${leiaute.id}: cada código buscado vem em primeiro e aberto, com as outras rejeições na ordem de antes e fechadas`,
+    buscas > 400 && problemas.length === 0, mostrar(problemas));
+}
 const comVariasRegras = leiauteNovo.porChave.get("NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/tribISSQN");
+const codigoDoMeio = comVariasRegras.regras[3].codigo;
+const abertasCom = (entrada, consulta) => rejeicoesDe(abrirTag(leiauteNovo, entrada, consulta)).filter((rejeicao) => rejeicao.open).map(codigoDa).join();
+conferir("vale em minúsculas e junto de outros termos", abertasCom(comVariasRegras, ` ${comVariasRegras.tag}  ${codigoDoMeio.toLowerCase()} `) === codigoDoMeio);
+conferir("parte do código, a tag ou a busca vazia não abrem nada",
+  [codigoDoMeio.slice(0, -1), comVariasRegras.tag, "", undefined].every((consulta) => abertasCom(comVariasRegras, consulta) === ""));
+const comCodigoAnterior = tagFicticia({ mensagem: "Primeira." }, { mensagem: "Segunda.", codigoAnterior: "E0900" });
+conferir("o código do outro leiaute também abre a rejeição", abertasCom(comCodigoAnterior, "E0900") === "E0002" && codigoDa(rejeicoesDe(corpo())[0]) === "E0002", mostrarRejeicoes(corpo()));
+const comCodigoRepetido = tagFicticia({ mensagem: "Primeira." }, { codigo: "E0800", mensagem: "Segunda." }, { mensagem: "Terceira." }, { codigo: "E0800", mensagem: "Quarta." });
+abrirTag(leiauteNovo, comCodigoRepetido, "E0800");
+conferir("código repetido na tag abre todas as rejeições dele", mostrarRejeicoes(corpo()) === "E0800 aberta, E0800 aberta, E0001, E0003", mostrarRejeicoes(corpo()));
+
+const TOPO_DO_CORPO = 54;
+const ALTURA_DO_GRUPO = 200;
+const medirElemento = dom.window.Element.prototype.getBoundingClientRect;
+dom.window.Element.prototype.getBoundingClientRect = function medirNoPopup() {
+  if (this === corpo()) return { top: TOPO_DO_CORPO };
+  const posicao = gruposDe(corpo()).indexOf(this);
+  return posicao < 0 ? medirElemento.call(this) : { top: TOPO_DO_CORPO + ALTURA_DO_GRUPO * (posicao + 1) - corpo().scrollTop };
+};
+const rolagemAoAbrir = (consulta) => {
+  corpo().scrollTop = 90;
+  abrirTag(leiauteNovo, comVariasRegras, consulta);
+  return corpo().scrollTop;
+};
+const ateAsRejeicoes = ALTURA_DO_GRUPO * (gruposDe(abrirTag(leiauteNovo, comVariasRegras)).findIndex((grupo) => tituloDo(grupo).startsWith("Rejeições")) + 1);
+conferir("com o código buscado, o popup abre nas rejeições", ateAsRejeicoes > ALTURA_DO_GRUPO && rolagemAoAbrir(codigoDoMeio) === ateAsRejeicoes, String(corpo().scrollTop));
+conferir("sem código buscado, o popup abre na descrição", rolagemAoAbrir("") === 0 && rolagemAoAbrir(comVariasRegras.tag) === 0, String(corpo().scrollTop));
+dom.window.Element.prototype.getBoundingClientRect = medirElemento;
+
+console.log("\n== popup: abrir e fechar uma rejeição ==");
 const icone = colocarNaPagina(leiauteNovo, comVariasRegras);
 evento("mouseover", icone);
 conferir("passar o mouse abre sem fixar", estadoDoPopup().aberto && !estadoDoPopup().fixado);

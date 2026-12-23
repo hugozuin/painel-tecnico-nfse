@@ -187,6 +187,19 @@ conferir("cada selo explica o que significa ao passar o mouse",
 conferir("nome do TX2 fora da lista", !primeiro?.textContent.includes("IssRetido"));
 await digitar(busca, "E0580");
 conferir("busca por código de rejeição", [...document.querySelectorAll(".tag-nome")].some((t) => t.textContent === "tpRetISSQN"));
+const abrirTagDaLista = (tag) => {
+  const alvo = [...document.querySelectorAll(".depara-item")].find((item) => item.querySelector(".tag-nome").textContent === tag).querySelector(".info-icone");
+  evento("mouseover", alvo);
+  return [...document.querySelectorAll(".info-popup .popup-rejeicao")].map((rejeicao) => `${rejeicao.querySelector(".badge-info").textContent}${rejeicao.open ? " aberta" : ""}`);
+};
+await digitar(busca, "e0650");
+const comOCodigoBuscado = abrirTagDaLista("tpRetISSQN");
+conferir("buscar o código e abrir a tag traz a rejeição dele em primeiro, já aberta",
+  comOCodigoBuscado[0] === "E0650 aberta" && comOCodigoBuscado.filter((rejeicao) => rejeicao.endsWith("aberta")).length === 1, comOCodigoBuscado.join(", "));
+await digitar(busca, "tpRetISSQN");
+const semCodigoBuscado = abrirTagDaLista("tpRetISSQN");
+conferir("buscar pela tag traz as rejeições na ordem do anexo, todas fechadas",
+  semCodigoBuscado[0] === "E0580" && semCodigoBuscado.length === comOCodigoBuscado.length && !semCodigoBuscado.some((rejeicao) => rejeicao.endsWith("aberta")), semCodigoBuscado.join(", "));
 await digitar(busca, "retencao do issqn");
 conferir("busca pela descrição", [...document.querySelectorAll(".tag-nome")].some((t) => t.textContent === "tpRetISSQN"));
 await digitar(busca, "tpRetISSQN");

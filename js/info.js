@@ -14,8 +14,8 @@ export function secaoDoPopup(rotulo, texto) {
   return [criar("h4", { texto: rotulo }), criar("p", { class: "popup-texto", texto })];
 }
 
-export function grupoDoPopup(titulo, blocos) {
-  return criar("section", { class: "popup-grupo" }, [criar("h4", { texto: titulo }), ...blocos]);
+export function grupoDoPopup(titulo, blocos, { inicial = false } = {}) {
+  return criar("section", { class: inicial ? "popup-grupo popup-grupo-inicial" : "popup-grupo" }, [criar("h4", { texto: titulo }), ...blocos]);
 }
 
 export function blocoRecolhido(resumo, conteudo, { classe = "", aberto = false } = {}) {
@@ -70,8 +70,15 @@ function abrir(icone) {
   estado.situacao.textContent = "Shift ou clique no ícone para fixar";
   estado.corpo.replaceChildren(construir());
   estado.popup.hidden = false;
-  estado.corpo.scrollTop = 0;
   posicionar(icone);
+  rolarAteOGrupoInicial();
+}
+
+function rolarAteOGrupoInicial() {
+  const { corpo } = estado;
+  const grupo = corpo.querySelector(".popup-grupo-inicial");
+  corpo.scrollTop = 0;
+  if (grupo) corpo.scrollTop = grupo.getBoundingClientRect().top + grupo.clientTop - corpo.getBoundingClientRect().top;
 }
 
 function posicionar(icone) {
