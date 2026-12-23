@@ -941,6 +941,12 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
 - Commits pequenos, mensagem no imperativo em português (ex.: "Adiciona CSP no
   vercel.json"). `npm test` verde antes de cada commit; o gancho `.githooks/pre-push`
   roda de novo antes de cada push, porque todo commit no `main` vai ao ar.
+- Branch com nome que diz o que ela faz, no padrão
+  [Conventional Branch](https://conventional-branch.github.io/):
+  `<tipo>/<descricao>`, em minúsculas, sem acento e com hífens (ex.:
+  `feature/nt009-ambiente-2-e-parametros-municipais`). Tipos: `feature/`,
+  `bugfix/`, `hotfix/`, `release/` e `chore/`. Vale também para o agente: o nome
+  automático da sessão (`claude/...`) é trocado antes do primeiro push.
 
 ## 8. Decisões registradas (não reverter sem falar com o Hugo)
 

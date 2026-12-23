@@ -436,8 +436,10 @@ operação e as exceções em aberto estão em
    padrões de código e decisões registradas.
 2. Código, textos e mensagens de commit em português; nomes descritivos e sem
    comentários no código.
-3. Commits pequenos, com mensagem no imperativo (ex.: "Adiciona CSP no
-   vercel.json").
+3. Branch com nome que diz o que ela faz, no padrão
+   [Conventional Branch](https://conventional-branch.github.io/) (ex.:
+   `feature/nt009-ambiente-2-e-parametros-municipais`), e commits pequenos, com
+   mensagem no imperativo (ex.: "Adiciona CSP no vercel.json").
 4. `npm test` verde antes de cada commit. Todo defeito corrigido ganha um teste
    que falha no código antigo.
 5. Rota nova ou alterada é conferida antes na
