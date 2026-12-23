@@ -112,8 +112,9 @@
 - `js/leiautes.js` junta cada leiaute ao lado do PlugNotas quando a tela ou o
   validador precisa dele, e `js/textos-nt009.js` guarda os textos da NT 009 sem
   DOM. Saem `de-para-nacional.json`, a NT 009 1.0 e os anexos VI 1.03 e 1.04.00.
-- Quatro ligações mudam em relação ao de-para anterior: `vServ` perde a base de
-  PIS e COFINS, que batia por coincidência; `tpDedRed` perde a leitura do
+- Cinco ligações mudam em relação ao de-para anterior: `vServ` perde a base de
+  PIS e COFINS, e `vTotTribEst`, o CST do IBS/CBS, que só batiam por
+  coincidência (no segundo, valor zerado); `tpDedRed` perde a leitura do
   reembolso; a data do documento de reembolso passa a
   `documentosReferenciados[].dataEmissao`; e `cPaisResult` ganha o campo que a
   documentação cita.

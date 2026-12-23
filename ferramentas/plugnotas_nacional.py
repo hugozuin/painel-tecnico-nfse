@@ -90,7 +90,7 @@ def preparar(leiaute, entradas, documentacao, leitura, anterior=None):
     contexto = {
         "leiaute": leiaute, "entradas": entradas, "documentacao": documentacao, "sondagem": sondagem, "fora": fora,
         "componente": leitura["componente"].get(leiaute, {}), "propostas": {}, "getRpsPorTag": {}, "herdadas": {},
-        "anterior": anterior,
+        "comTagPropria": set(), "anterior": anterior,
     }
     propor_pelo_mapping(contexto, leitura.get("mapping", {}).get(leiaute, {}))
     propor_pelos_nomes(contexto, leitura["getRps"])
@@ -252,9 +252,10 @@ def propor_as_herdadas(contexto):
 
 
 def montar_leiaute(contexto, conferencia):
-    blocos = {}
+    blocos, das_notas = {}, conferencia.get("tags", {})
+    contexto["comTagPropria"] = confirmadas_por_valor_proprio(das_notas)
     for entrada in folhas_da_dps(contexto["entradas"]):
-        blocos[chave(entrada)] = bloco_da_tag(entrada, contexto, conferencia.get("tags", {}).get(chave(entrada), {}))
+        blocos[chave(entrada)] = bloco_da_tag(entrada, contexto, das_notas.get(chave(entrada), {}))
     manter_copia_direta_so_com_tag_unica(blocos)
     return blocos
 
@@ -345,6 +346,11 @@ def confirmada(dados):
     return dados is not None and dados["iguais"] == dados["ambos"]
 
 
+def confirmadas_por_valor_proprio(das_notas):
+    return {candidato for registro in das_notas.values() for candidato in registro.get("ligacoes", {})
+            if candidato.startswith("lib:") and confirmada(avaliacao(registro["ligacoes"], candidato)) and not registro["ligacoes"][candidato]["trivial"]}
+
+
 def notas_da_avaliacao(dados):
     notas = {"comparadas": dados["ambos"], "iguais": dados["iguais"], "semTag": dados.get("semTag", 0)}
     if dados.get("semSinais"):
@@ -361,7 +367,7 @@ def nome_do_candidato(candidato):
     return nome if tipo == "lib" else ".".join(nome.split(".")[-2:])
 
 
-def escolher_descobertas(candidatos, ligacoes, entrada):
+def escolher_descobertas(candidatos, ligacoes, entrada, com_tag_propria=frozenset()):
     confirmados = [(c, ligacoes[c]) for c in candidatos if confirmada(avaliacao(ligacoes, c))]
     if not confirmados:
         return []
@@ -376,7 +382,8 @@ def escolher_descobertas(candidatos, ligacoes, entrada):
         return [c for c in melhores if pontos[c] == mais_parecido and mais_parecido >= 1]
     pontuados = [(pontos[c], d["ambos"], c.startswith("lib:"), c) for c, d in confirmados
                  if pontos[c] >= 2 or (d["ambos"] >= 3 and pontos[c] >= 1)]
-    return [max(pontuados)[3]] if pontuados else []
+    escolhida = max(pontuados)[3] if pontuados else None
+    return [escolhida] if escolhida and escolhida not in com_tag_propria else []
 
 
 def descobrir_nas_notas(entrada, contexto, propostas, ligacoes, codigos):
@@ -395,7 +402,7 @@ def descobrir_nas_notas(entrada, contexto, propostas, ligacoes, codigos):
         return chaves, []
     candidatos = [c for c in ligacoes if c not in propostas and (
         c.startswith("json:") or (c[4:] in sondagem and dentro_do_dominio(sondagem[c[4:]], codigos)))]
-    escolhidos = escolher_descobertas(candidatos, ligacoes, entrada)
+    escolhidos = escolher_descobertas(candidatos, ligacoes, entrada, contexto["comTagPropria"])
     return chaves + [c[4:] for c in escolhidos if c.startswith("lib:")], [c[5:] for c in escolhidos if c.startswith("json:")]
 
 

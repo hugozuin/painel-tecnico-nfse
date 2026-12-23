@@ -228,6 +228,12 @@ def confirmacoes(notas, trivial=False):
 ligacoes = {"lib:TipoRetIss": confirmacoes(11, True), "lib:TipoTributacaoIss": confirmacoes(9, True), "json:servico[].quantidade": confirmacoes(6, True)}
 conferir_caso("código curto escolhido pelo nome", plugnotas_nacional.escolher_descobertas(list(ligacoes), ligacoes, tipo_retencao) == ["lib:TipoRetIss"])
 conferir_caso("código curto sem semelhança não liga", plugnotas_nacional.escolher_descobertas(list(ligacoes), ligacoes, ambiente) == [])
+zerados = {"lib:TipoRetIss": confirmacoes(4, True), "json:servico[].tipoRetencao": confirmacoes(3, True)}
+conferir_caso("código curto não liga a chave que já tem a própria tag, nem passa a vez à seguinte",
+              plugnotas_nacional.escolher_descobertas(list(zerados), zerados, tipo_retencao, {"lib:TipoRetIss"}) == [])
+das_notas = {"A/CST": {"ligacoes": {"lib:Situacao": confirmacoes(7), "json:cst": confirmacoes(7)}}, "A/vTotal": {"ligacoes": {"lib:Situacao": confirmacoes(3, True), "lib:Total": confirmacoes(3, True)}},
+             "A/vOutro": {"ligacoes": {"lib:Total": {"ambos": 3, "iguais": 1, "trivial": False}}}}
+conferir_caso("tag própria é a que bate por valor que não é curto nem zerado", plugnotas_nacional.confirmadas_por_valor_proprio(das_notas) == {"lib:Situacao"})
 cidades = {"json:cidadePrestacao.codigo": confirmacoes(8), "lib:CodigoCidadeTomador": confirmacoes(6)}
 conferir_caso("valor longo fica com quem aparece em mais notas",
               plugnotas_nacional.escolher_descobertas(list(cidades), cidades, {"tag": "cLocPrestacao", "titulo": "Local da prestação"}) == ["json:cidadePrestacao.codigo"])
