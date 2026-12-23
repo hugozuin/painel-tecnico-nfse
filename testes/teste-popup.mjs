@@ -184,6 +184,7 @@ console.log("\n== popup: copiar ==");
 Object.defineProperty(dom.window.HTMLElement.prototype, "innerText", { configurable: true, get() {
   const copia = this.cloneNode(true);
   copia.querySelectorAll("details:not([open])").forEach((bloco) => bloco.replaceChildren(bloco.querySelector("summary")));
+  copia.querySelectorAll("[hidden]").forEach((escondido) => escondido.remove());
   return copia.textContent;
 } });
 rejeicoes[0].open = true;
@@ -193,7 +194,44 @@ evento("click", botaoCopiar(), CLIQUE_DO_MOUSE);
 await esperar(20);
 conferir("Copiar leva também o que está fechado", comVariasRegras.regras.every((regra) => copiado.includes(regra.regra)) && copiado.includes("Fontes"), copiado.slice(0, 200));
 conferir("depois de copiar, cada rejeição volta a ficar como estava", rejeicoes.map((rejeicao) => rejeicao.open).join() === rejeicoes.map((_, i) => i === 0).join());
+const botaoDa = (rejeicao) => rejeicao.querySelector("button");
+conferir("controle: o texto visível traz o botão da rejeição aberta", botaoDa(rejeicoes[0]).textContent === "Copiar rejeição" && corpo().innerText.includes("Copiar rejeição"));
+conferir("Copiar não leva o nome dos botões", !copiado.includes("Copiar"));
+conferir("depois de copiar, os botões continuam na tela", rejeicoes.every((rejeicao) => !botaoDa(rejeicao).hidden));
 delete dom.window.HTMLElement.prototype.innerText;
+
+console.log("\n== popup: copiar uma rejeição ==");
+const ultimoAviso = () => document.querySelector("#toastContainer .toast:last-child");
+const copiarRejeicaoDe = async (entrada, posicao, leiaute = leiauteNovo) => {
+  const rejeicao = rejeicoesDe(abrirTag(leiaute, entrada))[posicao];
+  evento("click", rejeicao.querySelector("summary"), CLIQUE_DO_MOUSE);
+  evento("click", botaoDa(rejeicao), CLIQUE_DO_MOUSE);
+  await esperar(20);
+  return rejeicao;
+};
+const rejeicaoCopiada = await copiarRejeicaoDe(comVariasRegras, 3);
+const linhasCopiadas = copiado.split("\n");
+const { codigo: codigoCopiado, mensagem: mensagemCopiada, regra: textoDaRegra } = comVariasRegras.regras[3];
+conferir("a cópia começa pelo código, o leiaute, a tag e o caminho",
+  linhasCopiadas[0] === `Rejeição ${codigoCopiado} no leiaute 1.02 do Nacional` && linhasCopiadas[1] === "Tag tribISSQN: DPS/infDPS/valores/trib/tribMun/tribISSQN", copiado.slice(0, 200));
+conferir("a cópia traz a mensagem, a regra e a fonte", copiado.includes(`Mensagem: ${mensagemCopiada}`) && copiado.includes(`Regra: ${textoDaRegra}`)
+  && linhasCopiadas.at(-1).startsWith("Fonte: Anexo I 1.02"), copiado);
+conferir("a cópia não leva outra rejeição nem o nome do botão", comVariasRegras.regras.every(({ codigo, regra }) => codigo === codigoCopiado || !copiado.includes(regra))
+  && !copiado.includes("Copiar"), copiado);
+conferir("aviso diz qual rejeição foi copiada", ultimoAviso().textContent.includes(`Rejeição ${codigoCopiado} copiada.`) && ultimoAviso().classList.contains("success"), ultimoAviso().textContent);
+conferir("copiar a rejeição não a fecha nem fecha o popup", rejeicaoCopiada.open && estadoDoPopup().aberto);
+conferir("o botão diz ao leitor de tela qual rejeição copia", botaoDa(rejeicaoCopiada).getAttribute("aria-label") === `Copiar rejeição ${codigoCopiado}`);
+const [antigo] = leiautes;
+await copiarRejeicaoDe(antigo.porChave.get(chaveDaTag(comVariasRegras)), 0, antigo);
+conferir("no leiaute 1.01, a cópia cita o 1.01", copiado.startsWith("Rejeição E0529 no leiaute 1.01 do Nacional") && copiado.split("\n").at(-1).startsWith("Fonte: Anexo I 1.01"), copiado.slice(0, 200));
+await copiarRejeicaoDe(tagFicticia({ codigo: "EXXX", mensagem: "Ainda sem código.", situacao: "nao-confirmado" }), 0);
+conferir("regra só do anexo VI: a cópia diz isso e cita o anexo VI", copiado.includes("O Anexo I 1.02 não traz a regra.") && copiado.split("\n").at(-1).startsWith("Fonte: Anexo VI"), copiado);
+const escreverNaAreaDeTransferencia = navigator.clipboard.writeText;
+navigator.clipboard.writeText = async () => { throw new Error("sem permissão"); };
+document.execCommand = () => false;
+await copiarRejeicaoDe(comVariasRegras, 0);
+conferir("se o navegador negar a cópia, o aviso diz", ultimoAviso().textContent.includes("Não foi possível copiar.") && ultimoAviso().classList.contains("error"), ultimoAviso().textContent);
+navigator.clipboard.writeText = escreverNaAreaDeTransferencia;
 
 console.log("\n== popup: teclado ==");
 const iconeDoTeclado = colocarNaPagina(leiauteNovo, comVariasRegras);

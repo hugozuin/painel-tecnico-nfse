@@ -1,5 +1,5 @@
 import { criar, normalizarBusca, termosDaBusca } from "./shared.js";
-import { blocoRecolhido, conteudoDoPopup, grupoDoPopup, iconeInfo } from "./info.js";
+import { blocoRecolhido, conteudoDoPopup, copiarComAviso, grupoDoPopup, iconeInfo } from "./info.js";
 import { definicoes } from "./definicoes.js";
 import { chaveDaTag } from "./leiautes.js";
 import { blocoDoApoio, grupoDaGeracao } from "./origem-plugnotas.js";
@@ -101,7 +101,22 @@ function resumosDasRegras(regras) {
 
 const foiBuscada = (termos, { codigo, codigoAnterior }) => [codigo, codigoAnterior].some((nome) => nome && termos.includes(normalizarBusca(nome)));
 
-function blocoDaRegra(leiaute, { regra, resumo, buscada }) {
+function botaoCopiarRejeicao(leiaute, entrada, regra, paragrafos) {
+  const texto = () => [
+    `Rejeição ${regra.codigo} no leiaute ${leiaute.id} do Nacional`,
+    `Tag ${entrada.tag}: ${semRaizDaNota(chaveDaTag(entrada))}`,
+    ...paragrafos.map(({ textContent }) => textContent),
+    `Fonte: ${citacaoDaFonte(regra.situacao ? "anexo-vi" : `anexo-i-${leiaute.id}`)}.`
+  ].join("\n");
+  const botao = criar("button", {
+    type: "button", class: "btn btn-outline btn-xs popup-copiar-rejeicao", texto: "Copiar rejeição",
+    aoClicar: () => copiarComAviso(texto(), `Rejeição ${regra.codigo} copiada.`)
+  });
+  botao.setAttribute("aria-label", `Copiar rejeição ${regra.codigo}`);
+  return botao;
+}
+
+function blocoDaRegra(leiaute, entrada, { regra, resumo, buscada }) {
   const detalhes = [regra.aplicacao, regra.efeito, regra.nivel ? `Nível ${regra.nivel}` : ""].filter(Boolean).join(" · ");
   const cabecalho = criar("span", { class: "popup-regra-cabecalho" }, [
     criar("span", { class: "popup-regra-topo" }, [
@@ -112,13 +127,15 @@ function blocoDaRegra(leiaute, { regra, resumo, buscada }) {
     ]),
     criar("span", { class: "popup-regra-resumo", texto: resumo })
   ]);
-  return blocoRecolhido([cabecalho], [
+  const paragrafos = [
     paragrafoRotulado("popup-texto", "Mensagem", regra.mensagem),
     paragrafoRotulado("popup-texto", "Regra", regra.regra),
     ...notasDaRegra(leiaute, regra).map((texto) => criar("p", { class: "popup-nota", texto })),
     paragrafoRotulado("popup-mensagem", "Observação", regra.observacao),
     detalhes ? criar("p", { class: "popup-regra-detalhes", texto: detalhes }) : null
-  ].filter(Boolean), { classe: "popup-regra popup-rejeicao", aberto: buscada });
+  ].filter(Boolean);
+  return blocoRecolhido([cabecalho], [botaoCopiarRejeicao(leiaute, entrada, regra, paragrafos), ...paragrafos],
+    { classe: "popup-regra popup-rejeicao", aberto: buscada });
 }
 
 function grupoDasRejeicoes(leiaute, entrada, consulta) {
@@ -135,7 +152,7 @@ function grupoDasRejeicoes(leiaute, entrada, consulta) {
   const rejeicoes = regras.map((regra, posicao) => ({ regra, resumo: resumos[posicao], buscada: foiBuscada(termos, regra) }))
     .sort((uma, outra) => outra.buscada - uma.buscada);
   return grupoDoPopup(`Rejeições (${regras.length})`, [
-    ...rejeicoes.map((rejeicao) => blocoDaRegra(leiaute, rejeicao)),
+    ...rejeicoes.map((rejeicao) => blocoDaRegra(leiaute, entrada, rejeicao)),
     origem ? criar("p", { class: "popup-mensagem", texto: origem }) : null
   ], { inicial: rejeicoes[0].buscada });
 }

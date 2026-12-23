@@ -47,7 +47,7 @@ function garantirPopup() {
     criar("div", { class: "info-popup-topo" }, [
       estado.situacao,
       criar("div", { class: "info-popup-acoes" }, [
-        criar("button", { type: "button", class: "btn btn-outline btn-xs", texto: "Copiar", aoClicar: copiarConteudo }),
+        criar("button", { type: "button", class: "btn btn-outline btn-xs", texto: "Copiar", aoClicar: () => copiarComAviso(textoDoConteudo(), "Conteúdo copiado.") }),
         botaoFechar
       ])
     ]),
@@ -146,17 +146,20 @@ function agendarFechamento() {
   estado.espera = setTimeout(() => { if (!estado.fixado) fecharPopup(); }, 180);
 }
 
-function textoComBlocosFechados() {
+function textoDoConteudo() {
   const fechados = [...estado.corpo.querySelectorAll("details:not([open])")];
+  const botoes = [...estado.corpo.querySelectorAll("button")];
   fechados.forEach((bloco) => { bloco.open = true; });
+  botoes.forEach((botao) => { botao.hidden = true; });
   const texto = estado.corpo.innerText || estado.corpo.textContent;
   fechados.forEach((bloco) => { bloco.open = false; });
+  botoes.forEach((botao) => { botao.hidden = false; });
   return texto;
 }
 
-async function copiarConteudo() {
-  const copiou = await copiarTexto(textoComBlocosFechados());
-  mostrarAviso(copiou ? "Conteúdo copiado." : "Não foi possível copiar.", copiou ? "success" : "error");
+export async function copiarComAviso(texto, confirmacao) {
+  const copiou = await copiarTexto(texto);
+  mostrarAviso(copiou ? confirmacao : "Não foi possível copiar.", copiou ? "success" : "error");
 }
 
 export function estadoDoPopup() {
