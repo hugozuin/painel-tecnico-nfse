@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { analisarEmissao } from "../js/analise.js";
+import { tiposDaExcecao } from "../js/analise/ajuste-bc.js";
 import { detalhesPorCobranca } from "../js/analise/condominio.js";
 import { NOMES_DOS_OPERADORES } from "../js/analise/condicoes.js";
 import { criarContexto, esquemaDaNota, leiauteDoEsquema } from "../js/analise/contexto.js";
@@ -329,7 +330,15 @@ const CASOS_EM_CODIGO = [
   ["E0490", "RTC009", { [`${FORNECEDOR}.naoNif`]: 0 }, { [`${FORNECEDOR}.cpfCnpj`]: CNPJ }],
   ["E0330", "", { [CODIGO]: "010101", "tomador.endereco": NO_EXTERIOR }, { [`${EXTERIOR}.modoPrestacao`]: 1 }],
   ["E0330", "RTC009", { [CODIGO]: "010101", [TRIBUTACAO]: 9 }, { [TRIBUTACAO]: 6 }],
-  ["E0331", "", { [CODIGO]: "010101", "emitente.tipo": 2, "prestador.endereco": NO_EXTERIOR }, { "prestador.endereco": { codigoCidade: "4115200" } }]
+  ["E0331", "", { [CODIGO]: "010101", "emitente.tipo": 2, "prestador.endereco": NO_EXTERIOR }, { "prestador.endereco": { codigoCidade: "4115200" } }],
+
+  ["E0435", "RTC009", { [TRIBUTACAO]: 3, [`${IBS}.percentualAjusteBCISSQN`]: 10 }, { [TRIBUTACAO]: 6 }],
+  ["E0445", "RTC009", { "prestador.regimeTributarioEspecial": 1, [`${DOCUMENTO}.tipoAjuste`]: 7 }, { [`${DOCUMENTO}.tipoAjuste`]: "105" }],
+  ["E0500", "RTC009", { [`${IBS}.valorAjusteBCIBSCBSComExt`]: 10 }, { [TRIBUTACAO]: 9 }],
+  ["E0500", "RTC009", { ...importada, [TRIBUTACAO]: 9, [`${IBS}.valorAjusteBCIBSCBSComExt`]: 10 }, { [TRIBUTACAO]: 6 }],
+  ["E0501", "RTC009", { [`${PAGAMENTO}.servico`]: 100, [`${IBS}.valorAjusteBCIBSCBSComExt`]: -100.01 }, { [`${IBS}.valorAjusteBCIBSCBSComExt`]: -100 }],
+  ["E0532", "", { [CODIGO]: "990101", [TRIBUTACAO]: 6 }, { [CODIGO]: "010101" }],
+  ["E0532", "RTC009", { [CODIGO]: "990301", [TRIBUTACAO]: 6 }, { [TRIBUTACAO]: 3 }]
 ];
 const dadosDoValidador = { regras: { regras }, leiautes, ibscbs: ler("ibscbs"), situacao: ler("situacao-nt009") };
 const analisar = (valores) => analisarEmissao(montar(valores), dadosDoValidador);
@@ -341,7 +350,7 @@ CASOS_EM_CODIGO.forEach(([codigo, versaoEsquema, comDefeito, correcao]) => {
     && !/[{}]|undefined|NaN/.test(`${antes[0].detalhe} ${antes[0].fonte}`) && antes[0].fonte.startsWith(`Anexo I ${leiaute} (regra ${codigo} de `)
     && antes[0].escopo.includes("Nacional") && antes[0].tags.every((chave) => leiautes[leiaute].porChave.has(chave)), JSON.stringify([antes, depois]));
 });
-const MODULOS_COM_CODIGO = ["composicao", "condominio", "exterior"];
+const MODULOS_COM_CODIGO = ["ajuste-bc", "composicao", "condominio", "exterior"];
 const citados = MODULOS_COM_CODIGO.flatMap((modulo) => readFileSync(`js/analise/${modulo}.js`, "utf8").match(/\bE\d{4}\b/g));
 const semCasoEmCodigo = [...new Set(citados)].filter((codigo) => !CASOS_EM_CODIGO.some(([doCaso]) => doCaso === codigo));
 conferir("todo código citado nos módulos tem caso", semCasoEmCodigo.length === 0, semCasoEmCodigo.join(", "));
@@ -424,6 +433,14 @@ doTexto("1.02", "E0498", `${DOCUMENTO_NO_XML}/end/endExt`, ["Se o NIF do fornece
 doTexto("1.02", "E0499", `${DOCUMENTO_NO_XML}/end/endExt/cPais`, ["diferente de Brasil"]);
 doTexto("1.02", "E1538", `${DOCUMENTO_NO_XML}/NIF`, ["endereço no exterior", "então o NIF ou cNaoNIF"]);
 doTexto("1.02", "E0490", `${DOCUMENTO_NO_XML}/cNaoNIF`, ["for 0, então a DPS deve ser rejeitada"]);
+[["E0435", "tribISSQN tem que ser igual a 1"], ["E0445", "é diferente de 0"]].forEach(([codigo, trecho]) => {
+  doTexto("1.02", codigo, "valores/vAjusteBC", [trecho]);
+  conferir(`${codigo} (1.02): tipos da exceção lidos do texto`, tiposDaExcecao(textoDaRegra("1.02", "valores/vAjusteBC", codigo)).join() === "101,102,103,104,105,199");
+});
+doTexto("1.02", "E0500", "valores/vAjusteBC/vAjusteBCIBSCBSComExt", ["somente pode ser informado se tpEmit = 1 e tribISSQN = 3 ou tpEmit = 2 ou 3 e tribISSQN = 1"]);
+doTexto("1.02", "E0501", "valores/vAjusteBC/vAjusteBCIBSCBSComExt", ["for negativo", "menor ou igual ao valor do serviço"]);
+doTexto("1.01", "E0532", "valores/trib/tribMun/tribISSQN", ["99.01.01", "tribISSQN = 4"]);
+doTexto("1.02", "E0532", "valores/trib/tribMun/tribISSQN", ["99.XX.XX", "tribISSQN = 4"]);
 
 console.log(falhas === 0 ? "\nTeste das regras do validador passou." : `\n${falhas} teste(s) falharam.`);
 process.exit(falhas === 0 ? 0 : 1);

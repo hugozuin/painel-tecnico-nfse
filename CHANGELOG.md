@@ -74,6 +74,11 @@
   em endereço no exterior. O CPF ou CNPJ do prestador deixa de ser obrigatório na
   nota emitida pelo tomador ou pelo intermediário, que o leiaute 1.01 ainda não
   aceita (E9996).
+- O validador usa a tabela de conversão da lib para conferir as regras que
+  dependem do código gravado no XML: ajuste da base do ISSQN em operação não
+  tributável (E0435) ou com regime especial (E0445), ajuste de importação ou
+  exportação fora dessas operações (E0500) e serviço do item 99 sem a não
+  incidência do ISSQN (E0532).
 - Correção no validador: "Exigibilidade suspensa sem número de processo" e
   "Tributação imune sem tipo de imunidade" apareciam mesmo com
   `processoSuspensao` e `tipoImunidade` informados.
