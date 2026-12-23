@@ -1,7 +1,10 @@
 import { criar, copiarTexto, mostrarAviso } from "./shared.js";
 
+const MARGEM_DA_JANELA = 8;
+const DISTANCIA_DO_ICONE = 6;
+const MENOR_ALTURA_LEGIVEL = 240;
 const construtores = new Map();
-const estado = { popup: null, corpo: null, situacao: null, icone: null, fixado: false, espera: null };
+const estado = { popup: null, corpo: null, situacao: null, icone: null, fixado: false, espera: null, devolvendoFoco: false };
 
 export function conteudoDoPopup(titulo, blocos) {
   return criar("div", {}, [criar("p", { class: "popup-titulo" }, titulo), ...blocos]);
@@ -9,6 +12,14 @@ export function conteudoDoPopup(titulo, blocos) {
 
 export function secaoDoPopup(rotulo, texto) {
   return [criar("h4", { texto: rotulo }), criar("p", { class: "popup-texto", texto })];
+}
+
+export function grupoDoPopup(titulo, blocos) {
+  return criar("section", { class: "popup-grupo" }, [criar("h4", { texto: titulo }), ...blocos]);
+}
+
+export function blocoRecolhido(resumo, conteudo, { classe = "", aberto = false } = {}) {
+  return criar("details", { class: `popup-recolhido ${classe}`.trim(), open: aberto }, [criar("summary", {}, resumo), ...conteudo]);
 }
 
 export function fonteDoPopup(fonte) {
@@ -28,7 +39,9 @@ export function iconeInfo(chave, construir, rotulo = "Ver detalhes", contador = 
 function garantirPopup() {
   if (estado.popup) return;
   estado.situacao = criar("span", { class: "info-popup-situacao" });
-  estado.corpo = criar("div", { class: "info-popup-corpo" });
+  estado.corpo = criar("div", { class: "info-popup-corpo", tabIndex: -1 });
+  estado.corpo.addEventListener("click", (evento) => { if (evento.target.closest("summary")) fixar(); });
+  estado.corpo.addEventListener("toggle", acompanharOConteudo, true);
   const botaoFechar = criar("button", { type: "button", class: "info-popup-fechar", texto: "×", aoClicar: fecharPopup });
   botaoFechar.setAttribute("aria-label", "Fechar");
   estado.popup = criar("div", { class: "info-popup", hidden: true }, [
@@ -56,27 +69,38 @@ function abrir(icone) {
   estado.fixado = false;
   estado.popup.classList.remove("fixado");
   estado.situacao.textContent = "Shift ou clique no ícone para fixar";
-  estado.corpo.textContent = "";
-  estado.corpo.appendChild(construir());
+  estado.corpo.replaceChildren(construir());
   estado.popup.hidden = false;
+  estado.corpo.scrollTop = 0;
   posicionar(icone);
 }
 
 function posicionar(icone) {
   const area = icone.getBoundingClientRect();
-  const popup = estado.popup;
-  const margem = 8;
+  const { popup } = estado;
+  popup.style.maxHeight = "";
   popup.style.left = "0px";
   popup.style.top = "0px";
-  const largura = popup.offsetWidth;
-  const altura = popup.offsetHeight;
-  let esquerda = Math.min(area.left, window.innerWidth - largura - margem);
-  esquerda = Math.max(margem, esquerda);
-  let topo = area.bottom + 6;
-  if (topo + altura > window.innerHeight - margem && area.top - altura - 6 > margem) topo = area.top - altura - 6;
-  topo = Math.max(margem, Math.min(topo, window.innerHeight - altura - margem));
-  popup.style.left = `${esquerda}px`;
-  popup.style.top = `${topo}px`;
+  const esquerda = Math.min(area.left, window.innerWidth - popup.offsetWidth - MARGEM_DA_JANELA);
+  const espacoAcima = area.top - DISTANCIA_DO_ICONE - MARGEM_DA_JANELA;
+  const espacoAbaixo = window.innerHeight - area.bottom - DISTANCIA_DO_ICONE - MARGEM_DA_JANELA;
+  const ficaAbaixo = popup.offsetHeight <= espacoAbaixo || espacoAbaixo >= espacoAcima;
+  const espaco = ficaAbaixo ? espacoAbaixo : espacoAcima;
+  if (popup.offsetHeight > espaco && espaco >= MENOR_ALTURA_LEGIVEL) popup.style.maxHeight = `${espaco}px`;
+  popup.style.left = `${Math.max(MARGEM_DA_JANELA, esquerda)}px`;
+  popup.style.top = `${ficaAbaixo ? area.bottom + DISTANCIA_DO_ICONE : area.top - DISTANCIA_DO_ICONE - popup.offsetHeight}px`;
+  manterNaJanela();
+}
+
+function acompanharOConteudo() {
+  estado.popup.style.maxHeight = "";
+  manterNaJanela();
+}
+
+function manterNaJanela() {
+  const { popup } = estado;
+  const topoMaisBaixo = window.innerHeight - popup.offsetHeight - MARGEM_DA_JANELA;
+  popup.style.top = `${Math.max(MARGEM_DA_JANELA, Math.min(parseFloat(popup.style.top), topoMaisBaixo))}px`;
 }
 
 function fixar() {
@@ -89,10 +113,19 @@ function fixar() {
 export function fecharPopup() {
   clearTimeout(estado.espera);
   if (!estado.popup) return;
-  estado.popup.hidden = true;
-  estado.popup.classList.remove("fixado");
+  const { popup, icone } = estado;
+  const tinhaFoco = popup.contains(document.activeElement);
+  popup.hidden = true;
+  popup.classList.remove("fixado");
   estado.fixado = false;
   estado.icone = null;
+  if (tinhaFoco) devolverFoco(icone);
+}
+
+function devolverFoco(icone) {
+  estado.devolvendoFoco = true;
+  icone?.focus({ preventScroll: true });
+  estado.devolvendoFoco = false;
 }
 
 function agendarFechamento() {
@@ -100,8 +133,16 @@ function agendarFechamento() {
   estado.espera = setTimeout(() => { if (!estado.fixado) fecharPopup(); }, 180);
 }
 
+function textoComBlocosFechados() {
+  const fechados = [...estado.corpo.querySelectorAll("details:not([open])")];
+  fechados.forEach((bloco) => { bloco.open = true; });
+  const texto = estado.corpo.innerText || estado.corpo.textContent;
+  fechados.forEach((bloco) => { bloco.open = false; });
+  return texto;
+}
+
 async function copiarConteudo() {
-  const copiou = await copiarTexto(estado.corpo.innerText || estado.corpo.textContent);
+  const copiou = await copiarTexto(textoComBlocosFechados());
   mostrarAviso(copiou ? "Conteúdo copiado." : "Não foi possível copiar.", copiou ? "success" : "error");
 }
 
@@ -122,7 +163,7 @@ export function iniciarInfo() {
   });
   document.addEventListener("focusin", (evento) => {
     const icone = evento.target.closest?.(".info-icone");
-    if (icone && !estado.fixado && estado.icone !== icone) abrir(icone);
+    if (icone && !estado.fixado && !estado.devolvendoFoco && estado.icone !== icone) abrir(icone);
   });
   document.addEventListener("click", (evento) => {
     const icone = evento.target.closest?.(".info-icone");
@@ -134,6 +175,8 @@ export function iniciarInfo() {
       }
       if (estado.icone !== icone || !estado.popup || estado.popup.hidden) abrir(icone);
       fixar();
+      const peloTeclado = evento.detail === 0;
+      if (peloTeclado) estado.corpo.focus();
       return;
     }
     if (estado.fixado && estado.popup && !estado.popup.contains(evento.target)) fecharPopup();

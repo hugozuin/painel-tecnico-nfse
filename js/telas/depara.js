@@ -112,7 +112,7 @@ export async function montar(container) {
     if (anterior) anterior.seletor.replaceWith(filtros.seletor);
     else busca.after(filtros.seletor);
     const fontes = dados.fontes.nacional.map((fonte) => catalogo.fontes[fonte].titulo).join("; ");
-    instrucoes.textContent = "Passe o mouse no ícone de cada tag para ver as regras de negócio e como o PlugNotas preenche a tag. "
+    instrucoes.textContent = "Passe o mouse no ícone de cada tag para ver a descrição, como o PlugNotas preenche a tag e as rejeições. "
       + `Shift ou clique fixam o popup. Fontes: ${fontes}. Gerado em ${new Date(dados.geradoEm).toLocaleDateString("pt-BR")}.`;
     reiniciar();
   }

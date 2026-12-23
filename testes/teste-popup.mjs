@@ -1,0 +1,217 @@
+import { JSDOM } from "jsdom";
+import { readFileSync } from "node:fs";
+
+const dom = new JSDOM('<!DOCTYPE html><body><div id="lista"></div><div id="toastContainer"></div></body>', { url: "https://demo.local/", pretendToBeVisual: true });
+global.window = dom.window;
+global.document = dom.window.document;
+global.localStorage = dom.window.localStorage;
+let copiado = "";
+Object.defineProperty(global, "navigator", { value: { clipboard: { writeText: async (texto) => { copiado = texto; } } }, configurable: true });
+
+const { definicoes } = await import("../js/definicoes.js");
+const { juntarLeiaute, chaveDaTag } = await import("../js/leiautes.js");
+const { iconeDaTag } = await import("../js/tags.js");
+const { iniciarInfo, estadoDoPopup } = await import("../js/info.js");
+
+const ler = (nome) => JSON.parse(readFileSync(`./definicoes/${nome}.json`, "utf8"));
+definicoes.situacao = ler("situacao-nt009");
+const plugnotas = ler("plugnotas-nacional");
+const leiautes = ["nacional-101", "nacional-102"].map((nome) => juntarLeiaute(ler(nome), plugnotas));
+const [, leiauteNovo] = leiautes;
+iniciarInfo();
+
+let falhas = 0;
+const conferir = (titulo, condicao, extra = "") => {
+  if (condicao) console.log(`  ok   ${titulo}`);
+  else { console.log(`  FALHA ${titulo} ${extra}`); falhas++; }
+};
+const esperar = (ms) => new Promise((pronto) => setTimeout(pronto, ms));
+const evento = (tipo, alvo, extra = {}) => alvo.dispatchEvent(new dom.window.MouseEvent(tipo, { bubbles: true, cancelable: true, ...extra }));
+const CLIQUE_DO_MOUSE = { detail: 1 };
+const tecla = (nome) => document.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: nome, bubbles: true }));
+const corpo = () => document.querySelector(".info-popup-corpo");
+const colocarNaPagina = (leiaute, entrada) => {
+  tecla("Escape");
+  const icone = iconeDaTag(leiaute, entrada);
+  document.getElementById("lista").replaceChildren(icone);
+  return icone;
+};
+const abrirTag = (leiaute, entrada) => {
+  evento("click", colocarNaPagina(leiaute, entrada), CLIQUE_DO_MOUSE);
+  return corpo();
+};
+const gruposDe = (conteudo) => [...conteudo.querySelectorAll(".popup-grupo")];
+const tituloDo = (grupo) => grupo.querySelector("h4").textContent;
+const rejeicoesDe = (conteudo) => [...conteudo.querySelectorAll("details.popup-rejeicao")];
+const resumoDa = (rejeicao) => rejeicao.querySelector("summary .popup-regra-resumo").textContent;
+const mostrar = (lista) => `${lista.length}: ${lista.slice(0, 5).join(" | ")}`;
+
+const ORDEM_DOS_GRUPOS = ["Descrição", "Valores e geração", "Rejeições", "Situação na NT 009", "No leiaute", "XSD e Anexo I diferentes", "Fontes"];
+const TRECHO_VISIVEL = 100;
+
+for (const leiaute of leiautes) {
+  console.log(`\n== popup das ${leiaute.entradas.length} tags do leiaute ${leiaute.id} ==`);
+  const problemas = { ordem: [], semGrupo: [], quantidade: [], abertas: [], cabecalho: [], repetidos: [], incompletas: [], inconsistencias: [], apoio: [] };
+  leiaute.entradas.forEach((entrada) => {
+    const chave = chaveDaTag(entrada);
+    const conteudo = abrirTag(leiaute, entrada);
+    const titulos = gruposDe(conteudo).map(tituloDo);
+    const posicoes = titulos.map((titulo) => ORDEM_DOS_GRUPOS.findIndex((nome) => titulo.startsWith(nome)));
+    if (posicoes.some((posicao, i) => posicao < 0 || (i > 0 && posicao <= posicoes[i - 1]))) problemas.ordem.push(`${chave}: ${titulos.join(", ")}`);
+    const temOLadoDoPlugNotas = Boolean(entrada.plugnotas) || !chave.includes("/DPS/");
+    const esperados = [entrada.descricao || entrada.notas ? 0 : null, temOLadoDoPlugNotas ? 1 : null, 2, 6].filter((posicao) => posicao !== null);
+    if (esperados.some((posicao) => !posicoes.includes(posicao))) problemas.semGrupo.push(`${chave}: ${titulos.join(", ")}`);
+    const rejeicoes = rejeicoesDe(conteudo);
+    if (rejeicoes.length !== entrada.regras.length || (rejeicoes.length && !titulos.includes(`Rejeições (${rejeicoes.length})`))) problemas.quantidade.push(chave);
+    if (rejeicoes.some((rejeicao) => rejeicao.open)) problemas.abertas.push(chave);
+    entrada.regras.forEach((regra, i) => {
+      const rejeicao = rejeicoes[i];
+      const cabecalho = rejeicao?.querySelector("summary").textContent || "";
+      if (!rejeicao || !cabecalho.includes(regra.codigo || "") || !resumoDa(rejeicao).trim()) problemas.cabecalho.push(`${chave} ${regra.codigo}`);
+      const textoInteiro = rejeicao?.textContent || "";
+      if ([regra.mensagem, regra.regra, regra.observacao].some((texto) => texto && !textoInteiro.includes(texto))) problemas.incompletas.push(`${chave} ${regra.codigo}`);
+    });
+    const comecos = rejeicoes.map((rejeicao) => resumoDa(rejeicao).slice(0, TRECHO_VISIVEL));
+    if (new Set(comecos).size < comecos.length) problemas.repetidos.push(chave);
+    const quantasInconsistencias = entrada.plugnotas?.inconsistencias?.length || 0;
+    const geracao = gruposDe(conteudo).find((grupo) => tituloDo(grupo) === "Valores e geração");
+    const blocoDasInconsistencias = [...(geracao?.querySelectorAll("details:not(.popup-rejeicao)") || [])]
+      .find((bloco) => bloco.querySelector("summary").textContent === `Inconsistências (${quantasInconsistencias})`);
+    const avisa = Boolean(geracao?.querySelector(".popup-inconsistencia")?.textContent.includes("valide nos scripts"));
+    if (quantasInconsistencias ? !avisa || !blocoDasInconsistencias || blocoDasInconsistencias.open : avisa) problemas.inconsistencias.push(chave);
+    if (conteudo.querySelector(".popup-apoio")?.open) problemas.apoio.push(chave);
+  });
+  conferir("ordem: descrição, valores e geração, rejeições e só então o resto", problemas.ordem.length === 0, mostrar(problemas.ordem));
+  conferir("nenhuma tag sem os grupos que ela tem de ter", problemas.semGrupo.length === 0, mostrar(problemas.semGrupo));
+  conferir("uma rejeição por regra, com a quantidade no título", problemas.quantidade.length === 0, mostrar(problemas.quantidade));
+  conferir("toda rejeição começa fechada", problemas.abertas.length === 0, mostrar(problemas.abertas));
+  conferir("fechada, a rejeição mostra o código e um resumo", problemas.cabecalho.length === 0, mostrar(problemas.cabecalho));
+  conferir("rejeições da mesma tag com resumos diferentes", problemas.repetidos.length === 0, mostrar(problemas.repetidos));
+  conferir("aberta, a rejeição traz a mensagem, a regra e a observação inteiras", problemas.incompletas.length === 0, mostrar(problemas.incompletas));
+  conferir("inconsistência: aviso visível e detalhes recolhidos em Valores e geração", problemas.inconsistencias.length === 0, mostrar(problemas.inconsistencias));
+  conferir("fontes de apoio começam recolhidas", problemas.apoio.length === 0, mostrar(problemas.apoio));
+}
+
+console.log("\n== popup: resumo de cada rejeição ==");
+const tagFicticia = (...regras) => ({ caminho: "NFSe/infNFSe/", tag: "tagDeTeste", titulo: "Tag de teste", descricao: "Descrição da tag.",
+  regras: regras.map((regra, i) => ({ codigo: `E000${i + 1}`, ...regra })) });
+const resumosDe = (...regras) => rejeicoesDe(abrirTag(leiauteNovo, tagFicticia(...regras))).map(resumoDa);
+conferir("o resumo é a mensagem da rejeição",
+  resumosDe({ mensagem: "Valor inválido.", regra: "Se A." }, { mensagem: "Data inválida.", regra: "Se B." }).join("|") === "Valor inválido.|Data inválida.");
+conferir("mensagem igual à de outra rejeição: o resumo passa a ser a regra",
+  resumosDe({ mensagem: "Campo não permitido.", regra: "Se A." }, { mensagem: "Campo não permitido.", regra: "Se B." }).join("|") === "Se A.|Se B.");
+conferir("sem mensagem, o resumo é a regra", resumosDe({ mensagem: "", regra: "Regra do anexo." }).join() === "Regra do anexo.");
+const comecoLongo = `O valor informado para ${"a dedução ou redução da base de cálculo ".repeat(4)}`;
+const [doPrimeiro, doSegundo] = resumosDe({ mensagem: `${comecoLongo}do imóvel não confere.`, regra: "Se A." }, { mensagem: `${comecoLongo}da obra não confere.`, regra: "Se B." });
+conferir("começo longo e igual ao de outra rejeição é pulado, com reticências",
+  doPrimeiro.startsWith("… ") && doPrimeiro.endsWith("do imóvel não confere.") && doSegundo.startsWith("… ") && doSegundo.endsWith("da obra não confere.")
+  && doPrimeiro.length < TRECHO_VISIVEL && doPrimeiro !== doSegundo, `${doPrimeiro} | ${doSegundo}`);
+const comecoCurto = resumosDe({ mensagem: "Valor da dedução inválido.", regra: "Se A." }, { mensagem: "Valor da dedução ausente.", regra: "Se B." });
+conferir("começo curto e igual fica inteiro", comecoCurto.join("|") === "Valor da dedução inválido.|Valor da dedução ausente.");
+const semRegra = abrirTag(leiauteNovo, tagFicticia());
+conferir("tag sem regra diz isso no grupo das rejeições", rejeicoesDe(semRegra).length === 0
+  && gruposDe(semRegra).find((grupo) => tituloDo(grupo) === "Rejeições")?.textContent.includes("não trazem regra de negócio para esta tag"));
+const comNotas = (notas) => gruposDe(abrirTag(leiauteNovo, { ...tagFicticia(), notas }))[0].querySelector("details");
+conferir("notas explicativas curtas abertas e longas recolhidas", comNotas("Nota curta.").open && !comNotas("Nota longa. ".repeat(40)).open);
+
+console.log("\n== popup: abrir e fechar uma rejeição ==");
+const comVariasRegras = leiauteNovo.porChave.get("NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/tribISSQN");
+const icone = colocarNaPagina(leiauteNovo, comVariasRegras);
+evento("mouseover", icone);
+conferir("passar o mouse abre sem fixar", estadoDoPopup().aberto && !estadoDoPopup().fixado);
+const rejeicoes = rejeicoesDe(corpo());
+evento("click", rejeicoes[1].querySelector(".popup-regra-resumo"), CLIQUE_DO_MOUSE);
+conferir("clicar no quadro da rejeição abre só ela", rejeicoes.map((rejeicao) => rejeicao.open).join() === rejeicoes.map((_, i) => i === 1).join());
+conferir("abrir uma rejeição fixa o popup", estadoDoPopup().fixado);
+evento("mouseout", icone, { relatedTarget: document.body });
+await esperar(260);
+conferir("com a rejeição aberta, tirar o mouse não fecha o popup", estadoDoPopup().aberto);
+evento("click", rejeicoes[1].querySelector("summary"), CLIQUE_DO_MOUSE);
+conferir("clicar de novo fecha a rejeição, com o popup aberto", !rejeicoes[1].open && estadoDoPopup().aberto);
+
+console.log("\n== popup: copiar ==");
+Object.defineProperty(dom.window.HTMLElement.prototype, "innerText", { configurable: true, get() {
+  const copia = this.cloneNode(true);
+  copia.querySelectorAll("details:not([open])").forEach((bloco) => bloco.replaceChildren(bloco.querySelector("summary")));
+  return copia.textContent;
+} });
+rejeicoes[0].open = true;
+const [regraAberta, regraFechada] = comVariasRegras.regras;
+conferir("controle: o texto visível só traz a rejeição aberta", corpo().innerText.includes(regraAberta.regra) && !corpo().innerText.includes(regraFechada.regra));
+evento("click", [...document.querySelectorAll(".info-popup button")].find((botao) => botao.textContent === "Copiar"), CLIQUE_DO_MOUSE);
+await esperar(20);
+conferir("Copiar leva também o que está fechado", comVariasRegras.regras.every((regra) => copiado.includes(regra.regra)) && copiado.includes("Fontes"), copiado.slice(0, 200));
+conferir("depois de copiar, cada rejeição volta a ficar como estava", rejeicoes.map((rejeicao) => rejeicao.open).join() === rejeicoes.map((_, i) => i === 0).join());
+delete dom.window.HTMLElement.prototype.innerText;
+
+console.log("\n== popup: teclado ==");
+const iconeDoTeclado = colocarNaPagina(leiauteNovo, comVariasRegras);
+iconeDoTeclado.focus();
+conferir("focar o ícone abre o popup e mantém o foco nele", estadoDoPopup().aberto && document.activeElement === iconeDoTeclado);
+iconeDoTeclado.click();
+conferir("Enter no ícone fixa e leva o foco para o conteúdo", estadoDoPopup().fixado && document.activeElement === corpo());
+tecla("Escape");
+conferir("Esc fecha, devolve o foco ao ícone e não reabre", !estadoDoPopup().aberto && document.activeElement === iconeDoTeclado);
+iconeDoTeclado.blur();
+evento("click", iconeDoTeclado, CLIQUE_DO_MOUSE);
+conferir("clique com o mouse fixa sem levar o foco para o conteúdo", estadoDoPopup().fixado && document.activeElement !== corpo());
+
+console.log("\n== popup: posição na janela ==");
+const MARGEM = 8;
+const LARGURA_DO_POPUP = 480;
+const medidas = { alturaDoConteudo: 0 };
+const ehPopup = (elemento) => elemento.classList.contains("info-popup");
+Object.defineProperties(dom.window.HTMLElement.prototype, {
+  offsetWidth: { configurable: true, get() { return ehPopup(this) ? LARGURA_DO_POPUP : 0; } },
+  offsetHeight: { configurable: true, get() {
+    return ehPopup(this) ? Math.min(medidas.alturaDoConteudo, window.innerHeight * 0.7, parseFloat(this.style.maxHeight) || Infinity) : 0;
+  } }
+});
+const LADO_DO_ICONE = 24;
+const areaDoPopup = () => {
+  const popup = document.querySelector(".info-popup");
+  const [left, top] = [parseFloat(popup.style.left), parseFloat(popup.style.top)];
+  return { left, top, right: left + popup.offsetWidth, bottom: top + popup.offsetHeight };
+};
+const dentroDaJanela = ({ left, top, right, bottom }) => left >= MARGEM && top >= MARGEM && right <= window.innerWidth - MARGEM && bottom <= window.innerHeight - MARGEM;
+const cobre = (area, outra) => area.left < outra.right && area.right > outra.left && area.top < outra.bottom && area.bottom > outra.top;
+const abrirNaPosicao = (left, top, alturaDoConteudo) => {
+  medidas.alturaDoConteudo = alturaDoConteudo;
+  const iconeNaPosicao = colocarNaPagina(leiauteNovo, comVariasRegras);
+  const area = { left, top, right: left + LADO_DO_ICONE, bottom: top + LADO_DO_ICONE };
+  iconeNaPosicao.getBoundingClientRect = () => area;
+  evento("mouseover", iconeNaPosicao);
+  return area;
+};
+const cobertos = [];
+const foraDaJanela = [];
+let posicoesConferidas = 0;
+for (const alturaDoConteudo of [120, 420, 2000]) {
+  for (let topo = MARGEM; topo + LADO_DO_ICONE + MARGEM <= window.innerHeight; topo += 24) {
+    for (const esquerda of [MARGEM, 420, window.innerWidth - LADO_DO_ICONE - MARGEM]) {
+      const area = abrirNaPosicao(esquerda, topo, alturaDoConteudo);
+      const caso = `conteúdo ${alturaDoConteudo}, ícone em ${esquerda},${topo}, popup ${JSON.stringify(areaDoPopup())}`;
+      if (cobre(areaDoPopup(), area)) cobertos.push(caso);
+      if (!dentroDaJanela(areaDoPopup())) foraDaJanela.push(caso);
+      posicoesConferidas += 1;
+    }
+  }
+}
+conferir("o popup nunca cobre o próprio ícone", posicoesConferidas > 250 && cobertos.length === 0, mostrar(cobertos));
+conferir("o popup fica inteiro na janela", foraDaJanela.length === 0, mostrar(foraDaJanela));
+const alturaOriginal = window.innerHeight;
+window.innerHeight = 320;
+abrirNaPosicao(MARGEM, 150, 2000);
+conferir("em janela baixa, a altura legível vale mais que não cobrir o ícone", dentroDaJanela(areaDoPopup()) && document.querySelector(".info-popup").offsetHeight >= 200,
+  JSON.stringify(areaDoPopup()));
+window.innerHeight = alturaOriginal;
+abrirNaPosicao(MARGEM, 560, 180);
+const antesDeCrescer = areaDoPopup();
+medidas.alturaDoConteudo = 500;
+evento("click", rejeicoesDe(corpo())[0].querySelector("summary"), CLIQUE_DO_MOUSE);
+await esperar(50);
+conferir("abrir uma rejeição que faz o popup crescer o mantém na janela", dentroDaJanela(antesDeCrescer) && dentroDaJanela(areaDoPopup())
+  && areaDoPopup().bottom - areaDoPopup().top === 500, `${JSON.stringify(antesDeCrescer)} ${JSON.stringify(areaDoPopup())}`);
+
+console.log(falhas === 0 ? "\nTeste do popup das tags passou." : `\n${falhas} teste(s) falharam.`);
+process.exit(falhas === 0 ? 0 : 1);

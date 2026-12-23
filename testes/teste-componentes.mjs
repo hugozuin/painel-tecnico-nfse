@@ -308,7 +308,7 @@ const chipDesconhecido = chipDaTag(leiauteDeTeste, "DPS/infDPS/tagAntiga");
 conferir("chip da tag do leiaute abre o popup; o de tag que não está nele mostra só o nome",
   chipConhecido.querySelector(".info-icone") && !chipDesconhecido.querySelector(".info-icone") && chipDesconhecido.textContent === "tagAntiga");
 conferir("sem o leiaute carregado, o chip mostra só o nome", chipDaTag(null, "DPS/infDPS/tagNova").textContent === "tagNova");
-const { secoesDoPlugNotas } = await import("../js/origem-plugnotas.js");
+const { grupoDaGeracao } = await import("../js/origem-plugnotas.js");
 const comLigacaoHerdada = {
   ...entradaDaTag("NFSe/infNFSe/DPS/infDPS/", "tagNova"),
   plugnotas: { situacao: "preenchida", json: ["campo.novo"], origens: [
@@ -316,8 +316,7 @@ const comLigacaoHerdada = {
     { fonte: "json", campos: [{ json: "campo.novo" }], ligacao: "documentacao", herdadaDo: "1.01" }
   ] }
 };
-const notasDaTag = (libComRtc009) => secoesDoPlugNotas(comLigacaoHerdada, libComRtc009)
-  .flatMap((secao) => [...secao.querySelectorAll(".popup-nota")]).map((nota) => nota.textContent);
+const notasDaTag = (libComRtc009) => [...grupoDaGeracao(comLigacaoHerdada, libComRtc009).querySelectorAll(".popup-nota")].map((nota) => nota.textContent);
 const textosDaHeranca = (libComRtc009) => notasDaTag(libComRtc009).filter((texto) => texto.startsWith("Ligação lida no leiaute 1.01."));
 conferir("cada origem diz de onde veio a ligação", notasDaTag(false).includes("Ligação pelo Mapping.json, que liga a chave da lib à tag.")
   && notasDaTag(false).includes("Ligação pela documentação da API."), notasDaTag(false).join(" | "));
@@ -326,6 +325,13 @@ const [pelaLibComRtc009, peloJsonComRtc009] = textosDaHeranca(true);
 conferir("ligação herdada diz que falta a lib com RTC009", pelaLibSemRtc009.includes("falta confirmar na lib com RTC009") && peloJsonSemRtc009 === pelaLibSemRtc009);
 conferir("com a lib sondada com RTC009, só a origem da lib diz que o campo foi lido nela",
   pelaLibComRtc009 === "Ligação lida no leiaute 1.01. O campo do JSON foi lido na lib com RTC009." && peloJsonComRtc009 === peloJsonSemRtc009);
+const textoDasNotasConferidas = (notas) => grupoDaGeracao({
+  ...entradaDaTag("NFSe/infNFSe/DPS/infDPS/", "tagNova"),
+  plugnotas: { situacao: "preenchida", json: ["campo.novo"], origens: [{ fonte: "json", campos: [{ json: "campo.novo" }], notas }] }
+}).textContent;
+conferir("uma nota conferida no singular e mais de uma no plural",
+  textoDasNotasConferidas({ semTag: 1 }).includes("Em 1 nota conferida, o campo veio no JSON e a tag não saiu no XML.")
+  && textoDasNotasConferidas({ semSinais: 6 }).includes("Em 6 notas conferidas, o texto saiu com sinais"), textoDasNotasConferidas({ semTag: 1, semSinais: 6 }));
 
 console.log(falhas === 0 ? "\nTeste dos componentes passou." : `\n${falhas} teste(s) falharam.`);
 process.exit(falhas === 0 ? 0 : 1);

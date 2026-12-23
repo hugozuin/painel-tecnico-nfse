@@ -195,9 +195,9 @@ const icone = document.querySelector(".depara-item .info-icone");
 evento("mouseover", icone);
 await esperar(30);
 conferir("popup abre ao passar o mouse", estadoDoPopup().aberto);
-conferir("popup traz as regras de negócio", estadoDoPopup().texto.includes("E0580") && estadoDoPopup().texto.includes("Regras de negócio"));
+conferir("popup traz as rejeições da tag", estadoDoPopup().texto.includes("E0580") && estadoDoPopup().texto.includes("Rejeições ("));
 conferir("popup traz a origem no PlugNotas com a tabela de conversão",
-  estadoDoPopup().texto.includes("No PlugNotas") && estadoDoPopup().texto.includes("TipoRetIss") && estadoDoPopup().texto.includes("verdadeiro"),
+  ["Valores e geração", "servico[].iss.retido", "TipoRetIss", "verdadeiro"].every((texto) => estadoDoPopup().texto.includes(texto)),
   estadoDoPopup().texto.slice(0, 400));
 conferir("popup sem a contagem de notas em que o valor bateu", !estadoDoPopup().texto.includes("bateu em"));
 tecla("Shift");
@@ -456,7 +456,7 @@ const chip = [...document.querySelectorAll(".tag-xml")].find((t) => t.textConten
 conferir("chip da tag pAliq", Boolean(chip));
 evento("mouseover", chip.querySelector(".info-icone"));
 await esperar(30);
-conferir("popup de regras no chip", estadoDoPopup().texto.includes("E0595"));
+conferir("popup da tag no chip, com as rejeições", estadoDoPopup().texto.includes("E0595"));
 tecla("Escape");
 const cartaoDosAchados = () => document.querySelector(".findings-list").closest(".card");
 conferir("diz o leiaute conferido", cartaoDosAchados().textContent.includes("Nota conferida no leiaute 1.01 (sem versaoEsquema).") && cartaoDosAchados().textContent.includes("Tags do XML 1.01:"));
