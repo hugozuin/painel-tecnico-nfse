@@ -200,13 +200,15 @@ for leiaute, marca_de_fora in (("1.01", "soComRtc009"), ("1.02", "recusadoComRtc
              str(sorted(campos - set(documentados) - lidos_dos_insumos)[:5]))
     fora_de_vez = sorted(campo for campo in campos if dentro_de_marcado(campo, marca_de_fora))
     conferir(f"{leiaute}: nenhum campo com a marca {marca_de_fora}", not fora_de_vez, str(fora_de_vez[:5]))
+    conferir(f"{leiaute}: nenhum campo que a documentação troca por outro ao dizer que a API define a tag",
+             not [campo for campo in campos if "definidoPelaApi" in documentados.get(campo, {})])
     origens = [origem for bloco in blocos.values() for origem in bloco["origens"] + bloco.get("apoio", {}).get("origens", [])]
     conferir(f"{leiaute}: toda origem diz de onde veio a ligação",
              all(o["ligacao"] in ("conferencia", "mapping", "documentacao", "componente", "nome", "substituicao") for o in origens))
     conferir(f"{leiaute}: origem da lib e do getRps com arquivo e linha",
              all(re.fullmatch(r"[\w./-]+\.js:\d+", o["linha"]) for o in origens if o["fonte"] != "json"))
-    conferir(f"{leiaute}: ligação por nota só com valor igual em todas as notas comparadas",
-             all(o["notas"]["comparadas"] == o["notas"]["iguais"] > 0 for o in origens if o["ligacao"] == "conferencia" and "notas" in o))
+    conferir(f"{leiaute}: ligação por nota só com valor igual em todas as notas comparadas, e a do outro leiaute só sem essa confirmação",
+             all((o["notas"]["comparadas"] == o["notas"]["iguais"] > 0) == ("herdadaDo" not in o) for o in origens if o["ligacao"] == "conferencia" and "notas" in o))
     conferir(f"{leiaute}: situação preenchida só com campo", all((bloco["situacao"] == "preenchida") == bool(bloco["origens"]) for bloco in blocos.values()))
     conferir(f"{leiaute}: inconsistência com texto e fontes",
              all(i["texto"] and i["fontes"] for bloco in blocos.values() for i in bloco.get("inconsistencias", [])))
@@ -236,7 +238,7 @@ fora_da_forma = [tag for c in conferencia.values() for tag, dados in c["tags"].i
                  if set(dados) != {"presente", "ligacoes"} or any({nome: type(valor) for nome, valor in ligacao.items()} != FORMA_DA_LIGACAO
                                                                  for ligacao in dados["ligacoes"].values())]
 conferir("conferência de notas só com nomes e contagens", not fora_da_forma
-         and all(set(c) == {"geradoEm", "pares", "verAplic", "errosDaLib", "caminhosSemTag", "tags"} for c in conferencia.values()), str(fora_da_forma[:3]))
+         and all(set(c) - {"libExecutada"} == {"geradoEm", "pares", "verAplic", "errosDaLib", "caminhosSemTag", "tags"} for c in conferencia.values()), str(fora_da_forma[:3]))
 
 ibscbs = json.load(open(RAIZ / "definicoes" / "ibscbs.json", encoding="utf-8"))
 

@@ -322,7 +322,7 @@ conferir("cada origem diz de onde veio a ligação", notasDaTag(false).includes(
   && notasDaTag(false).includes("Ligação pela documentação da API."), notasDaTag(false).join(" | "));
 const [pelaLibSemRtc009, peloJsonSemRtc009] = textosDaHeranca(false);
 const [pelaLibComRtc009, peloJsonComRtc009] = textosDaHeranca(true);
-conferir("ligação herdada diz que falta a lib com RTC009", pelaLibSemRtc009.includes("falta confirmar na lib com RTC009") && peloJsonSemRtc009 === pelaLibSemRtc009);
+conferir("ligação herdada diz que falta a lib ou uma nota com RTC009", pelaLibSemRtc009.includes("falta confirmar com RTC009, na lib ou em uma nota") && peloJsonSemRtc009 === pelaLibSemRtc009);
 conferir("com a lib sondada com RTC009, só a origem da lib diz que o campo foi lido nela",
   pelaLibComRtc009 === "Ligação lida no leiaute 1.01. O campo do JSON foi lido na lib com RTC009." && peloJsonComRtc009 === peloJsonSemRtc009);
 const textoDasNotasConferidas = (notas) => grupoDaGeracao({

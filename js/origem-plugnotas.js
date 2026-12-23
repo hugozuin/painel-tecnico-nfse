@@ -169,7 +169,7 @@ function textosDasNotas(origem) {
 function textoDaHeranca(origem, libComRtc009) {
   const ligacao = `Ligação lida no leiaute ${origem.herdadaDo}.`;
   if (libComRtc009 && origem.fonte === "lib") return `${ligacao} O campo do JSON foi lido na lib com RTC009.`;
-  return `${ligacao} Vale aqui porque o RTC009 inclui as regras do RTC007; falta confirmar na lib com RTC009.`;
+  return `${ligacao} Vale aqui porque o RTC009 inclui as regras do RTC007; falta confirmar com RTC009, na lib ou em uma nota.`;
 }
 
 function textoDaDocumentacao({ tipo, tamanho, valores, padrao }) {
