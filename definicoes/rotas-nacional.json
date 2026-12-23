@@ -212,7 +212,7 @@
       "grupo": "Nacional",
       "titulo": "DPS por identificador",
       "resumo": "Consulta a declaração de prestação de serviço pelo identificador.",
-      "observacao": "Em produção, a consulta começa pelo ambiente 1 (/SefinNacional, leiaute 1.01) e, se ele não encontrar, segue para o ambiente 2 (/v2, leiaute 1.02), onde fica a nota emitida com RTC009. DPS com letras no CNPJ só existe no leiaute 1.02 e vai direto ao ambiente 2. O Retorno mostra a resposta de cada ambiente consultado; o campo tipoAmbiente não diz qual dos dois respondeu.",
+      "observacao": "Em produção, a consulta começa pelo ambiente 1 (/SefinNacional, leiaute 1.01) e, se ele não encontrar, segue para o ambiente 2 (/v2, leiaute 1.02), onde fica a nota emitida com RTC009. DPS com letras no CNPJ só existe no leiaute 1.02 e vai direto ao ambiente 2. O Retorno mostra a resposta de cada ambiente consultado; o campo tipoAmbiente não diz qual dos dois respondeu. O Nacional só devolve a chave da nota se o certificado for do prestador, do tomador ou do intermediário.",
       "metodo": "GET",
       "servidor": "sefin",
       "caminho": "/dps/{item}",

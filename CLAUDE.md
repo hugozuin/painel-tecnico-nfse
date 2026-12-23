@@ -507,6 +507,9 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
     `E2400`), e a tela o tira, assim como o `NFS` da chave (`removerPrefixo`);
   - `tipoAmbiente` não diz qual ambiente respondeu: vem 1 nos dois da produção, 2
     na restrita e 0 quando a DPS não é encontrada.
+- A DPS só devolve a chave da nota se o certificado for do prestador, do tomador
+  ou do intermediário (manual dos contribuintes do Emissor Público API, 1.0 de
+  17/03/2025, item 1.4). O manual não põe essa condição na NFS-e por chave.
 - Parâmetros Municipais, pelo Swagger lido em 23/12/2026: convênio; alíquota de
   um código de tributação; todos os serviços do município numa data
   (`AAAA-MM-DD`); e benefício pelo município e pelo número (tag `nBM`), não pelo

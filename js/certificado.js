@@ -138,7 +138,7 @@ export function montarCartaoCertificado(container) {
   });
 
   container.appendChild(montarCartao({ titulo: "Certificado digital" }, [
-      criar("p", { class: "field-hint", texto: "As consultas do Nacional exigem certificado digital na conexão. Pode ser qualquer certificado A1 ICP-Brasil válido, não precisa ser do CNPJ consultado." }),
+      criar("p", { class: "field-hint", texto: "As consultas do Nacional exigem certificado digital na conexão. Serve qualquer A1 ICP-Brasil válido, mesmo de outro CNPJ. Só a DPS pede o de quem participa da nota." }),
       criar("div", { class: "config-row" }, [
         criar("div", { class: "config-field" }, [criar("label", { class: "field-label", texto: "Arquivo do certificado (.pfx ou .p12)" }), arquivo]),
         criar("div", { class: "config-field" }, [criar("label", { class: "field-label", texto: "Senha" }), senha])

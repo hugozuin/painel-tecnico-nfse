@@ -12,6 +12,8 @@
   mostram o status e a URL de cada ambiente consultado.
 - As duas aceitam o identificador como está no XML, com o prefixo `NFS` ou
   `DPS`, que sai antes do envio.
+- A tela da DPS avisa que o Nacional só devolve a chave da nota para
+  certificado do prestador, do tomador ou do intermediário.
 - Tela nova **Serviços do município**: lista os serviços que o município
   parametrizou no Nacional em uma data, com código, descrição e alíquota.
 - **Benefício municipal** passa a consultar pelo número do benefício (tag `nBM`)

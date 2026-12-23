@@ -186,7 +186,8 @@ def construir():
                        "o tempo e a URL chamada no Nacional. Quando o repasse não consegue falar com o Nacional, o campo "
                        "traz o motivo e uma orientação.", corpo))
     h.append(Paragraph("As consultas do Nacional exigem certificado digital na conexão. Carregue um certificado A1 ICP-Brasil "
-                       "(.pfx ou .p12) e a senha no cartão Certificado digital; pode ser de qualquer CNPJ. O arquivo e a "
+                       "(.pfx ou .p12) e a senha no cartão Certificado digital; pode ser de qualquer CNPJ, menos na consulta de "
+                       "DPS, em que o Nacional só devolve a chave da nota ao prestador, ao tomador ou ao intermediário. O arquivo e a "
                        "senha são lidos no navegador, e só a chave e o certificado seguem para o repasse durante a "
                        "consulta, sem serem guardados. A senha é apagada do campo depois de cada leitura do arquivo, "
                        "com ou sem sucesso. Ao recarregar a página, carregue o certificado de novo.", corpo))

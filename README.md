@@ -111,9 +111,10 @@ cliente final.
   letras no identificador, a consulta vai direto ao 2. O cartão **Retorno**
   mostra a resposta de cada ambiente consultado.
 - **As consultas exigem certificado digital.** O consultor carrega um A1
-  ICP-Brasil (`.pfx` ou `.p12`), de qualquer CNPJ, e a senha na tela. O arquivo
-  e a senha são lidos no navegador; só a chave e a cadeia seguem para o
-  repasse, a cada consulta, sem serem guardadas.
+  ICP-Brasil (`.pfx` ou `.p12`) e a senha na tela. Serve o de qualquer CNPJ,
+  menos na DPS: ali o Nacional só devolve a chave da nota ao prestador, ao
+  tomador ou ao intermediário. O arquivo e a senha são lidos no navegador; só a
+  chave e a cadeia seguem para o repasse, a cada consulta, sem serem guardadas.
 
 ### Conhecimento do XML e da reforma tributária
 
