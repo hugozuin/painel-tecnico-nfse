@@ -171,6 +171,8 @@ Plano de conformidade aprovado na rodada 1 (detalhes na seção 9 do
 - [ ] Ligar as Deployment Checks da Vercel com os três jobs de
       `verificacao.yml` e criar a regra de rate limit do Firewall para
       `/api/proxy` (operacao.md).
+- [ ] Fechar as prévias da Vercel, que abrem sem login (seção 9 do
+      `CLAUDE.md`).
 - [ ] Pedir à Tecnologia GitLab, hospedagem corporativa com SSO e a
       confirmação de que o Claude Code é homologado, com conta corporativa.
 - [ ] Confirmar a classificação da informação.

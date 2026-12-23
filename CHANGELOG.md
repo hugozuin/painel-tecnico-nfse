@@ -181,6 +181,8 @@
   dois leiautes, a situação da NT 009 e o validador por `versaoEsquema`, com o
   que ainda falta: consulta no ambiente 2, novos parâmetros municipais, leitura
   dos insumos com RTC009 e CNPJ com letras.
+- README, `CLAUDE.md` e a exceção E1 passam a dizer que as prévias da Vercel
+  abrem sem login, conferido em 23/12/2026. Protegê-las fica como pendência.
 
 ## 4.2.0 (dezembro de 2026): adequação às políticas corporativas
 

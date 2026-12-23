@@ -334,7 +334,7 @@ Parâmetros, formato dos arquivos e regras do gerador em
 |---|---|
 | Plataforma | Vercel, Framework Preset **Other**, sem comando de build e sem variáveis de ambiente |
 | Deploy | Automático a cada commit no `main`, em cerca de um minuto; se falhar, o anterior continua no ar |
-| Proteção | Deployment Protection em **Standard Protection**: produção aberta, prévias de outros branches protegidas |
+| Proteção | Produção aberta, sem login. As prévias de outros branches também abrem sem login (conferido em 23/12/2026), embora a decisão seja protegê-las com Deployment Protection em **Standard Protection**: pendência na seção 9 do `CLAUDE.md` |
 | Funções | `api/proxy.js` e `api/saude.js`, Node 24, região `gru1` |
 | Fora do site | Gerador, anexos, testes, documentação e READMEs (`.vercelignore`) |
 

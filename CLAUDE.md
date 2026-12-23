@@ -141,9 +141,10 @@ valem junto dela. Sem `--notas`, vale o último
   pronto para o GitLab, com os modelos de SAST e de detecção de segredos. O
   deploy da Vercel ainda não espera o pipeline (seção 9).
 - **Hospedagem:** Vercel, Framework Preset "Other", sem comando de build e sem
-  variáveis de ambiente. Deployment Protection com Vercel Authentication em
-  **Standard Protection**: produção aberta e prévias de outros branches
-  protegidas. `assets/vendor/` sai com cache imutável de um ano, por isso todo
+  variáveis de ambiente. A configuração decidida é Deployment Protection com
+  Vercel Authentication em **Standard Protection**, com a produção aberta e as
+  prévias de outros branches protegidas, mas hoje as prévias abrem sem login
+  (seção 9). `assets/vendor/` sai com cache imutável de um ano, por isso todo
   arquivo ali leva a versão no nome (há teste).
 
 Restrições de arquitetura definidas pelo Hugo: sem MongoDB, PostgreSQL ou AWS;
@@ -1058,6 +1059,15 @@ GET  /certificado   GET /certificado/{idCertificadoOrCpfCnpj}
   GitHub Actions (passo a passo em `docs/governanca/operacao.md`; a página da
   Vercel não diz se o Hobby tem o recurso). O pipeline roda no GitHub desde
   21/12/2026, a cada push, e os três jobs passaram no branch de adequação.
+- As prévias da Vercel abrem sem login para quem tiver o endereço, embora a
+  decisão seja Standard Protection (seção 8). Conferido em 23/12/2026 em quatro
+  prévias, de 21 a 23/12, e no endereço gerado do deploy de produção. No mesmo
+  dia o Hugo ligou a proteção e salvou no projeto, sem efeito, e a causa não foi
+  encontrada. Fica assim por ora, por decisão dele. Enquanto isso, todo push de
+  branch publica uma versão aberta do site antes da revisão, e a barreira é a
+  varredura de dados sensíveis do `npm test`, no gancho `pre-push`. Ao resolver,
+  conferir com `curl -sI`, sem login, que a prévia não responde 200, e corrigir
+  a seção 3, o README e a exceção E1.
 - No GitHub Free, o `main` do repositório privado não tem proteção de branch
   nem rulesets: nada no servidor impede push direto ou forçado. Fica assim até
   o GitLab (seção 8 e exceção E3).
