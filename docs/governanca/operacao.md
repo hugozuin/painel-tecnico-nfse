@@ -188,7 +188,7 @@ pessoal ou credencial, comunique Segurança da Informação (Dados, seção 8).
 | Sinal | Onde ver | O que fazer |
 |---|---|---|
 | Saúde da função | `GET /api/saude` responde 200 com a versão | Se falhar, conferir o deploy e os logs da função |
-| Consultas ao Nacional | Log da função: uma linha JSON por chamada (`evento: "repasse-nacional"`). NFS-e por chave e DPS deixam duas quando o ambiente 1 não acha a nota: a primeira com 404 em `/SefinNacional` e a segunda em `/v2` | Muitos 502 com `ETIMEDOUT`: instabilidade do Nacional; muitos 403: alguém tentando usar o repasse para outros destinos; muitos 400 com `recusa: "sem-certificado"` ou 405: chamadas feitas fora da tela |
+| Consultas ao Nacional | Log da função: uma linha JSON por chamada (`evento: "repasse-nacional"`). NFS-e por chave e DPS deixam duas quando o ambiente 1 não acha a nota: a primeira com 404 em `/SefinNacional` e a segunda em `/v2`; com letras no identificador, só a de `/v2` | Muitos 502 com `ETIMEDOUT`: instabilidade do Nacional; muitos 403: alguém tentando usar o repasse para outros destinos; muitos 400 com `recusa: "sem-certificado"` ou 405: chamadas feitas fora da tela |
 | Abuso do repasse | Log da função (campo `recusa`) e regra de rate limit no Firewall da Vercel (a criar, abaixo) | Ajustar o limite da regra; se não bastar, bloquear o repasse (Interrupção) |
 | Erros de tela | Painel de logs da sessão (botão Logs) e exportação em TXT | Anexar o log exportado ao chamado |
 
@@ -259,11 +259,11 @@ PlugNotas, e o repasse só fala com os domínios do Nacional.
   NT 009 (4.3.0 e 4.4.0), em dezembro de 2026, nos branches
   `claude/dazzling-archimedes-atzhfc` e
   `feature/nt009-ambiente-2-e-parametros-municipais`. Esta última usou fontes
-  públicas, o que o repositório já publicava e o resultado de dois scripts de
-  leitura que o Hugo rodou na máquina dele: a descrição das APIs do Nacional
-  (Swagger) com as respostas a identificadores fictícios e, do componente, só
-  nomes de tag e de campo e números de linha. Nenhum código interno, certificado
-  ou nota real entrou na sessão.
+  públicas, o que o repositório já publicava e o resultado de três scripts de
+  leitura que o Hugo rodou na máquina dele: dois trazem a descrição das APIs do
+  Nacional (Swagger) e as respostas a identificadores fictícios; o terceiro, do
+  componente, só nomes de tag e de campo e números de linha. Nenhum código
+  interno, certificado ou nota real entrou na sessão.
 - **Conta:** pessoal, não corporativa, e a homologação da ferramenta não foi
   confirmada. Fica em exceção (E4, `excecoes.md`) até a conta corporativa.
 - **Declaração no código:** os commits feitos com o agente levam o trailer

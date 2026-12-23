@@ -7,10 +7,11 @@
 - **NFSe por chave de acesso** e **DPS por identificador** passam a procurar a
   nota nos dois ambientes da produção do Nacional: começam pelo 1 e, se ele
   responder que ela não existe (404), seguem para o 2, onde fica a nota emitida
-  com RTC009. Qualquer outra falha aparece como está. O Retorno e o texto
-  copiado mostram o status e a URL de cada ambiente.
-- A consulta de DPS aceita o identificador com ou sem o prefixo `DPS`, que o
-  ambiente 2 e a produção restrita recusam.
+  com RTC009. Chave ou DPS com letras vai direto ao 2, porque o 1 só aceita
+  números. Qualquer outra falha aparece como está. O Retorno e o texto copiado
+  mostram o status e a URL de cada ambiente consultado.
+- As duas aceitam o identificador como está no XML, com o prefixo `NFS` ou
+  `DPS`, que sai antes do envio.
 - Tela nova **Serviços do município**: lista os serviços que o município
   parametrizou no Nacional em uma data, com código, descrição e alíquota.
 - **Benefício municipal** passa a consultar pelo número do benefício (tag `nBM`)
@@ -32,7 +33,8 @@
   produção, e o log mantém `v2` na rota.
 - `ambientes` do `rotas-nacional.json` traz, por servidor, a lista de endereços
   a consultar, na ordem, e as telas recebem `contexto.bases(rota)` no lugar de
-  `contexto.base`. `entrada.removerPrefixo` é novo no catálogo.
+  `contexto.base`. No catálogo, são novos `entrada.removerPrefixo` e, no
+  endereço, `recusaLetras`.
 - No gerador, o nome que o script do componente só consulta deixa de virar origem
   da tag quando a nota já confirma a chave da lib em todas as notas.
 - `leitura-dos-insumos.json` guarda a data da leitura do componente

@@ -159,7 +159,7 @@ conferir("conjunto faz uma chamada com a lista no corpo", pedidos.length === 1 &
 
 console.log("\n== lote: segundo ambiente só quando o primeiro não encontra ==");
 const doisAmbientes = { bases: () => [{ rotulo: "Ambiente 1", endereco: `${enderecoDeTeste}/SefinNacional` }, { rotulo: "Ambiente 2", endereco: `${enderecoDeTeste}/v2` }] };
-const consultarAmbientes = async (statusDeCadaUm, aoChamar = () => {}) => {
+const consultarAmbientes = async (statusDeCadaUm, { aoChamar = () => {}, contexto = doisAmbientes, item = "N1", entrada } = {}) => {
   const fetchAnterior = global.fetch;
   const estado = estadoNovo();
   const enderecos = [];
@@ -172,8 +172,8 @@ const consultarAmbientes = async (statusDeCadaUm, aoChamar = () => {}) => {
     return { ok: status === 200, status, headers: { get: () => "application/json" }, text: async () => JSON.stringify({ ambiente: enderecos.length }) };
   };
   await executarItemAItem({
-    rota: { titulo: "NFSe por chave", caminho: "/nfse/{item}", metodo: "GET" }, contexto: doisAmbientes, estado,
-    itens: ["N1"], dados: dadosVazios, credencial: "", aoResponder: (registro) => registros.push(registro), aoAvancar: (percentual) => avancos.push(percentual)
+    rota: { titulo: "NFSe por chave", caminho: "/nfse/{item}", metodo: "GET", entrada }, contexto, estado,
+    itens: [item], dados: dadosVazios, credencial: "", aoResponder: (registro) => registros.push(registro), aoAvancar: (percentual) => avancos.push(percentual)
   });
   global.fetch = fetchAnterior;
   const [{ resposta }] = registros;
@@ -199,8 +199,17 @@ for (const status of [400, 403, 500, 502, null]) {
 }
 const falhouNoSegundo = await consultarAmbientes([404, 502]);
 conferir("falha no ambiente 2 não esconde o 404 do ambiente 1", falhouNoSegundo.respostas === "Ambiente 1: 404,Ambiente 2: 502" && falhouNoSegundo.final === "502 2", JSON.stringify(falhouNoSegundo));
-const canceladoNoPrimeiro = await consultarAmbientes([404, 200], (estado) => estado.sessao.cancelar());
+const canceladoNoPrimeiro = await consultarAmbientes([404, 200], { aoChamar: (estado) => estado.sessao.cancelar() });
 conferir("cancelar durante o ambiente 1 não consulta o ambiente 2", canceladoNoPrimeiro.chamados === "/SefinNacional/nfse/N1", JSON.stringify(canceladoNoPrimeiro));
+const [ambiente1, ambiente2] = doisAmbientes.bases();
+const primeiroRecusaLetras = { bases: () => [{ ...ambiente1, recusaLetras: true }, ambiente2] };
+const comLetras = await consultarAmbientes([200], { contexto: primeiroRecusaLetras, item: "12AB34" });
+conferir("identificador com letras vai direto ao ambiente 2 quando o 1 recusa letras",
+  comLetras.chamados === "/v2/nfse/12AB34" && comLetras.respostas === "Ambiente 2: 200" && comLetras.final === "200 1" && comLetras.umSo, JSON.stringify(comLetras));
+const soComNumeros = await consultarAmbientes([404, 200], { contexto: primeiroRecusaLetras, item: "123456" });
+conferir("identificador só com números continua começando pelo ambiente 1", soComNumeros.chamados === "/SefinNacional/nfse/123456,/v2/nfse/123456", JSON.stringify(soComNumeros));
+const comPrefixoDoXml = await consultarAmbientes([200], { contexto: primeiroRecusaLetras, item: "NFS123456", entrada: { removerPrefixo: "NFS" } });
+conferir("prefixo que sai do envio não conta como letra", comPrefixoDoXml.chamados === "/SefinNacional/nfse/123456", JSON.stringify(comPrefixoDoXml));
 
 console.log("\n== lote de conjunto em partes ==");
 const listaDeIds = (quantidade) => Array.from({ length: quantidade }, (_, indice) => `I${indice + 1}`);

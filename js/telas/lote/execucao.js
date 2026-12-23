@@ -3,11 +3,17 @@ import { registrarLog } from "../../registro.js";
 import { requisitar } from "../../plugnotas.js";
 
 const NAO_ENCONTRADO = 404;
+const TEM_LETRA = /[a-z]/i;
+
+function basesDoItem(rota, contexto, item) {
+  const temLetra = TEM_LETRA.test(semPrefixo(item, rota.entrada?.removerPrefixo));
+  return contexto.bases(rota).filter(({ recusaLetras }) => !(recusaLetras && temLetra));
+}
 
 async function chamarAteEncontrar({ rota, contexto, estado, item, dados, credencial }) {
   const consultas = [];
   let resposta;
-  for (const { rotulo, endereco } of contexto.bases(rota)) {
+  for (const { rotulo, endereco } of basesDoItem(rota, contexto, item)) {
     const alvo = montarEndereco(rota, endereco, item, dados);
     resposta = await requisitar({
       ...prepararPedido(rota, contexto, alvo),

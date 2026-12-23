@@ -725,27 +725,42 @@ const consultarNoNacional = async (id, lista, { ambiente = "producao", campos = 
   return chamadas.slice(antes).filter((chamada) => chamada.url === "api/proxy").map((chamada) => chamada.corpo.url);
 };
 const linhasDoRetorno = () => [...document.querySelectorAll(".tela .retorno-consulta p")].map((linha) => linha.textContent);
-const naProducao = await consultarNoNacional("nfse-chave", ["CHAVE1"]);
-conferir("produção: ambiente 1 e, sem a nota nele, o /v2", naProducao.join(" ") === "https://sefin.nfse.gov.br/SefinNacional/nfse/CHAVE1 https://sefin.nfse.gov.br/v2/nfse/CHAVE1", naProducao.join(" "));
+const enderecosNaProducao = (caminho) => ["SefinNacional", "v2"].map((ambiente) => `https://sefin.nfse.gov.br/${ambiente}/${caminho}`);
+const chaveFicticia = ["4115200", "2", "2", "12345678000195", "1".padStart(13, "0"), "2612", "123456789", "2"].join("");
+const cnpjComLetras = ["12ABC345", "01DE35"].join("");
+const chaveComLetras = ["4115200", "2", "2", cnpjComLetras, "1".padStart(13, "0"), "2612", "00001", "A1B2", "6"].join("");
+const naProducao = await consultarNoNacional("nfse-chave", [chaveFicticia]);
+conferir("produção: ambiente 1 e, sem a nota nele, o /v2", naProducao.join(" ") === enderecosNaProducao(`nfse/${chaveFicticia}`).join(" "), naProducao.join(" "));
 conferir("Retorno diz a resposta e o endereço de cada ambiente", linhasDoRetorno().join(" | ") === [
-  "Ambiente 1 (leiaute 1.01): HTTP 404", "GET https://sefin.nfse.gov.br/SefinNacional/nfse/CHAVE1",
-  "Ambiente 2 (leiaute 1.02): HTTP 200", "GET https://sefin.nfse.gov.br/v2/nfse/CHAVE1"
+  "Ambiente 1 (leiaute 1.01): HTTP 404", `GET https://sefin.nfse.gov.br/SefinNacional/nfse/${chaveFicticia}`,
+  "Ambiente 2 (leiaute 1.02): HTTP 200", `GET https://sefin.nfse.gov.br/v2/nfse/${chaveFicticia}`
 ].join(" | "), linhasDoRetorno().join(" | "));
 conferir("um bloco só, com o status e o corpo do ambiente que achou a nota",
   document.querySelector(".tela .retorno .badge").textContent === "HTTP 200" && document.querySelector(".tela .retorno textarea").value.includes("ambiente 2"));
 clicar("Copiar retorno");
-await aguardarAte(() => copiados.at(-1)?.startsWith("CHAVE1"), 1000);
+await aguardarAte(() => copiados.at(-1)?.startsWith(chaveFicticia), 1000);
 conferir("copiar o Retorno leva o status de cada ambiente",
-  copiados.at(-1)?.startsWith("CHAVE1\nAmbiente 1 (leiaute 1.01): HTTP 404\nAmbiente 2 (leiaute 1.02): HTTP 200\n{"), copiados.at(-1));
-const naRestrita = await consultarNoNacional("nfse-chave", ["CHAVE1"], { ambiente: "restrita" });
+  copiados.at(-1)?.startsWith(`${chaveFicticia}\nAmbiente 1 (leiaute 1.01): HTTP 404\nAmbiente 2 (leiaute 1.02): HTTP 200\n{`), copiados.at(-1));
+const chaveDoXml = await consultarNoNacional("nfse-chave", [`NFS${chaveFicticia}`]);
+conferir("chave colada com o prefixo do XML vai só com as 50 posições aos dois ambientes", chaveDoXml.join(" ") === enderecosNaProducao(`nfse/${chaveFicticia}`).join(" "), chaveDoXml.join(" "));
+const soNoAmbiente2 = await consultarNoNacional("nfse-chave", [chaveComLetras]);
+conferir("chave com letras vai direto ao /v2, porque o ambiente 1 recusa letras", soNoAmbiente2.join(" ") === `https://sefin.nfse.gov.br/v2/nfse/${chaveComLetras}`
+  && linhasDoRetorno().join(" | ") === `Ambiente 2 (leiaute 1.02): HTTP 200 | GET https://sefin.nfse.gov.br/v2/nfse/${chaveComLetras}`, `${soNoAmbiente2.join(" ")} ${linhasDoRetorno().join(" | ")}`);
+const naRestrita = await consultarNoNacional("nfse-chave", [chaveFicticia], { ambiente: "restrita" });
 conferir("produção restrita: uma consulta só, sem /v2 e sem rótulo de ambiente",
-  naRestrita.join(" ") === "https://sefin.producaorestrita.nfse.gov.br/SefinNacional/nfse/CHAVE1" && linhasDoRetorno().join() === `GET ${naRestrita[0]}`
+  naRestrita.join(" ") === `https://sefin.producaorestrita.nfse.gov.br/SefinNacional/nfse/${chaveFicticia}` && linhasDoRetorno().join() === `GET ${naRestrita[0]}`
     && document.querySelector(".tela .retorno .badge").textContent === "HTTP 404", `${naRestrita.join(" ")} ${linhasDoRetorno().join(" | ")}`);
 const identificadorFicticio = ["4115200", "2", "12345678000195", "00001", "1".padStart(15, "0")].join("");
 const comPrefixo = await consultarNoNacional("dps", [`DPS${identificadorFicticio}`]);
 conferir("DPS colada com o prefixo do XML vai só com os 42 números aos dois ambientes",
-  comPrefixo.join(" ") === `https://sefin.nfse.gov.br/SefinNacional/dps/${identificadorFicticio} https://sefin.nfse.gov.br/v2/dps/${identificadorFicticio}`, comPrefixo.join(" "));
+  comPrefixo.join(" ") === enderecosNaProducao(`dps/${identificadorFicticio}`).join(" "), comPrefixo.join(" "));
 conferir("Retorno mostra a DPS como foi digitada", document.querySelector(".tela .retorno header .mono").textContent === `DPS${identificadorFicticio}`);
+const identificadorComLetras = ["4115200", "2", cnpjComLetras, "00001", "1".padStart(15, "0")].join("");
+const dpsComLetras = await consultarNoNacional("dps", [`DPS${identificadorComLetras}`]);
+conferir("DPS com letras no CNPJ vai direto ao /v2, sem o prefixo", dpsComLetras.join(" ") === `https://sefin.nfse.gov.br/v2/dps/${identificadorComLetras}`, dpsComLetras.join(" "));
+const letrasNaRestrita = await consultarNoNacional("nfse-chave", [chaveComLetras], { ambiente: "restrita" });
+conferir("produção restrita aceita letras e recebe a chave com elas",
+  letrasNaRestrita.join(" ") === `https://sefin.producaorestrita.nfse.gov.br/SefinNacional/nfse/${chaveComLetras}`, letrasNaRestrita.join(" "));
 
 console.log("\n== parâmetros municipais: serviços e benefício ==");
 const servicosDoMunicipio = await consultarNoNacional("servicos-municipio", ["3106200"], { campos: { "Data de competência": "2026-12-01" } });

@@ -12,7 +12,8 @@
       "sefin": [
         {
           "rotulo": "Ambiente 1 (leiaute 1.01)",
-          "endereco": "https://sefin.nfse.gov.br/SefinNacional"
+          "endereco": "https://sefin.nfse.gov.br/SefinNacional",
+          "recusaLetras": true
         },
         {
           "rotulo": "Ambiente 2 (leiaute 1.02)",
@@ -191,14 +192,15 @@
       "grupo": "Nacional",
       "titulo": "NFSe por chave de acesso",
       "resumo": "Busca a nota no Nacional pela chave de acesso.",
-      "observacao": "Em produção, a consulta começa pelo ambiente 1 (/SefinNacional, leiaute 1.01) e, se ele não encontrar, segue para o ambiente 2 (/v2, leiaute 1.02), onde fica a nota emitida com RTC009. O Retorno mostra a resposta de cada um. O campo tipoAmbiente não diz qual dos dois respondeu: 1 é produção e 2, produção restrita.",
+      "observacao": "Em produção, a consulta começa pelo ambiente 1 (/SefinNacional, leiaute 1.01) e, se ele não encontrar, segue para o ambiente 2 (/v2, leiaute 1.02), onde fica a nota emitida com RTC009. Chave com letras só existe no leiaute 1.02 e vai direto ao ambiente 2. O Retorno mostra a resposta de cada ambiente consultado; o campo tipoAmbiente não diz qual dos dois respondeu.",
       "metodo": "GET",
       "servidor": "sefin",
       "caminho": "/nfse/{item}",
       "entrada": {
         "tipo": "lote",
         "rotulo": "Chaves de acesso",
-        "exemplo": "Chave de acesso, uma por linha"
+        "exemplo": "Chave de acesso, com ou sem o prefixo NFS, uma por linha",
+        "removerPrefixo": "NFS"
       },
       "resultado": {
         "tipo": "json"
@@ -210,7 +212,7 @@
       "grupo": "Nacional",
       "titulo": "DPS por identificador",
       "resumo": "Consulta a declaração de prestação de serviço pelo identificador.",
-      "observacao": "Em produção, a consulta começa pelo ambiente 1 (/SefinNacional, leiaute 1.01) e, se ele não encontrar, segue para o ambiente 2 (/v2, leiaute 1.02), onde fica a nota emitida com RTC009. O Retorno mostra a resposta de cada um. O campo tipoAmbiente não diz qual dos dois respondeu: 1 é produção e 2, produção restrita.",
+      "observacao": "Em produção, a consulta começa pelo ambiente 1 (/SefinNacional, leiaute 1.01) e, se ele não encontrar, segue para o ambiente 2 (/v2, leiaute 1.02), onde fica a nota emitida com RTC009. DPS com letras no CNPJ só existe no leiaute 1.02 e vai direto ao ambiente 2. O Retorno mostra a resposta de cada ambiente consultado; o campo tipoAmbiente não diz qual dos dois respondeu.",
       "metodo": "GET",
       "servidor": "sefin",
       "caminho": "/dps/{item}",

@@ -280,8 +280,8 @@ servem às telas agrupadas.
   acima do limite, a lista vai em várias chamadas de até esse tamanho. Hoje só
   a interrupção usa, com 50 (seção 8).
 - `entrada.removerPrefixo` (texto, só em `lote`): sai do começo do item antes do
-  envio, e o Retorno mostra o item como foi digitado. Hoje só a DPS usa (seção
-  5.5).
+  envio, e o Retorno mostra o item como foi digitado. Usam a chave da NFS-e
+  (`NFS`) e a DPS (`DPS`), prefixos do `Id` no XML (seção 5.5).
 - `resultado.tipo`: `tabela` (com `colunas`), `json`, `arquivo` (extensão fixa
   ou deduzida do Content-Type) ou `mensagem`.
 - `campos[].destino`: `corpo.x`, `caminho.x` ou `consulta.x`.
@@ -393,9 +393,11 @@ servem às telas agrupadas.
   junto de `travarRequisicao`; no Nacional ele trava o seletor de ambiente, e
   trocar o ambiente no meio do lote não muda a URL dos itens seguintes.
 - Rota com mais de uma base (`chamarAteEncontrar`, em `lote/execucao.js`): só o
-  404 leva o item à base seguinte; qualquer outra resposta fica como está. É uma
-  chamada por base, não uma nova tentativa, e o prazo vale para cada uma. O
-  Retorno e o texto copiado trazem o status e a URL de cada base consultada.
+  404 leva o item à base seguinte; qualquer outra resposta fica como está. Base
+  com `recusaLetras` é pulada quando o item tem letras, sem contar o prefixo que
+  sai (`basesDoItem`). É uma chamada por base, não uma nova tentativa, e o prazo
+  vale para cada uma. O Retorno e o texto copiado trazem o status e a URL de cada
+  base consultada.
 - Cartão **Retorno** sempre visível, o último da tela: antes de executar, mostra
   o estado vazio; depois, um campo com o corpo completo, status HTTP, tipo do
   conteúdo, tempo e a URL de destino.
@@ -492,19 +494,30 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
   produção restrita só tem o 1.02, em `/SefinNacional`. ADN (Parâmetros
   Municipais e CNC) é comum aos dois. O DANFSe saiu do catálogo e do repasse,
   porque o Nacional desativou essa API na produção em 03/08/2026.
-- `nfse-chave` e `dps` consultam o ambiente 1 e, só se ele responder 404, o 2
-  (seção 8). Conferido em 23/12/2026, com certificado, pelo Swagger e por
-  consultas a identificadores fictícios: o `/v2` tem os mesmos métodos do
-  `/SefinNacional`; nota inexistente volta 404 nos dois (`E2401`), e DPS, 404 no
-  ambiente 1 (`E2404`); `tipoAmbiente` vem 1 nos dois, então não diz qual
-  respondeu. O `/v2` e a produção restrita recusam o identificador com o prefixo
-  `DPS` (400 `E2400`, "O ID da DPS deve conter 42 números"), e por isso a tela o
-  tira (`removerPrefixo`).
+- `nfse-chave` e `dps` consultam o ambiente 1 e, só se ele responder 404, o 2;
+  com letras no identificador, vão direto ao 2 (seção 8). Conferido em
+  23/12/2026, com certificado, pelo Swagger e por consultas a identificadores
+  fictícios:
+  - o `/v2` tem os mesmos métodos do `/SefinNacional`, e nota ou DPS inexistente
+    volta 404 nos dois e na produção restrita (`E2401` e `E2404`);
+  - o ambiente 1 responde 400 a letras, na chave (`E2406`, "deve conter 50
+    números") e na DPS (`E2400`, "deve conter 42 números"). O XSD 1.01 só tem
+    números nelas, e o 1.02 aceita letras (`recusaLetras` na base do ambiente 1);
+  - o `/v2` e a produção restrita recusam a DPS com o prefixo do XML (400
+    `E2400`), e a tela o tira, assim como o `NFS` da chave (`removerPrefixo`);
+  - `tipoAmbiente` não diz qual ambiente respondeu: vem 1 nos dois da produção, 2
+    na restrita e 0 quando a DPS não é encontrada.
 - Parâmetros Municipais, pelo Swagger lido em 23/12/2026: convênio; alíquota de
   um código de tributação; todos os serviços do município numa data
   (`AAAA-MM-DD`); e benefício pelo município e pelo número (tag `nBM`), não pelo
-  CPF ou CNPJ. O Swagger traz também o histórico de alíquotas, os regimes
-  especiais e as retenções, que o painel não oferece.
+  CPF ou CNPJ. Alíquota e benefício aceitam a competência em `AAAA-MM`, embora o
+  Swagger traga `date-time`. A lista de serviços de Belo Horizonte tem 129 mil
+  caracteres e veio em 0,4 s, longe dos 4 MB e dos 30 s do repasse. O Swagger
+  traz também o histórico de alíquotas, os regimes especiais e as retenções, que
+  o painel não oferece.
+- CNC, pelo Swagger lido em 23/12/2026: `/cnc/consulta/cad` com `codMunicipio` e
+  `inscricaoFederal`, como no catálogo. Há também `indicadorMunicipal`, que o
+  painel não oferece.
 - O repasse só aceita `https` e os domínios exatos de `DOMINIOS_LIBERADOS`, que
   são os de `CAMINHOS_LIBERADOS` (adn e sefin, produção e produção restrita), na
   porta padrão e sem usuário ou senha na URL (o Node os transformaria em
@@ -1022,7 +1035,7 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
 | De-para abre no 1.02 e lembra a última escolha; um JSON por leiaute só com fonte pública e um terceiro com o lado do PlugNotas | Plano da NT 009, 22/12/2026: o lado do Nacional se atualiza sem os insumos internos |
 | Situação da NT 009 num catálogo escrito à mão, com tela própria em Ferramentas; se o XSD traz a tag e o cronograma diz que o item não foi liberado, vale o cronograma | Pedido do Hugo em 21/12/2026 e plano de 22/12/2026 |
 | DANFSe fora das consultas do Nacional | Plano da NT 009, 22/12/2026: a API foi desativada na produção em 03/08/2026 e saiu da tabela oficial |
-| NFS-e por chave e DPS consultam o ambiente 1 e, só se ele responder que a nota não existe, o 2 (`/v2`); outra falha aparece como está, e o Retorno mostra o status de cada ambiente | Plano da NT 009, 22/12/2026. A segunda consulta não é nova tentativa, e as duas bases são lidas uma vez por lote |
+| NFS-e por chave e DPS consultam o ambiente 1 e, só se ele responder que a nota não existe, o 2 (`/v2`); com letras no identificador, vão direto ao 2; outra falha aparece como está, e o Retorno mostra o status de cada ambiente consultado | Plano da NT 009, 22/12/2026. A segunda consulta não é nova tentativa, e as duas bases são lidas uma vez por lote. A ida direta ao 2 é ajuste de 23/12/2026: o ambiente 1 responde 400 a letras, e a consulta pararia nele |
 | Consulta de todos os serviços do município numa data, e benefício pelo número no lugar do CPF ou CNPJ | Plano da NT 009, 22/12/2026, com os caminhos do Swagger dos Parâmetros Municipais lido em 23/12/2026 |
 | Seletor Produção ou Homologação no validador, com Produção como padrão | Plano da NT 009, 22/12/2026: a homologação só aceita RTC009 |
 | Grupo `ibscbs` ausente é alerta, nunca erro; antes do prazo do Ato Conjunto, informação | Plano da NT 009, 22/12/2026: a E0855 exige o grupo, e o Portal diz que a falta não rejeita a nota até 31/12/2026 |
@@ -1060,16 +1073,15 @@ GET  /certificado   GET /certificado/{idCertificadoOrCpfCnpj}
   tomador no exterior, evento, obra, pedágio e retenções confirmariam essas
   ligações: basta gerar de novo com `--mapping-json` e `--notas`.
 - O que falta da adequação à NT 009 (4.4.0):
-  - **Consultas a conferir no Nacional.** Só respondem com certificado, por um
-    script que o Hugo roda na máquina dele:
-    - se o ambiente 1 aceita a DPS sem o prefixo, que a tela tira para os dois;
-    - se ele responde 404 ou 400 à chave e à DPS com letras. Com 400, a consulta
-      para nele e não chega ao 2, onde a chave pode ter letras;
-    - se alíquota e benefício aceitam a competência em `AAAA-MM`, porque o
-      Swagger traz `date-time`;
-    - o caminho e os parâmetros do CNC no Swagger dele;
-    - o tamanho e o tempo da lista de serviços do município, porque o repasse
-      corta em 4 MB e 30 s.
+  - **Consultas com nota e parâmetro que existam.** As de 23/12/2026 usaram
+    identificadores fictícios e só provam o formato. Falta o Hugo testar na
+    prévia, com o A1: uma nota de cada ambiente, pela chave e pela DPS; e uma
+    alíquota que exista (ex.: Belo Horizonte, 3106200, código 01.01.01.001, que a
+    lista de serviços traz com 2,5%).
+  - **Virada de 2027.** O Portal garante que a falta do grupo `ibscbs` não rejeita
+    a nota até 31/12/2026. Depois disso, conferir o que ele diz e rever a
+    severidade e o texto do achado (seção 5.8 e `orientacao`, em
+    `regras-validacao.json`).
   - **Insumos.** A leitura da lib é a de 29/09/2026, sem RTC009, e o componente
     ainda não tem o mapeamento do 1.02 nem `Mapping.json` (conferido em
     23/12/2026). Até o Hugo gerar com a lib, o `Mapping.json` e notas emitidas

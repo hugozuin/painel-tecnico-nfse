@@ -107,8 +107,9 @@ cliente final.
   Municipal.
 - A produção tem dois ambientes desde 08/12/2026: o 1, com o leiaute 1.01, e o
   2, com o 1.02 da NT 009. NFS-e por chave e DPS começam pelo 1 e, se ele não
-  encontrar a nota, seguem para o 2, onde fica a emitida com `RTC009`. O cartão
-  **Retorno** mostra a resposta de cada um.
+  encontrar a nota, seguem para o 2, onde fica a emitida com `RTC009`. Com
+  letras no identificador, a consulta vai direto ao 2. O cartão **Retorno**
+  mostra a resposta de cada ambiente consultado.
 - **As consultas exigem certificado digital.** O consultor carrega um A1
   ICP-Brasil (`.pfx` ou `.p12`), de qualquer CNPJ, e a senha na tela. O arquivo
   e a senha são lidos no navegador; só a chave e a cadeia seguem para o

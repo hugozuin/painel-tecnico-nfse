@@ -101,9 +101,9 @@ enviadas. Rota sensível espera 150 ms entre partes. Hoje só a interrupção us
 (50, informação do Hugo; a documentação da API não traz o limite).
 
 `entrada.removerPrefixo` (texto, só em `lote`): sai do começo do item antes do
-envio, quando o item o traz. O Retorno mostra o item como foi digitado. Hoje só
-a consulta de DPS usa (`DPS`), porque o ambiente 2 da produção e a produção
-restrita recusam o identificador com o prefixo.
+envio, quando o item o traz. O Retorno mostra o item como foi digitado. Usam a
+NFSe por chave (`NFS`) e a DPS (`DPS`), para o consultor colar o `Id` como está
+no XML: o Nacional espera a chave de 50 posições ou o identificador de 42.
 
 ### Atributos de `campos[]`
 
@@ -194,7 +194,7 @@ interruptor, ambos dentro do cartão Requisição.
 
   ```json
   "sefin": [
-    { "rotulo": "Ambiente 1 (leiaute 1.01)", "endereco": "https://sefin.nfse.gov.br/SefinNacional" },
+    { "rotulo": "Ambiente 1 (leiaute 1.01)", "endereco": "https://sefin.nfse.gov.br/SefinNacional", "recusaLetras": true },
     { "rotulo": "Ambiente 2 (leiaute 1.02)", "endereco": "https://sefin.nfse.gov.br/v2" }
   ]
   ```
@@ -202,6 +202,10 @@ interruptor, ambos dentro do cartão Requisição.
   O item só passa ao endereço seguinte se o anterior responder 404; qualquer
   outra resposta fica como está. `rotulo` só é preciso com mais de um endereço:
   é o nome que o Retorno mostra ao lado do status de cada consulta.
+  `recusaLetras` pula o endereço quando o item tem letras, sem contar o prefixo
+  que sai: o ambiente 1 responde 400 a elas, e não 404, porque o leiaute 1.01 só
+  tem números na chave e na DPS. Todo servidor precisa de um endereço que aceite
+  letras (há teste).
 
 As consultas passam pelo repasse `api/proxy`, com o certificado A1 carregado na
 tela. Domínio ou caminho novo também precisa entrar em `CAMINHOS_LIBERADOS`, e

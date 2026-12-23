@@ -175,8 +175,10 @@ def construir():
     h.append(Paragraph("Desde 08/12/2026 a produção do Nacional tem dois ambientes. A nota do PlugNotas sem versaoEsquema ou "
                        "com RTC007 fica no ambiente 1, com o leiaute 1.01; a nota com RTC009 fica no ambiente 2, com o "
                        "leiaute 1.02. As consultas de NFSe por chave e de DPS começam pelo ambiente 1 e, se ele responder que a "
-                       "nota não existe, seguem para o 2. O retorno mostra a resposta de cada um. Qualquer outra falha "
-                       "encerra a consulta no ambiente em que aconteceu.", corpo))
+                       "nota não existe, seguem para o 2. Com letras na chave ou na DPS, vão direto ao 2, porque o ambiente 1 só "
+                       "aceita números. O retorno mostra a resposta de cada ambiente consultado. Qualquer outra falha encerra "
+                       "a consulta no ambiente em que aconteceu. Você pode colar o identificador como está no XML, com NFS ou "
+                       "DPS no começo.", corpo))
     h.append(Paragraph("As consultas do Nacional passam por um repasse da própria aplicação, porque os servidores do "
                        "gov.br não aceitam chamadas direto do navegador. Rodando o painel localmente essas telas não funcionam.", nota))
 
