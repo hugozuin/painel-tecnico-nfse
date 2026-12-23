@@ -114,13 +114,17 @@ const caminhosRecusados = [
   ["caminho fora do catálogo no ADN", "https://adn.nfse.gov.br/contribuintes/DFe/0"],
   ["raiz do domínio", "https://adn.nfse.gov.br/"],
   ["caminho da Sefin no domínio do ADN", "https://adn.nfse.gov.br/SefinNacional/nfse/123"],
-  ["caminho do ADN no domínio da Sefin", "https://sefin.nfse.gov.br/danfse/123"],
-  ["barra no fim", "https://adn.nfse.gov.br/danfse/123/"],
-  ["barra codificada dentro do trecho", "https://adn.nfse.gov.br/danfse/123%2F..%2Fcnc"],
-  ["caractere fora da lista no trecho", "https://adn.nfse.gov.br/danfse/12%253"],
+  ["DANFSe, que o Nacional desativou", "https://adn.nfse.gov.br/danfse/123"],
+  ["caminho do ADN no domínio da Sefin", "https://sefin.nfse.gov.br/parametrizacao/4115200/convenio"],
+  ["barra no fim depois de trecho fixo", "https://adn.nfse.gov.br/parametrizacao/4115200/convenio/"],
+  ["barra no fim depois de trecho variável", "https://sefin.nfse.gov.br/SefinNacional/nfse/123/"],
+  ["barra codificada no trecho do meio", "https://adn.nfse.gov.br/parametrizacao/123%2F..%2Fcnc/convenio"],
+  ["barra codificada no último trecho", "https://sefin.nfse.gov.br/SefinNacional/nfse/123%2F..%2Fdps"],
+  ["caractere fora da lista no trecho do meio", "https://adn.nfse.gov.br/parametrizacao/12%253/convenio"],
+  ["caractere fora da lista no último trecho", "https://sefin.nfse.gov.br/SefinNacional/nfse/12%253"],
   ["trecho a mais", "https://adn.nfse.gov.br/parametrizacao/4115200/x/convenio"],
   ["maiúsculas trocadas no trecho fixo", "https://sefin.nfse.gov.br/sefinnacional/nfse/123"],
-  ["consulta em rota que não usa parâmetros", "https://adn.nfse.gov.br/danfse/123?formato=html"],
+  ["consulta em rota que não usa parâmetros", "https://adn.nfse.gov.br/parametrizacao/4115200/convenio?formato=html"],
   ["parâmetro fora da lista no CNC", "https://adn.nfse.gov.br/cnc/consulta/cad?codMunicipio=4115200&pagina=2"],
   ["parâmetro repetido no CNC", "https://adn.nfse.gov.br/cnc/consulta/cad?codMunicipio=4115200&codMunicipio=3550308"],
   ["valor de parâmetro com caractere fora da lista", "https://adn.nfse.gov.br/cnc/consulta/cad?codMunicipio=4115200%26x%3D1"]
@@ -130,7 +134,7 @@ for (const [titulo, url] of caminhosRecusados) {
   conferir(`recusa ${titulo}`, recusado.status === 403 && /Caminho ou parâmetros/.test(recusado.corpo?.erro), `${recusado.status} ${JSON.stringify(recusado.corpo)}`);
 }
 conferir("caminho recusado nunca chama o Nacional nem confere o certificado", pedidosAoNacional.length === pedidosAntesDosCaminhos);
-const pontosNormalizados = await executar({ method: "POST", body: { url: "https://adn.nfse.gov.br/danfse/../cnc/consulta/cad", certificado: certificadoDeTeste } });
+const pontosNormalizados = await executar({ method: "POST", body: { url: "https://adn.nfse.gov.br/parametrizacao/../cnc/consulta/cad", certificado: certificadoDeTeste } });
 conferir("pontos do caminho são resolvidos antes da conferência, como o Node envia", pontosNormalizados.status === 502 && pedidosAoNacional.at(-1) === "https://adn.nfse.gov.br/cnc/consulta/cad", pedidosAoNacional.at(-1));
 
 console.log("\n== pedidos de outros sites e corpo fora de JSON ==");
@@ -187,7 +191,7 @@ conferir("recusa sem certificado registra domínio, rota e certificado ausente",
 const recusaDeCaminho = registrosDoRepasse.find((registro) => registro.recusa === "caminho");
 conferir("recusa de caminho registra domínio e rota sem identificadores", recusaDeCaminho?.dominio && !/\d/.test(recusaDeCaminho.rota), JSON.stringify(recusaDeCaminho));
 conferir("rota perde os trechos com número", rotaSemIdentificadores("/parametros_municipais/3504107/convenio") === "/parametros_municipais/{id}/convenio"
-  && rotaSemIdentificadores("/danfse/NFS35503081234") === "/danfse/{id}" && rotaSemIdentificadores("/") === "/");
+  && rotaSemIdentificadores("/SefinNacional/dps/DPS35503081234") === "/SefinNacional/dps/{id}" && rotaSemIdentificadores("/") === "/");
 
 console.log("\n== verificação de saúde ==");
 const { default: responderSaude, VERSAO } = await import("../api/saude.js");

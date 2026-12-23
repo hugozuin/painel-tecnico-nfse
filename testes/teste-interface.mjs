@@ -58,9 +58,9 @@ conferir("título da aba do navegador", document.title.includes("Painel Técnico
 conferir("logo nova", document.querySelector(".marca-logo").getAttribute("src") === "assets/logo.svg");
 conferir("favicon novo", document.querySelector('link[rel="icon"]').getAttribute("href") === "assets/favicon.svg");
 conferir("sem rodapé", !document.querySelector("footer, .app-footer"));
-const total = ler("rotas").rotas.filter((r) => !r.oculta).length + ler("rotas-nacional").rotas.length + 3;
+const total = ler("rotas").rotas.filter((r) => !r.oculta).length + ler("rotas-nacional").rotas.length + 4;
 conferir("botão Repositório oculto pela configuração entregue", document.getElementById("linkRepositorio").hidden);
-conferir("menu com a aba de IBS e CBS", document.querySelectorAll(".menu-item").length === total, String(document.querySelectorAll(".menu-item").length));
+conferir("menu com todas as rotas e as quatro telas de Ferramentas", document.querySelectorAll(".menu-item").length === total, String(document.querySelectorAll(".menu-item").length));
 
 console.log("\n== tema e menu lateral ==");
 const botaoTema = document.getElementById("themeToggle");
@@ -221,11 +221,11 @@ const comInconsistencia = document.querySelector(".depara-item");
 conferir("aviso discreto de inconsistência na tag", comInconsistencia?.querySelector(".depara-inconsistencia")?.title.includes("valide nos scripts"));
 
 await digitar(busca, "");
-const seletorDeFiltros = document.querySelector(".seletor-multiplo");
-const resumoDosFiltros = () => seletorDeFiltros.querySelector("summary").textContent;
+const seletorDeFiltros = () => document.querySelector(".seletor-multiplo");
+const resumoDosFiltros = () => seletorDeFiltros().querySelector("summary").textContent;
 const contarTags = () => Number(document.querySelector(".tela .table-toolbar .badge-neutral").textContent.split(" ")[0]);
 const alternarFiltro = async (valor) => {
-  const caixa = seletorDeFiltros.querySelector(`input[value="${valor}"]`);
+  const caixa = seletorDeFiltros().querySelector(`input[value="${valor}"]`);
   caixa.checked = !caixa.checked;
   caixa.dispatchEvent(new dom.window.Event("change", { bubbles: true }));
   await esperar(50);
@@ -233,7 +233,7 @@ const alternarFiltro = async (valor) => {
 const todas = contarTags();
 conferir("um único seletor de filtros, sem o de inconsistência",
   document.querySelectorAll(".tela select").length === 0 && resumoDosFiltros() === "Todas as tags"
-  && !seletorDeFiltros.textContent.includes("inconsistência") && seletorDeFiltros.querySelectorAll('input[type="checkbox"]').length > 2);
+  && !seletorDeFiltros().textContent.includes("inconsistência") && seletorDeFiltros().querySelectorAll('input[type="checkbox"]').length > 2);
 await alternarFiltro("preenchidas");
 const preenchidas = contarTags();
 conferir("filtro de tags preenchidas pelo PlugNotas", preenchidas > 0 && preenchidas < todas && resumoDosFiltros() === "Preenchidas pelo PlugNotas", String(preenchidas));
@@ -248,10 +248,131 @@ conferir("grupos marcados somam as tags", caminhos.length > 0 && caminhos.length
   && caminhos.some((caminho) => caminho.includes("/prest/")) && caminhos.some((caminho) => caminho.includes("/toma/")), String(caminhos.length));
 for (const valor of ["preenchidas", "conversao", "DPS · prest", "DPS · toma"]) await alternarFiltro(valor);
 conferir("sem filtros volta a mostrar todas", contarTags() === todas && resumoDosFiltros() === "Todas as tags");
-seletorDeFiltros.open = true;
+seletorDeFiltros().open = true;
 evento("click", document.querySelector(".cabecalho-pagina"));
-conferir("clique fora fecha o seletor", !seletorDeFiltros.open);
+conferir("clique fora fecha o seletor", !seletorDeFiltros().open);
 conferir("tags da NFS-e marcadas como geradas pelo Nacional", [...document.querySelectorAll(".depara-item")].some((item) => item.textContent.includes("Gerada pelo Nacional")));
+
+console.log("\n== de-para: escolha do leiaute ==");
+const { leiautes: leiautesDoCatalogo } = ler("situacao-nt009");
+const chaveDoLeiaute = "resolve-tools:leiaute";
+const botoesDeLeiaute = () => [...document.querySelectorAll(".tela .modo-botao")];
+const leiauteNaTela = () => botoesDeLeiaute().filter((botao) => botao.getAttribute("aria-pressed") === "true").map((botao) => botao.dataset.leiaute).join();
+const nomesNaLista = () => [...document.querySelectorAll(".depara-item .tag-nome")].map((nome) => nome.textContent);
+const abrirPopupDaTag = async (caminho) => {
+  const item = [...document.querySelectorAll(".depara-item")].find((candidato) => candidato.querySelector(".tag-caminho").textContent.endsWith(caminho));
+  evento("mouseover", item.querySelector(".info-icone"));
+  await esperar(30);
+  const { texto } = estadoDoPopup();
+  tecla("Escape");
+  return texto;
+};
+conferir("abre no leiaute da NT 009, com o ambiente em que ele vale",
+  leiauteNaTela() === "1.02" && botoesDeLeiaute().length === 2 && document.querySelector(".tela").textContent.includes(leiautesDoCatalogo["1.02"].significado));
+conferir("contagem igual ao arquivo do leiaute", contarTags() === ler("nacional-102").entradas.length, String(contarTags()));
+await digitar(busca, "vAjusteBC/documentos/docAjusteBC/tpAjusteBC");
+const popupDoAjuste = await abrirPopupDaTag("docAjusteBC/tpAjusteBC");
+conferir("popup diz a posição e o campo do JSON no outro leiaute",
+  ["No leiaute 1.01", "docDedRed/tpDedRed", "NT 009, item 2.3", "documentosReferenciados[].tipoOperacao"].every((texto) => popupDoAjuste.includes(texto)), popupDoAjuste.slice(0, 500));
+conferir("popup diz que o campo só vale com RTC009", popupDoAjuste.includes("Só vale com versaoEsquema RTC009"), popupDoAjuste.slice(0, 900));
+conferir("popup traz as fontes do leiaute com link", ["XSD 1.02", "Anexo I 1.02", "conferida em"].every((texto) => popupDoAjuste.includes(texto)), popupDoAjuste.slice(-700));
+await digitar(busca, "docAjusteBC/dFeNacional/chaveDFe");
+const popupDaChave = await abrirPopupDaTag("dFeNacional/chaveDFe");
+conferir("popup diz qual campo do JSON foi trocado",
+  popupDaChave.includes("Entra no lugar de servico[].ibscbs.valores.operacao.documentosReferenciados[].nacional.chave."), popupDaChave.slice(0, 700));
+
+const itemDaLista = (caminho) => [...document.querySelectorAll(".depara-item")].find((item) => item.querySelector(".tag-caminho").textContent.endsWith(caminho));
+await digitar(busca, "IBSCBS/valores/trib/CST");
+const tagQueMudou = itemDaLista("IBSCBS/valores/trib/CST");
+conferir("a lista mostra a situação e o item da NT 009, com o assunto e as datas ao passar o mouse",
+  tagQueMudou.querySelector(".situacao").textContent === "Em produçãoNT 009, item 2.16"
+  && ["CST e cClassTrib", "Produção desde 08/12/2026"].every((texto) => tagQueMudou.querySelector(".situacao").title.includes(texto)), tagQueMudou.textContent);
+conferir("a lista mostra a posição no outro leiaute",
+  tagQueMudou.textContent.includes("No 1.01: NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/CST"), tagQueMudou.textContent);
+const popupDaSituacao = await abrirPopupDaTag("IBSCBS/valores/trib/CST");
+conferir("popup traz situação, datas, situação no PlugNotas e a fonte do cronograma",
+  ["Situação na NT 009", "Em produção", "item 2.16", "Produção restrita desde 20/10/2026. Produção desde 08/12/2026. Release 1.", "No PlugNotas: ", "Cronograma"]
+    .every((texto) => popupDaSituacao.includes(texto)), popupDaSituacao);
+await digitar(busca, "toma/xNome");
+conferir("a lista mostra a ocorrência no outro leiaute", itemDaLista("/toma/xNome").textContent.includes("(no 1.01, 1-1)"), itemDaLista("/toma/xNome").textContent);
+await digitar(busca, "E0433");
+const popupDaRegra = await abrirPopupDaTag(document.querySelector(".depara-item .tag-caminho").textContent);
+conferir("regra ligada a um item da NT 009 diz a situação e as datas",
+  popupDaRegra.includes("NT 009, item 2.6: Operações com bens imóveis e locação (99.03). Em produção."), popupDaRegra.slice(0, 1200));
+await digitar(busca, "");
+await alternarFiltro("indisponivel");
+const indisponiveis = ler("nacional-102").entradas.filter((entrada) => entrada.situacao === "indisponivel");
+conferir("filtro das tags ainda não disponíveis", contarTags() === indisponiveis.length
+  && [...document.querySelectorAll(".depara-item")].every((item) => item.querySelector(".situacao").textContent.startsWith("Ainda não disponível")), String(contarTags()));
+await alternarFiltro("indisponivel");
+await alternarFiltro("ausente");
+conferir("filtro das tags que não existem no outro leiaute", contarTags() > 0
+  && [...document.querySelectorAll(".depara-item")].every((item) => item.textContent.includes("Não existe no 1.01.")), String(contarTags()));
+await alternarFiltro("ausente");
+await digitar(busca, "E0675");
+await aguardarAte(() => document.querySelector(".depara-lista button"));
+conferir("busca sem resultado diz quantas tags o outro leiaute tem", nomesNaLista().length === 0
+  && document.querySelector(".depara-lista").textContent.includes("No leiaute 1.01, a busca encontra 1 tag."), document.querySelector(".depara-lista").textContent);
+document.querySelector(".depara-lista button").click();
+await aguardarAte(() => nomesNaLista().length > 0);
+conferir("botão troca o leiaute e mantém a busca", leiauteNaTela() === "1.01" && busca.value === "E0675" && nomesNaLista().join() === "tribFed", nomesNaLista().join());
+conferir("escolha gravada no navegador", localStorage.getItem(chaveDoLeiaute) === "1.01");
+const popupDaDesligada = await abrirPopupDaTag("/tribFed");
+conferir("no 1.01, o seletor não oferece situação, porque a NT 009 só vale no 1.02",
+  ![...document.querySelectorAll(".seletor-multiplo-titulo")].some((titulo) => titulo.textContent.includes("NT 009"))
+  && [...document.querySelectorAll(".seletor-multiplo-titulo")].some((titulo) => titulo.textContent === "Em relação ao 1.02"));
+conferir("regra desligada com a data e a fonte", ["E0675", "Desligada", "Desligada em produção em 13/03/2026"].every((texto) => popupDaDesligada.includes(texto)), popupDaDesligada.slice(0, 900));
+await digitar(busca, "");
+await alternarFiltro("preenchidas");
+botoesDeLeiaute().find((botao) => botao.dataset.leiaute === "1.02").click();
+await aguardarAte(() => nomesNaLista().length > 0);
+conferir("trocar de leiaute mantém os filtros", leiauteNaTela() === "1.02"
+  && resumoDosFiltros() === "Preenchidas pelo PlugNotas" && contarTags() < ler("nacional-102").entradas.length);
+localStorage.setItem(chaveDoLeiaute, "1.01");
+await abrir("validador");
+await abrir("depara");
+conferir("ao voltar, abre no último leiaute escolhido", leiauteNaTela() === "1.01" && contarTags() === ler("nacional-101").entradas.length);
+localStorage.setItem(chaveDoLeiaute, "9.99");
+await abrir("validador");
+await abrir("depara");
+conferir("leiaute gravado que não existe mais volta ao padrão", leiauteNaTela() === "1.02");
+
+console.log("\n== situação da NT 009 ==");
+await abrir("situacao");
+const catalogoDaNota = ler("situacao-nt009");
+const linhasDaNota = [...document.querySelectorAll(".tela .data-table tbody tr")];
+const celulas = (item) => [...(linhasDaNota.find((linha) => linha.dataset.item === item)?.children || [])].map((celula) => celula.textContent);
+conferir("uma linha por item do catálogo, na ordem", linhasDaNota.map((linha) => linha.dataset.item).join() === catalogoDaNota.itens.map((item) => item.id).join());
+conferir("data da última conferência na tela", document.querySelector(".tela").textContent.includes(`Conferido em ${catalogoDaNota.conferidoEm.split("-").reverse().join("/")}`));
+conferir("item em produção com as duas datas", celulas("2.3").slice(2).join("|") === "Release 1|Em produção|20/10/2026|08/12/2026|Aceito com RTC009", celulas("2.3").join("|"));
+conferir("item sem data não mostra data", celulas("2.8").slice(3).join("|") === "Ainda não disponível|sem data|sem data|Erro 400 com RTC009", celulas("2.8").join("|"));
+conferir("item previsto mostra a previsão", celulas("2.4").slice(3, 6).join("|") === "Ainda não disponível|prevista 24/12/2026|prevista 24/12/2026", celulas("2.4").join("|"));
+conferir("legenda soma todos os itens", [...document.querySelectorAll(".situacao-legenda p")]
+  .reduce((soma, linha) => soma + Number(linha.textContent.match(/ (\d+) ite/)?.[1]), 0) === catalogoDaNota.itens.length);
+evento("mouseover", linhasDaNota.find((linha) => linha.dataset.item === "2.16").querySelector(".info-icone"));
+await esperar(30);
+conferir("popup do item com situação, PlugNotas, fontes e datas",
+  ["NT 009, item 2.16", "No Nacional", "Em produção", "No PlugNotas", "Fontes", "conferida em"].every((texto) => estadoDoPopup().texto.includes(texto)), estadoDoPopup().texto);
+conferir("fontes do popup abrem em outra aba, sem levar a origem",
+  [...document.querySelectorAll(".info-popup .lista-de-fontes a")].every((link) => link.href.startsWith("https://") && link.target === "_blank" && link.rel === "noopener noreferrer"));
+tecla("Escape");
+conferir("todas as fontes do catálogo listadas", document.querySelectorAll(".tela .lista-de-fontes a").length === Object.keys(catalogoDaNota.fontes).length);
+
+console.log("\n== situação da NT 009 nas rotas do Nacional ==");
+for (const id of ["nfse-chave", "dps"]) {
+  await abrir(id);
+  await aguardarAte(() => document.querySelector(".tela .situacao"));
+  const linhaDaRota = document.querySelector(".tela .situacao");
+  conferir(`${id}: distintivo com a situação do ambiente 2`, linhaDaRota?.querySelector(".badge")?.textContent === "Em produção" && linhaDaRota.textContent.includes("Ambiente 2 da produção (/v2)"), linhaDaRota?.textContent);
+  conferir(`${id}: aviso de que a consulta vai só ao ambiente 1`, document.querySelector(".tela .aviso-caixa")?.textContent.includes("ainda não consulta"));
+  evento("mouseover", linhaDaRota.querySelector(".info-icone"));
+  await esperar(30);
+  conferir(`${id}: popup com data e fonte`, estadoDoPopup().texto.includes("Produção desde 08/12/2026.") && estadoDoPopup().texto.includes("conferida em"), estadoDoPopup().texto);
+  tecla("Escape");
+}
+await abrir("convenio");
+await esperar(50);
+conferir("rota sem item da nota fica sem distintivo", !document.querySelector(".tela .situacao") && document.querySelector(".tela .situacao-legenda").hidden);
 
 console.log("\n== relação IBS e CBS ==");
 await abrir("ibscbs");
@@ -262,17 +383,52 @@ conferir("item encontrado com a descrição", cartao?.textContent.includes("Aná
 conferir("NBS listados", cartao?.textContent.includes("1.1502.10.00") && cartao?.textContent.includes("1.1502.90.00"));
 const linha90 = [...cartao.querySelectorAll("tbody tr")].find((l) => l.textContent.includes("1.1502.90.00"));
 conferir("três cClassTrib no NBS mesclado", linha90?.querySelectorAll(".chips .codigo-info").length === 3);
+const iconeAtividade = [...linha90.querySelectorAll(".info-icone")].find((icone) => icone.dataset.info.startsWith("cAtvSN:"));
+evento("mouseover", iconeAtividade);
+await esperar(30);
+conferir("atividade do Simples Nacional com a descrição e a situação do campo", estadoDoPopup().texto.includes("Prestação de serviços")
+  && estadoDoPopup().texto.includes("NT 009, item 2.4") && estadoDoPopup().texto.includes("Ainda não disponível"), estadoDoPopup().texto);
+tecla("Escape");
+const selosDaTela = () => [...document.querySelectorAll(".tela .situacao .badge")].map((selo) => selo.textContent).join();
+conferir("busca por item mostra o aviso do Portal e a situação da atividade", selosDaTela() === "Ainda não disponível"
+  && document.querySelector(".tela .aviso-caixa")?.textContent.includes("apenas um trabalho inicial"));
 const iconeClass = linha90.querySelector(".chips .info-icone");
 evento("mouseover", iconeClass);
 await esperar(30);
-conferir("popup com o nome do cClassTrib", estadoDoPopup().texto.includes("Situações tributadas integralmente pelo IBS e CBS."));
+conferir("popup com o nome do cClassTrib, o CST e o indicador do grupo", estadoDoPopup().texto.includes("Situações tributadas integralmente pelo IBS e CBS.")
+  && estadoDoPopup().texto.includes("000 - Tributação integral") && estadoDoPopup().texto.includes("E0860"), estadoDoPopup().texto);
 tecla("Escape");
 [...document.querySelectorAll(".modo-botao")].find((b) => b.textContent.includes("indOp")).click();
 await digitar(document.querySelector('.tela input[type="search"]'), "100301");
 const cartaoIndOp = document.querySelector(".ibscbs-resultado .card");
 conferir("indOp com o tipo do anexo VII", cartaoIndOp?.textContent.includes("Demais serviços, em operações onerosas"));
 conferir("itens que usam o indOp", cartaoIndOp?.textContent.includes("01.01"));
-conferir("regra do inciso X disponível", document.querySelector(".regra-inciso")?.textContent.includes("100301"));
+conferir("indOp diz em que lista oficial aparece", cartaoIndOp?.textContent.includes("Anexo C 1.01") && cartaoIndOp?.textContent.includes("Vale antes e depois na troca da tabela"));
+await digitar(document.querySelector('.tela input[type="search"]'), "100501");
+const cartaoMudou = document.querySelector(".ibscbs-resultado .card");
+conferir("indOp que mudou mostra o selo e o valor anterior", cartaoMudou?.querySelector(".card-header .badge")?.textContent === "Mudou no anexo VII"
+  && cartaoMudou.textContent.includes("indNFSe, na versão anterior"));
+await digitar(document.querySelector('.tela input[type="search"]'), "030103");
+conferir("indOp só do Anexo C aparece com o aviso", document.querySelector(".ibscbs-resultado .card-header .badge")?.textContent === "Fora do anexo VII");
+const linhaDoIndOp = (codigo) => document.querySelector(`.recolhido tr[data-indop="${codigo}"]`)?.textContent || "";
+conferir("tabela completa marca o código novo e o que sai", linhaDoIndOp("020102").includes("Novo no anexo VII") && linhaDoIndOp("050201").endsWith("Sai"));
+conferir("busca por indOp mostra a situação e a vigência da tabela", selosDaTela() === "Em produção"
+  && document.querySelector(".tela").textContent.includes("Vigência a partir de 01/11/2026"));
+conferir("fontes da tela com endereço oficial", document.querySelectorAll('.tela .lista-de-fontes a[href^="https://www.gov.br/nfse/"]').length >= 4);
+await digitar(document.querySelector('.tela input[type="search"]'), "100301");
+conferir("regra das operações não onerosas e do exterior disponível", [...document.querySelectorAll(".recolhido")].at(-1)?.textContent.includes("100301"));
+[...document.querySelectorAll(".modo-botao")].find((b) => b.textContent.includes("CST")).click();
+conferir("trocar o modo da busca limpa o resultado e troca a situação", document.querySelector(".ibscbs-resultado").textContent === ""
+  && document.querySelector(".tela .situacao")?.textContent.includes("CST") && !document.querySelector(".tela .aviso-caixa"));
+const cartaoDoCst = () => document.querySelector(".ibscbs-resultado .card")?.textContent || "";
+await digitar(document.querySelector('.tela input[type="search"]'), "400");
+conferir("CST sem tributação avisa que o grupo e o cIndOp não se aplicam", cartaoDoCst().includes("Isenção") && cartaoDoCst().includes("Sem gIBSCBS e cIndOp")
+  && cartaoDoCst().includes("E0859") && cartaoDoCst().includes("E0961") && cartaoDoCst().includes("No leiaute 1.01"));
+await digitar(document.querySelector('.tela input[type="search"]'), "200028");
+conferir("cClassTrib com o grupo aplicável, a redução e a marca de NFS-e", cartaoDoCst().includes("Com gIBSCBS e cIndOp") && cartaoDoCst().includes("60%")
+  && document.querySelectorAll(".ibscbs-resultado tbody tr").length === 1);
+await digitar(document.querySelector('.tela input[type="search"]'), "220001");
+conferir("cClassTrib fora da NFS-e e com vigência encerrada", cartaoDoCst().includes("fora da NFS-e") && cartaoDoCst().includes("até 01/01/2026"));
 
 console.log("\n== validador ==");
 await abrir("validador");
@@ -294,6 +450,35 @@ conferir("chip da tag pAliq", Boolean(chip));
 evento("mouseover", chip.querySelector(".info-icone"));
 await esperar(30);
 conferir("popup de regras no chip", estadoDoPopup().texto.includes("E0595"));
+tecla("Escape");
+const cartaoDosAchados = () => document.querySelector(".findings-list").closest(".card");
+conferir("diz o leiaute conferido", cartaoDosAchados().textContent.includes("Nota conferida no leiaute 1.01 (sem versaoEsquema).") && cartaoDosAchados().textContent.includes("Tags do XML 1.01:"));
+const seletorDeAmbiente = document.getElementById("validadorAmbiente");
+const temE1235 = () => document.querySelector(".findings-list").textContent.includes("E1235");
+conferir("validador abre em Produção, sem a regra da homologação", seletorDeAmbiente.value === "producao" && cartaoDosAchados().textContent.includes("Ambiente: Produção.") && !temE1235());
+seletorDeAmbiente.value = "homologacao";
+evento("change", seletorDeAmbiente);
+conferir("trocar para Homologação refaz a análise e traz a E1235", temE1235() && cartaoDosAchados().textContent.includes("Ambiente: Homologação."));
+seletorDeAmbiente.value = "producao";
+evento("change", seletorDeAmbiente);
+conferir("voltar para Produção tira a E1235", !temE1235());
+const analisarNaTela = async (documento) => {
+  document.querySelector(".tela textarea").value = JSON.stringify(documento);
+  botao.click();
+  await esperar(80);
+  return [...document.querySelectorAll(".finding")];
+};
+const semDestinatario = { codigo: "010101", valor: { servico: 100 }, discriminacao: "teste", iss: { aliquota: 2 }, ibscbs: { destinatario: { razaoSocial: "Y" } } };
+const daNt009 = (await analisarNaTela([{ servico: [semDestinatario] }, { versaoEsquema: "RTC009", servico: [semDestinatario] }, { versaoEsquema: "RTC009", servico: [semDestinatario] }]))
+  .filter((a) => a.textContent.includes("Destinatário do IBS e da CBS sem identificação"));
+conferir("várias notas: diz quantas seguiram cada leiaute",
+  cartaoDosAchados().textContent.includes("1 nota conferida no leiaute 1.01 (sem versaoEsquema) e 2 notas conferidas no leiaute 1.02 (versaoEsquema RTC009)."));
+conferir("achado ligado à NT 009 mostra a situação, o item e o escopo Nacional", daNt009.length === 3 && !daNt009[0].querySelector(".situacao")
+  && daNt009[1].querySelector(".situacao").textContent.includes("Em produção") && daNt009[1].querySelector(".situacao").textContent.includes("NT 009, item 2.11")
+  && daNt009[1].querySelector(".finding-fonte").textContent.startsWith("Vale só para nota emitida pelo Nacional."), daNt009.map((a) => a.textContent).join(" | "));
+daNt009[1].querySelector(".situacao .info-icone").click();
+await esperar(30);
+conferir("popup da situação no achado traz datas e fontes", estadoDoPopup().texto.includes("Produção desde 08/12/2026") && estadoDoPopup().texto.includes("conferida em"), estadoDoPopup().texto.slice(0, 300));
 tecla("Escape");
 
 console.log("\n== logs ==");

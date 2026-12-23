@@ -1,20 +1,12 @@
-import { achado, FONTES } from "./achado.js";
+import { achado } from "./achado.js";
 import { resolverCaminho, preenchido } from "./caminhos.js";
-import { significadoDoCodigo } from "./contexto.js";
+import { chaveDaEntrada, fonteDaDocumentacao, fonteDoXsd, significadoDoCodigo } from "./contexto.js";
+import { fonteDaLib } from "./conversoes.js";
+import { campoNoExterior } from "./endereco.js";
 
 const CHAVE_DO_SERVICO = "NFSe/infNFSe/DPS/infDPS/serv";
 
-function chaveDaEntrada(entrada) {
-  return entrada.caminho + entrada.tag;
-}
-
-function fonteDaDocumentacao(contexto) {
-  return contexto.versaoDaDocumentacao ? `${FONTES.documentacaoApi} (${contexto.versaoDaDocumentacao})` : FONTES.documentacaoApi;
-}
-
-function fonteDaLib(origem) {
-  return `Lib do PlugNotas${origem.linha ? ` (${origem.linha})` : ""}`;
-}
+const SO_NO_ENDERECO_NACIONAL = /\bendereco\.(cep|estado)$/;
 
 function textoDoValor(valor) {
   return typeof valor === "number" ? String(Number(valor)) : String(valor);
@@ -22,7 +14,7 @@ function textoDoValor(valor) {
 
 export function analisarPeloDePara(nota, contexto, registrar) {
   conferirQuantidadeDeServicos(nota, contexto, registrar);
-  const comRegraPropria = new Set(contexto.regrasDeclarativas.map((regra) => regra.campo));
+  const comRegraPropria = new Set(contexto.regrasDeclarativas.filter((regra) => !regra.quando).map((regra) => regra.campo));
   const documentados = new Map();
   contexto.entradasComPlugNotas.forEach((entrada) => {
     const plugnotas = entrada.plugnotas;
@@ -36,7 +28,7 @@ export function analisarPeloDePara(nota, contexto, registrar) {
       .forEach((item) => conferirCampoNaoLido(nota, item, entrada, contexto, registrar));
     (plugnotas.origens || []).forEach((origem) => {
       (origem.exigeNumero || []).forEach((campo) => conferirNumeroComoTexto(nota, campo, origem, entrada, registrar));
-      conferirConversao(nota, origem, entrada, registrar);
+      conferirConversao(nota, origem, entrada, contexto, registrar);
     });
   });
   documentados.forEach(({ documentado, tags }) => conferirDocumentacao(nota, documentado, tags, contexto, registrar));
@@ -47,13 +39,14 @@ function conferirQuantidadeDeServicos(nota, contexto, registrar) {
   if (servicos.length < 2) return;
   const grupo = contexto.porChave.get(CHAVE_DO_SERVICO);
   registrar(achado("alerta", "Mais de um serviço na mesma nota", "servico",
-    `O JSON tem ${servicos.length} serviços, e o leiaute da DPS traz um único grupo serv (ocorrência ${grupo?.ocorrencia || "0-1"}). Confirme como o PlugNotas junta os serviços na emissão pelo Nacional.`,
-    "Anexo VI, grupo serv", grupo ? [CHAVE_DO_SERVICO] : []));
+    `O JSON tem ${servicos.length} serviços, e o leiaute da DPS traz um único grupo serv${grupo ? ` (ocorrência ${grupo.ocorrencia})` : ""}. Confirme como o PlugNotas junta os serviços na emissão pelo Nacional.`,
+    fonteDoXsd(contexto, "grupo serv"), grupo ? [CHAVE_DO_SERVICO] : []));
 }
 
 function conferirDocumentacao(nota, documentado, tags, contexto, registrar) {
   resolverCaminho(nota, documentado.campo).forEach(({ valor, caminho }) => {
     if (!preenchido(valor) || typeof valor === "object") return;
+    if (SO_NO_ENDERECO_NACIONAL.test(documentado.campo) && campoNoExterior(nota, caminho)) return;
     const texto = textoDoValor(valor);
     if (documentado.valores?.length && typeof valor !== "boolean" && !documentado.valores.map(String).includes(texto)) {
       registrar(achado("alerta", "Valor fora dos aceitos pela documentação da API", caminho,
@@ -88,9 +81,10 @@ function conferirNumeroComoTexto(nota, campo, origem, entrada, registrar) {
   });
 }
 
-function conferirConversao(nota, origem, entrada, registrar) {
-  if (origem.fonte !== "lib" || origem.campos?.length || origem.tabelas?.length !== 1 || origem.tabelas[0].esquema) return;
-  const tabela = origem.tabelas[0];
+function conferirConversao(nota, origem, entrada, contexto, registrar) {
+  if (origem.fonte !== "lib" || origem.campos?.length) return;
+  const [tabela, ...outras] = (origem.tabelas || []).filter(({ esquema }) => !esquema || (esquema === "RTC007") === contexto.comRtc007);
+  if (!tabela || outras.length) return;
   resolverCaminho(nota, tabela.json).forEach(({ valor, caminho }) => {
     if (!preenchido(valor) || typeof valor === "boolean" || typeof valor === "object") return;
     const recebido = textoDoValor(valor);
@@ -98,7 +92,7 @@ function conferirConversao(nota, origem, entrada, registrar) {
     if (typeof gravado !== "string" || gravado === "" || gravado === recebido || gravado !== tabela.valores.ausente) return;
     const significado = significadoDoCodigo(entrada, gravado);
     registrar(achado("informacao", `Conversão de ${tabela.json.split(".").pop()} para ${entrada.tag}`, caminho,
-      `Com ${tabela.json} = ${recebido}, a lib do Nacional grava ${entrada.tag} = ${gravado}${significado ? ` (no anexo VI: "${significado}")` : ""}.`,
+      `Com ${tabela.json} = ${recebido}, a lib do Nacional grava ${entrada.tag} = ${gravado}${significado ? ` (no Anexo I: "${significado}")` : ""}.`,
       `${fonteDaLib(origem)}, conversão obtida por sondagem da lib`, [chaveDaEntrada(entrada)]));
   });
 }

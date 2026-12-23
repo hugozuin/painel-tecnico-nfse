@@ -4,10 +4,13 @@ faz: de que campo do JSON sai, se copia, arredonda, formata data ou concatena,
 que tabela de conversão aplica e em que condições é gravada.
 
 A sondagem monta notas sintéticas a partir da documentação da API, com um
-valor sentinela em cada campo, e varia um campo por vez, sem e com
-versaoEsquema RTC007. A convenção de chamada (que parte do JSON vai para cada
-função) é suposta, porque o index.js que chama as props não está nos insumos;
-a conferência de notas a confirma."""
+valor sentinela em cada campo, e varia um campo por vez, em três cenários: sem
+versaoEsquema e com RTC007, juntos no leiaute 1.01, e com RTC009, no 1.02.
+
+A convenção de chamada (que parte do JSON vai para cada função, e o
+versaoEsquema como segundo argumento de quem o cita) é suposta, porque o
+index.js que chama as props não está nos insumos; a conferência de notas a
+confirma."""
 
 import json
 import re
@@ -21,18 +24,23 @@ MARCA_DATA = re.compile("⟦D:([^:⟧]*):([^⟧]*)⟧")
 RAIZES_DAS_CHAMADAS = ("prestador.", "tomador.", "intermediario.", "servico[].", "deducao[].")
 CAMPO_DO_ESQUEMA = "versaoEsquema"
 ESQUEMA_RTC007 = "RTC007"
+ESQUEMA_RTC009 = "RTC009"
 AUSENTE = "ausente"
 
 
-def aplicar_lib(pasta_props, notas, marcado=False):
+def executar(pasta_props, modo, notas=()):
     processo = subprocess.run(
-        ["node", str(EXECUTOR), str(pasta_props), "marcado" if marcado else "real"],
-        input=json.dumps(notas, ensure_ascii=False), capture_output=True, text=True, encoding="utf-8")
+        ["node", str(EXECUTOR), str(pasta_props), modo],
+        input=json.dumps(list(notas), ensure_ascii=False), capture_output=True, text=True, encoding="utf-8")
     if processo.returncode != 0:
         linhas = processo.stderr.strip().splitlines()
         erro = next((linha for linha in linhas if re.match(r"^\w*Error\b", linha)), linhas[-1] if linhas else "sem mensagem")
         raise RuntimeError(f"falha ao executar a lib: {erro}")
-    return [achatar_saida(resultado) for resultado in json.loads(processo.stdout)]
+    return json.loads(processo.stdout)
+
+
+def aplicar_lib(pasta_props, notas, marcado=False):
+    return [achatar_saida(resultado) for resultado in executar(pasta_props, "marcado" if marcado else "real", notas)]
 
 
 def achatar_saida(resultado):
@@ -156,9 +164,9 @@ def campos_sondaveis(campos_documentados, campos_extras):
 
 
 class Sondagem:
-    def __init__(self, pasta_props, campos):
-        self.pasta_props = pasta_props
-        self.campos = campos
+    def __init__(self, pasta_props, campos_documentados, campos_extras=()):
+        self.pasta_props = Path(pasta_props)
+        self.campos = campos = campos_sondaveis(campos_documentados, campos_extras)
         ordem = sorted(campos)
         self.marcas = {caminho: sentinela(indice, campos[caminho].get("tipo", "string")) for indice, caminho in enumerate(ordem)}
         self.textos = {texto(marca): caminho for caminho, marca in self.marcas.items() if not isinstance(marca, bool)}
@@ -178,13 +186,14 @@ class Sondagem:
                     encontradas.setdefault((chave, caminho), modo_da_saida(valor, texto(self.marcas[caminho])))
         return encontradas
 
-    def cenario(self, esquema, variaveis):
-        base = dict(self.marcas)
-        if esquema:
-            base[CAMPO_DO_ESQUEMA] = esquema
+    def base(self, esquema):
+        return {**self.marcas, CAMPO_DO_ESQUEMA: esquema} if esquema else dict(self.marcas)
+
+    def cenario(self, esquema, variaveis=None):
+        base = self.base(esquema)
         variantes = [(None, None)]
         textuais = []
-        for caminho in variaveis:
+        for caminho in sorted(self.campos) if variaveis is None else variaveis:
             variantes.append((caminho, AUSENTE))
             variantes.extend((caminho, valor) for valor in dominio(self.campos[caminho]))
             if self.campos[caminho].get("tipo") in ("integer", "number"):
@@ -286,13 +295,12 @@ class Sondagem:
         return exige
 
 
-def combinar(cenarios, linhas):
-    sem, com = cenarios[None], cenarios[ESQUEMA_RTC007]
-    resultado = {}
+def registrar(chaves, linhas, chave):
+    return chaves.setdefault(chave, {"linha": linhas.get(chave.split(".")[-1], ""), "origens": [], "tabelas": [], "exigeNumero": []})
 
-    def registro(chave):
-        return resultado.setdefault(chave, {"linha": linhas.get(chave.split(".")[-1], ""), "origens": [], "tabelas": [], "exigeNumero": []})
 
+def combinar(sem, com, linhas):
+    chaves = {}
     for par in sorted(set(sem["origens"]) | set(com["origens"])):
         chave, campo = par
         origem = dict(sem["origens"].get(par) or com["origens"][par])
@@ -302,32 +310,53 @@ def combinar(cenarios, linhas):
         elif par not in sem["origens"]:
             condicoes.append({"tipo": "quando", "campo": CAMPO_DO_ESQUEMA, "valores": [ESQUEMA_RTC007]})
         origem["condicoes"] = condicoes
-        registro(chave)["origens"].append({"json": campo, **origem})
+        registrar(chaves, linhas, chave)["origens"].append({"json": campo, **origem})
 
     for par in sorted(set(sem["tabelas"]) | set(com["tabelas"])):
         chave, campo = par
+        tabelas = registrar(chaves, linhas, chave)["tabelas"]
         tabela_sem, tabela_com = sem["tabelas"].get(par), com["tabelas"].get(par)
-        if tabela_sem is not None and tabela_com is not None and tabela_sem != tabela_com:
-            registro(chave)["tabelas"].append({"json": campo, "esquema": "semRTC007", "valores": tabela_sem})
-            registro(chave)["tabelas"].append({"json": campo, "esquema": ESQUEMA_RTC007, "valores": tabela_com})
-        elif tabela_sem is not None and campo.startswith("servico[].") and tabela_com is None:
-            registro(chave)["tabelas"].append({"json": campo, "esquema": "semRTC007", "valores": tabela_sem})
-        elif tabela_sem is not None:
-            registro(chave)["tabelas"].append({"json": campo, "valores": tabela_sem})
-        else:
-            registro(chave)["tabelas"].append({"json": campo, "esquema": ESQUEMA_RTC007, "valores": tabela_com})
+        if tabela_sem == tabela_com:
+            tabelas.append({"json": campo, "valores": tabela_sem})
+            continue
+        if tabela_sem is not None:
+            tabelas.append({"json": campo, "esquema": "semRTC007", "valores": tabela_sem})
+        if tabela_com is not None:
+            tabelas.append({"json": campo, "esquema": ESQUEMA_RTC007, "valores": tabela_com})
 
     for chave, campo in sorted(sem["exigeNumero"] | com["exigeNumero"]):
-        if campo not in registro(chave)["exigeNumero"]:
-            registro(chave)["exigeNumero"].append(campo)
-    return resultado
+        registrar(chaves, linhas, chave)["exigeNumero"].append(campo)
+    return chaves
+
+
+def sem_combinar(cenario, linhas):
+    chaves = {}
+    for chave, campo in sorted(cenario["origens"]):
+        registrar(chaves, linhas, chave)["origens"].append({"json": campo, **cenario["origens"][chave, campo]})
+    for chave, campo in sorted(cenario["tabelas"]):
+        registrar(chaves, linhas, chave)["tabelas"].append({"json": campo, "valores": cenario["tabelas"][chave, campo]})
+    for chave, campo in sorted(cenario["exigeNumero"]):
+        registrar(chaves, linhas, chave)["exigeNumero"].append(campo)
+    return chaves
 
 
 def sondar(pasta_props, campos_documentados, campos_extras=()):
-    pasta_props = Path(pasta_props)
-    campos = campos_sondaveis(campos_documentados, campos_extras)
-    sondagem = Sondagem(pasta_props, campos)
-    todos = sorted(campos)
-    do_servico = [caminho for caminho in todos if caminho.startswith("servico[].")]
-    cenarios = {None: sondagem.cenario(None, todos), ESQUEMA_RTC007: sondagem.cenario(ESQUEMA_RTC007, do_servico)}
-    return combinar(cenarios, linhas_das_chaves(pasta_props))
+    sondagem = Sondagem(pasta_props, campos_documentados, campos_extras)
+    return combinar(sondagem.cenario(None), sondagem.cenario(ESQUEMA_RTC007), linhas_das_chaves(sondagem.pasta_props))
+
+
+def sondar_com_rtc009(pasta_props, campos_documentados, campos_extras=()):
+    sondagem = Sondagem(pasta_props, campos_documentados, campos_extras)
+    esquema, cenario = ESQUEMA_RTC009, sondagem.cenario(ESQUEMA_RTC009)
+    if cenario == sondagem.cenario(None):
+        esquema, cenario = ESQUEMA_RTC007, sondagem.cenario(ESQUEMA_RTC007)
+    return esquema, sem_combinar(cenario, linhas_das_chaves(sondagem.pasta_props))
+
+
+def diagnosticar(pasta_props, campos_documentados, campos_extras=()):
+    sondagem = Sondagem(pasta_props, campos_documentados, campos_extras)
+    esquemas = (None, ESQUEMA_RTC007, ESQUEMA_RTC009)
+    saidas = aplicar_lib(sondagem.pasta_props, [montar_nota(sondagem.base(esquema)) for esquema in esquemas], marcado=True)
+    funcoes = executar(sondagem.pasta_props, "funcoes")
+    return {"funcoesSemChamada": funcoes["semChamada"], "funcoesComEsquema": funcoes["comEsquema"],
+            "funcoesComErro": {esquema or "sem versaoEsquema": saida["erros"] for esquema, saida in zip(esquemas, saidas) if saida["erros"]}}

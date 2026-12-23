@@ -1,4 +1,5 @@
 import { criar } from "./shared.js";
+import { enumerar, textosDasMarcas } from "./textos-nt009.js";
 
 export const AVISO_DE_INCONSISTENCIA = "Há inconsistências entre as fontes desta tag. Para uma informação precisa, valide nos scripts.";
 const CAMPO_DO_ESQUEMA = "versaoEsquema";
@@ -12,15 +13,19 @@ const MARCAS_DO_GETRPS = {
 };
 
 const LIGACOES = {
+  mapping: "Ligação pelo Mapping.json, que liga a chave da lib à tag.",
   documentacao: "Ligação pela documentação da API.",
   componente: "Ligação inferida pelos nomes do script e do mapeamento do componente, usados só como apoio.",
-  nome: "Ligação inferida pelo nome da chave e pelos códigos que a tag aceita."
+  nome: "Ligação inferida pelo nome da chave e pelos códigos que a tag aceita.",
+  substituicao: "Ligação pela troca de campo descrita na documentação da API."
 };
 
 const SIGNIFICADO_DOS_SELOS = {
   "Convertido": "O PlugNotas muda o valor do JSON antes de gravar a tag: tabela de códigos, arredondamento, data, concatenação ou soma. Detalhes no ícone da tag.",
   "Condicional": "A tag só é gravada quando outros campos do JSON têm certos valores. Detalhes no ícone da tag.",
-  "Muda no RTC007": "O preenchimento da tag muda com o versaoEsquema RTC007 no JSON. Detalhes no ícone da tag."
+  "Muda no RTC007": "O preenchimento muda a partir do versaoEsquema RTC007, e o RTC009 inclui essa mudança. Detalhes no ícone da tag.",
+  "Muda no RTC009": "Com versaoEsquema RTC009, a tag vem de outro campo do JSON, recebe outro valor ou só existe no leiaute 1.02. Detalhes no ícone da tag.",
+  "Erro 400 com RTC009": "A API ainda não aceita o campo que preenche esta tag. Detalhes no ícone da tag."
 };
 
 export function ehDaDps(entrada) {
@@ -49,17 +54,22 @@ function condicoes(plugnotas) {
   return camposDasOrigens(plugnotas).flatMap((campo) => campo.condicoes || []);
 }
 
-function dependeDoEsquema(plugnotas) {
-  return condicoes(plugnotas).some((condicao) => condicao.campo === CAMPO_DO_ESQUEMA)
-    || origens(plugnotas).some((origem) => (origem.tabelas || []).some((tabela) => tabela.esquema));
+function semCampoAceito(plugnotas) {
+  const documentados = plugnotas.documentacao || [];
+  return documentados.length > 0 && documentados.every((documentado) => documentado.naoAceito && !documentado.naoAceito.exceto);
+}
+
+function criarSelo(texto, classe = "badge-neutral") {
+  return criar("span", { class: `badge ${classe} depara-selo`, title: SIGNIFICADO_DOS_SELOS[texto], texto });
 }
 
 function selos(plugnotas) {
+  if (semCampoAceito(plugnotas)) return [criarSelo("Erro 400 com RTC009", "badge-error")];
   const lista = [];
   if (temConversao(plugnotas)) lista.push("Convertido");
   if (condicoes(plugnotas).some((condicao) => condicao.campo !== CAMPO_DO_ESQUEMA)) lista.push("Condicional");
-  if (dependeDoEsquema(plugnotas)) lista.push("Muda no RTC007");
-  return lista.map((texto) => criar("span", { class: "badge badge-neutral depara-selo", title: SIGNIFICADO_DOS_SELOS[texto], texto }));
+  (plugnotas.mudaCom || []).forEach((esquema) => lista.push(`Muda no ${esquema}`));
+  return lista.map((texto) => criarSelo(texto));
 }
 
 function marcaDeInconsistencia() {
@@ -92,8 +102,7 @@ export function resumoDoPlugNotas(entrada) {
 }
 
 function listaDeValores(valores) {
-  const nomes = valores.map((valor) => ({ ausente: "ausente", true: "verdadeiro", false: "falso" }[valor] || valor));
-  return nomes.length > 1 ? `${nomes.slice(0, -1).join(", ")} ou ${nomes.at(-1)}` : nomes.join("");
+  return enumerar(valores.map((valor) => ({ ausente: "ausente", true: "verdadeiro", false: "falso" }[valor] || valor)), "ou");
 }
 
 export function textoDaCondicao(condicao) {
@@ -149,7 +158,13 @@ function textosDasNotas(origem) {
   return textos;
 }
 
-function blocoDaOrigem(origem) {
+function textoDaHeranca(origem, libComRtc009) {
+  const ligacao = `Ligação lida no leiaute ${origem.herdadaDo}.`;
+  if (libComRtc009 && origem.fonte === "lib") return `${ligacao} O campo do JSON foi lido na lib com RTC009.`;
+  return `${ligacao} Vale aqui porque o RTC009 inclui as regras do RTC007; falta confirmar na lib com RTC009.`;
+}
+
+function blocoDaOrigem(origem, libComRtc009) {
   const linhas = [criar("p", { class: "popup-regra-detalhes", texto: textoDaFonte(origem) })];
   (origem.campos || []).forEach((campo) => {
     const modo = textoDoModo(campo);
@@ -161,6 +176,8 @@ function blocoDaOrigem(origem) {
   const marcas = (origem.marcas || []).map((marca) => MARCAS_DO_GETRPS[marca]).filter(Boolean);
   if (marcas.length) linhas.push(criar("p", { class: "popup-mensagem", texto: `O getRps.js ${listaDeValores(marcas)}.` }));
   if (LIGACOES[origem.ligacao]) linhas.push(criar("p", { class: "popup-nota", texto: LIGACOES[origem.ligacao] }));
+  if (origem.trocaDe?.length) linhas.push(criar("p", { class: "popup-nota", texto: `Entra no lugar de ${enumerar(origem.trocaDe)}.` }));
+  if (origem.herdadaDo) linhas.push(criar("p", { class: "popup-nota", texto: textoDaHeranca(origem, libComRtc009) }));
   textosDasNotas(origem).forEach((texto) => linhas.push(criar("p", { class: "popup-nota", texto })));
   return criar("div", { class: "popup-regra" }, linhas);
 }
@@ -169,7 +186,10 @@ function blocoDaDocumentacao(documentado) {
   const partes = [documentado.tipo, documentado.tamanho ? `até ${documentado.tamanho} caracteres` : "",
     documentado.valores?.length ? `valores ${documentado.valores.join(", ")}` : "",
     documentado.padrao !== undefined ? `padrão ${documentado.padrao}` : ""].filter(Boolean).join(" · ");
-  return criar("p", { class: "popup-mensagem" }, [criar("code", { texto: documentado.campo }), partes ? ` ${partes}` : ""]);
+  return [
+    criar("p", { class: "popup-mensagem" }, [criar("code", { texto: documentado.campo }), partes ? ` ${partes}` : ""]),
+    ...textosDasMarcas(documentado).map((texto) => criar("p", { class: "popup-nota", texto }))
+  ];
 }
 
 function blocoDasInconsistencias(inconsistencias) {
@@ -182,42 +202,32 @@ function blocoDasInconsistencias(inconsistencias) {
   ];
 }
 
-function blocoDoApoio(apoio) {
-  const linhas = (apoio.origens || []).map(blocoDaOrigem);
+function blocoDoApoio(apoio, libComRtc009) {
+  const linhas = (apoio.origens || []).map((origem) => blocoDaOrigem(origem, libComRtc009));
   if (apoio.tx2?.length) linhas.push(criar("p", { class: "popup-mensagem", texto: `Campos do TX2 lidos pelo script: ${apoio.tx2.join(", ")}.` }));
   if (apoio.datasets?.length) linhas.push(criar("p", { class: "popup-mensagem", texto: `Campos do mapeamento: ${apoio.datasets.join(", ")}.` }));
-  if (apoio.linhasScript?.length) linhas.push(criar("p", { class: "popup-mensagem", texto: `Script do Nacional (LoadEnvio.txt), linha(s) ${apoio.linhasScript.join(", ")}.` }));
+  if (apoio.linhas?.length) linhas.push(criar("p", { class: "popup-mensagem", texto: `Script do Nacional (LoadEnvio.txt), linha(s) ${apoio.linhas.join(", ")}.` }));
   if (!linhas.length) return [];
+  if (apoio.leiaute) linhas.push(criar("p", { class: "popup-nota", texto: `Nomes do script e do mapeamento do leiaute ${apoio.leiaute}.` }));
   return [criar("details", { class: "popup-apoio" }, [criar("summary", { texto: "Fontes de apoio (componente e getRps.js)" }), ...linhas])];
 }
 
-function blocoDoLeiaute(entrada) {
-  const linhas = [];
-  const noXml = entrada.plugnotas?.caminhoNoXmlGerado;
-  if (noXml) linhas.push(criar("p", { class: "popup-mensagem", texto: `No XML gerado hoje, a tag sai em ${noXml}.` }));
-  (entrada.leiauteAnterior || []).forEach((anterior) => linhas.push(criar("p", { class: "popup-mensagem",
-    texto: `No anexo VI 1.03, esta informação ficava em ${anterior.caminho.replace("NFSe/infNFSe/", "")} (${anterior.fonte}).` })));
-  return linhas;
-}
-
-export function secoesDoPlugNotas(entrada) {
+export function secoesDoPlugNotas(entrada, libComRtc009 = false) {
   if (!ehDaDps(entrada)) return [criar("h4", { texto: "No PlugNotas" }), criar("p", { class: "popup-vazio", texto: "Tag gerada pelo Nacional na autorização da NFS-e; não vem do JSON." })];
   const plugnotas = entrada.plugnotas;
-  const leiaute = blocoDoLeiaute(entrada);
-  if (!plugnotas) return leiaute.length ? [criar("h4", { texto: "Leiaute" }), ...leiaute] : [];
+  if (!plugnotas) return [];
   const blocos = [criar("h4", { texto: "No PlugNotas" })];
   if (plugnotas.situacao !== "preenchida") {
     blocos.push(criar("p", { class: "popup-vazio", texto: (TEXTOS_DA_SITUACAO[plugnotas.situacao] || TEXTOS_DA_SITUACAO.semOrigem)(plugnotas) }));
   }
-  origens(plugnotas).forEach((origem) => blocos.push(blocoDaOrigem(origem)));
+  origens(plugnotas).forEach((origem) => blocos.push(blocoDaOrigem(origem, libComRtc009)));
   if (plugnotas.documentacao?.length) {
-    blocos.push(criar("h4", { texto: "Na documentação da API" }), ...plugnotas.documentacao.map(blocoDaDocumentacao));
+    blocos.push(criar("h4", { texto: "Na documentação da API" }), ...plugnotas.documentacao.flatMap(blocoDaDocumentacao));
   }
   if (temInconsistencia(plugnotas)) blocos.push(criar("h4", { texto: "Inconsistências" }), ...blocoDasInconsistencias(plugnotas.inconsistencias));
-  if (leiaute.length) blocos.push(criar("h4", { texto: "Leiaute" }), ...leiaute);
   if ((plugnotas.inconsistencias || []).some((item) => item.tipo === "divergenciaNasNotas")) {
     blocos.push(criar("p", { class: "popup-nota", texto: "A conferência compara o JSON enviado com o XML. A API pode completar dados do prestador pelo cadastro e calcular valores antes da lib; nesses casos o valor não bate." }));
   }
-  blocos.push(...blocoDoApoio(plugnotas.apoio || {}));
+  blocos.push(...blocoDoApoio(plugnotas.apoio || {}, libComRtc009));
   return blocos;
 }

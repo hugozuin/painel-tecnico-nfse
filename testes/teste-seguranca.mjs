@@ -323,10 +323,10 @@ conferir("toda consulta abre conexão própria com o certificado, fora do pool",
 console.log("\n== saída do repasse: tamanho e prazo ==");
 const megabyte = Buffer.alloc(1024 * 1024, 65);
 simularNacional({ tipo: "application/pdf", partes: [megabyte, megabyte, megabyte, megabyte, megabyte] });
-const respostaGrande = await consultarComCertificado("https://adn.nfse.gov.br/danfse/x");
+const respostaGrande = await consultarComCertificado("https://adn.nfse.gov.br/parametrizacao/4115200/convenio");
 conferir("resposta acima de 4 MB vira 502 explicado", respostaGrande.status === 502 && respostaGrande.corpo?.codigo === "ERESPOSTAGRANDE" && respostaGrande.corpo?.dica !== "" && protegeResposta(respostaGrande.cabecalhos), JSON.stringify(respostaGrande.corpo));
 simularNacional({ tipo: "application/pdf", partes: [megabyte, megabyte, megabyte, megabyte] });
-const respostaNoLimite = await consultarComCertificado("https://adn.nfse.gov.br/danfse/x");
+const respostaNoLimite = await consultarComCertificado("https://adn.nfse.gov.br/parametrizacao/4115200/convenio");
 conferir("resposta de 4 MB ainda é entregue", respostaNoLimite.status === 200 && respostaNoLimite.corpo.length === 4 * 1024 * 1024);
 
 const { mock } = await import("node:test");
@@ -512,7 +512,7 @@ const { lerConteudoGuardado, cifrarPerfis, decifrarPerfis } = await import("../j
 const { lerChave } = await import("../js/chave-dos-perfis.js");
 const CHAVES_GRAVADAS_NOS_NAVEGADORES = [
   "apiKey", "lembrarApiKey", "perfis", "perfisCifrados", "perfilAtivo", "ids", "modo", "tentativas", "intervalo", "nacional", "esperaEvento",
-  "verificar", "verificacoes", "intervaloVerificacao", "ambienteNacional", "variantes", "usuario", "tema"
+  "verificar", "verificacoes", "intervaloVerificacao", "ambienteNacional", "variantes", "leiaute", "usuario", "tema"
 ].map((sufixo) => `resolve-tools:${sufixo}`);
 conferir("chaves do navegador são as conhecidas, porque trocar alguma exige migração",
   JSON.stringify(Object.values(CHAVES_ARMAZENAMENTO)) === JSON.stringify(CHAVES_GRAVADAS_NOS_NAVEGADORES) && chaveDaVariante("consulta") === "resolve-tools:variantes:consulta",
@@ -949,7 +949,9 @@ const workflows = existsSync(PASTA_DOS_WORKFLOWS)
   : [];
 const permitidosDoPipeline = new Map(workflows.flatMap((arquivo) => [...readFileSync(arquivo, "utf8").matchAll(PIN_DE_ACTION)]
   .map(([, action, sha]) => [sha, `commit fixado de ${action} em ${arquivo}`])));
-const permitidosPublicos = new Map([...permitidosDoForge, ...permitidosDoPipeline]);
+const permitidosDasFontes = new Map(JSON.parse(readFileSync("fontes/nacional/fontes.json", "utf8")).arquivos
+  .map(({ arquivo, sha256 }) => [sha256, `SHA-256 de ${arquivo}`]));
+const permitidosPublicos = new Map([...permitidosDoForge, ...permitidosDoPipeline, ...permitidosDasFontes]);
 const completarDocumento = (base, valido) => Array.from({ length: 100 }, (_, dv) => `${base}${String(dv).padStart(2, "0")}`).find(valido);
 const cnpjSintetico = completarDocumento("112223330001", cnpjValido);
 const cnpjAlfanumericoSintetico = completarDocumento(["12ABC", "34501DE"].join(""), cnpjValido);
@@ -963,6 +965,7 @@ const exemplosSensiveis = {
   "chave de acesso de 44 dígitos": digitosEmZigueZague(44),
   "chave de acesso com separadores": digitosEmZigueZague(44).match(/.{4}/g).join(" "),
   "chave da NFS-e de 50 dígitos": digitosEmZigueZague(50),
+  "chave da NFS-e com letras": `NFS${digitosEmZigueZague(9)}${cnpjAlfanumericoSintetico}${digitosEmZigueZague(22)}0AB10`,
   "sequência de 15 ou mais dígitos": digitosEmZigueZague(18),
   CNPJ: `/empresa/${cnpjSintetico}/webhook`,
   "CNPJ formatado": cnpjSintetico.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5"),
@@ -1015,7 +1018,7 @@ conferir("controle: hashes do forge só passam como permitidos",
 
 const varredura = varrerSigilo(permitidosPublicos);
 const essenciais = [
-  "js/telas/resolve.js", "api/proxy.js", "definicoes/de-para-nacional.json", "definicoes/ibscbs.json", "index.html",
+  "js/telas/resolve.js", "api/proxy.js", "definicoes/nacional-102.json", "definicoes/plugnotas-nacional.json", "definicoes/ibscbs.json", "index.html",
   "CLAUDE.md", "README.md", "vercel.json", ".vercelignore", "ferramentas/gerar_manual.py", "testes/teste.mjs", "testes/sigilo.mjs",
   "CHANGELOG.md", "docs/governanca/README.md", "docs/governanca/dados-e-lgpd.md"
 ];

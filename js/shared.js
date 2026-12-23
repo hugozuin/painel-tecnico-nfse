@@ -42,6 +42,7 @@ export const CHAVES_ARMAZENAMENTO = {
   intervaloVerificacao: `${PREFIXO_ARMAZENAMENTO}intervaloVerificacao`,
   ambienteNacional: `${PREFIXO_ARMAZENAMENTO}ambienteNacional`,
   variantes: `${PREFIXO_ARMAZENAMENTO}variantes`,
+  leiaute: `${PREFIXO_ARMAZENAMENTO}leiaute`,
   usuario: `${PREFIXO_ARMAZENAMENTO}usuario`,
   tema: `${PREFIXO_ARMAZENAMENTO}tema`
 };

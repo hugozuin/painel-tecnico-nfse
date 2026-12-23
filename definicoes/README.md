@@ -16,6 +16,8 @@ sem mexer no código.
 - [Telas agrupadas](#telas-agrupadas)
 - [Catálogo do Nacional](#catálogo-do-nacional)
 - [Regras do validador](#regras-do-validador)
+- [Situação da NT 009](#situação-da-nt-009)
+- [Release nova da NT 009, passo a passo](#release-nova-da-nt-009-passo-a-passo)
 - [Configuração](#configuração)
 - [Arquivos gerados](#arquivos-gerados)
 - [Checklist antes de publicar](#checklist-antes-de-publicar)
@@ -27,9 +29,11 @@ sem mexer no código.
 | `rotas.json` | Rotas da API PlugNotas: uma tela por rota | À mão |
 | `rotas-nacional.json` | Consultas do ADN e da Sefin | À mão |
 | `regras-validacao.json` | Regras declarativas do validador | À mão |
+| `situacao-nt009.json` | Situação de cada item da NT 009 no Nacional e no PlugNotas | À mão |
 | `config.json` | Leitura remota e botão Repositório | À mão |
-| `de-para-nacional.json` | De-para do anexo VI | **Gerado**, não editar |
-| `ibscbs.json` | Anexos VII e VIII (indOp, itens, NBS, cClassTrib) | **Gerado**, não editar |
+| `nacional-101.json`, `nacional-102.json` | Leiautes 1.01 e 1.02 do Nacional: tags, posições, regras e situação | **Gerado**, não editar |
+| `plugnotas-nacional.json` | Lado do PlugNotas: campos da documentação da API e o campo do JSON que preenche cada tag da DPS nos dois leiautes | **Gerado**, não editar |
+| `ibscbs.json` | Tabelas do IBS e da CBS: indOp do anexo VII, com o que mudou e onde cada código aparece, correlação do anexo VIII e tabela oficial de CST e cClassTrib | **Gerado**, não editar |
 
 Todo arquivo passa por uma conferência de formato ao abrir o painel. Se falhar,
 o problema aparece no painel de Logs.
@@ -190,7 +194,10 @@ tela. Domínio novo também precisa entrar em `DOMINIOS_LIBERADOS`, em
 ## Regras do validador
 
 `regras-validacao.json` traz as regras declarativas. As conferências que
-exigem cálculo ficam em `js/analise/`.
+exigem cálculo ficam em `js/analise/`. Os campos da NT 009 que a API ainda não
+aceita, recusa com RTC009 ou ignora sem ele não têm regra digitada: saem das
+marcas de `plugnotas-nacional.json` (`js/analise/nt009.js`), assim como os
+campos que cada grupo exige (`js/analise/obrigatorios.js`).
 
 ```json
 {
@@ -201,38 +208,167 @@ exigem cálculo ficam em `js/analise/`.
   "severidade": "erro",
   "titulo": "Código do serviço sem 6 dígitos",
   "mensagem": "O script do Nacional remove a máscara e exige exatamente 6 dígitos.",
-  "fonte": "Script do Nacional (LoadEnvio.txt) e anexo VI (cTribNac, tamanho 6)",
+  "fonte": "Script do Nacional (LoadEnvio.txt) e XSD {leiaute} (cTribNac, tamanho 6)",
   "tags": ["NFSe/infNFSe/DPS/infDPS/serv/cServ/cTribNac"]
 }
 ```
 
 | Atributo | Descrição |
 |---|---|
-| `id`, `titulo`, `mensagem` | Identificação e texto do achado |
-| `campo` | Caminho no JSON; `[]` vale para cada item da lista (`servico[].iss.aliquota`), e o achado cita o caminho real (`servico[0].iss.aliquota`) |
+| `id`, `titulo` | Identificação e título do achado |
+| `campo` | Caminho no JSON em que o achado aparece; `[]` vale para cada item da lista (`servico[].iss.aliquota`), e o achado cita o caminho real (`servico[0].iss.aliquota`) |
 | `tipo` | Tipo da conferência (abaixo) |
+| `quando` | Condições para a regra valer; todas precisam ser verdadeiras no mesmo item da lista |
+| `salvo` | Condições que tiram a regra; basta uma |
+| `leiautes` | Só para a regra que vale em um leiaute: `["1.02"]` |
+| `codigo` | Código da regra no Anexo I. O validador procura o código na primeira das `tags` e cita o texto oficial, a fonte e o item da NT 009 |
+| `trecho` | Parte do texto oficial, quando a mesma tag repete o código (ex.: E0949) |
 | `severidade` | `erro`, `alerta` ou `informacao` |
-| `fonte` | **Obrigatório.** O documento que sustenta a regra |
-| `tags` | Caminhos completos do anexo VI; ligam o achado ao popup de regras |
+| `mensagem` | Texto do achado; com `codigo`, só o complemento |
+| `fonte` | O documento que sustenta a regra. **Obrigatório** sem `codigo` |
+| `tags` | Caminhos completos das tags no leiaute 1.02, ou no 1.01 quando a regra é só dele; ligam o achado ao popup de regras |
+
+O leiaute segue o `versaoEsquema` da nota: 1.02 com RTC009 e 1.01 com RTC007 ou
+sem o campo. Em `mensagem` e `fonte`, `{leiaute}` vira a versão conferida e
+`{documentacao}`, a documentação da API com a versão; na nota do 1.01, a tag que
+mudou de lugar é trocada pela posição antiga, lida dos leiautes gerados.
+
+```json
+{
+  "id": "suspensao-exige-processo",
+  "campo": "servico[].iss.processoSuspensao",
+  "tipo": "obrigatorio",
+  "quando": [{ "campo": "servico[].iss.exigibilidade", "em": [6, 7] }]
+}
+```
+
+| Condição | Verdadeira quando o campo |
+|---|---|
+| `em`, `foraDe` | Está na lista, ou está preenchido e fora dela. Código com zero à esquerda, pontuação ou como número é o mesmo código |
+| `comecaCom`, `naoComecaCom` | Começa, ou está preenchido e não começa, com um dos prefixos. O valor é completado até os 6 dígitos do código do serviço e do indOp |
+| `informado` | Está preenchido (`true`) ou vazio (`false`) |
+| `igualAoCampo` | Tem o mesmo valor de outro campo da nota |
+| `aPartirDe` | Traz data (AAAA-MM-DD) igual ou posterior |
 
 | Tipo | Parâmetros | Confere |
 |---|---|---|
-| `obrigatorio` | Nenhum | Campo presente e preenchido |
+| `obrigatorio` | Nenhum | Campo presente e preenchido em cada item da lista |
+| `completo` | `campos` | Todos os campos presentes quando o grupo é informado; `tags` segue a ordem de `campos` |
+| `proibido`, `aviso` | Nenhum | Campo informado quando a regra vale |
 | `digitos` | `quantidade` (número ou lista) | Quantidade de dígitos, ignorando a máscara |
 | `formato` | `expressao` | Expressão regular |
 | `tamanho` | `minimo`, `maximo` | Quantidade de caracteres |
-| `faixa` | `minimo`, `maximo` | Valor numérico |
+| `faixa` | `minimo`, `maximo`, `acimaDe` | Valor numérico; `acimaDe` não inclui o próprio valor |
 | `enumerado` | `valores` | Valor dentro da lista |
-| `condicional` | `quandoValorEm` ou `quandoPreenchido`, e `exige` | Um campo exige outro |
+| `limite` | `ate` | Número ou data até o valor de outro campo |
 | `umDeles` | `alternativas` | Ao menos um dos campos presente |
+| `soUmDeles` | `alternativas` | No máximo um dos campos presente |
+
+Toda regra tem, em `testes/teste-regras.mjs`, um JSON fictício que a dispara e
+um que não a dispara. O código citado precisa existir na tag em cada leiaute
+declarado, com o mesmo texto oficial quando vale nos dois. Regra que o Anexo I
+não diz onde é executada só vira `erro` com a documentação da API.
 
 `apelidos` lista nomes de campo escritos errado com frequência e o nome certo,
 para o validador sugerir a correção.
+
+`prazoDoIbsCbs` guarda os prazos do Ato Conjunto RFB/CGIBS nº 4/2026, com a
+redação do nº 7/2026, para o achado "JSON sem o grupo ibscbs". Em `prazos`,
+`servicos` traz os prefixos do código do serviço, e vale a primeira linha que
+serve; a última, com o prefixo vazio, cobre os demais. `simplesNacional` é a data
+do optante, e `plataformaDigital`, a dos serviços de plataforma, que o JSON não
+identifica. `orientacao` é o que o Portal informou sobre a rejeição. Ato novo só
+muda esse bloco.
 
 > [!CAUTION]
 > Regra sem fonte documentada não entra. Nada de conhecimento geral: se não for
 > possível apontar o anexo, a documentação, a lib, o script ou o cálculo que a
 > sustenta, a regra fica de fora.
+
+## Situação da NT 009
+
+`situacao-nt009.json` guarda, para cada item da Nota Técnica 009, se o Nacional
+já aceita, desde quando e o que a API PlugNotas faz com ele. É a única lista de
+itens da nota no projeto.
+
+```json
+{
+  "id": "2.13",
+  "item": "2.13",
+  "assunto": "Ajuste da base de IBS e CBS no comércio exterior",
+  "release": "Release 2",
+  "situacao": "producao",
+  "restritaDesde": "2026-11-24",
+  "producaoDesde": "2026-12-08",
+  "previsao": "",
+  "plugnotas": { "situacao": "aceito", "detalhe": "Campo valorAjusteBCIBSCBSComExt em servico[].ibscbs." },
+  "observacao": "O valor pode ser positivo ou negativo.",
+  "fontes": ["cronograma", "nota-tecnica", "xsd-1.02", "plugnotas"],
+  "tags": ["NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/vAjusteBCIBSCBSComExt"]
+}
+```
+
+| Atributo | Significado |
+|---|---|
+| `id`, `item` | Identificador único e número na nota técnica. `item` fica vazio no que o cronograma traz fora da nota |
+| `situacao` | `producao`, `restrita`, `indisponivel` ou `naoConfirmado`; os rótulos ficam em `situacoes` |
+| `restritaDesde`, `producaoDesde` | Data em que entrou em cada ambiente, em `AAAA-MM-DD`; vazio quando não entrou ou quando a fonte não informa |
+| `previsao` | Data prevista no cronograma, só para o que ainda não entrou |
+| `plugnotas.situacao` | `aceito`, `recusado`, `naoDepende` ou `naoConfirmado`; os rótulos ficam em `situacoesNoPlugNotas` |
+| `fontes` | Ids de `fontes`, no mesmo arquivo, cada uma com endereço, data da página e data da conferência. `aviso`, quando há, é a ressalva do Portal, que a tela e o validador repetem |
+| `tags` | Tags ligadas ao item. Caminho completo vale só para a tag; terminado em `/`, vale para o grupo inteiro; nome sem barra vale para toda tag com esse nome. Entre dois itens, vale o caminho mais específico |
+| `regras` | Códigos de regra do item cuja tag não pertence a ele |
+| `rotas` | Ids de `rotas-nacional.json` afetadas |
+| `tabelas` | Tabelas da tela Relação IBS e CBS que o item explica: `indOp`, `atividadesSN` ou `cClassTrib`. A tela mostra a situação e a `observacao` do item |
+| `mudancas` | Tags que mudaram de lugar ou de nome, com o caminho no leiaute 1.01 (`de`) e no 1.02 (`para`). Num grupo, as tags de dentro acompanham quando existem no destino com o mesmo nome. `para` vazio é tag que saiu, e aí `detalhe` explica. `fonte` só quando não for a nota técnica |
+
+`regrasDesligadas` lista as regras que o Portal desligou depois de publicar o
+Anexo I: `leiaute`, `regras`, `desde` e `fonte`.
+
+`leiautes` lista os leiautes que a tela do de-para oferece, na ordem do
+seletor; o primeiro é o padrão. `rotulo` é o nome do botão, `significado` diz em
+que ambiente e com qual `versaoEsquema` o leiaute vale, e `producaoDesde` é a
+data a partir da qual valem as regras novas dele, quando a fonte informa.
+
+Só entra o que tiver fonte. O que nenhuma fonte confirma fica como
+`naoConfirmado`, com o motivo em `observacao`.
+
+## Release nova da NT 009, passo a passo
+
+Quando o Portal publicar um release, uma versão da nota ou um anexo novo:
+
+1. **Páginas.** Leia o
+   [cronograma](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/cronograma-das-releases-da-nota-tecnica-009),
+   as páginas de documentação de produção e de produção restrita e o campo
+   `versaoEsquema` da documentação da API.
+2. **Fontes.** Em `fontes/nacional/fontes.json`, troque `arquivo`, `url`,
+   `titulo` e `publicadoEm` do papel que mudou e apague o arquivo antigo. No
+   anexo VII, o arquivo atual passa ao papel `anexo-vii-anterior`.
+   Depois rode, na raiz:
+
+   ```bash
+   python ferramentas/atualizar_fontes.py --gravar
+   ```
+
+   Sem `--gravar`, o comando só compara cada arquivo com a origem.
+3. **Catálogo.** Em `situacao-nt009.json`, atualize `situacao`, as datas,
+   `previsao`, `plugnotas` e `observacao` dos itens, as datas em `fontes` e
+   `conferidoEm`. Item novo leva também `tags` e `mudancas`.
+4. **Geração.** Gere de novo, na raiz:
+
+   ```bash
+   python ferramentas/gerar_definicoes.py --anexos fontes/nacional --api <api.json>
+   ```
+
+   O `api.json` é público: baixe em `https://docs.plugnotas.com.br/api.json`.
+   Confira `leiautes` em `ferramentas/relatorio-geracao.json`: tag nova sem
+   item, item liberado fora do XSD e o contrário pedem ajuste no catálogo. O
+   que a lib faz com cada campo fica como na última leitura dos insumos
+   internos; para atualizar, siga o guia em
+   [ferramentas](../ferramentas/README.md#gerar-com-os-insumos-internos).
+5. **Testes.** Rode `python testes/teste_fontes.py`,
+   `python testes/teste_gerador.py` e `cd testes && npm test`.
+6. **Registro.** Anote a mudança no `CHANGELOG.md`.
 
 ## Configuração
 
@@ -249,13 +385,13 @@ painel usa a cópia publicada. O teste de segurança cobra essa ligação.
 
 ## Arquivos gerados
 
-`de-para-nacional.json` e `ibscbs.json` saem de
-`ferramentas/gerar_definicoes.py`, a partir dos anexos e da NT 009 em
-`fontes/nacional`, da documentação pública da API, dos insumos internos do
-PlugNotas e da conferência de notas reais. A próxima geração sobrescreve
-qualquer edição manual: para corrigir um conteúdo, corrija a fonte e gere de
-novo. O de-para está no formato 3 (lado do PlugNotas com origens, conversões,
-condições, documentação e inconsistências); o formato está descrito no
+`nacional-101.json`, `nacional-102.json`, `plugnotas-nacional.json` e
+`ibscbs.json` saem de `ferramentas/gerar_definicoes.py`. Os dois leiautes e as
+tabelas do IBS e da CBS usam só as fontes públicas de `fontes/nacional`. O lado
+do PlugNotas usa também a documentação pública da API, o que foi guardado da
+leitura dos insumos internos e a conferência de notas reais. A próxima geração
+sobrescreve qualquer edição manual: para corrigir um conteúdo, corrija a fonte
+e gere de novo. O formato de cada arquivo está no
 [README das ferramentas](../ferramentas/README.md).
 
 As regras de IBS e CBS de `regras-validacao.json` usam `servico[].ibscbs`, o

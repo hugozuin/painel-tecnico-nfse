@@ -26,9 +26,11 @@ export function analisarNomesDeCampo(nota, contexto, registrar) {
   visitar(nota, "");
 }
 
+const documentadoComoTexto = ({ documentacao }, caminho) => documentacao.campos[caminho.replace(/\[\d+\]/g, "[]")]?.tipo === "string";
+
 export function analisarTiposTrocados(nota, contexto, registrar) {
   percorrerValores(nota, "", (valor, caminho) => {
-    if (typeof valor !== "string") return;
+    if (typeof valor !== "string" || documentadoComoTexto(contexto, caminho)) return;
     if (/valor|aliquota|base|desconto|deducoes/i.test(caminho)) {
       if (/^\d+,\d+$/.test(valor)) {
         registrar(achado("alerta", "Número com vírgula decimal", caminho,

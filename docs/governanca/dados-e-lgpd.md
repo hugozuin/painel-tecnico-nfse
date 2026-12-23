@@ -16,7 +16,8 @@ responsável técnico; quem atribui a classificação é o responsável de negó
 | CN do certificado (nome e CPF do titular) e nome declarado | Cartão do certificado na tela, com o CN completo; log da sessão e exportação do log, com o CPF do e-CPF mascarado (`***.456.789-**`) | Dado pessoal, Interna |
 | Nomes de campo do TX2 no de-para | Site | Pública: o dicionário do arquivo de integração TX2 do padrão Nacional está na central de ajuda da TecnoSpeed (atendimento.tecnospeed.com.br, artigo 12263343956375) |
 | Nomes de arquivo e números de linha da lib e do script do PlugNotas no de-para (`fontes`, `origens[].linha`, `apoio`) e nos textos de fonte do validador | Site | Interna, a confirmar: não há fonte pública e, sem o arquivo, a linha não revela código. Publicados por decisão do Hugo de 29/09/2026 (`CLAUDE.md`, seção 8) e acessíveis sem login sob a exceção E1 |
-| Anexos VI, VII e VIII e o lado Nacional do de-para | Site | Pública |
+| Leitura dos insumos internos: nomes de chave, de campo e de arquivo, números de linha e tabelas de valores, sem trecho de código (`ferramentas/leitura-dos-insumos.json`) | Repositório, fora do site | Interna, a confirmar |
+| XSD, anexos e nota técnica do Nacional, tabela oficial de CST e cClassTrib, documentação da API do PlugNotas e o lado Nacional do de-para | Site e `fontes/nacional/` | Pública |
 
 ## Onde cada dado fica e por quanto tempo
 

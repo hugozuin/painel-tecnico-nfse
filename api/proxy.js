@@ -12,8 +12,7 @@ export const CAMINHOS_LIBERADOS = {
     "/parametrizacao/{item}/convenio",
     "/parametrizacao/{item}/{codigoTributacao}/{competencia}/aliquota",
     "/parametrizacao/{item}/{inscricaoFederal}/{competencia}/beneficio",
-    "/cnc/consulta/cad",
-    "/danfse/{item}"
+    "/cnc/consulta/cad"
   ],
   sefin: [
     "/SefinNacional/nfse/{item}",
@@ -86,7 +85,7 @@ export function consultarNacional(endereco, certificado) {
     const opcoes = {
       method: "GET",
       minVersion: VERSAO_MINIMA_TLS,
-      headers: { Accept: "application/json, application/xml, application/pdf, */*" },
+      headers: { Accept: "application/json, application/xml, */*" },
       key: certificado.chave,
       cert: certificado.certificado,
       agent: false

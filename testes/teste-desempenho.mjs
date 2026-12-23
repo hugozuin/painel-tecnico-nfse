@@ -2,8 +2,9 @@ import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import path from "node:path";
 import { analisarEmissao } from "../js/analise.js";
-import { buscarItens, buscarIndOp, agruparRelacoes } from "../js/telas/ibscbs.js";
+import { buscarItens, buscarIndOp, buscarCst, agruparRelacoes, relacoesDe } from "../js/relacao-ibscbs.js";
 import { filtrarDePara, prepararItensDePara } from "../js/telas/depara.js";
+import { juntarLeiaute } from "../js/leiautes.js";
 
 const ORCAMENTOS = {
   jsInicialGzipBytes: 49 * 1024,
@@ -62,25 +63,29 @@ const doDeParaNoIbsCbs = doDePara.filter((arquivo) => modulosAlcancados("js/tela
 conferir("tela de IBS e CBS não importa depara.js, tags.js nem origem-plugnotas.js", doDeParaNoIbsCbs.length === 0, doDeParaNoIbsCbs.join(", "));
 
 console.log("\n== de-para ==");
-const itensDePara = prepararItensDePara(ler("de-para-nacional").entradas);
-const filtros = ["", "e", "valor", "servico[].iss", "E0580", "tpRetISSQN"]
-  .map((consulta) => [`"${consulta}"`, medianaEmMs(() => filtrarDePara(itensDePara, consulta))]);
+const leiautes = ["nacional-101", "nacional-102"].map((nome) => juntarLeiaute(ler(nome), ler("plugnotas-nacional")));
+const filtros = leiautes.flatMap(({ id, entradas }) => {
+  const itens = prepararItensDePara(entradas);
+  return ["", "e", "valor", "servico[].iss", "E0580", "tpRetISSQN"]
+    .map((consulta) => [`${id} "${consulta}"`, medianaEmMs(() => filtrarDePara(itens, consulta))]);
+});
 conferir(`filtro do de-para abaixo de ${ORCAMENTOS.filtroDeParaMs} ms (mediana)`, pior(filtros) < ORCAMENTOS.filtroDeParaMs, descrever(filtros));
 
 console.log("\n== relação IBS e CBS ==");
 const ibscbs = ler("ibscbs");
 const telaPorItem = (consulta) => buscarItens(ibscbs, consulta).slice(0, 20)
-  .map((item) => agruparRelacoes(ibscbs.relacoes.filter((relacao) => relacao[0] === item), (relacao) => relacao.slice(1, 6).join("|")));
+  .map((item) => agruparRelacoes(relacoesDe(ibscbs, "item", item), ["nbs", "atividade", "indOp", "local"]));
 const telaPorIndOp = (consulta) => buscarIndOp(ibscbs, consulta).slice(0, 10)
-  .map((codigo) => agruparRelacoes(ibscbs.relacoes.filter((relacao) => relacao[4] === codigo), (relacao) => relacao.slice(0, 4).join("|")));
+  .map((codigo) => agruparRelacoes(relacoesDe(ibscbs, "indOp", codigo), ["item", "nbs", "atividade"]));
 const buscas = [
   ...["01.01", "1", "servicos", "a"].map((consulta) => [`item "${consulta}"`, medianaEmMs(() => telaPorItem(consulta))]),
-  ...["100301", "fornecimento", "a"].map((consulta) => [`indOp "${consulta}"`, medianaEmMs(() => telaPorIndOp(consulta))])
+  ...["100301", "fornecimento", "a"].map((consulta) => [`indOp "${consulta}"`, medianaEmMs(() => telaPorIndOp(consulta))]),
+  ...["200", "servicos", "a"].map((consulta) => [`CST "${consulta}"`, medianaEmMs(() => buscarCst(ibscbs, consulta))])
 ];
 conferir(`busca e relações do IBS e da CBS abaixo de ${ORCAMENTOS.buscaIbsCbsMs} ms (mediana)`, pior(buscas) < ORCAMENTOS.buscaIbsCbsMs, descrever(buscas));
 
 console.log("\n== validador ==");
-const dados = { regras: ler("regras-validacao"), dePara: ler("de-para-nacional"), ibscbs };
+const dados = { regras: ler("regras-validacao"), leiautes: Object.fromEntries(leiautes.map((leiaute) => [leiaute.id, leiaute])), ibscbs };
 const notaComDezServicos = {
   prestador: { cpfCnpj: "29062609000177", endereco: { codigoCidade: "4115200", cep: "87010000" } },
   tomador: { cpfCnpj: "12345678909", email: "cliente@exemplo.com.br", endereco: { codigoCidade: "4115200", cep: "87010000" } },
@@ -91,7 +96,8 @@ const notaComDezServicos = {
   })),
   ibscbs: { codigoOperacao: "100301", valores: { tributacao: { cst: "000", cct: "000001" } } }
 };
-const validacao = [["nota com 10 serviços", medianaEmMs(() => analisarEmissao(notaComDezServicos, dados))]];
+const validacao = ["", "RTC009"].map((versaoEsquema) => [`nota com 10 serviços ${versaoEsquema || "sem versaoEsquema"}`,
+  medianaEmMs(() => analisarEmissao({ ...notaComDezServicos, versaoEsquema }, dados))]);
 conferir(`analisarEmissao abaixo de ${ORCAMENTOS.analisarEmissaoMs} ms (mediana)`, pior(validacao) < ORCAMENTOS.analisarEmissaoMs, descrever(validacao));
 
 console.log(falhas === 0 ? "\nTeste de desempenho passou." : `\n${falhas} teste(s) falharam.`);

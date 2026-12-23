@@ -9,7 +9,10 @@ const raizRepositorio = path.resolve(pastaTestes, "..");
 const detalhado = process.argv.includes("--detalhes");
 const suites = [
   "teste.mjs",
+  "teste-situacao.mjs",
   "teste-analise.mjs",
+  "teste-regras.mjs",
+  "teste-cenarios.mjs",
   "teste-fluxo.mjs",
   "teste-resolve.mjs",
   "teste-componentes.mjs",

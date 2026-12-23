@@ -1,11 +1,13 @@
 import { achado, FONTES } from "./achado.js";
 import { preenchido } from "./caminhos.js";
-import { CHAVES, chavesDoJson, significadoDoCodigo } from "./contexto.js";
+import { chavesDoJson, fonteDaDocumentacao, fonteDoAnexo, regraDoAnexo, significadoDoCodigo } from "./contexto.js";
 import { arredondar, truncar } from "./valores.js";
 
 const TRIBUTOS_RETIDOS = ["pis", "cofins", "csll", "irrf", "inss", "cpp"];
-const FONTE_DA_SOMA_EM_VRETCSLL = "Lib do PlugNotas (getRetencaoProps.js), script do Nacional (LoadEnvio.txt) e anexo VI";
-const FONTE_DO_TIPO_DE_RETENCAO = "Lib do PlugNotas (getRetencaoProps.js) e anexo VI (tpRetPisCofins)";
+const CODIGOS_SEM_VALOR_RETIDO = ["0", "2"];
+const CODIGO_SO_DA_CSLL = "8";
+
+const fonteDaRetencao = (contexto) => `${FONTES.retencaoLib} e ${fonteDoAnexo(contexto, "tpRetPisCofins")}`;
 
 export function derivarTipoRetencao(retencao) {
   const retido = (grupo) => Number(retencao?.[grupo]?.valor || 0) > 0;
@@ -24,12 +26,15 @@ export function derivarTipoRetencao(retencao) {
 
 export function analisarRetencoes(servico, caminhoServico, contexto, registrar) {
   const retencao = servico?.retencao;
-  if (!retencao) return;
-  const baseServico = Number(servico?.valor?.servico || 0);
-  TRIBUTOS_RETIDOS.forEach((tributo) => conferirValorDoTributo(retencao, tributo, baseServico, caminhoServico, contexto, registrar));
-  conferirSomaEmVRetCSLL(retencao, caminhoServico, contexto, registrar);
-  conferirTipoDeRetencao(retencao, caminhoServico, contexto, registrar);
-  conferirApuracaoPropria(servico, caminhoServico, registrar);
+  if (retencao) {
+    const baseServico = Number(servico.valor?.servico || 0);
+    TRIBUTOS_RETIDOS.forEach((tributo) => conferirValorDoTributo(retencao, tributo, baseServico, caminhoServico, contexto, registrar));
+    const doEsquema = contexto.comRtc007
+      ? [conferirSomaEmVRetCSLL, conferirTipoDeRetencao]
+      : [avisarApuracaoPropriaEmRetencao, conferirVRetCSLLInformado];
+    doEsquema.forEach((conferir) => conferir(retencao, caminhoServico, contexto, registrar));
+  }
+  conferirApuracaoPropria(servico, caminhoServico, contexto, registrar);
 }
 
 function conferirValorDoTributo(retencao, tributo, baseServico, caminhoServico, contexto, registrar) {
@@ -46,9 +51,14 @@ function conferirValorDoTributo(retencao, tributo, baseServico, caminhoServico, 
       "A alíquota foi informada e o valor ficou zerado.", FONTES.calculo, tags));
     return;
   }
-  if (aliquota === 0 || base === 0 || valorInformado === 0) return;
+  if (aliquota === 0 || base === 0 || valorInformado === 0 || (tributo === "csll" && somadoPeloCliente(retencao, contexto))) return;
   const campo = `${caminhoServico}.retencao.${tributo}.valor`;
   conferirArredondamento({ base, aliquota, valorInformado, nome, campo, tags }, registrar);
+}
+
+function somadoPeloCliente({ tipoRetencaoPisCofinsCSLL }, contexto) {
+  return !contexto.comRtc007 && preenchido(tipoRetencaoPisCofinsCSLL)
+    && ![...CODIGOS_SEM_VALOR_RETIDO, CODIGO_SO_DA_CSLL].includes(String(tipoRetencaoPisCofinsCSLL));
 }
 
 function conferirArredondamento({ base, aliquota, valorInformado, nome, campo, tags }, registrar) {
@@ -74,38 +84,80 @@ function valorRetido(retencao, tributo) {
   return Number(retencao[tributo]?.valor || 0);
 }
 
+function explicarCodigo(contexto, codigo) {
+  const significado = significadoDoCodigo(contexto.porChave.get(contexto.chaves.tpRetPisCofins), codigo);
+  return significado ? ` No Anexo I: "${significado}".` : "";
+}
+
 function conferirSomaEmVRetCSLL(retencao, caminhoServico, contexto, registrar) {
-  const temPisOuCofins = valorRetido(retencao, "pis") > 0 || valorRetido(retencao, "cofins") > 0;
-  if (!(valorRetido(retencao, "csll") > 0 && temPisOuCofins)) return;
+  if (!(valorRetido(retencao, "pis") > 0 || valorRetido(retencao, "cofins") > 0)) return;
+  const { tpRetPisCofins, vRetCSLL } = contexto.chaves;
   const soma = arredondar(valorRetido(retencao, "pis") + valorRetido(retencao, "cofins") + valorRetido(retencao, "csll"));
-  const entrada = contexto.porChave.get(CHAVES.vRetCSLL);
-  const descricao = entrada?.descricao ? `, que o anexo VI descreve como "${entrada.descricao.replace(/\s+/g, " ").trim()}"` : "";
-  registrar(achado("informacao", "Soma das contribuições em vRetCSLL no esquema RTC007", `${caminhoServico}.retencao.csll.valor`,
-    `Se a conta usa o esquema RTC007, a lib envia em ValorCSLL a soma de PIS, COFINS e CSLL retidos, e o script do Nacional grava esse campo em vRetCSLL${descricao}. Aqui a soma daria ${soma.toFixed(2)}.`,
-    FONTE_DA_SOMA_EM_VRETCSLL, [CHAVES.vRetCSLL]));
+  const nota = contexto.porChave.get(tpRetPisCofins)?.notas;
+  const explicacao = nota ? ` Nas notas de tpRetPisCofins, o Anexo I registra: "${nota.replace(/\s+/g, " ").trim()}"` : "";
+  registrar(achado("informacao", "Soma das contribuições retidas em vRetCSLL", `${caminhoServico}.retencao`,
+    `${contexto.comEsquema}, a API envia em vRetCSLL a soma de PIS, COFINS e CSLL retidos: ${soma.toFixed(2)}.${explicacao}`,
+    `${fonteDaDocumentacao(contexto)}; ${fonteDaRetencao(contexto)}`, [vRetCSLL]));
 }
 
 function conferirTipoDeRetencao(retencao, caminhoServico, contexto, registrar) {
   const derivado = derivarTipoRetencao(retencao);
   const informado = retencao.tipoRetencaoPisCofinsCSLL;
-  const significado = significadoDoCodigo(contexto.porChave.get(CHAVES.tpRetPisCofins), derivado);
-  const explicacao = significado ? ` No anexo VI: "${significado}".` : "";
+  const fonte = `${fonteDaDocumentacao(contexto)}; ${fonteDaRetencao(contexto)}`;
 
   if (preenchido(informado) && String(informado) !== derivado) {
     registrar(achado("alerta", "tipoRetencaoPisCofinsCSLL diferente dos valores retidos", `${caminhoServico}.retencao.tipoRetencaoPisCofinsCSLL`,
-      `Pelos valores retidos o código seria ${derivado}.${explicacao} O JSON informa ${informado}, e a lib usa o valor informado quando ele existe.`,
-      FONTE_DO_TIPO_DE_RETENCAO, [CHAVES.tpRetPisCofins]));
+      `Pelos valores retidos, o código é ${derivado}.${explicarCodigo(contexto, derivado)} O JSON informa ${informado}, e a API mantém o valor informado.`,
+      fonte, [contexto.chaves.tpRetPisCofins]));
   }
   if (!preenchido(informado) && derivado !== "0") {
-    registrar(achado("informacao", "tpRetPisCofins calculado pela lib no esquema RTC007", `${caminhoServico}.retencao`,
-      `O campo tipoRetencaoPisCofinsCSLL não foi informado. Se a conta usa o esquema RTC007, a lib calcula o código pelos valores retidos: aqui daria ${derivado}.${explicacao} Fora do RTC007 a lib não envia o campo.`,
-      FONTE_DO_TIPO_DE_RETENCAO, [CHAVES.tpRetPisCofins]));
+    registrar(achado("informacao", "tpRetPisCofins calculado pela API", `${caminhoServico}.retencao`,
+      `${contexto.comEsquema} e sem tipoRetencaoPisCofinsCSLL, a API calcula o código pelos valores retidos: ${derivado}.${explicarCodigo(contexto, derivado)}`,
+      fonte, [contexto.chaves.tpRetPisCofins]));
   }
 }
 
-function conferirApuracaoPropria(servico, caminhoServico, registrar) {
-  const retencao = servico.retencao;
-  if (!(servico.apuracaoPropria && (valorRetido(retencao, "pis") > 0 || valorRetido(retencao, "cofins") > 0))) return;
+function avisarApuracaoPropriaEmRetencao(retencao, caminhoServico, contexto, registrar) {
+  const tributos = ["pis", "cofins"].filter((tributo) => valorRetido(retencao, tributo) > 0);
+  if (tributos.length === 0) return;
+  const marcadoComoRetido = tributos.some((tributo) => retencao[tributo].retido === true);
+  registrar(achado(marcadoComoRetido ? "alerta" : "informacao", "PIS e COFINS de retencao vão como apuração própria", `${caminhoServico}.retencao`,
+    `${contexto.comEsquema}, a API envia ${tributos.map((tributo) => `retencao.${tributo}.valor`).join(" e ")} como apuração própria (vPis e vCofins) e ignora o campo retido no Nacional. O valor retido de PIS e COFINS entra somado em retencao.csll.valor, com tipoRetencaoPisCofinsCSLL.`,
+    fonteDaDocumentacao(contexto), [contexto.chaves.vPis, contexto.chaves.vCofins]));
+}
+
+function conferirVRetCSLLInformado(retencao, caminhoServico, contexto, registrar) {
+  const informado = preenchido(retencao.tipoRetencaoPisCofinsCSLL) ? String(retencao.tipoRetencaoPisCofinsCSLL) : "";
+  const temValor = valorRetido(retencao, "csll") > 0;
+  const { tpRetPisCofins, vRetCSLL } = contexto.chaves;
+  if (!informado) {
+    if (temValor) {
+      registrar(achado("informacao", "tpRetPisCofins fora do XML", `${caminhoServico}.retencao.tipoRetencaoPisCofinsCSLL`,
+        `${contexto.comEsquema}, a API só envia tpRetPisCofins quando tipoRetencaoPisCofinsCSLL vem no JSON.`, fonteDaDocumentacao(contexto), [tpRetPisCofins]));
+    }
+    return;
+  }
+  const codigo = CODIGOS_SEM_VALOR_RETIDO.includes(informado) ? "E0720" : "E0724";
+  const contraria = codigo === "E0720" ? informado === "0" && temValor : !temValor;
+  const regra = contraria && regraDoAnexo(contexto, vRetCSLL, codigo);
+  if (!regra) return;
+  registrar(achado("erro", `Código de retenção ${informado} ${temValor ? "com" : "sem"} valor em vRetCSLL`, `${caminhoServico}.retencao.tipoRetencaoPisCofinsCSLL`,
+    `${regra.detalhe} ${contexto.comEsquema}, vRetCSLL recebe só retencao.csll.valor, que ${temValor ? "foi informado" : "está vazio ou zerado"}.`,
+    `${regra.fonte}; ${fonteDaDocumentacao(contexto)}`, [vRetCSLL, tpRetPisCofins]));
+}
+
+function conferirApuracaoPropria(servico, caminhoServico, contexto, registrar) {
+  if (!servico?.apuracaoPropria) return;
+  const { vPis, vCofins } = contexto.chaves;
+  if (!contexto.comRtc007) {
+    registrar(achado("alerta", "Grupo apuracaoPropria ignorado", `${caminhoServico}.apuracaoPropria`,
+      `${contexto.comEsquema}, a API não considera apuracaoPropria e preenche vPis e vCofins com os valores de retencao. O grupo vale com RTC007 e com RTC009, que inclui as regras da RTC007.`,
+      fonteDaDocumentacao(contexto), [vPis, vCofins]));
+    return;
+  }
+  const retencao = servico.retencao || {};
+  if (!(valorRetido(retencao, "pis") > 0 || valorRetido(retencao, "cofins") > 0)) return;
   registrar(achado("informacao", "Apuração própria junto com retenção", `${caminhoServico}.apuracaoPropria`,
-    "Se a conta usa o esquema RTC007, a lib monta os campos de PIS e COFINS a partir de apuracaoPropria, e não de retencao.", FONTES.retencaoLib));
+    `${contexto.comEsquema}, a API preenche vPis e vCofins com apuracaoPropria e usa retencao em tpRetPisCofins e vRetCSLL.`,
+    `${fonteDaDocumentacao(contexto)}; ${FONTES.retencaoLib}`, [vPis, vCofins]));
 }

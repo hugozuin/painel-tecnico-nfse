@@ -1,10 +1,21 @@
 import { criar, CHAVES_ARMAZENAMENTO, registrarLog } from "../shared.js";
-import { definicoes } from "../definicoes.js";
+import { definicoes, carregarDefinicao } from "../definicoes.js";
 import { montar as montarRota } from "./lote.js";
 import { certificadoAtual, montarCartaoCertificado } from "../certificado.js";
 import { montarCartao } from "../componentes.js";
+import { itensDaRota, linhaDaSituacao } from "../situacao.js";
 
 export const AVISO_SEM_CERTIFICADO = "Carregue o certificado A1 antes de consultar: o Nacional exige certificado digital em todas as consultas.";
+
+function montarSituacaoDaRota(rota) {
+  const area = criar("div", { class: "situacao-legenda", hidden: true });
+  carregarDefinicao("situacao-nt009").then(() => {
+    const itens = itensDaRota(rota.id);
+    itens.forEach((item) => area.appendChild(linhaDaSituacao(item)));
+    area.hidden = itens.length === 0;
+  });
+  return area;
+}
 
 export function montar(container, rota, contexto) {
   const ambientes = definicoes.rotasNacional?.ambientes || [];
@@ -21,7 +32,8 @@ export function montar(container, rota, contexto) {
       criar("div", { class: "config-row" }, [
         criar("div", { class: "config-field" }, [criar("label", { class: "field-label", texto: "Servidor usado nas consultas" }), seletor])
       ]),
-      criar("p", { class: "field-hint", texto: "As consultas do Nacional não usam a API Key do PlugNotas. Elas passam pelo repasse da própria aplicação, porque os servidores do gov.br não aceitam chamadas direto do navegador." })
+      criar("p", { class: "field-hint", texto: "As consultas do Nacional não usam a API Key do PlugNotas. Elas passam pelo repasse da própria aplicação, porque os servidores do gov.br não aceitam chamadas direto do navegador." }),
+      montarSituacaoDaRota(rota)
   ]));
 
   montarCartaoCertificado(container);

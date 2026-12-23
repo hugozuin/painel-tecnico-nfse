@@ -1,5 +1,189 @@
 # Histórico de versões
 
+## 4.3.0 (dezembro de 2026): adequação à Nota Técnica 009
+
+### Mudanças visíveis
+
+- A consulta **DANFSe em PDF** saiu do menu do Nacional. O Nacional desativou
+  essa API do ADN em 03/08/2026, e a consulta não respondia mais em produção.
+  O documento sai pela Consulta Pública, pelo Portal do Contribuinte ou pelo
+  Painel Municipal. O repasse passa a recusar o caminho com 403.
+- Tela nova **Situação da NT 009**, em Ferramentas: o que cada item da nota
+  já permite na produção, na produção restrita e no PlugNotas, com datas,
+  fontes e a data da última conferência.
+- **Relação IBS e CBS** passa ao anexo VII 1.03.00, com 40 códigos de operação.
+  Cada código diz o que mudou da 1.02.00, se está no Anexo C da documentação
+  de produção e o que o Anexo I 1.02 prevê na troca da tabela. Uma lista
+  recolhida traz todos os códigos, inclusive os quatro que só o Anexo C tem, e
+  a tela mostra a situação, a vigência e as fontes com data.
+- A correlação passa ao anexo VIII 1.02.00, com 209 itens. Saem as colunas de
+  prestação onerosa e de adquirente no exterior, que a planilha não tem mais, e
+  entra a atividade no Simples Nacional (`cAtvSN`), campo que o Nacional ainda
+  não aceita. A tela e o achado "fora da correlação" repetem o aviso do Portal:
+  o anexo é um trabalho inicial, sem regra de negócio baseada nele. A busca por
+  `99.03` traz os cinco itens de locação.
+- Pesquisa nova por CST e cClassTrib, com a tabela oficial da SVRS: diz quando
+  `gIBSCBS` e `cIndOp` se aplicam (NT 009, item 2.16), quais códigos valem para
+  a NFS-e, as reduções de alíquota e a vigência. O nome do cClassTrib passa a
+  ser o oficial em todas as pesquisas.
+- **De-para do Nacional** passa a ter os dois leiautes, 1.02 (NT 009) e 1.01, à
+  escolha na tela, que lembra o último usado. Cada um traz as próprias tags,
+  posições e regras, tiradas do XSD e do Anexo I. O popup diz onde a informação
+  fica no outro leiaute e com qual campo do JSON ela é preenchida lá, marca as
+  regras novas, as que mudaram e as desligadas, e lista as fontes com data. A
+  busca também acha a tag pelo nome que ela tem no outro leiaute e, quando não
+  acha nada, diz quantas tags o outro tem.
+- Cada tag da NT 009 mostra a situação ("Em produção", "Só em produção restrita",
+  "Ainda não disponível" ou "Não confirmado") com o item da nota, e a posição e a
+  ocorrência que tem no outro leiaute. O popup traz as datas, a situação no
+  PlugNotas e as fontes. O seletor ganha os filtros por situação e por mudança
+  entre os leiautes: mudou de lugar ou de nome, mudou a ocorrência ou não existe
+  no outro.
+- O selo do lado do PlugNotas diz com qual `versaoEsquema` o preenchimento muda
+  (RTC007 ou RTC009) e avisa quando a API ainda não aceita o campo. O popup
+  repete o que a documentação da API marca em cada campo: ainda não aceito, já
+  liberado, só com RTC009 ou recusado com RTC009, com o substituto.
+- **Validador de JSON** passa a seguir o `versaoEsquema` de cada nota: leiaute 1.02
+  com RTC009 e 1.01 com RTC007 ou sem o campo, com o XSD e o Anexo I do leiaute
+  no lugar do anexo VI. O resultado diz o leiaute conferido e avisa quando o
+  `versaoEsquema` não é um dos aceitos pela documentação. O achado ligado à
+  NT 009 mostra a situação do item, com datas e fontes, e diz que vale só para
+  nota emitida pelo Nacional.
+- Com RTC009, o validador aponta como erro o campo que a API ainda não aceita
+  (notas de ajuste, Simples Nacional e pagamentos vinculados) e o que a NT 009
+  substituiu, citando o substituto (ex.: `numeroDeclaracaoImp` por
+  `numeroDUIMP`). Sem RTC009, avisa que a API ignora o campo exclusivo da
+  NT 009 e aponta como erro o `modoPrestacao` 5. A lista vem das marcas da
+  documentação da API, sem nada digitado, e muda sozinha na próxima geração.
+- O validador ganha 76 regras do XSD, do Anexo I e da documentação da API, com o
+  código e o texto oficial de cada uma: condomínio (99.05), locação e imóvel
+  (99.03), bens móveis (99.04.01), comércio exterior, evento e `ajusteBC`. Cada
+  nota segue as regras do seu leiaute, inclusive onde a mesma regra mudou de
+  texto entre o 1.01 e o 1.02. A regra que o Anexo I não diz onde é executada
+  avisa isso no achado. Nos grupos da NT 009, cobra também os campos que a
+  documentação da API exige.
+- O validador refaz as contas que a API não faz. Na locação (99.03), o valor do
+  serviço e os descontos pelo percentual de copropriedade. No condomínio (99.05),
+  o valor pela soma das cobranças, os descontos por tipo e cada cobrança pela
+  soma dos detalhes, além do tipo de cobrança repetido e do detalhe que não
+  combina com o tipo.
+- Com endereço no exterior, o validador cobra os campos que o leiaute e a
+  documentação da API exigem, o NIF ou um motivo aceito para a falta dele, o país
+  diferente do Brasil e o grupo `infExterior` na importação e na exportação. O
+  tamanho de `cPais` deixa de ser conferido em endereço nacional, e a lista de UF,
+  em endereço no exterior. O CPF ou CNPJ do prestador deixa de ser obrigatório na
+  nota emitida pelo tomador ou pelo intermediário, que o leiaute 1.01 ainda não
+  aceita (E9996).
+- O validador usa a tabela de conversão da lib para conferir as regras que
+  dependem do código gravado no XML: ajuste da base do ISSQN em operação não
+  tributável (E0435) ou com regime especial (E0445), ajuste de importação ou
+  exportação fora dessas operações (E0500) e serviço do item 99 sem a não
+  incidência do ISSQN (E0532).
+- No grupo `ibscbs`, o validador usa as tabelas oficiais de cada leiaute: o indOp
+  segue o Anexo C no 1.01 e o anexo VII 1.03.00 no 1.02 (E0901), e o cClassTrib
+  precisa valer para a NFS-e (E0958) e ser do mesmo CST (E0959). Com RTC009, diz o
+  que a nota não pode ter quando o CST não tem tributação do IBS e da CBS (E0859 e
+  E0961) e cobra o indOp nos demais (E0860). A falta de CST, cClassTrib e, no
+  1.01, indOp é cobrada mesmo sem `valores.tributacao`.
+- Correção no validador: o destinatário do IBS e da CBS aparecia como sem
+  identificação quando trazia só o `indicador` 0, que diz que ele é o próprio
+  tomador, ou quando era identificado por `naoNif`.
+- O aviso "JSON sem o grupo ibscbs" passa a seguir a competência da nota e os
+  prazos do Ato Conjunto RFB/CGIBS nº 4/2026, alterado pelo nº 7/2026: por
+  subitem, para optante do Simples Nacional e para plataforma digital. Antes do
+  prazo, é só informação. Com RTC009, cita a regra E0855 e diz que ela diverge da
+  orientação do Portal de 07/08/2026, que não previa rejeição até 31/12/2026.
+- Correção no validador: "Exigibilidade suspensa sem número de processo" e
+  "Tributação imune sem tipo de imunidade" apareciam mesmo com
+  `processoSuspensao` e `tipoImunidade` informados.
+- No validador, código, valor e descrição passam a ser cobrados em cada serviço,
+  não só quando faltam em todos. CEP e cidade do prestador e do tomador deixam
+  de seguir o formato nacional quando o endereço é no exterior, e `naoNif` conta
+  como identificação do tomador. O aviso "Número enviado como texto" sai dos
+  campos que a documentação da API traz como texto, como `cst` e `cct`.
+- O validador ganha o seletor **Ambiente da empresa no PlugNotas**, com Produção
+  ou Homologação. Na homologação, a nota sem RTC009 vira erro, porque a Sefin a
+  rejeita com E1235.
+- Os achados de retenção deixam de dizer "se a conta usa o esquema RTC007". Com
+  RTC007 ou RTC009, dizem a soma que a API envia em `vRetCSLL` e o
+  `tpRetPisCofins` que ela calcula. Sem o campo, avisam que PIS e COFINS de
+  `retencao` vão como apuração própria e que `apuracaoPropria` é ignorado, e
+  aplicam as regras E0720 e E0724 ao código e ao valor informados. A soma feita
+  pelo cliente em `csll.valor` não é mais comparada com a alíquota da CSLL.
+- **NFSe por chave de acesso** e **DPS por identificador** mostram a situação do
+  ambiente 2 da produção e avisam que a consulta ainda vai só ao ambiente 1.
+
+### Mudanças internas
+
+- `fontes/nacional` recebe a NT 009 1.02, os XSD 1.01 e 1.02 (produção e
+  produção restrita), os Anexos I 1.01 e 1.02, o Anexo C 1.01, os anexos VI
+  1.04.02, VII 1.03.00 e VIII 1.02.00 e uma cópia da tabela de CST e
+  cClassTrib da SVRS. O manifesto `fontes.json` guarda papel, endereço, datas
+  e SHA-256 de cada arquivo, e `ferramentas/atualizar_fontes.py` confere se
+  algum mudou na origem e baixa a versão nova.
+- `definicoes/situacao-nt009.json` registra a situação de cada item da NT 009
+  no Nacional e no PlugNotas, com datas, fonte e data da conferência.
+  `definicoes/README.md` traz o passo a passo para quando sair um release
+  novo.
+- O gerador monta os leiautes 1.01 e 1.02 em `nacional-101.json` e
+  `nacional-102.json`: nome, ordem e ocorrência pelo XSD, regras pelo Anexo I,
+  situação de cada tag e o que mudou de lugar entre os dois. Roda só com as
+  fontes públicas e não mexe mais no de-para quando falta a lib.
+- `ferramentas/tabelas_ibscbs.py` lê os anexos VII e VIII, o Anexo C e a aba de
+  códigos de operação do Anexo I pelo papel no manifesto e pelo título das
+  colunas, e a tabela de CST e cClassTrib; coluna que some interrompe a
+  geração. `ibscbs.json` passa à versão 2, e o anexo VIII 1.01.00 sai de
+  `fontes/nacional`. Os cartões da tela ficam em `js/cartoes-ibscbs.js`, e as
+  buscas, sem DOM, em `js/relacao-ibscbs.js`.
+- `ferramentas/documentacao_api.py` lê nas descrições do `api.json`, sem lista
+  digitada, o nome do campo no XML e o que muda na NT 009: ainda não aceito, já
+  liberado, só com RTC009 ou recusado com RTC009, com o substituto.
+- O lado do PlugNotas sai do de-para e vai para `plugnotas-nacional.json`, com
+  um bloco por tag da DPS em cada leiaute e o `versaoEsquema` em que o
+  preenchimento muda. O gerador passa a ter dois passos: um lê os insumos
+  internos e guarda nomes, linhas e tabelas em
+  `ferramentas/leitura-dos-insumos.json`; o outro monta as ligações com fontes
+  públicas. A conferência de notas fica separada pela versão da DPS.
+- A sondagem da lib passa a ter três cenários: sem `versaoEsquema` e com RTC007,
+  no 1.01, e com RTC009, no 1.02. O `versaoEsquema` vai para toda função das
+  props que o cita, e o relatório da geração lista as funções que a sondagem não
+  chamou ou que falharam. O efeito no de-para depende de gerar com os insumos.
+- O gerador aceita o `Mapping.json` do Nacional (`--mapping-json`) como elo entre
+  a chave da lib e a tag, no lugar da ligação inferida pelos nomes do
+  componente. O relatório traz a forma do arquivo, sem os valores, e o que não
+  achou par.
+- `regras-validacao.json` passa à versão 3: `quando` e `salvo` dizem em que caso
+  a regra vale, `codigo` cita o texto oficial da regra no Anexo I e `leiautes`
+  limita a regra a um leiaute. O tipo `condicional` sai, e entram `proibido`,
+  `aviso`, `completo`, `limite` e `soUmDeles` (`js/analise/condicoes.js` e
+  `definicoes/README.md`). `prazoDoIbsCbs` guarda os prazos do Ato Conjunto.
+- Três suítes novas: `teste-situacao.mjs` (catálogo da NT 009),
+  `teste-regras.mjs` (um JSON que dispara e um que não dispara cada regra) e
+  `teste-cenarios.mjs` (nove notas fictícias completas, em
+  `testes/fixtures/validador/`, com a lista inteira de achados).
+- A varredura de dados sensíveis reconhece a chave da NFS-e com letras, formato
+  que o leiaute 1.02 aceita.
+- `js/leiautes.js` junta cada leiaute ao lado do PlugNotas quando a tela ou o
+  validador precisa dele, e `js/textos-nt009.js` guarda os textos da NT 009 sem
+  DOM. Saem `de-para-nacional.json`, a NT 009 1.0 e os anexos VI 1.03 e 1.04.00.
+- Cinco ligações mudam em relação ao de-para anterior: `vServ` perde a base de
+  PIS e COFINS, e `vTotTribEst`, o CST do IBS/CBS, que só batiam por
+  coincidência (no segundo, valor zerado); `tpDedRed` perde a leitura do
+  reembolso; a data do documento de reembolso passa a
+  `documentosReferenciados[].dataEmissao`; e `cPaisResult` ganha o campo que a
+  documentação cita.
+- O teste que barra trecho de código interno passa a cobrir também o que o
+  gerador guarda da leitura dos insumos e os dois relatórios.
+
+### Documentação
+
+- README, `CLAUDE.md`, documentos de governança e o manual em PDF descrevem os
+  dois leiautes, a situação da NT 009 e o validador por `versaoEsquema`, com o
+  que ainda falta: consulta no ambiente 2, novos parâmetros municipais, leitura
+  dos insumos com RTC009 e CNPJ com letras.
+- README, `CLAUDE.md` e a exceção E1 passam a dizer que as prévias da Vercel
+  abrem sem login, conferido em 23/12/2026. Protegê-las fica como pendência.
+
 ## 4.2.0 (dezembro de 2026): adequação às políticas corporativas
 
 ### Mudanças visíveis

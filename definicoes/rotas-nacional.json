@@ -142,6 +142,7 @@
       "grupo": "Nacional",
       "titulo": "NFSe por chave de acesso",
       "resumo": "Busca a nota no Nacional pela chave de acesso.",
+      "observacao": "Em produção, a consulta vai ao ambiente 1 (leiaute 1.01). A nota emitida com RTC009 fica no ambiente 2 (/v2), que esta tela ainda não consulta.",
       "metodo": "GET",
       "servidor": "sefin",
       "caminho": "/SefinNacional/nfse/{item}",
@@ -160,6 +161,7 @@
       "grupo": "Nacional",
       "titulo": "DPS por identificador",
       "resumo": "Consulta a declaração de prestação de serviço pelo identificador.",
+      "observacao": "Em produção, a consulta vai ao ambiente 1 (leiaute 1.01). A nota emitida com RTC009 fica no ambiente 2 (/v2), que esta tela ainda não consulta.",
       "metodo": "GET",
       "servidor": "sefin",
       "caminho": "/SefinNacional/dps/{item}",
@@ -172,26 +174,6 @@
         "tipo": "json"
       },
       "ordem": 6
-    },
-    {
-      "id": "danfse",
-      "grupo": "Nacional",
-      "titulo": "DANFSe em PDF",
-      "resumo": "Baixa o DANFSe pela chave de acesso.",
-      "metodo": "GET",
-      "servidor": "adn",
-      "caminho": "/danfse/{item}",
-      "entrada": {
-        "tipo": "lote",
-        "rotulo": "Chaves de acesso",
-        "exemplo": "Chave de acesso, uma por linha"
-      },
-      "resultado": {
-        "tipo": "arquivo",
-        "extensao": "pdf",
-        "prefixo": "danfse"
-      },
-      "ordem": 7
     }
   ]
 }

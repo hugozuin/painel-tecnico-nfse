@@ -1,0 +1,67 @@
+{
+  "idIntegracao": "cenario-rtc009-basico",
+  "versaoEsquema": "RTC009",
+  "rps": {
+    "dataEmissao": "2026-12-15T10:00:00-03:00",
+    "competencia": "2026-12-15"
+  },
+  "prestador": {
+    "cpfCnpj": "29062609000177",
+    "inscricaoMunicipal": "12345",
+    "razaoSocial": "Prestador Fictício Ltda",
+    "simplesNacional": false,
+    "regimeTributario": 3,
+    "endereco": {
+      "logradouro": "Rua de Exemplo",
+      "numero": "100",
+      "bairro": "Centro",
+      "codigoCidade": "4115200",
+      "descricaoCidade": "Maringá",
+      "estado": "PR",
+      "cep": "87013000"
+    }
+  },
+  "tomador": {
+    "cpfCnpj": "12345678909",
+    "razaoSocial": "Tomador Fictício",
+    "email": "tomador@exemplo.com.br",
+    "endereco": {
+      "logradouro": "Avenida de Exemplo",
+      "numero": "200",
+      "bairro": "Centro",
+      "codigoCidade": "4106902",
+      "descricaoCidade": "Curitiba",
+      "estado": "PR",
+      "cep": "80010000"
+    }
+  },
+  "servico": [
+    {
+      "codigo": "010101",
+      "codigoNbs": "115022000",
+      "discriminacao": "Desenvolvimento de sistema fictício",
+      "valor": {
+        "servico": 1000
+      },
+      "iss": {
+        "tipoTributacao": 6,
+        "exigibilidade": 1,
+        "aliquota": 2,
+        "retido": false
+      },
+      "ibscbs": {
+        "finalidadeNFSe": 0,
+        "codigoOperacao": "100301",
+        "destinatario": {
+          "indicador": 0
+        },
+        "valores": {
+          "tributacao": {
+            "cst": "000",
+            "cct": "000001"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -12,15 +12,19 @@ const NOME_APLICACAO = "Painel Técnico NFS-e";
 const telasFixas = [
   {
     id: "depara", grupo: "Ferramentas", titulo: "De-para do Nacional", tela: "depara", ordem: 1,
-    resumo: "Tags do XML do Nacional com a descrição e as regras de negócio do anexo VI, e o campo do PlugNotas que preenche cada uma."
+    resumo: "Tags do XML do Nacional nos leiautes 1.02 e 1.01, com as regras de negócio e o campo do PlugNotas que preenche cada uma."
   },
   {
     id: "ibscbs", grupo: "Ferramentas", titulo: "Relação IBS e CBS", tela: "ibscbs", ordem: 2,
-    resumo: "Pesquise um item da LC 116 ou um código de operação (indOp) e veja os NBS e cClassTrib relacionados nos anexos VII e VIII."
+    resumo: "Pesquise um item da LC 116, um código de operação (indOp) ou um CST e veja os códigos relacionados e quando o grupo do IBS e da CBS se aplica."
   },
   {
     id: "validador", grupo: "Ferramentas", titulo: "Validador de JSON", tela: "validador", ordem: 3,
-    resumo: "Confere o corpo de emissão antes do envio. Cada achado informa a fonte: anexos do Nacional, lib, script ou cálculo."
+    resumo: "Confere o corpo de emissão antes do envio. Cada achado informa a fonte: XSD e anexos do Nacional, documentação da API, lib, script ou cálculo."
+  },
+  {
+    id: "situacao", grupo: "Ferramentas", titulo: "Situação da NT 009", tela: "situacao", ordem: 4,
+    resumo: "O que cada item da Nota Técnica 009 já permite na produção, na produção restrita e no PlugNotas, com datas e fontes."
   }
 ];
 
@@ -67,13 +71,14 @@ const TELAS = {
   depara: () => import("./telas/depara.js"),
   ibscbs: () => import("./telas/ibscbs.js"),
   validador: () => import("./telas/validador.js"),
+  situacao: () => import("./telas/situacao.js"),
   nacional: () => import("./telas/nacional.js"),
   variantes: () => import("./telas/variantes.js"),
   rota: () => import("./telas/lote.js")
 };
 
 function tipoDaTela(rota) {
-  if (["resolve", "depara", "ibscbs", "validador"].includes(rota.tela)) return rota.tela;
+  if (["resolve", "depara", "ibscbs", "validador", "situacao"].includes(rota.tela)) return rota.tela;
   if (rota.origem === "nacional") return "nacional";
   return rota.tela === "variantes" ? "variantes" : "rota";
 }

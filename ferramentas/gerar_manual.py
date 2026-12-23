@@ -107,8 +107,8 @@ def construir():
     h += [Spacer(1, 190), Paragraph("Painel Técnico NFS-e", titulo_capa), Spacer(1, 16),
           Paragraph("Manual de uso da ferramenta interna da Consultoria Técnica NFS-e.<br/>"
                     "Operações da API PlugNotas e do Ambiente Nacional, de-para do XML,<br/>"
-                    "relação IBS e CBS e validador de JSON.", subtitulo_capa),
-          Spacer(1, 40), Paragraph("Versão 4.2", subtitulo_capa), Paragraph("Dezembro de 2026", subtitulo_capa),
+                    "relação IBS e CBS, validador de JSON e situação da NT 009.", subtitulo_capa),
+          Spacer(1, 40), Paragraph("Versão 4.3", subtitulo_capa), Paragraph("Dezembro de 2026", subtitulo_capa),
           Paragraph("Desenvolvido por Hugo Zuin · Uso interno TecnoSpeed", subtitulo_capa),
           NextPageTemplate("conteudo"), PageBreak()]
 
@@ -165,8 +165,13 @@ def construir():
                        "notificação ao endpoint configurado e pede confirmação antes.", corpo))
     h.append(Paragraph("Download de XML e de PDF salvam um arquivo por linha da lista. Regerar PDF, e-mail, cancelamento, "
                        "status do cancelamento, eventos, sincronização e interrupção seguem o catálogo de rotas. As telas "
-                       "do Nacional consultam convênio, alíquota, benefício, cadastro do contribuinte, NFSe por chave, DPS "
-                       "e DANFSe, com escolha entre produção e produção restrita.", corpo))
+                       "do Nacional consultam convênio, alíquota, benefício, cadastro do contribuinte, NFSe por chave e DPS, "
+                       "com escolha entre produção e produção restrita. O DANFSe sai pela Consulta Pública, pelo Portal do "
+                       "Contribuinte ou pelo Painel Municipal, porque o Nacional desativou essa API em 03/08/2026.", corpo))
+    h.append(Paragraph("Desde 08/12/2026 a produção do Nacional tem dois ambientes. A nota do PlugNotas sem versaoEsquema ou "
+                       "com RTC007 fica no ambiente 1, com o leiaute 1.01; a nota com RTC009 fica no ambiente 2, com o "
+                       "leiaute 1.02. As consultas de NFSe por chave e de DPS ainda vão só ao ambiente 1, e a tela avisa: "
+                       "se a nota foi emitida com RTC009, não achar a nota não quer dizer que ela não existe.", corpo))
     h.append(Paragraph("As consultas do Nacional passam por um repasse da própria aplicação, porque os servidores do "
                        "gov.br não aceitam chamadas direto do navegador. Rodando o painel localmente essas telas não funcionam.", nota))
 
@@ -180,76 +185,115 @@ def construir():
                        "com ou sem sucesso. Ao recarregar a página, carregue o certificado de novo.", corpo))
 
     h.append(Paragraph("5. De-para do Nacional", secao))
-    h.append(Paragraph("Cada tag do XML aparece pelo nome do leiaute do Nacional e pela referência do anexo VI, como em "
-                       "tpRetISSQN, Tipo de retencao do ISSQN. O texto é o do anexo, sem reescrita.", corpo))
+    h.append(Paragraph("O XML da NFS-e tem dois leiautes em uso, e o seletor no alto da tela escolhe qual consultar: o 1.02, da "
+                       "NT 009, para a nota com versaoEsquema RTC009, e o 1.01, para a nota com RTC007 ou sem o campo. A tela "
+                       "abre no 1.02 e lembra a última escolha. Cada tag aparece com o nome, a ordem, o tipo e a ocorrência "
+                       "do XSD daquele leiaute e com as regras do Anexo I dele. Se as duas fontes discordam, o popup mostra "
+                       "a diferença.", corpo))
     h.append(Paragraph("5.1 Busca", subsecao))
     h.append(Paragraph("A busca aceita o nome da tag, parte da descrição (com ou sem acento), o caminho no XML, o código "
                        "de rejeição e o campo do JSON. Digitar E0580 traz a tag que tem essa regra, o que ajuda quando o "
-                       "cliente manda só o código da rejeição. O seletor de filtros aceita mais de uma escolha: em No "
-                       "PlugNotas, as tags preenchidas pelo PlugNotas e as que têm conversão de valores, que precisam "
-                       "valer juntas; em Grupo, os grupos da DPS e da NFS-e, que se somam.", corpo))
+                       "cliente manda só o código da rejeição. Confira o leiaute antes de responder: o mesmo código pode ter "
+                       "outro sentido no outro. Quando a busca também encontra tags no outro leiaute, a tela diz quantas e "
+                       "oferece a troca. O seletor de filtros aceita mais de uma escolha: em Situação na NT 009, Em relação "
+                       "ao outro leiaute e Grupo, as escolhas se somam; em No PlugNotas, as tags preenchidas pelo PlugNotas "
+                       "e as que têm conversão de valores precisam valer juntas.", corpo))
     h.append(Paragraph("5.2 Ícone de informação", subsecao))
-    h.append(Paragraph("Passar o mouse no ícone abre, primeiro, como o PlugNotas preenche a tag (ver 5.3) e depois as "
-                       "regras de negócio com código, aplicação, efeito, nível, texto da regra e mensagem de erro, "
-                       "seguidas da descrição completa e das notas explicativas. Com o "
+    h.append(Paragraph("Passar o mouse no ícone abre, primeiro, a situação da tag na NT 009, quando ela veio da nota, a "
+                       "posição dela no outro leiaute, quando muda, e como o PlugNotas preenche a tag (ver 5.3). Depois vêm "
+                       "as regras de negócio com código, aplicação, efeito, onde a regra é executada, texto e mensagem de "
+                       "erro, seguidas da descrição completa, das notas explicativas e das fontes. Com o "
                        "popup aberto, a tecla Shift ou um clique no ícone o deixam fixo para rolar, selecionar e copiar. "
                        "Esc, clique fora ou o botão de fechar soltam o popup.", corpo))
     h.append(Paragraph("5.3 Lado do PlugNotas", subsecao))
     h.append(Paragraph("Cada tag da DPS mostra o campo do JSON que a preenche e selos curtos: Convertido, quando a lib "
                        "muda o valor (tabela de códigos, arredondamento, data, concatenação ou soma); Condicional, quando "
-                       "a tag só é gravada em certas condições; e Muda no RTC007. Passar o mouse no selo mostra o que ele "
-                       "significa. As tags da NFS-e "
-                       "aparecem como geradas pelo Nacional na autorização.", corpo))
-    h.append(Paragraph("A ligação tem três origens, nesta ordem de força: conferência de notas reais do Nacional (o valor "
-                       "do XML bateu com o JSON ou com a saída da lib), documentação pública da API e, por último, "
+                       "a tag só é gravada em certas condições; Muda no RTC007 e Muda no RTC009, quando o campo, o valor ou "
+                       "a condição dependem do versaoEsquema; e Erro 400 com RTC009, quando a API ainda não aceita o campo. "
+                       "Passar o mouse no selo mostra o que ele significa. As tags da NFS-e aparecem como geradas pelo "
+                       "Nacional na autorização.", corpo))
+    h.append(Paragraph("A ligação do campo com a tag vem, em ordem de força, da conferência de notas reais do Nacional (o valor "
+                       "do XML bateu com o JSON ou com a saída da lib), da documentação pública da API e, por último, da "
                        "inferência pelos nomes do script e do mapeamento do componente, usados só como apoio. Quando a "
-                       "ligação não vem da conferência, o popup diz de onde veio. O "
-                       "popup mostra a tabela de conversão, as condições, o que a documentação da API diz do campo, o "
-                       "caminho da tag no XML gerado hoje e no anexo VI anterior (NT 009) e as fontes com arquivo e linha.", corpo))
+                       "ligação não vem da conferência, o popup diz de onde veio. As notas conferidas são do leiaute 1.01, e o "
+                       "popup do 1.02 avisa quando a ligação foi herdada delas. O popup também mostra a tabela de conversão, "
+                       "as condições, o que a documentação da API diz do campo e as fontes com arquivo e linha.", corpo))
     h.append(Paragraph("Quando as fontes discordam (por exemplo, a lib lê um campo que a documentação não traz), a tag "
                        "mostra o aviso discreto Inconsistências nas fontes. O popup lista cada uma; para uma informação "
                        "precisa, valide nos scripts.", corpo))
 
     h.append(Paragraph("6. Relação IBS e CBS", secao))
-    h.append(Paragraph("Escolha pesquisar por item da LC 116 ou por código de operação (indOp). Pelo item, a tela lista os "
-                       "NBS do item com o indOp, se a operação é onerosa, se o adquirente é do exterior, o local de "
-                       "incidência do IBS e os cClassTrib. Pelo indOp, mostra as características da operação no anexo VII "
-                       "e os itens e NBS que o usam no anexo VIII. Todo código tem ícone de informação com a descrição "
-                       "do anexo. A aba REGRA inc. X do anexo VIII fica disponível no fim da tela.", corpo))
+    h.append(Paragraph("Escolha pesquisar por item da LC 116, por código de operação (indOp) ou por CST e cClassTrib. Pelo item, a "
+                       "tela lista os NBS do item com o indOp, se a operação é onerosa, se o adquirente é do exterior, o local "
+                       "de incidência do IBS e os cClassTrib. Pelo indOp, mostra as características da operação no anexo VII, a "
+                       "vigência, o que mudou em relação à versão anterior do anexo e os itens e NBS que o usam no anexo VIII. "
+                       "Pelo CST, mostra se o grupo gIBSCBS e o cIndOp se aplicam e os cClassTrib aceitos na NFS-e, pela tabela "
+                       "oficial. Todo código tem ícone de informação com a descrição da fonte. A aba REGRA inc. X do anexo "
+                       "VIII fica disponível no fim da tela.", corpo))
+    h.append(Paragraph("O Portal da NFS-e avisa que a tabela de correlação do anexo VIII é um trabalho inicial, sem regra de "
+                       "negócio baseada nela. Use a tabela como orientação, não como motivo de rejeição.", corpo))
 
     h.append(Paragraph("7. Validador de JSON", secao))
-    h.append(Paragraph("Cole o corpo do POST /nfse e o painel analisa tudo no navegador. Cada achado informa a fonte e "
-                       "liga as tags afetadas ao popup de regras.", corpo))
+    h.append(Paragraph("Cole o corpo do POST /nfse e o painel analisa tudo no navegador. O versaoEsquema de cada nota decide o "
+                       "leiaute: RTC009 é conferido pelo 1.02, e RTC007 ou nota sem o campo, pelo 1.01. Escolha também o "
+                       "ambiente da empresa no PlugNotas, porque na homologação o Nacional só aceita nota com RTC009. Cada "
+                       "achado informa a fonte e liga as tags afetadas ao popup de regras.", corpo))
+    h.append(Paragraph("Achado que vem da NT 009 mostra a situação do item e o aviso Vale só para nota emitida pelo Nacional: "
+                       "o JSON não diz se a nota sai pelo Nacional ou pelo padrão do município, e parte dos campos existe nos "
+                       "dois.", corpo))
     h.append(KeepTogether(tabela([
         ["Conferência", "Fonte"],
-        ["Obrigatoriedade de código, valor e descrição do serviço", "Anexo VI (ocorrência das tags) e script do Nacional"],
-        ["Quantidade de dígitos de documento, código de serviço, cidade e CEP", "Script do Nacional e anexo VI (tipo e tamanho)"],
-        ["Tamanho e tipo dos campos copiados sem conversão", "Anexo VI, leiaute da tag"],
-        ["Alíquota de ISS acima de 5%", "Anexo VI, regra E0595 de pAliq, citada literalmente"],
-        ["Soma das contribuições em vRetCSLL e código de tpRetPisCofins", "Lib do PlugNotas, script do Nacional e anexo VI"],
-        ["Grupo IBSCBS ausente ou fora de servico[]", "Anexo VI e documentação da API"],
-        ["indOp e combinação com cClassTrib", "Anexos VII e VIII"],
+        ["Campo que a API ainda não aceita, que a NT 009 substituiu ou que só vale com RTC009", "Documentação da API do PlugNotas"],
+        ["Obrigatoriedade de campos e de grupos", "Anexo I, XSD e documentação da API"],
+        ["Quantidade de dígitos, tamanho e tipo dos campos", "XSD, Anexo I e script do Nacional"],
+        ["Alíquota do ISS, retenções, locação, condomínio, ajuste da base, evento, endereço e comércio exterior",
+         "Anexo I do leiaute da nota, com o código da regra"],
+        ["Soma das contribuições em vRetCSLL e código de tpRetPisCofins", "Lib do PlugNotas, script do Nacional e Anexo I"],
+        ["Grupo ibscbs ausente ou fora de servico[]", "Anexo I, Ato Conjunto RFB/CGIBS nº 7/2026, Portal e documentação da API"],
+        ["CST, cClassTrib e indOp", "Tabela oficial de CST e cClassTrib, anexos VII e VIII e Anexo I"],
         ["Valores e tamanhos aceitos pela documentação da API", "Documentação da API do PlugNotas"],
         ["Conversão de código pela lib, número enviado como texto e campo documentado que a lib não lê", "Lib do PlugNotas"],
-        ["Mais de um serviço na mesma nota", "Anexo VI, grupo serv"],
+        ["Mais de um serviço na mesma nota", "XSD, grupo serv"],
         ["Dígito verificador, retenções e deduções", "Cálculo sobre os valores do JSON"],
     ], [235, 230])))
     h.append(Spacer(1, 6))
 
-    h.append(Paragraph("8. Como o painel é publicado e atualizado", secao))
+    h.append(Paragraph("8. Situação da NT 009", secao))
+    h.append(Paragraph("A tela Situação da NT 009, no grupo Ferramentas, lista cada item da nota técnica com o release, as datas na "
+                       "produção restrita e na produção, a situação no Nacional e a situação no PlugNotas. O ícone de cada "
+                       "item abre o detalhe e as fontes, com a data de cada uma, e o alto da tela mostra a data da última "
+                       "conferência. A mesma situação aparece no de-para, no validador, na relação IBS e CBS e nas consultas de "
+                       "NFSe por chave e de DPS.", corpo))
+    h.append(KeepTogether(tabela([
+        ["Situação", "O que significa"],
+        ["Em produção", "O Nacional já aceita no ambiente 2 da produção, com o leiaute 1.02, e na produção restrita."],
+        ["Só em produção restrita", "O Nacional aceita só na produção restrita. Em produção, a nota é rejeitada."],
+        ["Ainda não disponível", "Está na nota técnica ou no Anexo VI, e nenhum ambiente do Nacional aceita ainda."],
+        ["Não confirmado", "Nenhuma fonte consultada confirma a situação."],
+    ], [130, 335])))
+    h.append(Spacer(1, 6))
+
+    h.append(Paragraph("9. Como o painel é publicado e atualizado", secao))
     h.append(Paragraph("O repositório é privado e o painel é aberto, sem login. Só vai para o site o que ele precisa "
                        "para funcionar; o gerador e os anexos ficam apenas no repositório.", corpo))
     h.append(Paragraph("Cada commit no branch principal gera um deploy automático, em geral em cerca de um minuto. Isso "
                        "vale para código, catálogos de rotas, regras do validador e definições regeneradas. Se um deploy "
                        "falhar, o anterior continua no ar.", corpo))
-    h.append(Paragraph("O de-para e as tabelas do IBS e da CBS são gerados a partir dos anexos e das fontes internas do "
-                       "PlugNotas por um gerador que acompanha o projeto. Nada desse conteúdo é escrito à mão.", corpo))
+    h.append(Paragraph("O de-para e as tabelas do IBS e da CBS são gerados a partir dos arquivos do Portal da NFS-e, da "
+                       "documentação da API e das fontes internas do PlugNotas por um gerador que acompanha o projeto. Nada "
+                       "desse conteúdo é escrito à mão. A situação da NT 009 é um catálogo preenchido à mão, em que todo item "
+                       "tem fonte e data.", corpo))
 
-    h.append(Paragraph("9. Limitações", secao))
+    h.append(Paragraph("10. Limitações", secao))
     h.append(item("O código que monta o XML a partir das chaves da lib não está entre as fontes. A ligação de cada "
                   "chave com a tag vem da conferência de notas, da documentação ou dos nomes do componente, e o popup "
                   "diz qual."))
-    h.append(item("O XML gerado hoje segue o leiaute anterior à NT 009. Quando o caminho muda, o popup mostra os dois."))
+    h.append(item("As consultas de NFSe por chave e de DPS ainda não procuram a nota no ambiente 2, onde fica a nota "
+                  "emitida com RTC009."))
+    h.append(item("O lado do PlugNotas no leiaute 1.02 vem da documentação da API e do que valia no 1.01, porque ainda não há "
+                  "nota do 1.02 na conferência."))
+    h.append(item("O validador confere CNPJ só com números. O Nacional aceita CNPJ com letras desde 10/08/2026, mas falta "
+                  "confirmar se o PlugNotas aceita na NFS-e."))
     h.append(item("A API completa dados do prestador pelo cadastro e calcula valores antes da lib; nesses casos a "
                   "conferência de notas não compara o campo."))
     h.append(item("O validador não confere regras que dependem de parametrização municipal ou de cadastro no ADN; elas "

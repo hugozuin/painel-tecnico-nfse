@@ -230,17 +230,45 @@ console.log("\n== lote: retorno ==");
 conferir("retorno com JSON sai indentado", textoDoRetorno({ dados: { a: 1 } }) === '{\n  "a": 1\n}');
 conferir("retorno sem JSON usa o texto e depois a mensagem", textoDoRetorno({ dados: null, texto: "<xml/>" }) === "<xml/>" && textoDoRetorno({ dados: null, mensagem: "Falha" }) === "Falha" && textoDoRetorno({}) === "");
 
-console.log("\n== índice das tags ==");
-const { definicoes } = await import("../js/definicoes.js");
-const { entradaPorChave } = await import("../js/tags.js");
+console.log("\n== leiaute com o lado do PlugNotas ==");
+const { juntarLeiaute } = await import("../js/leiautes.js");
+const { chipDaTag } = await import("../js/tags.js");
 const entradaDaTag = (caminho, tag) => ({ caminho, tag, titulo: tag, regras: [] });
-definicoes.dePara = { entradas: [entradaDaTag("DPS/infDPS/", "tagAntiga")] };
-conferir("índice encontra a tag do de-para carregado", entradaPorChave("DPS/infDPS/tagAntiga")?.tag === "tagAntiga");
-definicoes.dePara = { entradas: [entradaDaTag("DPS/infDPS/", "tagNova")] };
-conferir("índice acompanha a troca do de-para, sem reinício manual",
-  entradaPorChave("DPS/infDPS/tagNova")?.tag === "tagNova" && entradaPorChave("DPS/infDPS/tagAntiga") === null);
-definicoes.dePara = null;
-conferir("sem de-para, nenhuma tag é encontrada", entradaPorChave("DPS/infDPS/tagNova") === null);
+const blocoDaTag = (...json) => ({ situacao: "preenchida", json, origens: [] });
+const nacionalDeTeste = { leiaute: "1.02", geradoEm: "2026-12-22", fontes: ["xsd-1.02"], entradas: [entradaDaTag("DPS/", "infDPS"), entradaDaTag("DPS/infDPS/", "tagNova")] };
+const plugnotasDeTeste = {
+  campos: { "campo.novo": { tipo: "string" } }, fontes: { api: "api.json 1" },
+  leiautes: { "1.01": { "DPS/infDPS/tagAntiga": blocoDaTag("campo.antigo") }, "1.02": { "DPS/infDPS/tagNova": blocoDaTag("campo.novo", "campo.semDocumentacao") } }
+};
+const leiauteDeTeste = juntarLeiaute(nacionalDeTeste, plugnotasDeTeste);
+conferir("tag com o bloco do próprio leiaute e a documentação de cada campo",
+  JSON.stringify(leiauteDeTeste.porChave.get("DPS/infDPS/tagNova").plugnotas.documentacao) === '[{"campo":"campo.novo","tipo":"string"}]');
+conferir("tag fora do lado do PlugNotas fica sem bloco", !leiauteDeTeste.porChave.get("DPS/infDPS").plugnotas);
+conferir("blocos do outro leiaute à mão, para comparar", leiauteDeTeste.outro.id === "1.01" && leiauteDeTeste.outro.blocos["DPS/infDPS/tagAntiga"].json[0] === "campo.antigo");
+conferir("juntar não muda os dados carregados", !nacionalDeTeste.entradas[1].plugnotas && !plugnotasDeTeste.leiautes["1.02"]["DPS/infDPS/tagNova"].documentacao);
+const chipConhecido = chipDaTag(leiauteDeTeste, "DPS/infDPS/tagNova");
+const chipDesconhecido = chipDaTag(leiauteDeTeste, "DPS/infDPS/tagAntiga");
+conferir("chip da tag do leiaute abre o popup; o de tag que não está nele mostra só o nome",
+  chipConhecido.querySelector(".info-icone") && !chipDesconhecido.querySelector(".info-icone") && chipDesconhecido.textContent === "tagAntiga");
+conferir("sem o leiaute carregado, o chip mostra só o nome", chipDaTag(null, "DPS/infDPS/tagNova").textContent === "tagNova");
+const { secoesDoPlugNotas } = await import("../js/origem-plugnotas.js");
+const comLigacaoHerdada = {
+  ...entradaDaTag("NFSe/infNFSe/DPS/infDPS/", "tagNova"),
+  plugnotas: { situacao: "preenchida", json: ["campo.novo"], origens: [
+    { fonte: "lib", chave: "ChaveDeTeste", campos: [{ json: "campo.novo" }], ligacao: "mapping", herdadaDo: "1.01" },
+    { fonte: "json", campos: [{ json: "campo.novo" }], ligacao: "documentacao", herdadaDo: "1.01" }
+  ] }
+};
+const notasDaTag = (libComRtc009) => secoesDoPlugNotas(comLigacaoHerdada, libComRtc009)
+  .flatMap((secao) => [...secao.querySelectorAll(".popup-nota")]).map((nota) => nota.textContent);
+const textosDaHeranca = (libComRtc009) => notasDaTag(libComRtc009).filter((texto) => texto.startsWith("Ligação lida no leiaute 1.01."));
+conferir("cada origem diz de onde veio a ligação", notasDaTag(false).includes("Ligação pelo Mapping.json, que liga a chave da lib à tag.")
+  && notasDaTag(false).includes("Ligação pela documentação da API."), notasDaTag(false).join(" | "));
+const [pelaLibSemRtc009, peloJsonSemRtc009] = textosDaHeranca(false);
+const [pelaLibComRtc009, peloJsonComRtc009] = textosDaHeranca(true);
+conferir("ligação herdada diz que falta a lib com RTC009", pelaLibSemRtc009.includes("falta confirmar na lib com RTC009") && peloJsonSemRtc009 === pelaLibSemRtc009);
+conferir("com a lib sondada com RTC009, só a origem da lib diz que o campo foi lido nela",
+  pelaLibComRtc009 === "Ligação lida no leiaute 1.01. O campo do JSON foi lido na lib com RTC009." && peloJsonComRtc009 === peloJsonSemRtc009);
 
 console.log(falhas === 0 ? "\nTeste dos componentes passou." : `\n${falhas} teste(s) falharam.`);
 process.exit(falhas === 0 ? 0 : 1);

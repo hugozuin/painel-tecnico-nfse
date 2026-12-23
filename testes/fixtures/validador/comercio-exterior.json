@@ -1,0 +1,73 @@
+{
+  "idIntegracao": "cenario-comercio-exterior",
+  "versaoEsquema": "RTC009",
+  "rps": {
+    "dataEmissao": "2026-12-15T10:00:00-03:00",
+    "competencia": "2026-12-15"
+  },
+  "prestador": {
+    "cpfCnpj": "29062609000177",
+    "inscricaoMunicipal": "12345",
+    "razaoSocial": "Prestador Fictício Ltda",
+    "simplesNacional": false,
+    "regimeTributario": 3,
+    "endereco": {
+      "logradouro": "Rua de Exemplo",
+      "numero": "100",
+      "bairro": "Centro",
+      "codigoCidade": "4115200",
+      "descricaoCidade": "Maringá",
+      "estado": "PR",
+      "cep": "87013000"
+    }
+  },
+  "tomador": {
+    "codigoEstrangeiro": "EX123",
+    "razaoSocial": "Example Customer",
+    "endereco": {
+      "logradouro": "Example Street",
+      "numero": "10",
+      "bairro": "Downtown",
+      "codigoCidade": "9999999",
+      "descricaoCidade": "Example City",
+      "estado": "Example State",
+      "cep": "EX1 2PL",
+      "codigoPais": "GB"
+    }
+  },
+  "servico": [
+    {
+      "codigo": "010101",
+      "codigoNbs": "115022000",
+      "discriminacao": "Desenvolvimento de sistema fictício para o exterior",
+      "valor": {
+        "servico": 5000
+      },
+      "iss": {
+        "tipoTributacao": 9,
+        "exigibilidade": 4
+      },
+      "infExterior": {
+        "modoPrestacao": 1,
+        "vinculoPrestacao": 0,
+        "tipoMoeda": "840",
+        "numeroFatura": "1001",
+        "valorFatura": 1000,
+        "tipoFomentoPrestador": "01",
+        "tipoFomentoTomador": "01",
+        "tipoMovimentacaoBens": 3,
+        "tipoMDIC": 0,
+        "numeroContratoCambio": "2002",
+        "numeroDUE": "26BR0000000001"
+      },
+      "ibscbs": {
+        "valores": {
+          "tributacao": {
+            "cst": "410",
+            "cct": "410004"
+          }
+        }
+      }
+    }
+  ]
+}

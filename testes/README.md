@@ -1,6 +1,6 @@
 # Testes
 
-Suítes automatizadas do Painel Técnico NFS-e: cerca de 1.000 verificações em 15
+Suítes automatizadas do Painel Técnico NFS-e: cerca de 1.600 verificações em 18
 suítes Node, mais o teste das ferramentas do de-para, a conferência dos dados
 contra as planilhas dos anexos e a verificação de CSP num navegador real.
 
@@ -22,10 +22,11 @@ python testes/conferir_fixtures.py --insumos <pasta dos insumos internos>   # s�
 
 `teste_gerador.py` cobre a leitura da documentação da API, a sondagem das
 props, a conferência de notas, a leitura do getRps, o script e o mapeamento do
-componente, a equivalência da NT 009 e as regras de decisão. Usa só as fixtures
-de `fixtures/gerador/`, escritas do zero: props mínimas, uma especificação
-reduzida, um getRps, um script Pascal inventado, um mapeamento e um par de nota
-fictício. `conferir_fixtures.py` prova isso: falha se alguma linha
+componente, as regras de decisão, a montagem do lado do PlugNotas nos leiautes
+1.01 e 1.02, a leitura dos XSD e das planilhas, as tabelas do IBS e da CBS e a
+atualização das fontes. Usa só as fixtures de `fixtures/gerador/`, escritas do
+zero: props mínimas, duas especificações reduzidas, um getRps, um script Pascal
+inventado, um mapeamento e um par de nota fictício. `conferir_fixtures.py` prova isso: falha se alguma linha
 significativa das fixtures aparecer nos insumos (inclusive dentro dos zips) ou
 se algum valor das notas reais aparecer nelas, e mostra só o arquivo e a linha
 da fixture.
@@ -48,7 +49,10 @@ repositório, com `git config core.hooksPath .githooks`. Fora do pipeline,
 | Suíte | O que cobre |
 |---|---|
 | `teste.mjs` | De-para, IBS e CBS, validador ponta a ponta, contrato das rotas e conferência genérica de todo o catálogo (tipos de entrada, resultado e campo, destinos, variantes e confirmação das sensíveis) |
+| `teste-situacao.mjs` | Catálogo da NT 009 (`definicoes/situacao-nt009.json`): os 20 itens, fontes com endereço e data, datas coerentes com a situação e com o release, tags, regras, rotas e mudanças de lugar |
 | `teste-analise.mjs` | Cada conferência de `js/analise/` chamada direto, com um caso que dispara e uma nota limpa |
+| `teste-regras.mjs` | Regras declarativas de `definicoes/regras-validacao.json`: condições, tipos e citação do Anexo I; em toda regra publicada, código e texto oficial conferidos em cada leiaute e um JSON fictício que a dispara e outro que não. Regra nova sem o par de JSON falha aqui. O mesmo vale para o código do Anexo I citado nos módulos de `js/analise/` |
+| `teste-cenarios.mjs` | Nove notas fictícias completas (`fixtures/validador/`), da leitura do JSON ao resultado do validador: sem `versaoEsquema`, RTC007, RTC009 básico, locação 99.03, condomínio 99.05, comércio exterior, `ajusteBC`, CST 400 e campo ainda não liberado. Confere a lista inteira de achados de cada nota e de variações dela, e cada campo que a NT 009 substituiu, com o substituto |
 | `teste-fluxo.mjs` | Cliente HTTP e tentativas do Resolve: resolve, Retry-After, cancelamento e pool, inclusive tarefa que lança ou rejeita (`aoFalhar`, sem rejeição solta); caracterização de `executarResolve` e `consultarEventos` com relógio simulado (sequência exata de pedidos, pausas, redução de ritmo e log em 11 roteiros: 429, 503, falha de rede, resolve em andamento até 12 verificações, em processamento nos eventos e cancelamento no meio da pausa); registro da sessão sem DOM (histórico entregue a quem assina, formato do texto e limpeza) e máscara de CPF e e-mail nas mensagens da API que vão para o log. Roda sem `document` |
 | `teste-resolve.mjs` | Regras e orquestração do lote do Resolve (`executarLoteResolve`) com a API simulada, inclusive o cancelamento e a exceção num item (desfecho Erro, uma vez só, também na consulta de eventos e na espera do Nacional e no fechamento das abertas ao cancelar). Roda sem `document` |
 | `teste-componentes.mjs` | Cartão, interruptor, popup, máscaras dos campos e o motor das telas de rota, inclusive o item que lança depois de gravado no Retorno (gravado uma vez só); lote de conjunto em partes de até `limitePorRequisicao` (ordem, progresso, cancelamento, falha numa parte e 150 ms entre partes da rota sensível) |
@@ -88,8 +92,8 @@ certificado e reprova a suíte que passar de 180 s sem terminar.
   pergunta, chave do perfil ativo trocada em outra aba, operações seguidas na
   fila, perfis ilegíveis (formato alterado ou chave apagada), IndexedDB
   indisponível e a chave do perfil fora do armazenamento da aba e dos logs;
-- varredura de dados sensíveis (IDs do Mongo, UUIDs, chaves de acesso, tokens,
-  CNPJs, CPFs e e-mails) em tudo o que o Git versiona;
+- varredura de dados sensíveis (IDs do Mongo, UUIDs, chaves de acesso,
+  inclusive a da NFS-e com letras, tokens, CNPJs, CPFs e e-mails) em tudo o que o Git versiona;
 - CSV exportado sem fórmula executável;
 - mensagem de erro da API só entra no log da sessão pela máscara de CPF e e-mail;
 - limites do assistente de IA em `.claude/settings.json`: nenhuma regra
@@ -151,5 +155,8 @@ chamam o gerador; para rodar uma suíte sozinha pela primeira vez, use
   para debounce de digitação e para conferir que algo não aconteceu.
 - **Defeitos:** todo defeito corrigido ganha um teste que falha no código
   antigo.
+- **Nota de exemplo nova:** entra em `fixtures/validador/` só com campos da
+  documentação da API e ganha um cenário em `teste-cenarios.mjs`; a suíte falha
+  se faltar um dos dois.
 - **Dados:** só valores fictícios ou públicos. A varredura de sigilo cobre os
   próprios testes.

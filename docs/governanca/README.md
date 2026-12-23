@@ -59,7 +59,7 @@ TecnoApps, da indicação do responsável de negócio e do revisor, do aceite da
 | Data de criação | 2026 (primeira versão como "Consulta e Sincronização de Notas") |
 | Nível de governança atual | Aplicação crítica |
 | Registro no TecnoApps | Pendente |
-| Versão | 4.2.0 |
+| Versão | 4.3.0 |
 
 ## Classificação: Aplicação crítica
 
@@ -125,8 +125,8 @@ crítica.
 | Requisitos de segurança e LGPD avaliados | OK, a validar por SI | CLAUDE.md, seções 6 e 11; dados-e-lgpd.md; relatório de conformidade |
 | Aprovação formal de Segurança da Informação | Pendente | |
 | Autenticação corporativa homologada | Pendente | Site sem login, em exceção; o SSO entra com a hospedagem corporativa |
-| Revisão técnica independente | Pendente | Falta revisor; a rodada 1 (versão 4.1.0) e a adequação às políticas (versão 4.2.0) já entraram no main sem essa revisão, amparadas na exceção E3, que ainda aguarda aceite formal (excecoes.md) |
-| Testes funcionais | OK | cerca de 1.000 verificações em 15 suítes (`npm test`), repetidas no GitHub Actions a cada push, e conferência das planilhas (`teste_fontes.py`) |
+| Revisão técnica independente | Pendente | Falta revisor; a rodada 1 (versão 4.1.0) e a adequação às políticas (versão 4.2.0) já entraram no main sem essa revisão, amparadas na exceção E3, que ainda aguarda aceite formal (excecoes.md); a adequação à NT 009 (versão 4.3.0) também está sem revisor |
+| Testes funcionais | OK | cerca de 1.600 verificações em 18 suítes (`npm test`), repetidas no GitHub Actions a cada push, e conferência dos dados contra os XSD e as planilhas (`teste_fontes.py`) |
 | Testes de segurança e desempenho | OK | `teste-seguranca.mjs`, `teste-historico.mjs`, `teste-desempenho.mjs`, `npm audit` no pipeline e `verificar-csp.mjs` no navegador real; o SAST entra com o GitLab (`.gitlab-ci.yml` pronto) |
 | Banco homologado ou justificativa | N/A | Não há banco nem persistência no servidor |
 | Criptografia em trânsito | OK | HTTPS em todos os destinos |
@@ -171,6 +171,8 @@ Plano de conformidade aprovado na rodada 1 (detalhes na seção 9 do
 - [ ] Ligar as Deployment Checks da Vercel com os três jobs de
       `verificacao.yml` e criar a regra de rate limit do Firewall para
       `/api/proxy` (operacao.md).
+- [ ] Fechar as prévias da Vercel, que abrem sem login (seção 9 do
+      `CLAUDE.md`).
 - [ ] Pedir à Tecnologia GitLab, hospedagem corporativa com SSO e a
       confirmação de que o Claude Code é homologado, com conta corporativa.
 - [ ] Confirmar a classificação da informação.

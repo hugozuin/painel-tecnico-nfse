@@ -1,0 +1,85 @@
+{
+  "idIntegracao": "cenario-locacao-9903",
+  "versaoEsquema": "RTC009",
+  "rps": {
+    "dataEmissao": "2026-12-15T10:00:00-03:00",
+    "competencia": "2026-12-15"
+  },
+  "prestador": {
+    "cpfCnpj": "29062609000177",
+    "inscricaoMunicipal": "12345",
+    "razaoSocial": "Prestador Fictício Ltda",
+    "simplesNacional": false,
+    "regimeTributario": 3,
+    "endereco": {
+      "logradouro": "Rua de Exemplo",
+      "numero": "100",
+      "bairro": "Centro",
+      "codigoCidade": "4115200",
+      "descricaoCidade": "Maringá",
+      "estado": "PR",
+      "cep": "87013000"
+    }
+  },
+  "tomador": {
+    "cpfCnpj": "12345678909",
+    "razaoSocial": "Tomador Fictício",
+    "email": "tomador@exemplo.com.br",
+    "endereco": {
+      "logradouro": "Avenida de Exemplo",
+      "numero": "200",
+      "bairro": "Centro",
+      "codigoCidade": "4106902",
+      "descricaoCidade": "Curitiba",
+      "estado": "PR",
+      "cep": "80010000"
+    }
+  },
+  "servico": [
+    {
+      "codigo": "990301",
+      "codigoNbs": "110021000",
+      "discriminacao": "Aluguel fictício de imóvel",
+      "valor": {
+        "servico": 3000
+      },
+      "iss": {
+        "tipoTributacao": 4,
+        "exigibilidade": 2
+      },
+      "ibscbs": {
+        "codigoOperacao": "020101",
+        "imovel": {
+          "codigoMunicipio": "4115200",
+          "locacao": {
+            "percentualCopropriedade": 50,
+            "valorTotalOperacao": 6000,
+            "dataVencimentoOriginal": "2026-12-10"
+          },
+          "unidadesImoveis": [
+            {
+              "codigoCIB": "1234567A",
+              "ajustesBCLocImoveis": [
+                {
+                  "tipoAjuste": "01",
+                  "valorAjuste": 200
+                },
+                {
+                  "tipoAjuste": "99",
+                  "descricaoAjuste": "Outra parcela fictícia",
+                  "valorAjuste": 50
+                }
+              ]
+            }
+          ]
+        },
+        "valores": {
+          "tributacao": {
+            "cst": "200",
+            "cct": "200027"
+          }
+        }
+      }
+    }
+  ]
+}

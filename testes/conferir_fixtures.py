@@ -77,7 +77,8 @@ def main():
         copiadas.update((arquivo, numero) for arquivo, numero, linha in linhas_das_fixtures if linha in conteudo)
 
     texto_das_fixtures = "\n".join(linha for _, _, linha in linhas_das_fixtures)
-    publicado = (RAIZ / "definicoes" / "de-para-nacional.json").read_text(encoding="utf-8")
+    publicado = "".join((RAIZ / "definicoes" / f"{nome}.json").read_text(encoding="utf-8")
+                        for nome in ("plugnotas-nacional", "nacional-101", "nacional-102"))
     valores_reais = sum(1 for valor in valores_das_notas(argumentos.insumos)
                         if valor in texto_das_fixtures and f'"{valor}"' not in publicado)
 
