@@ -451,6 +451,26 @@ evento("mouseover", chip.querySelector(".info-icone"));
 await esperar(30);
 conferir("popup de regras no chip", estadoDoPopup().texto.includes("E0595"));
 tecla("Escape");
+const cartaoDosAchados = () => document.querySelector(".findings-list").closest(".card");
+conferir("diz o leiaute conferido", cartaoDosAchados().textContent.includes("Nota conferida no leiaute 1.01 (sem versaoEsquema).") && cartaoDosAchados().textContent.includes("Tags do XML 1.01:"));
+const analisarNaTela = async (documento) => {
+  document.querySelector(".tela textarea").value = JSON.stringify(documento);
+  botao.click();
+  await esperar(80);
+  return [...document.querySelectorAll(".finding")];
+};
+const semDestinatario = { codigo: "010101", valor: { servico: 100 }, discriminacao: "teste", iss: { aliquota: 2 }, ibscbs: { destinatario: { razaoSocial: "Y" } } };
+const daNt009 = (await analisarNaTela([{ servico: [semDestinatario] }, { versaoEsquema: "RTC009", servico: [semDestinatario] }, { versaoEsquema: "RTC009", servico: [semDestinatario] }]))
+  .filter((a) => a.textContent.includes("Destinatário do IBS e da CBS sem identificação"));
+conferir("várias notas: diz quantas seguiram cada leiaute",
+  cartaoDosAchados().textContent.includes("1 nota conferida no leiaute 1.01 (sem versaoEsquema) e 2 notas conferidas no leiaute 1.02 (versaoEsquema RTC009)."));
+conferir("achado ligado à NT 009 mostra a situação, o item e o escopo Nacional", daNt009.length === 3 && !daNt009[0].querySelector(".situacao")
+  && daNt009[1].querySelector(".situacao").textContent.includes("Em produção") && daNt009[1].querySelector(".situacao").textContent.includes("NT 009, item 2.11")
+  && daNt009[1].querySelector(".finding-fonte").textContent.startsWith("Vale só para nota emitida pelo Nacional."), daNt009.map((a) => a.textContent).join(" | "));
+daNt009[1].querySelector(".situacao .info-icone").click();
+await esperar(30);
+conferir("popup da situação no achado traz datas e fontes", estadoDoPopup().texto.includes("Produção desde 08/12/2026") && estadoDoPopup().texto.includes("conferida em"), estadoDoPopup().texto.slice(0, 300));
+tecla("Escape");
 
 console.log("\n== logs ==");
 conferir("histórico mantido entre telas", document.getElementById("logsPanel").textContent.includes("pronta para uso"));

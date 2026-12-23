@@ -1,6 +1,6 @@
 import { achado } from "./achado.js";
 import { percorrerValores } from "./caminhos.js";
-import { fonteDoXsd } from "./contexto.js";
+import { chaveDaEntrada, fonteDoXsd } from "./contexto.js";
 
 export function analisarLeiaute(nota, contexto, registrar) {
   if (contexto.porJsonDireto.size === 0) return;
@@ -9,7 +9,7 @@ export function analisarLeiaute(nota, contexto, registrar) {
     const entradas = contexto.porJsonDireto.get(caminho.replace(/\[\d+\]/g, "[]")) || [];
     const texto = String(valor);
     entradas.forEach((entrada) => {
-      const chave = entrada.caminho + entrada.tag;
+      const chave = chaveDaEntrada(entrada);
       const fonte = fonteDoXsd(contexto, entrada.tag);
       const faixa = String(entrada.tamanho).match(/^(\d+)(?:-(\d+))?$/);
       if (faixa) {

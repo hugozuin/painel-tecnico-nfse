@@ -1,16 +1,8 @@
-import { achado, FONTES } from "./achado.js";
+import { achado } from "./achado.js";
 import { resolverCaminho, preenchido } from "./caminhos.js";
-import { fonteDoXsd, significadoDoCodigo } from "./contexto.js";
+import { chaveDaEntrada, fonteDaDocumentacao, fonteDoXsd, significadoDoCodigo } from "./contexto.js";
 
 const CHAVE_DO_SERVICO = "NFSe/infNFSe/DPS/infDPS/serv";
-
-function chaveDaEntrada(entrada) {
-  return entrada.caminho + entrada.tag;
-}
-
-function fonteDaDocumentacao(contexto) {
-  return contexto.versaoDaDocumentacao ? `${FONTES.documentacaoApi} (${contexto.versaoDaDocumentacao})` : FONTES.documentacaoApi;
-}
 
 function fonteDaLib(origem) {
   return `Lib do PlugNotas${origem.linha ? ` (${origem.linha})` : ""}`;
@@ -36,7 +28,7 @@ export function analisarPeloDePara(nota, contexto, registrar) {
       .forEach((item) => conferirCampoNaoLido(nota, item, entrada, contexto, registrar));
     (plugnotas.origens || []).forEach((origem) => {
       (origem.exigeNumero || []).forEach((campo) => conferirNumeroComoTexto(nota, campo, origem, entrada, registrar));
-      conferirConversao(nota, origem, entrada, registrar);
+      conferirConversao(nota, origem, entrada, contexto, registrar);
     });
   });
   documentados.forEach(({ documentado, tags }) => conferirDocumentacao(nota, documentado, tags, contexto, registrar));
@@ -88,9 +80,10 @@ function conferirNumeroComoTexto(nota, campo, origem, entrada, registrar) {
   });
 }
 
-function conferirConversao(nota, origem, entrada, registrar) {
-  if (origem.fonte !== "lib" || origem.campos?.length || origem.tabelas?.length !== 1 || origem.tabelas[0].esquema) return;
-  const tabela = origem.tabelas[0];
+function conferirConversao(nota, origem, entrada, contexto, registrar) {
+  if (origem.fonte !== "lib" || origem.campos?.length) return;
+  const [tabela, ...outras] = (origem.tabelas || []).filter(({ esquema }) => !esquema || (esquema === "RTC007") === contexto.comRtc007);
+  if (!tabela || outras.length) return;
   resolverCaminho(nota, tabela.json).forEach(({ valor, caminho }) => {
     if (!preenchido(valor) || typeof valor === "boolean" || typeof valor === "object") return;
     const recebido = textoDoValor(valor);

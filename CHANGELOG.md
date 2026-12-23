@@ -43,8 +43,18 @@
   (RTC007 ou RTC009) e avisa quando a API ainda não aceita o campo. O popup
   repete o que a documentação da API marca em cada campo: ainda não aceito, já
   liberado, só com RTC009 ou recusado com RTC009, com o substituto.
-- As conferências de leiaute do validador passam ao leiaute 1.01 e citam o XSD ou
-  o Anexo I no lugar do anexo VI, que traz itens que ainda não valem.
+- **Validador de JSON** passa a seguir o `versaoEsquema` de cada nota: leiaute 1.02
+  com RTC009 e 1.01 com RTC007 ou sem o campo, com o XSD e o Anexo I do leiaute
+  no lugar do anexo VI. O resultado diz o leiaute conferido e avisa quando o
+  `versaoEsquema` não é um dos aceitos pela documentação. O achado ligado à
+  NT 009 mostra a situação do item, com datas e fontes, e diz que vale só para
+  nota emitida pelo Nacional.
+- Os achados de retenção deixam de dizer "se a conta usa o esquema RTC007". Com
+  RTC007 ou RTC009, dizem a soma que a API envia em `vRetCSLL` e o
+  `tpRetPisCofins` que ela calcula. Sem o campo, avisam que PIS e COFINS de
+  `retencao` vão como apuração própria e que `apuracaoPropria` é ignorado, e
+  aplicam as regras E0720 e E0724 ao código e ao valor informados. A soma feita
+  pelo cliente em `csll.valor` não é mais comparada com a alíquota da CSLL.
 - **NFSe por chave de acesso** e **DPS por identificador** mostram a situação do
   ambiente 2 da produção e avisam que a consulta ainda vai só ao ambiente 1.
 

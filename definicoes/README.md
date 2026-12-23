@@ -217,9 +217,12 @@ exigem cálculo ficam em `js/analise/`.
 | `tipo` | Tipo da conferência (abaixo) |
 | `severidade` | `erro`, `alerta` ou `informacao` |
 | `fonte` | **Obrigatório.** O documento que sustenta a regra |
-| `tags` | Caminhos completos das tags no leiaute 1.01; ligam o achado ao popup de regras |
+| `tags` | Caminhos completos das tags no leiaute 1.02; ligam o achado ao popup de regras |
 
-Em `mensagem` e `fonte`, `{leiaute}` vira a versão do leiaute conferido.
+O leiaute segue o `versaoEsquema` da nota: 1.02 com RTC009 e 1.01 com RTC007 ou
+sem o campo. Em `mensagem` e `fonte`, `{leiaute}` vira a versão conferida; na nota
+do 1.01, a tag que mudou de lugar é trocada pela posição antiga, lida dos
+leiautes gerados.
 
 | Tipo | Parâmetros | Confere |
 |---|---|---|

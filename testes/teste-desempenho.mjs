@@ -85,7 +85,7 @@ const buscas = [
 conferir(`busca e relações do IBS e da CBS abaixo de ${ORCAMENTOS.buscaIbsCbsMs} ms (mediana)`, pior(buscas) < ORCAMENTOS.buscaIbsCbsMs, descrever(buscas));
 
 console.log("\n== validador ==");
-const dados = { regras: ler("regras-validacao"), leiaute: leiautes[0], ibscbs };
+const dados = { regras: ler("regras-validacao"), leiautes: Object.fromEntries(leiautes.map((leiaute) => [leiaute.id, leiaute])), ibscbs };
 const notaComDezServicos = {
   prestador: { cpfCnpj: "29062609000177", endereco: { codigoCidade: "4115200", cep: "87010000" } },
   tomador: { cpfCnpj: "12345678909", email: "cliente@exemplo.com.br", endereco: { codigoCidade: "4115200", cep: "87010000" } },
@@ -96,7 +96,8 @@ const notaComDezServicos = {
   })),
   ibscbs: { codigoOperacao: "100301", valores: { tributacao: { cst: "000", cct: "000001" } } }
 };
-const validacao = [["nota com 10 serviços", medianaEmMs(() => analisarEmissao(notaComDezServicos, dados))]];
+const validacao = ["", "RTC009"].map((versaoEsquema) => [`nota com 10 serviços ${versaoEsquema || "sem versaoEsquema"}`,
+  medianaEmMs(() => analisarEmissao({ ...notaComDezServicos, versaoEsquema }, dados))]);
 conferir(`analisarEmissao abaixo de ${ORCAMENTOS.analisarEmissaoMs} ms (mediana)`, pior(validacao) < ORCAMENTOS.analisarEmissaoMs, descrever(validacao));
 
 console.log(falhas === 0 ? "\nTeste de desempenho passou." : `\n${falhas} teste(s) falharam.`);

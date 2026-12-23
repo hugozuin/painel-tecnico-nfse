@@ -16,7 +16,7 @@ const situacaoDaNota = ler("situacao-nt009");
 const plugnotas = ler("plugnotas-nacional");
 const publicados = { "1.01": ler("nacional-101"), "1.02": ler("nacional-102") };
 const leiautes = Object.fromEntries(Object.entries(publicados).map(([versao, nacional]) => [versao, juntarLeiaute(nacional, plugnotas)]));
-const dados = { regras, leiaute: leiautes["1.01"], ibscbs, situacao: situacaoDaNota };
+const dados = { regras, leiautes, ibscbs, situacao: situacaoDaNota };
 const { porChave } = leiautes["1.01"];
 const tag = (versao, nome, trecho = "") => leiautes[versao].entradas.find((e) => e.tag === nome && e.caminho.includes(trecho));
 
@@ -42,9 +42,10 @@ for (const versao of Object.keys(leiautes)) {
 }
 conferir("cada leiaute com a sua descrição da mesma tag", tag("1.01", "vRetCSLL").descricao === "Valor monetário do CSLL (R$)."
   && tag("1.02", "vRetCSLL").descricao.includes("de acordo com a indicação no campo tpRetPisCofins"));
-conferir("todas as CHAVES existem no leiaute 1.01", Object.values(CHAVES).every((c) => porChave.has(c)), Object.values(CHAVES).filter((c) => !porChave.has(c)).join(", "));
-const tagsDasRegras = regras.regras.flatMap((r) => r.tags || []);
-conferir("todas as tags das regras existem no leiaute 1.01", tagsDasRegras.every((c) => porChave.has(c)), tagsDasRegras.filter((c) => !porChave.has(c)).join(", "));
+const chavesFora = Object.values(CHAVES).filter((c) => !leiautes["1.02"].porChave.has(c));
+conferir("todas as CHAVES estão na posição do leiaute 1.02", chavesFora.length === 0, chavesFora.join(", "));
+const tagsDasRegrasFora = regras.regras.flatMap((r) => r.tags || []).filter((c) => !leiautes["1.02"].porChave.has(c));
+conferir("todas as tags das regras estão na posição do leiaute 1.02", tagsDasRegrasFora.length === 0, tagsDasRegrasFora.join(", "));
 conferir("toda regra declarativa cita a fonte", regras.regras.every((r) => r.fonte));
 
 console.log("\n== de-para: ligação com o PlugNotas ==");
@@ -235,6 +236,7 @@ conferir("arredondar e truncar", arredondar(6.505) === 6.51 && truncar(6.509) ==
 conferir("resolver caminho com lista", resolverCaminho({ servico: [{ a: 1 }, { a: 2 }] }, "servico[].a").length === 2);
 
 const comErros = analisarEmissao({
+  versaoEsquema: "RTC007",
   prestador: { cpfCnpj: "29062609000178", endereco: { codigoCidade: "411520", cep: "8701000" } },
   tomador: { razaoSocial: "Empresa", email: `${"a".repeat(90)}@x.com` },
   servico: [{
@@ -327,8 +329,10 @@ const casosPorConferencia = [
   ["retenções: alíquota sem valor", (n) => { n.servico[0].retencao = { pis: { aliquota: 0.65, baseCalculo: 1000 } }; }, "Alíquota de PIS sem valor", "servico[0].retencao.pis"],
   ["retenções: PIS truncado", (n) => { n.servico[0].retencao = { pis: { aliquota: 3, baseCalculo: 333.33, valor: 9.99 } }; }, "PIS calculado com truncamento", "servico[0].retencao.pis.valor"],
   ["retenções: CSLL arredondada", (n) => { n.servico[0].retencao = { csll: { aliquota: 1, baseCalculo: 1234.56, valor: 12.35 } }; }, "CSLL calculado com arredondamento", "servico[0].retencao.csll.valor"],
-  ["retenções: tipo divergente", (n) => { n.servico[0].retencao = { pis: { aliquota: 0.65, baseCalculo: 1000, valor: 6.5 }, tipoRetencaoPisCofinsCSLL: "3" }; }, "tipoRetencaoPisCofinsCSLL diferente dos valores retidos", "servico[0].retencao.tipoRetencaoPisCofinsCSLL"],
-  ["retenções: apuração própria com retenção", (n) => { n.servico[0].apuracaoPropria = true; n.servico[0].retencao = { pis: { aliquota: 0.65, baseCalculo: 1000, valor: 6.5 } }; }, "Apuração própria junto com retenção", "servico[0].apuracaoPropria"],
+  ["esquema: valor fora da documentação", (n) => { n.versaoEsquema = "RTC9"; }, "versaoEsquema fora dos valores aceitos", "versaoEsquema"],
+  ["retenções: tipo divergente", (n) => { n.versaoEsquema = "RTC007"; n.servico[0].retencao = { pis: { aliquota: 0.65, baseCalculo: 1000, valor: 6.5 }, tipoRetencaoPisCofinsCSLL: "3" }; }, "tipoRetencaoPisCofinsCSLL diferente dos valores retidos", "servico[0].retencao.tipoRetencaoPisCofinsCSLL"],
+  ["retenções: apuração própria sem versaoEsquema", (n) => { n.servico[0].apuracaoPropria = { pis: { valor: 6.5 } }; }, "Grupo apuracaoPropria ignorado", "servico[0].apuracaoPropria"],
+  ["retenções: apuração própria com retenção", (n) => { n.versaoEsquema = "RTC009"; n.servico[0].apuracaoPropria = { pis: { valor: 6.5 } }; n.servico[0].retencao = { pis: { aliquota: 0.65, baseCalculo: 1000, valor: 6.5 } }; }, "Apuração própria junto com retenção", "servico[0].apuracaoPropria"],
   ["ISS: serviço sem o grupo iss", (n) => { delete n.servico[0].iss; }, "Serviço sem o grupo iss", "servico[0].iss"],
   ["ISS: alíquota em fração", (n) => { n.servico[0].iss.aliquota = 0.05; }, "Alíquota de ISS possivelmente em fração", "servico[0].iss.aliquota"],
   ["agregador: serviço como objeto", (n) => { n.servico = { ...n.servico[0], valor: { servico: -1 } }; }, "Valor negativo", "servico.valor.servico"],
@@ -345,6 +349,13 @@ for (const [titulo, mudar, achadoEsperado, campo] of casosPorConferencia) {
 const duasNotas = [notaCorreta(), notaCorreta()];
 duasNotas[1].servico[0].valor.servico = -5;
 conferir("agregador: lista de notas prefixa o campo com a posição", acusa(analisarEmissao(duasNotas, dados), "Valor negativo", "nota[1].servico[0].valor.servico"));
+const lote = [notaCorreta(), { ...notaCorreta(), versaoEsquema: "RTC009" }];
+lote.forEach((nota) => { nota.servico[0].ibscbs = { ...nota.servico[0].ibscbs, valores: { tributacao: { cst: "000" } } }; });
+const semClassificacao = analisarEmissao(lote, dados).filter((a) => a.titulo.startsWith("cClassTrib do IBS"));
+conferir("agregador: cada nota segue o leiaute do próprio versaoEsquema", semClassificacao.map((a) => `${a.campo.slice(0, 7)} ${a.leiaute}`).join() === "nota[0] 1.01,nota[1] 1.02",
+  JSON.stringify(semClassificacao.map((a) => [a.campo, a.leiaute])));
+conferir("agregador: tag que mudou de lugar no 1.02 leva o item da NT 009 e o escopo", semClassificacao[1]?.item === "2.16" && semClassificacao[1]?.escopo.includes("Nacional")
+  && !semClassificacao[0]?.item && !semClassificacao[0]?.escopo, JSON.stringify(semClassificacao));
 const empate = analisarVariacao((n) => { n.prestador.endereco.cep = "8701000 "; }).map((a) => a.titulo);
 conferir("agregador: no mesmo campo e severidade, regras declarativas vêm antes das de texto",
   empate.indexOf("CEP do prestador fora do leiaute") >= 0 && empate.indexOf("CEP do prestador fora do leiaute") < empate.findIndex((t) => t.startsWith("Caractere invisível")), JSON.stringify(empate));

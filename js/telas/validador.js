@@ -1,13 +1,16 @@
 import { criar, mostrarAviso, registrarLog, copiarTexto, lerArquivoTexto } from "../shared.js";
-import { analisarEmissao } from "../analise.js";
+import { analisarEmissao, esquemaDaNota, leiauteDoEsquema } from "../analise.js";
 import { definicoes, carregarDefinicao } from "../definicoes.js";
 import { carregarLeiaute } from "../leiautes.js";
+import { distintivoDoItem, iconeDaSituacao, itemPorId, textoDaSituacao } from "../situacao.js";
 import { chipDaTag } from "../tags.js";
+import { enumerar, nomeDoItem } from "../textos-nt009.js";
 import { montarCartao } from "../componentes.js";
 
 const rotuloSeveridade = { erro: "Erro", alerta: "Alerta", informacao: "Observação" };
+const pluralDaSeveridade = { erro: "Erros", alerta: "Alertas", informacao: "Observações" };
 const classeSeveridade = { erro: "badge-error", alerta: "badge-warning", informacao: "badge-info" };
-const LEIAUTE_CONFERIDO = "1.01";
+const LEIAUTES = ["1.01", "1.02"];
 
 export async function montar(container) {
   let ultimosAchados = [];
@@ -18,12 +21,13 @@ export async function montar(container) {
   const distintivo = criar("span", { class: "badge badge-neutral", texto: "Carregando referências" });
   const botaoAnalisar = criar("button", { type: "button", class: "btn btn-primary", texto: "Analisar JSON", disabled: true });
   const resumo = criar("div", { class: "findings-summary" });
+  const notaDoLeiaute = criar("p", { class: "field-hint" });
   const lista = criar("div", { class: "findings-list" });
   const cartaoResultado = montarCartao({
     titulo: "Achados da análise",
     oculto: true,
     cabecalho: [criar("button", { type: "button", class: "btn btn-outline btn-sm", texto: "Copiar achados", aoClicar: copiarAchados })]
-  }, [resumo, lista]);
+  }, [resumo, notaDoLeiaute, lista]);
 
   container.appendChild(montarCartao({ titulo: "JSON de emissão", cabecalho: [distintivo] }, [
       criar("p", { class: "field-hint", texto: "Cole o corpo enviado no POST /nfse. A análise acontece no seu navegador e nada é enviado para a API nem para o servidor desta ferramenta." }),
@@ -61,12 +65,13 @@ export async function montar(container) {
           }
         })
       ]),
-      criar("p", { class: "field-hint", texto: `Regras declarativas: ${definicoes.regras?.regras?.length || 0}, em definicoes/regras-validacao.json. As conferências de leiaute usam o leiaute ${LEIAUTE_CONFERIDO} do Nacional.` })
+      criar("p", { class: "field-hint", texto: `Regras declarativas: ${definicoes.regras?.regras?.length || 0}, em definicoes/regras-validacao.json. O leiaute do Nacional segue o versaoEsquema de cada nota: 1.02 com RTC009 e 1.01 com RTC007 ou sem o campo.` })
   ]));
   container.appendChild(cartaoResultado);
 
   botaoAnalisar.addEventListener("click", analisar);
-  const [leiaute] = await Promise.all([carregarLeiaute(LEIAUTE_CONFERIDO), ...["ibscbs", "situacao-nt009"].map(carregarDefinicao)]);
+  const [carregados] = await Promise.all([Promise.all(LEIAUTES.map(carregarLeiaute)), ...["ibscbs", "situacao-nt009"].map(carregarDefinicao)]);
+  const leiautes = Object.fromEntries(LEIAUTES.map((id, posicao) => [id, carregados[posicao]]));
   botaoAnalisar.disabled = false;
   distintivo.textContent = "Pronto para analisar";
 
@@ -81,12 +86,14 @@ export async function montar(container) {
       documento = JSON.parse(conteudo);
     } catch (erro) {
       ultimosAchados = [{ severidade: "erro", titulo: "JSON inválido", campo: "documento", detalhe: erro.message, fonte: "Leitura do JSON", tags: [] }];
+      notaDoLeiaute.textContent = "";
       desenhar();
       distintivo.textContent = "JSON inválido";
       return;
     }
     const { regras, ibscbs, situacao } = definicoes;
-    ultimosAchados = analisarEmissao(documento, { regras, leiaute, ibscbs, situacao });
+    ultimosAchados = analisarEmissao(documento, { regras, leiautes, ibscbs, situacao });
+    notaDoLeiaute.textContent = textoDosLeiautes(documento);
     desenhar();
     const erros = ultimosAchados.filter((item) => item.severidade === "erro").length;
     distintivo.textContent = erros > 0 ? `${erros} erro(s) encontrados` : "Sem erros bloqueantes";
@@ -99,13 +106,13 @@ export async function montar(container) {
     const contagem = { erro: 0, alerta: 0, informacao: 0 };
     ultimosAchados.forEach((item) => { contagem[item.severidade]++; });
     Object.entries(contagem).forEach(([severidade, quantidade]) => {
-      resumo.appendChild(criar("span", { class: `badge ${classeSeveridade[severidade]}`, texto: `${quantidade} ${rotuloSeveridade[severidade]}${quantidade === 1 ? "" : "s"}` }));
+      resumo.appendChild(criar("span", { class: `badge ${classeSeveridade[severidade]}`, texto: `${quantidade} ${(quantidade === 1 ? rotuloSeveridade : pluralDaSeveridade)[severidade]}` }));
     });
     if (ultimosAchados.length === 0) {
       lista.appendChild(criar("p", { class: "field-hint", texto: "Nenhum achado nas conferências disponíveis. Isso não substitui a validação da prefeitura." }));
     }
     const fragmento = document.createDocumentFragment();
-    ultimosAchados.forEach((item) => fragmento.appendChild(montarAchado(item, leiaute)));
+    ultimosAchados.forEach((item) => fragmento.appendChild(montarAchado(item, leiautes)));
     lista.appendChild(fragmento);
     cartaoResultado.hidden = false;
   }
@@ -115,23 +122,40 @@ export async function montar(container) {
       mostrarAviso("Analise um JSON antes de copiar.", "info");
       return;
     }
-    const texto = ultimosAchados.map((item) => {
-      const tags = (item.tags || []).map((chave) => chave.split("/").pop());
-      return [
-        `[${rotuloSeveridade[item.severidade]}] ${item.titulo}`,
-        `Campo: ${item.campo}`,
-        item.detalhe,
-        `Fonte: ${item.fonte}`,
-        tags.length ? `Tags do XML: ${tags.join(", ")}` : ""
-      ].filter(Boolean).join("\n");
-    }).join("\n\n");
-    const copiou = await copiarTexto(texto);
+    const copiou = await copiarTexto([notaDoLeiaute.textContent, ...ultimosAchados.map(textoDoAchado)].filter(Boolean).join("\n\n"));
     mostrarAviso(copiou ? "Achados copiados." : "Não foi possível copiar.", copiou ? "success" : "error");
   }
 }
 
-function montarAchado(item, leiaute) {
-  const tags = (item.tags || []).map((chave) => chipDaTag(leiaute, chave));
+function textoDosLeiautes(documento) {
+  const notas = Array.isArray(documento) ? documento : [documento];
+  const quantidades = new Map();
+  notas.map(esquemaDaNota).forEach((esquema) => quantidades.set(esquema, (quantidades.get(esquema) || 0) + 1));
+  const partes = [...quantidades].map(([esquema, quantidade]) => {
+    const conferidas = notas.length > 1 ? `${quantidade} ${quantidade === 1 ? "nota conferida" : "notas conferidas"}` : "Nota conferida";
+    return `${conferidas} no leiaute ${leiauteDoEsquema(esquema)} (${esquema ? `versaoEsquema ${esquema}` : "sem versaoEsquema"})`;
+  });
+  return partes.length ? `${enumerar(partes)}.` : "";
+}
+
+const rotuloDasTags = ({ leiaute }) => (leiaute ? `Tags do XML ${leiaute}:` : "Tags do XML:");
+
+function textoDoAchado(item) {
+  const daNt009 = itemPorId(item.item);
+  return [
+    `[${rotuloSeveridade[item.severidade]}] ${item.titulo}`,
+    `Campo: ${item.campo}`,
+    item.detalhe,
+    daNt009 ? `${nomeDoItem(daNt009)}. ${textoDaSituacao(daNt009)}` : "",
+    item.escopo,
+    `Fonte: ${item.fonte}`,
+    item.tags.length ? `${rotuloDasTags(item)} ${item.tags.map((chave) => chave.split("/").pop()).join(", ")}` : ""
+  ].filter(Boolean).join("\n");
+}
+
+function montarAchado(item, leiautes) {
+  const tags = item.tags.map((chave) => chipDaTag(leiautes[item.leiaute], chave));
+  const daNt009 = itemPorId(item.item);
   return criar("article", { class: `finding finding-${item.severidade}` }, [
     criar("header", {}, [
       criar("span", { class: `badge ${classeSeveridade[item.severidade]}`, texto: rotuloSeveridade[item.severidade] }),
@@ -139,7 +163,8 @@ function montarAchado(item, leiaute) {
     ]),
     criar("code", { texto: item.campo }),
     criar("p", { texto: item.detalhe }),
-    criar("p", { class: "finding-fonte", texto: `Fonte: ${item.fonte}` }),
-    tags.length ? criar("div", { class: "finding-tags" }, [criar("span", { class: "field-hint", texto: "Tags do XML:" }), ...tags]) : null
+    daNt009 ? criar("p", { class: "situacao" }, [distintivoDoItem(daNt009), iconeDaSituacao(daNt009)]) : null,
+    criar("p", { class: "finding-fonte", texto: [item.escopo, `Fonte: ${item.fonte}`].filter(Boolean).join(" ") }),
+    tags.length ? criar("div", { class: "finding-tags" }, [criar("span", { class: "field-hint", texto: rotuloDasTags(item) }), ...tags]) : null
   ]);
 }

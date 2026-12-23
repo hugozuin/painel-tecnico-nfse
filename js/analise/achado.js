@@ -10,6 +10,8 @@ export const FONTES = {
   anexoVIII: "Anexo VIII, tabela de correlação"
 };
 
+export const ESCOPO_NACIONAL = "Vale só para nota emitida pelo Nacional.";
+
 export function achado(severidade, titulo, campo, detalhe, fonte, tags = []) {
   return { severidade, titulo, campo, detalhe, fonte, tags };
 }

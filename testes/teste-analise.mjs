@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { achado, FONTES } from "../js/analise/achado.js";
 import { percorrerValores, resolverCaminho, preenchido } from "../js/analise/caminhos.js";
-import { CHAVES, criarContexto, chavesDoJson, regraDoAnexo, significadoDoCodigo } from "../js/analise/contexto.js";
+import { CHAVES, criarContexto, chavesDoJson, esquemaDaNota, regraDoAnexo, significadoDoCodigo } from "../js/analise/contexto.js";
+import { analisarEsquema } from "../js/analise/esquema.js";
 import { aplicarRegrasDeclarativas } from "../js/analise/regras-declarativas.js";
 import { analisarTextos, analisarDescricao } from "../js/analise/texto.js";
 import { analisarNomesDeCampo, analisarTiposTrocados } from "../js/analise/campos.js";
@@ -21,17 +22,22 @@ const conferir = (titulo, condicao, extra = "") => {
 };
 
 const ler = (nome) => JSON.parse(readFileSync(`./definicoes/${nome}.json`, "utf8"));
-const contexto = criarContexto({
-  regras: ler("regras-validacao"), leiaute: juntarLeiaute(ler("nacional-101"), ler("plugnotas-nacional")), ibscbs: ler("ibscbs"), situacao: ler("situacao-nt009")
-});
+const plugnotas = ler("plugnotas-nacional");
+const dados = {
+  regras: ler("regras-validacao"), ibscbs: ler("ibscbs"), situacao: ler("situacao-nt009"),
+  leiautes: { "1.01": juntarLeiaute(ler("nacional-101"), plugnotas), "1.02": juntarLeiaute(ler("nacional-102"), plugnotas) }
+};
+const ESQUEMAS = ["", "RTC007", "RTC009"];
+const contextos = Object.fromEntries(ESQUEMAS.map((esquema) => [esquema, criarContexto(dados, esquema)]));
+const contexto = contextos[""];
 const daNota = (conferencia, nota) => {
   const achados = [];
-  conferencia(nota, contexto, (item) => achados.push(item));
+  conferencia(nota, contextos[esquemaDaNota(nota)], (item) => achados.push(item));
   return achados;
 };
-const doServico = (conferencia, servico) => {
+const doServico = (conferencia, servico, esquema = "") => {
   const achados = [];
-  conferencia(servico, "servico[0]", contexto, (item) => achados.push(item));
+  conferencia(servico, "servico[0]", contextos[esquema], (item) => achados.push(item));
   return achados;
 };
 const resumo = (achados) => achados.map((item) => `[${item.severidade}] ${item.titulo} @${item.campo}`).join(" | ");
@@ -62,9 +68,45 @@ console.log("\n== contexto ==");
 conferir("contexto indexa o leiaute por chave e por campo do JSON", contexto.porChave.has(CHAVES.pAliq) && chavesDoJson(contexto, "servico[].iss.aliquota").includes(CHAVES.pAliq));
 conferir("regraDoAnexo acha a regra pelo código", regraDoAnexo(contexto, CHAVES.pAliq, "E0595")?.regra === "Não é permitido informar alíquota superior a 5%.");
 conferir("significadoDoCodigo lê a linha do código na descrição", significadoDoCodigo({ descricao: "1 - Um;\n2 - Dois;" }, "2") === "2 - Dois");
-conferir("fonte e mensagem das regras declarativas dizem a versão do leiaute", contexto.regrasDeclarativas.some((regra) => regra.fonte.includes("XSD 1.01"))
-  && !contexto.regrasDeclarativas.some((regra) => `${regra.mensagem} ${regra.fonte}`.includes("{leiaute}")));
-conferir("contexto sem dados não quebra", criarContexto({}).porChave.size === 0 && criarContexto({}).ibscbs === null);
+conferir("contexto sem dados não quebra", ESQUEMAS.every((esquema) => criarContexto({}, esquema).porChave.size === 0) && criarContexto({}).ibscbs === null);
+
+console.log("\n== contexto: o leiaute segue o versaoEsquema ==");
+conferir("sem o campo e com RTC007 vale o 1.01; com RTC009, o 1.02", ESQUEMAS.map((esquema) => contextos[esquema].leiaute).join() === "1.01,1.01,1.02");
+conferir("o leiaute vale mesmo sem os dados dele", criarContexto({}, "RTC009").leiaute === "1.02");
+conferir("esquema da nota só vale com um dos valores aceitos", ["RTC007", "RTC009", "rtc009", "", null, 7, {}].map((versaoEsquema) => esquemaDaNota({ versaoEsquema })).join() === "RTC007,RTC009,,,,,"
+  && [null, undefined, "texto"].every((nota) => esquemaDaNota(nota) === ""));
+for (const esquema of ESQUEMAS) {
+  const { chaves, leiaute, porChave, regrasDeclarativas } = contextos[esquema];
+  const nome = `${esquema || "sem versaoEsquema"} (${leiaute})`;
+  const tagsDasRegras = regrasDeclarativas.flatMap((regra) => regra.tags);
+  conferir(`${nome}: todas as chaves e tags das regras existem no leiaute`, [...Object.values(chaves), ...tagsDasRegras].every((chave) => porChave.has(chave)),
+    [...Object.values(chaves), ...tagsDasRegras].filter((chave) => !porChave.has(chave)).join(", "));
+  conferir(`${nome}: fonte e mensagem das regras dizem a versão do leiaute`, regrasDeclarativas.some((regra) => regra.fonte.includes(`XSD ${leiaute}`))
+    && !regrasDeclarativas.some((regra) => `${regra.mensagem} ${regra.fonte}`.includes("{leiaute}")));
+  const divergentes = regrasDeclarativas.flatMap(({ id, mensagem, tags }) => {
+    const entradas = tags.map((chave) => porChave.get(chave));
+    const ocorrencia = mensagem.match(/ocorrência (\d+-\d+)/)?.[1];
+    const tamanho = mensagem.match(/tamanho (\d+)/)?.[1];
+    const escolha = mensagem.includes("elementos de escolha");
+    return entradas.every((entrada) => (!ocorrencia || entrada.ocorrencia === ocorrencia) && (!tamanho || entrada.tamanho === tamanho)
+      && (!escolha || entrada.elemento === "CE")) ? [] : [id];
+  });
+  conferir(`${nome}: ocorrência, tamanho e escolha citados nas regras conferem com o leiaute`, divergentes.length === 0, divergentes.join(", "));
+}
+conferir("CST e destinatário ficam na posição de cada leiaute", contextos.RTC007.chaves.cstIbsCbs.endsWith("IBSCBS/valores/trib/gIBSCBS/CST")
+  && contextos.RTC009.chaves.cstIbsCbs.endsWith("IBSCBS/valores/trib/CST") && contextos.RTC007.chaves.destCNPJ.endsWith("infDPS/IBSCBS/dest/CNPJ")
+  && contextos.RTC009.chaves.destCNPJ.endsWith("infDPS/dest/CNPJ"));
+const tagsDoPis = (esquema) => chavesDoJson(contextos[esquema], "servico[].retencao.pis.valor").map((chave) => chave.split("/").pop()).join();
+conferir("o mesmo campo do JSON chega a tags diferentes conforme o esquema", tagsDoPis("") === "vPis" && tagsDoPis("RTC007") === "vRetCSLL" && tagsDoPis("RTC009") === "vRetCSLL",
+  ESQUEMAS.map(tagsDoPis).join(" | "));
+
+console.log("\n== versaoEsquema ==");
+const esquemaTrocado = daNota(analisarEsquema, { versaoEsquema: "RTC09" });
+conferir("valor fora da documentação vira alerta e segue o 1.01", tem(esquemaTrocado, "alerta", "versaoEsquema fora dos valores aceitos", "versaoEsquema")
+  && esquemaTrocado[0].detalhe.includes("RTC007 e RTC009") && esquemaTrocado[0].detalhe.includes("Valor informado: RTC09") && esquemaTrocado[0].detalhe.includes("leiaute 1.01")
+  && esquemaTrocado[0].escopo.includes("Nacional"), resumo(esquemaTrocado));
+conferir("sem o campo, vazio ou com valor aceito não há alerta", [{}, { versaoEsquema: "" }, { versaoEsquema: "RTC007" }, { versaoEsquema: "RTC009" }]
+  .every((nota) => daNota(analisarEsquema, nota).length === 0));
 
 console.log("\n== regras declarativas ==");
 const declarativas = daNota(aplicarRegrasDeclarativas, { prestador: { cpfcnpj: "1" }, servico: [{ codigo: "01.01" }] });
@@ -110,7 +152,39 @@ console.log("\n== retenções ==");
 conferir("derivarTipoRetencao segue a lib", derivarTipoRetencao({ pis: { valor: 1 }, csll: { valor: 1 } }) === "9");
 const retencoes = doServico(analisarRetencoes, { retencao: { pis: { aliquota: 0.65, baseCalculo: 1000, valor: 9.99 } } });
 conferir("valor de PIS diferente da alíquota", tem(retencoes, "erro", "Valor de PIS diferente da alíquota", "servico[0].retencao.pis.valor"), resumo(retencoes));
-conferir("serviço sem retenção sem achado", doServico(analisarRetencoes, servicoLimpo).length === 0);
+conferir("serviço sem retenção sem achado", ESQUEMAS.every((esquema) => doServico(analisarRetencoes, servicoLimpo, esquema).length === 0));
+const retidos = { pis: { valor: 6.5 }, cofins: { valor: 30 }, csll: { valor: 10 } };
+for (const esquema of ["RTC007", "RTC009"]) {
+  const retidosNoEsquema = doServico(analisarRetencoes, { retencao: retidos }, esquema);
+  const soma = retidosNoEsquema.find((item) => item.titulo === "Soma das contribuições retidas em vRetCSLL");
+  const codigo = retidosNoEsquema.find((item) => item.titulo === "tpRetPisCofins calculado pela API");
+  conferir(`${esquema}: a API soma em vRetCSLL e calcula tpRetPisCofins`, soma?.detalhe.includes(`Com versaoEsquema ${esquema}`) && soma.detalhe.includes("46.50")
+    && codigo?.detalhe.includes("3 - PIS/COFINS/CSLL Retidos") && retidosNoEsquema.length === 2, resumo(retidosNoEsquema));
+  const divergente = doServico(analisarRetencoes, { retencao: { pis: { valor: 6.5 }, tipoRetencaoPisCofinsCSLL: "3" } }, esquema);
+  conferir(`${esquema}: código diferente dos valores retidos`, tem(divergente, "alerta", "tipoRetencaoPisCofinsCSLL diferente dos valores retidos", "servico[0].retencao.tipoRetencaoPisCofinsCSLL")
+    && divergente.some((item) => item.detalhe.includes("o código é 5")), resumo(divergente));
+  const propria = doServico(analisarRetencoes, { apuracaoPropria: { pis: { valor: 6.5 } }, retencao: { pis: { valor: 6.5 } } }, esquema);
+  conferir(`${esquema}: apuração própria e retenção vão cada uma para as suas tags`, tem(propria, "informacao", "Apuração própria junto com retenção", "servico[0].apuracaoPropria"), resumo(propria));
+}
+const semEsquema = doServico(analisarRetencoes, { retencao: { ...retidos, tipoRetencaoPisCofinsCSLL: "3" } });
+conferir("sem versaoEsquema: PIS e COFINS de retencao são apuração própria e não há soma",
+  tem(semEsquema, "informacao", "PIS e COFINS de retencao vão como apuração própria", "servico[0].retencao") && semEsquema.length === 1, resumo(semEsquema));
+const marcadoRetido = doServico(analisarRetencoes, { retencao: { pis: { valor: 6.5, retido: true } } });
+conferir("sem versaoEsquema: retido, que o Nacional ignora, vira alerta", tem(marcadoRetido, "alerta", "PIS e COFINS de retencao vão como apuração própria", "servico[0].retencao"), resumo(marcadoRetido));
+const semCodigo = doServico(analisarRetencoes, { retencao: { csll: { valor: 10 } } });
+conferir("sem versaoEsquema: tpRetPisCofins só vai quando vem no JSON", tem(semCodigo, "informacao", "tpRetPisCofins fora do XML", "servico[0].retencao.tipoRetencaoPisCofinsCSLL"), resumo(semCodigo));
+const codigoContraValor = (tipo, csll) => doServico(analisarRetencoes, { retencao: { tipoRetencaoPisCofinsCSLL: tipo, ...(csll && { csll: { valor: csll } }) } });
+conferir("sem versaoEsquema: E0724 com código de retenção e sem valor", codigoContraValor("4").some((item) => item.severidade === "erro" && item.detalhe.startsWith("Regra E0724"))
+  && codigoContraValor(5).length === 1, resumo(codigoContraValor("4")));
+conferir("sem versaoEsquema: E0720 com código 0 e valor", codigoContraValor("0", 10).some((item) => item.severidade === "erro" && item.detalhe.startsWith("Regra E0720")), resumo(codigoContraValor("0", 10)));
+conferir("sem versaoEsquema: código e valor coerentes, sem achado", [["0"], ["2"], ["2", 10], ["8", 10]].every(([tipo, csll]) => codigoContraValor(tipo, csll).length === 0));
+const somaDoCliente = { retencao: { csll: { aliquota: 1, valor: 46.5 } }, valor: { servico: 1000 } };
+const comTipo = (servico, tipo) => ({ ...servico, retencao: { ...servico.retencao, tipoRetencaoPisCofinsCSLL: tipo } });
+conferir("sem versaoEsquema: soma feita pelo cliente não é comparada com a alíquota da CSLL", doServico(analisarRetencoes, comTipo(somaDoCliente, "3")).length === 0
+  && doServico(analisarRetencoes, comTipo(somaDoCliente, "8")).some((item) => item.titulo === "Valor de CSLL diferente da alíquota"), resumo(doServico(analisarRetencoes, comTipo(somaDoCliente, "3"))));
+const propriaSemEsquema = doServico(analisarRetencoes, { apuracaoPropria: { pis: { valor: 6.5 } } });
+conferir("sem versaoEsquema: apuracaoPropria é ignorado", tem(propriaSemEsquema, "alerta", "Grupo apuracaoPropria ignorado", "servico[0].apuracaoPropria"), resumo(propriaSemEsquema));
+conferir("nenhum achado de retenção fala em conta que usa o esquema", ![...retencoes, ...semEsquema, ...marcadoRetido, ...propriaSemEsquema].some((item) => /se a conta/i.test(item.detalhe)));
 
 console.log("\n== ISS ==");
 const iss = doServico(analisarIss, { iss: { aliquota: 8 } });
@@ -128,6 +202,9 @@ const naRaiz = daNota(analisarIbsCbs, { servico: [servicoLimpo], ibscbs: { codig
 conferir("grupo ibscbs na raiz: aviso de lugar e conferência do conteúdo",
   tem(naRaiz, "alerta", "Grupo ibscbs fora do lugar documentado", "ibscbs") && tem(naRaiz, "alerta", "indOp fora da tabela do anexo VII", "ibscbs.codigoOperacao"), resumo(naRaiz));
 conferir("IBS e CBS da correlação sem achado", daNota(analisarIbsCbs, notaLimpa).length === 0, resumo(daNota(analisarIbsCbs, notaLimpa)));
+const cstAusente = (versaoEsquema) => daNota(analisarIbsCbs, { versaoEsquema, servico: [{ ibscbs: { valores: { tributacao: { cct: "000001" } } } }] })[0];
+conferir("CST ausente cita o grupo e a posição de cada leiaute", cstAusente("RTC007").detalhe === "No leiaute 1.01, CST tem ocorrência 1-1 no grupo gIBSCBS."
+  && cstAusente("RTC009").detalhe === "No leiaute 1.02, CST tem ocorrência 1-1 no grupo trib." && cstAusente("RTC009").tags.join().endsWith("IBSCBS/valores/trib/CST"), cstAusente("RTC009").detalhe);
 
 console.log("\n== conferências tiradas do de-para ==");
 conferir("nota limpa sem alerta do de-para", daNota(analisarPeloDePara, notaLimpa).filter((item) => item.severidade !== "informacao").length === 0,
@@ -145,7 +222,7 @@ const conversao = pelaOrigem.find((item) => item.titulo === "Conversão de tipoT
 conferir("conversão cita o significado do anexo e a sondagem da lib", conversao?.detalhe.includes("Não Incidência") && conversao?.fonte.includes("sondagem"), conversao?.detalhe);
 
 console.log("\n== formato dos achados ==");
-const todos = [...declarativas, ...textos, ...nomes, ...tipos, ...documentos, ...leiaute, ...valores, ...retencoes, ...iss, ...ibscbs, ...pelaOrigem];
+const todos = [...esquemaTrocado, ...declarativas, ...textos, ...nomes, ...tipos, ...documentos, ...leiaute, ...valores, ...retencoes, ...semEsquema, ...semCodigo, ...propriaSemEsquema, ...iss, ...ibscbs, ...pelaOrigem];
 conferir("todo achado de cada módulo traz fonte, detalhe e lista de tags", todos.length > 0 && bemFormados(todos));
 
 console.log(falhas === 0 ? "\nTeste dos módulos do validador passou." : `\n${falhas} teste(s) falharam.`);

@@ -1,6 +1,6 @@
 {
   "versao": 2,
-  "descricao": "Regras aplicadas pelo validador além das conferências calculadas em código. Cada regra informa a fonte em que se apoia. O campo tags usa o caminho completo da tag no leiaute 1.01 do Nacional e liga o achado ao popup de regras de negócio. Em mensagem e fonte, {leiaute} vira a versão do leiaute conferido.",
+  "descricao": "Regras aplicadas pelo validador além das conferências calculadas em código. Cada regra informa a fonte em que se apoia. O campo tags usa o caminho completo da tag no leiaute 1.02 do Nacional e liga o achado ao popup de regras de negócio; na nota conferida no 1.01, a tag que mudou de lugar é trocada pela posição antiga. Em mensagem e fonte, {leiaute} vira a versão do leiaute conferido.",
   "apelidos": {
     "cpfcnpj": "cpfCnpj",
     "cpfCNPJ": "cpfCnpj",
@@ -192,9 +192,9 @@
       "quantidade": 3,
       "severidade": "alerta",
       "titulo": "CST do IBS e da CBS fora do tamanho do leiaute",
-      "mensagem": "O leiaute {leiaute} define o CST do grupo gIBSCBS como numérico com tamanho 3.",
-      "fonte": "XSD {leiaute} (CST do grupo gIBSCBS)",
-      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/CST"]
+      "mensagem": "O leiaute {leiaute} define o CST do IBS e da CBS como numérico com tamanho 3.",
+      "fonte": "XSD {leiaute} (CST do IBS e da CBS)",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/CST"]
     },
     {
       "id": "ibscbs-cct-digitos",
@@ -205,7 +205,7 @@
       "titulo": "cClassTrib fora do tamanho do leiaute",
       "mensagem": "O leiaute {leiaute} define cClassTrib como numérico com tamanho 6.",
       "fonte": "XSD {leiaute} (cClassTrib)",
-      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/cClassTrib"]
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/cClassTrib"]
     }
   ]
 }
