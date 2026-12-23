@@ -3,7 +3,8 @@ import https from "node:https";
 const CAMINHOS_DO_ADN = [
   "/parametrizacao/{item}/convenio",
   "/parametrizacao/{item}/{codigoTributacao}/{competencia}/aliquota",
-  "/parametrizacao/{item}/{inscricaoFederal}/{competencia}/beneficio",
+  "/parametrizacao/{item}/{competencia}/servicos",
+  "/parametrizacao/{codigoMunicipio}/{item}/{competencia}/beneficio",
   "/cnc/consulta/cad"
 ];
 const CAMINHOS_DA_SEFIN = ["/SefinNacional/nfse/{item}", "/SefinNacional/dps/{item}"];

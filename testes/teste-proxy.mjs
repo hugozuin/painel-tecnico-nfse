@@ -96,7 +96,7 @@ conferir("parâmetros de consulta liberados iguais aos do catálogo",
   JSON.stringify(Object.fromEntries(Object.entries(CONSULTAS_LIBERADAS).map(([caminho, chaves]) => [caminho, [...chaves].sort()]))) === JSON.stringify(consultasDoCatalogo),
   JSON.stringify(consultasDoCatalogo));
 const exemplosDoCatalogo = {
-  item: "4115200", codigoTributacao: "06.04.01.002", competencia: "2026-01", inscricaoFederal: "12345678000195"
+  item: "4115200", codigoTributacao: "06.04.01.002", competencia: "2026-01", codigoMunicipio: "4115200"
 };
 const urlDoCatalogo = (rota, endereco) => {
   const caminho = rota.caminho.replace(/\{(\w+)\}/g, (_, nome) => exemplosDoCatalogo[nome] ?? "33".repeat(25));

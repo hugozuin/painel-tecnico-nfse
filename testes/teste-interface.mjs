@@ -370,6 +370,9 @@ for (const id of ["nfse-chave", "dps"]) {
   conferir(`${id}: popup com data e fonte`, estadoDoPopup().texto.includes("Produção desde 08/12/2026.") && estadoDoPopup().texto.includes("conferida em"), estadoDoPopup().texto);
   tecla("Escape");
 }
+await abrir("servicos-municipio");
+await aguardarAte(() => document.querySelector(".tela .situacao"));
+conferir("serviços do município: distintivo do item dos Parâmetros Municipais", document.querySelector(".tela .situacao")?.textContent.includes("Parâmetros Municipais"), document.querySelector(".tela .situacao")?.textContent);
 await abrir("convenio");
 await esperar(50);
 conferir("rota sem item da nota fica sem distintivo", !document.querySelector(".tela .situacao") && document.querySelector(".tela .situacao-legenda").hidden);

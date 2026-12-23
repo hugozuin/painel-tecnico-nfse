@@ -92,27 +92,55 @@
       "ordem": 2
     },
     {
-      "id": "beneficio",
+      "id": "servicos-municipio",
       "grupo": "Nacional",
-      "titulo": "Benefício municipal",
-      "resumo": "Consulta benefícios concedidos a um contribuinte em uma competência.",
+      "titulo": "Serviços do município",
+      "resumo": "Lista os serviços que o município parametrizou em uma data, com código, descrição e alíquota.",
       "metodo": "GET",
       "servidor": "adn",
-      "caminho": "/parametrizacao/{item}/{inscricaoFederal}/{competencia}/beneficio",
+      "caminho": "/parametrizacao/{item}/{competencia}/servicos",
       "entrada": {
         "tipo": "lote",
         "rotulo": "Códigos IBGE dos municípios",
-        "exemplo": "3106200"
+        "exemplo": "4115200"
       },
       "campos": [
         {
-          "id": "inscricaoFederal",
-          "rotulo": "CPF ou CNPJ",
+          "id": "competencia",
+          "rotulo": "Data de competência",
+          "tipo": "data",
+          "obrigatorio": true,
+          "destino": "caminho.competencia"
+        }
+      ],
+      "resultado": {
+        "tipo": "json"
+      },
+      "ordem": 3
+    },
+    {
+      "id": "beneficio",
+      "grupo": "Nacional",
+      "titulo": "Benefício municipal",
+      "resumo": "Consulta os parâmetros de benefícios municipais, pelo número de cada um, em uma competência.",
+      "metodo": "GET",
+      "servidor": "adn",
+      "caminho": "/parametrizacao/{codigoMunicipio}/{item}/{competencia}/beneficio",
+      "entrada": {
+        "tipo": "lote",
+        "rotulo": "Números dos benefícios",
+        "exemplo": "Número com 14 dígitos (tag nBM da nota), um por linha"
+      },
+      "campos": [
+        {
+          "id": "codigoMunicipio",
+          "rotulo": "Código IBGE do município",
           "tipo": "texto",
           "obrigatorio": true,
-          "destino": "caminho.inscricaoFederal",
+          "destino": "caminho.codigoMunicipio",
           "somenteNumeros": true,
-          "mascara": "cpfCnpj"
+          "mascara": "9999999",
+          "dica": "Os 7 primeiros dígitos do número do benefício."
         },
         {
           "id": "competencia",
@@ -126,7 +154,7 @@
       "resultado": {
         "tipo": "json"
       },
-      "ordem": 3
+      "ordem": 4
     },
     {
       "id": "cnc",
@@ -156,7 +184,7 @@
       "resultado": {
         "tipo": "json"
       },
-      "ordem": 4
+      "ordem": 5
     },
     {
       "id": "nfse-chave",
@@ -175,7 +203,7 @@
       "resultado": {
         "tipo": "json"
       },
-      "ordem": 5
+      "ordem": 6
     },
     {
       "id": "dps",
@@ -195,7 +223,7 @@
       "resultado": {
         "tipo": "json"
       },
-      "ordem": 6
+      "ordem": 7
     }
   ]
 }

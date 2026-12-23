@@ -647,9 +647,10 @@
         "situacao": "naoDepende",
         "detalhe": "É uma consulta do Nacional, fora da API PlugNotas."
       },
-      "observacao": "O Painel ainda não faz essa consulta. A página de implantações traz 25/11/2026 como a data do Release 2 na produção restrita.",
+      "observacao": "A página de implantações traz 25/11/2026 como a data do Release 2 na produção restrita.",
       "fontes": ["cronograma", "implantacoes"],
-      "tags": []
+      "tags": [],
+      "rotas": ["servicos-municipio"]
     },
     {
       "id": "tomador-intermediario",

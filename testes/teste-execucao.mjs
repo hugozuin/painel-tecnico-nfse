@@ -747,6 +747,13 @@ conferir("DPS colada com o prefixo do XML vai só com os 42 números aos dois am
   comPrefixo.join(" ") === `https://sefin.nfse.gov.br/SefinNacional/dps/${identificadorFicticio} https://sefin.nfse.gov.br/v2/dps/${identificadorFicticio}`, comPrefixo.join(" "));
 conferir("Retorno mostra a DPS como foi digitada", document.querySelector(".tela .retorno header .mono").textContent === `DPS${identificadorFicticio}`);
 
+console.log("\n== parâmetros municipais: serviços e benefício ==");
+const servicosDoMunicipio = await consultarNoNacional("servicos-municipio", ["3106200"], { campos: { "Data de competência": "2026-12-01" } });
+conferir("serviços do município pela data de competência", servicosDoMunicipio.join() === "https://adn.nfse.gov.br/parametrizacao/3106200/2026-12-01/servicos", servicosDoMunicipio.join());
+const beneficios = await consultarNoNacional("beneficio", ["31062000100001", "31062000100002"], { campos: { "Código IBGE do município": "3106200", "Competência": "2026-12" } });
+conferir("benefício pelo número, uma consulta por número da lista",
+  beneficios.sort().join() === ["31062000100001", "31062000100002"].map((numero) => `https://adn.nfse.gov.br/parametrizacao/3106200/${numero}/2026-12/beneficio`).join(), beneficios.join());
+
 console.log("\n== destino da API Key em todos os fluxos ==");
 const comChave = chamadas.filter((c) => c.chave);
 conferir("toda chamada com API Key vai só para a API PlugNotas",
