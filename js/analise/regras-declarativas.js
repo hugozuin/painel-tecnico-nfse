@@ -1,5 +1,5 @@
 import { achado } from "./achado.js";
-import { resolverCaminho, preenchido } from "./caminhos.js";
+import { noMesmoItem, preenchido, resolverCaminho } from "./caminhos.js";
 
 const FONTE_PADRAO_DAS_REGRAS = "definicoes/regras-validacao.json";
 
@@ -35,15 +35,11 @@ function aplicarRegra(documento, regra) {
 }
 
 function conferirCondicional(documento, regra, registrar) {
-  const relativo = regra.exige.replace(/^.*\[\]\./, "");
   resolverCaminho(documento, regra.campo).forEach(({ valor, caminho }) => {
     const dispara = regra.quandoPreenchido ? preenchido(valor) : (regra.quandoValorEm || []).map(String).includes(String(valor));
     if (!dispara) return;
-    const pai = caminho.split(".").slice(0, -1).join(".");
-    const base = pai ? resolverCaminho(documento, pai.replace(/\[\d+\]/g, "[]"))
-      .find((ponto) => ponto.caminho === pai)?.valor : documento;
-    const exigido = relativo.split(".").reduce((atual, parte) => (atual === null || atual === undefined ? atual : atual[parte]), base);
-    if (!preenchido(exigido)) registrar(pai ? `${pai}.${relativo}` : relativo, regra.mensagem);
+    const exigido = noMesmoItem(caminho, regra.exige);
+    if (!resolverCaminho(documento, exigido).some((ponto) => preenchido(ponto.valor))) registrar(exigido, regra.mensagem);
   });
 }
 

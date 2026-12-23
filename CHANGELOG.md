@@ -49,6 +49,9 @@
   `versaoEsquema` não é um dos aceitos pela documentação. O achado ligado à
   NT 009 mostra a situação do item, com datas e fontes, e diz que vale só para
   nota emitida pelo Nacional.
+- Correção no validador: "Exigibilidade suspensa sem número de processo" e
+  "Tributação imune sem tipo de imunidade" apareciam mesmo com
+  `processoSuspensao` e `tipoImunidade` informados.
 - O validador ganha o seletor **Ambiente da empresa no PlugNotas**, com Produção
   ou Homologação. Na homologação, a nota sem RTC009 vira erro, porque a Sefin a
   rejeita com E1235.

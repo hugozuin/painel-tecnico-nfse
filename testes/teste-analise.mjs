@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { achado, FONTES } from "../js/analise/achado.js";
-import { percorrerValores, resolverCaminho, preenchido } from "../js/analise/caminhos.js";
+import { noMesmoItem, percorrerValores, resolverCaminho, preenchido } from "../js/analise/caminhos.js";
 import { CHAVES, criarContexto, chavesDoJson, esquemaDaNota, regraDoAnexo, significadoDoCodigo } from "../js/analise/contexto.js";
 import { analisarEsquema } from "../js/analise/esquema.js";
 import { aplicarRegrasDeclarativas } from "../js/analise/regras-declarativas.js";
@@ -62,6 +62,16 @@ const visitados = [];
 percorrerValores({ a: [1, { b: "x" }], c: null }, "", (valor, caminho) => visitados.push(`${caminho}=${valor}`));
 conferir("percorrerValores visita folhas com o caminho e pula nulos", visitados.join() === "a[0]=1,a[1].b=x", visitados.join());
 conferir("resolverCaminho aceita objeto no lugar de lista", resolverCaminho({ servico: { a: 1 } }, "servico[].a").map((ponto) => ponto.caminho).join() === "servico.a");
+conferir("resolverCaminho com índice traz só aquele item", resolverCaminho({ servico: [{ a: 1 }, { a: 2 }] }, "servico[1].a").map(({ valor, caminho }) => `${caminho}=${valor}`).join() === "servico[1].a=2");
+const mesmoItem = [
+  ["servico[1].iss.exigibilidade", "servico[].iss.processoSuspensao", "servico[1].iss.processoSuspensao"],
+  ["servico.iss.exigibilidade", "servico[].iss.processoSuspensao", "servico.iss.processoSuspensao"],
+  ["servico[0].grupo.lista[2].tipo", "servico[].grupo.lista[].descricao", "servico[0].grupo.lista[2].descricao"],
+  ["servico[0].grupo.lista[2].tipo", "servico[].grupo.outra[].tipo", "servico[0].grupo.outra[].tipo"],
+  ["servico[0].codigo", "tomador.nome", "tomador.nome"]
+];
+conferir("noMesmoItem leva o caminho da regra para o item em que o campo está", mesmoItem.every(([real, alvo, esperado]) => noMesmoItem(real, alvo) === esperado),
+  mesmoItem.map(([real, alvo]) => noMesmoItem(real, alvo)).join(" | "));
 conferir("preenchido ignora espaço, nulo e indefinido", preenchido(0) && !preenchido("  ") && !preenchido(null) && !preenchido(undefined));
 
 console.log("\n== contexto ==");
@@ -124,6 +134,11 @@ console.log("\n== regras declarativas ==");
 const declarativas = daNota(aplicarRegrasDeclarativas, { prestador: { cpfcnpj: "1" }, servico: [{ codigo: "01.01" }] });
 conferir("código do serviço fora do formato, com o caminho real da lista", tem(declarativas, "erro", "Código do serviço sem 6 dígitos", "servico[0].codigo"), resumo(declarativas));
 conferir("prestador sem CPF ou CNPJ", tem(declarativas, "erro", "CPF ou CNPJ do prestador ausente", "prestador.cpfCnpj"), resumo(declarativas));
+const suspensa = (...grupos) => daNota(aplicarRegrasDeclarativas, { servico: grupos.map((iss) => ({ iss })) }).filter((item) => /número de processo|tipo de imunidade/.test(item.titulo));
+conferir("condicional: só o item sem o campo exigido, com o caminho real",
+  suspensa({ exigibilidade: 6, processoSuspensao: "123" }, { exigibilidade: 7 }).map((item) => item.campo).join() === "servico[1].iss.processoSuspensao",
+  resumo(suspensa({ exigibilidade: 6, processoSuspensao: "123" }, { exigibilidade: 7 })));
+conferir("condicional: campo exigido presente não gera achado", suspensa({ tipoTributacao: 2, tipoImunidade: 3 }, { exigibilidade: 1 }).length === 0, resumo(suspensa({ tipoTributacao: 2, tipoImunidade: 3 })));
 conferir("regras declarativas sem achado na nota limpa", daNota(aplicarRegrasDeclarativas, notaLimpa).length === 0, resumo(daNota(aplicarRegrasDeclarativas, notaLimpa)));
 
 console.log("\n== texto ==");
