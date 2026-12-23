@@ -40,8 +40,7 @@ function garantirPopup() {
   if (estado.popup) return;
   estado.situacao = criar("span", { class: "info-popup-situacao" });
   estado.corpo = criar("div", { class: "info-popup-corpo", tabIndex: -1 });
-  estado.corpo.addEventListener("click", (evento) => { if (evento.target.closest("summary")) fixar(); });
-  estado.corpo.addEventListener("toggle", acompanharOConteudo, true);
+  estado.corpo.addEventListener("click", aoClicarNoConteudo);
   const botaoFechar = criar("button", { type: "button", class: "info-popup-fechar", texto: "×", aoClicar: fecharPopup });
   botaoFechar.setAttribute("aria-label", "Fechar");
   estado.popup = criar("div", { class: "info-popup", hidden: true }, [
@@ -90,6 +89,13 @@ function posicionar(icone) {
   popup.style.left = `${Math.max(MARGEM_DA_JANELA, esquerda)}px`;
   popup.style.top = `${ficaAbaixo ? area.bottom + DISTANCIA_DO_ICONE : area.top - DISTANCIA_DO_ICONE - popup.offsetHeight}px`;
   manterNaJanela();
+}
+
+function aoClicarNoConteudo(evento) {
+  const resumo = evento.target.closest("summary");
+  if (!resumo) return;
+  fixar();
+  resumo.parentElement.addEventListener("toggle", acompanharOConteudo, { once: true });
 }
 
 function acompanharOConteudo() {

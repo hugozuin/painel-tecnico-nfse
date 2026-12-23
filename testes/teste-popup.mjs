@@ -30,6 +30,7 @@ const evento = (tipo, alvo, extra = {}) => alvo.dispatchEvent(new dom.window.Mou
 const CLIQUE_DO_MOUSE = { detail: 1 };
 const tecla = (nome) => document.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: nome, bubbles: true }));
 const corpo = () => document.querySelector(".info-popup-corpo");
+const botaoCopiar = () => [...document.querySelectorAll(".info-popup button")].find((botao) => botao.textContent === "Copiar");
 const colocarNaPagina = (leiaute, entrada) => {
   tecla("Escape");
   const icone = iconeDaTag(leiaute, entrada);
@@ -138,7 +139,7 @@ Object.defineProperty(dom.window.HTMLElement.prototype, "innerText", { configura
 rejeicoes[0].open = true;
 const [regraAberta, regraFechada] = comVariasRegras.regras;
 conferir("controle: o texto visível só traz a rejeição aberta", corpo().innerText.includes(regraAberta.regra) && !corpo().innerText.includes(regraFechada.regra));
-evento("click", [...document.querySelectorAll(".info-popup button")].find((botao) => botao.textContent === "Copiar"), CLIQUE_DO_MOUSE);
+evento("click", botaoCopiar(), CLIQUE_DO_MOUSE);
 await esperar(20);
 conferir("Copiar leva também o que está fechado", comVariasRegras.regras.every((regra) => copiado.includes(regra.regra)) && copiado.includes("Fontes"), copiado.slice(0, 200));
 conferir("depois de copiar, cada rejeição volta a ficar como estava", rejeicoes.map((rejeicao) => rejeicao.open).join() === rejeicoes.map((_, i) => i === 0).join());
@@ -175,9 +176,9 @@ const areaDoPopup = () => {
 };
 const dentroDaJanela = ({ left, top, right, bottom }) => left >= MARGEM && top >= MARGEM && right <= window.innerWidth - MARGEM && bottom <= window.innerHeight - MARGEM;
 const cobre = (area, outra) => area.left < outra.right && area.right > outra.left && area.top < outra.bottom && area.bottom > outra.top;
-const abrirNaPosicao = (left, top, alturaDoConteudo) => {
+const abrirNaPosicao = (left, top, alturaDoConteudo, entrada = comVariasRegras) => {
   medidas.alturaDoConteudo = alturaDoConteudo;
-  const iconeNaPosicao = colocarNaPagina(leiauteNovo, comVariasRegras);
+  const iconeNaPosicao = colocarNaPagina(leiauteNovo, entrada);
   const area = { left, top, right: left + LADO_DO_ICONE, bottom: top + LADO_DO_ICONE };
   iconeNaPosicao.getBoundingClientRect = () => area;
   evento("mouseover", iconeNaPosicao);
@@ -212,6 +213,15 @@ evento("click", rejeicoesDe(corpo())[0].querySelector("summary"), CLIQUE_DO_MOUS
 await esperar(50);
 conferir("abrir uma rejeição que faz o popup crescer o mantém na janela", dentroDaJanela(antesDeCrescer) && dentroDaJanela(areaDoPopup())
   && areaDoPopup().bottom - areaDoPopup().top === 500, `${JSON.stringify(antesDeCrescer)} ${JSON.stringify(areaDoPopup())}`);
+
+const areaDoIcone = abrirNaPosicao(MARGEM, 300, 2000, { ...comVariasRegras, notas: "Nota curta." });
+const areaAoAbrir = JSON.stringify(areaDoPopup());
+await esperar(50);
+conferir("bloco que já começa aberto não move o popup nem cobre o ícone", corpo().querySelector("details[open]") && JSON.stringify(areaDoPopup()) === areaAoAbrir
+  && !cobre(areaDoPopup(), areaDoIcone), `${areaAoAbrir} ${JSON.stringify(areaDoPopup())}`);
+evento("click", botaoCopiar(), CLIQUE_DO_MOUSE);
+await esperar(50);
+conferir("Copiar não move o popup", JSON.stringify(areaDoPopup()) === areaAoAbrir, `${areaAoAbrir} ${JSON.stringify(areaDoPopup())}`);
 
 console.log(falhas === 0 ? "\nTeste do popup das tags passou." : `\n${falhas} teste(s) falharam.`);
 process.exit(falhas === 0 ? 0 : 1);
