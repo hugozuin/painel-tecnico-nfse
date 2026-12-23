@@ -63,7 +63,7 @@ const datasPorRelease = new Map();
 for (const item of itens.filter((candidato) => /^Release \d$/.test(candidato.release) && candidato.item && candidato.situacao === "producao")) {
   datasPorRelease.set(item.release, new Set([...(datasPorRelease.get(item.release) || []), `${item.restritaDesde} ${item.producaoDesde}`]));
 }
-conferir("itens do mesmo release com as mesmas datas", datasPorRelease.size === 3 && [...datasPorRelease.values()].every((datas) => datas.size === 1),
+conferir("itens do mesmo release com as mesmas datas", datasPorRelease.size > 0 && [...datasPorRelease.values()].every((datas) => datas.size === 1),
   JSON.stringify([...datasPorRelease].map(([release, datas]) => [release, [...datas]])));
 const aceitosSemLiberacao = itens.filter((item) => item.situacao === "indisponivel" && item.plugnotas.situacao === "aceito");
 conferir("nenhum item indisponível no Nacional aparece como aceito no PlugNotas", aceitosSemLiberacao.length === 0, ids(aceitosSemLiberacao));

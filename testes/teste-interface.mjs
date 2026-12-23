@@ -362,8 +362,6 @@ const celulas = (item) => [...(linhasDaNota.find((linha) => linha.dataset.item =
 conferir("uma linha por item do catálogo, na ordem", linhasDaNota.map((linha) => linha.dataset.item).join() === catalogoDaNota.itens.map((item) => item.id).join());
 conferir("data da última conferência na tela", document.querySelector(".tela").textContent.includes(`Conferido em ${catalogoDaNota.conferidoEm.split("-").reverse().join("/")}`));
 conferir("item em produção com as duas datas", celulas("2.3").slice(2).join("|") === "Release 1|Em produção|20/10/2026|08/12/2026|Aceito com RTC009", celulas("2.3").join("|"));
-conferir("item sem data não mostra data", celulas("2.8").slice(3).join("|") === "Ainda não disponível|sem data|sem data|Erro 400 com RTC009", celulas("2.8").join("|"));
-conferir("item previsto mostra a previsão", celulas("2.4").slice(3, 6).join("|") === "Ainda não disponível|prevista 24/12/2026|prevista 24/12/2026", celulas("2.4").join("|"));
 conferir("legenda soma todos os itens", [...document.querySelectorAll(".situacao-legenda p")]
   .reduce((soma, linha) => soma + Number(linha.textContent.match(/ (\d+) ite/)?.[1]), 0) === catalogoDaNota.itens.length);
 evento("mouseover", linhasDaNota.find((linha) => linha.dataset.item === "2.16").querySelector(".info-icone"));
@@ -374,6 +372,17 @@ conferir("fontes do popup abrem em outra aba, sem levar a origem",
   [...document.querySelectorAll(".info-popup .lista-de-fontes a")].every((link) => link.href.startsWith("https://") && link.target === "_blank" && link.rel === "noopener noreferrer"));
 tecla("Escape");
 conferir("todas as fontes do catálogo listadas", document.querySelectorAll(".tela .lista-de-fontes a").length === Object.keys(catalogoDaNota.fontes).length);
+const { definicoes } = await import("../js/definicoes.js");
+const itensDoCatalogo = definicoes.situacao.itens;
+const itemNaoLiberado = (id, previsao) => ({ id, assunto: "Item fictício", release: "", situacao: "indisponivel", restritaDesde: "", producaoDesde: "", previsao,
+  plugnotas: { situacao: "recusado", detalhe: "Volta com erro." }, fontes: ["cronograma"], tags: [] });
+definicoes.situacao.itens = [itemNaoLiberado("sem-data", ""), itemNaoLiberado("previsto", "2027-01-15")];
+await abrir("validador");
+await abrir("situacao");
+const situacaoEDatas = (item) => [...document.querySelectorAll(`.tela tr[data-item="${item}"] td`)].slice(3).map((celula) => celula.textContent).join("|");
+conferir("item sem data não mostra data", situacaoEDatas("sem-data") === "Ainda não disponível|sem data|sem data|Erro 400 com RTC009", situacaoEDatas("sem-data"));
+conferir("item previsto mostra a previsão", situacaoEDatas("previsto") === "Ainda não disponível|prevista 15/01/2027|prevista 15/01/2027|Erro 400 com RTC009", situacaoEDatas("previsto"));
+definicoes.situacao.itens = itensDoCatalogo;
 
 console.log("\n== situação da NT 009 nas rotas do Nacional ==");
 for (const id of ["nfse-chave", "dps"]) {
@@ -395,6 +404,9 @@ await esperar(50);
 conferir("rota sem item da nota fica sem distintivo", !document.querySelector(".tela .situacao") && document.querySelector(".tela .situacao-legenda").hidden);
 
 console.log("\n== relação IBS e CBS ==");
+const itensDaAtividade = catalogoDaNota.itens.filter(({ tabelas }) => tabelas?.includes("atividadesSN"));
+const rotuloDoItem = ({ situacao }) => catalogoDaNota.situacoes[situacao].rotulo;
+const dizASituacaoDaAtividade = (texto) => itensDaAtividade.every((item) => texto.includes(item.assunto) && texto.includes(rotuloDoItem(item)));
 await abrir("ibscbs");
 const campo = document.querySelector('.tela input[type="search"]');
 await digitar(campo, "01.01");
@@ -407,10 +419,10 @@ const iconeAtividade = [...linha90.querySelectorAll(".info-icone")].find((icone)
 evento("mouseover", iconeAtividade);
 await esperar(30);
 conferir("atividade do Simples Nacional com a descrição e a situação do campo", estadoDoPopup().texto.includes("Prestação de serviços")
-  && estadoDoPopup().texto.includes("NT 009, item 2.4") && estadoDoPopup().texto.includes("Ainda não disponível"), estadoDoPopup().texto);
+  && dizASituacaoDaAtividade(estadoDoPopup().texto), estadoDoPopup().texto);
 tecla("Escape");
 const selosDaTela = () => [...document.querySelectorAll(".tela .situacao .badge")].map((selo) => selo.textContent).join();
-conferir("busca por item mostra o aviso do Portal e a situação da atividade", selosDaTela() === "Ainda não disponível"
+conferir("busca por item mostra o aviso do Portal e a situação da atividade", selosDaTela() === itensDaAtividade.map(rotuloDoItem).join()
   && document.querySelector(".tela .aviso-caixa")?.textContent.includes("apenas um trabalho inicial"));
 const iconeClass = linha90.querySelector(".chips .info-icone");
 evento("mouseover", iconeClass);
