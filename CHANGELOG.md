@@ -1,5 +1,45 @@
 # Histórico de versões
 
+## 4.4.0 (dezembro de 2026): ambiente 2 da produção e parâmetros municipais
+
+### Mudanças visíveis
+
+- **NFSe por chave de acesso** e **DPS por identificador** passam a procurar a
+  nota nos dois ambientes da produção do Nacional: começam pelo 1 e, se ele
+  responder que ela não existe (404), seguem para o 2, onde fica a nota emitida
+  com RTC009. Qualquer outra falha aparece como está. O Retorno e o texto
+  copiado mostram o status e a URL de cada ambiente.
+- A consulta de DPS aceita o identificador com ou sem o prefixo `DPS`, que o
+  ambiente 2 e a produção restrita recusam.
+- Tela nova **Serviços do município**: lista os serviços que o município
+  parametrizou no Nacional em uma data, com código, descrição e alíquota.
+- **Benefício municipal** passa a consultar pelo número do benefício (tag `nBM`)
+  e pelo código IBGE do município. Antes pedia o CPF ou CNPJ, mas a API recebe o
+  número.
+- **De-para do Nacional:** mais 31 tags do leiaute 1.01 mostram os nomes usados
+  no componente, e o popup diz em que data a lib e o componente foram lidos.
+- Correção no de-para: o `cNaoNIF` do fornecedor, em `gReeRepRes`, apontava para
+  o campo da dedução. Passa a apontar para o `fornecedor.naoNif` de
+  `documentosReferenciados`.
+- Correção no de-para: cinco tags do 1.01, quatro delas também no 1.02 (ex.:
+  `docRef`), diziam que o PlugNotas as preenche com valor fixo, numeração ou
+  cadastro da empresa. As fontes só mostram que o componente lê um campo sem
+  ligação conhecida com o JSON, e é isso que o popup passa a dizer.
+
+### Mudanças internas
+
+- O repasse libera os caminhos por domínio: o `/v2` vale só na Sefin de
+  produção, e o log mantém `v2` na rota.
+- `ambientes` do `rotas-nacional.json` traz, por servidor, a lista de endereços
+  a consultar, na ordem, e as telas recebem `contexto.bases(rota)` no lugar de
+  `contexto.base`. `entrada.removerPrefixo` é novo no catálogo.
+- No gerador, o nome que o script do componente só consulta deixa de virar origem
+  da tag quando a nota já confirma a chave da lib em todas as notas.
+- `leitura-dos-insumos.json` guarda a data da leitura do componente
+  (`componenteLidoEm`), separada da data da leitura da lib.
+- Os branches passam a seguir o padrão Conventional Branch, com nome que diz o que
+  fazem.
+
 ## 4.3.0 (dezembro de 2026): adequação à Nota Técnica 009
 
 ### Mudanças visíveis

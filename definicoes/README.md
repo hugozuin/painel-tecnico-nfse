@@ -100,6 +100,11 @@ por parte ("Itens 1 a 50 de 120") e, se o lote for cancelado, as partes não
 enviadas. Rota sensível espera 150 ms entre partes. Hoje só a interrupção usa
 (50, informação do Hugo; a documentação da API não traz o limite).
 
+`entrada.removerPrefixo` (texto, só em `lote`): sai do começo do item antes do
+envio, quando o item o traz. O Retorno mostra o item como foi digitado. Hoje só
+a consulta de DPS usa (`DPS`), porque o ambiente 2 da produção e a produção
+restrita recusam o identificador com o prefixo.
+
 ### Atributos de `campos[]`
 
 | Atributo | Descrição |
@@ -122,10 +127,10 @@ recusa o valor incompleto antes de chamar a API.
 | Valor | Resultado | Uso atual |
 |---|---|---|
 | Padrão com `9` para dígito e `.`, `/` ou `-` como separador | `99.99.99.999` vira `06.04.01.002` | Código de tributação (alíquota) |
-| `9999999` | Só dígitos, até 7 | Código IBGE do município (CNC) |
+| `9999999` | Só dígitos, até 7 | Código IBGE do município (CNC e benefício) |
 | `cnpj` | `00.000.000/0000-00` | CNPJ do prestador (consulta por idIntegracao) |
 | `cpf` | `000.000.000-00` | Nenhum |
-| `cpfCnpj` | CPF até 11 dígitos, CNPJ acima disso | Consulta por período, benefício |
+| `cpfCnpj` | CPF até 11 dígitos, CNPJ acima disso | Consulta por período |
 
 Com `somenteNumeros`, os separadores saem antes do envio; sem ele, o valor
 segue formatado, como o código de tributação no caminho da alíquota.
@@ -183,13 +188,25 @@ interruptor, ambos dentro do cartão Requisição.
 
 `rotas-nacional.json` segue o mesmo formato, com duas diferenças:
 
-- `ambientes` lista produção e produção restrita, com o endereço do ADN e da
-  Sefin de cada um; o consultor escolhe na tela.
 - Cada rota tem `servidor`: `adn` ou `sefin`.
+- `ambientes` lista produção e produção restrita, que o consultor escolhe na
+  tela. Cada um traz, por servidor, a lista de endereços a consultar, na ordem:
+
+  ```json
+  "sefin": [
+    { "rotulo": "Ambiente 1 (leiaute 1.01)", "endereco": "https://sefin.nfse.gov.br/SefinNacional" },
+    { "rotulo": "Ambiente 2 (leiaute 1.02)", "endereco": "https://sefin.nfse.gov.br/v2" }
+  ]
+  ```
+
+  O item só passa ao endereço seguinte se o anterior responder 404; qualquer
+  outra resposta fica como está. `rotulo` só é preciso com mais de um endereço:
+  é o nome que o Retorno mostra ao lado do status de cada consulta.
 
 As consultas passam pelo repasse `api/proxy`, com o certificado A1 carregado na
-tela. Domínio novo também precisa entrar em `DOMINIOS_LIBERADOS`, em
-`api/proxy.js`, com teste.
+tela. Domínio ou caminho novo também precisa entrar em `CAMINHOS_LIBERADOS`, e
+parâmetro de consulta, em `CONSULTAS_LIBERADAS`, os dois em `api/proxy.js`, com
+teste.
 
 ## Regras do validador
 

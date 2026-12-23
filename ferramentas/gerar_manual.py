@@ -165,13 +165,18 @@ def construir():
                        "notificação ao endpoint configurado e pede confirmação antes.", corpo))
     h.append(Paragraph("Download de XML e de PDF salvam um arquivo por linha da lista. Regerar PDF, e-mail, cancelamento, "
                        "status do cancelamento, eventos, sincronização e interrupção seguem o catálogo de rotas. As telas "
-                       "do Nacional consultam convênio, alíquota, benefício, cadastro do contribuinte, NFSe por chave e DPS, "
-                       "com escolha entre produção e produção restrita. O DANFSe sai pela Consulta Pública, pelo Portal do "
-                       "Contribuinte ou pelo Painel Municipal, porque o Nacional desativou essa API em 03/08/2026.", corpo))
+                       "do Nacional consultam convênio, alíquota e serviços do município, benefício, cadastro do contribuinte, "
+                       "NFSe por chave e DPS, com escolha entre produção e produção restrita. O DANFSe sai pela Consulta "
+                       "Pública, pelo Portal do Contribuinte ou pelo Painel Municipal, porque o Nacional desativou essa API "
+                       "em 03/08/2026.", corpo))
+    h.append(Paragraph("Serviços do município lista tudo o que o município parametrizou em uma data. O benefício é consultado "
+                       "pelo número dele, de 14 dígitos (tag nBM da nota), junto do código IBGE do município, e não pelo CPF "
+                       "ou CNPJ.", corpo))
     h.append(Paragraph("Desde 08/12/2026 a produção do Nacional tem dois ambientes. A nota do PlugNotas sem versaoEsquema ou "
                        "com RTC007 fica no ambiente 1, com o leiaute 1.01; a nota com RTC009 fica no ambiente 2, com o "
-                       "leiaute 1.02. As consultas de NFSe por chave e de DPS ainda vão só ao ambiente 1, e a tela avisa: "
-                       "se a nota foi emitida com RTC009, não achar a nota não quer dizer que ela não existe.", corpo))
+                       "leiaute 1.02. As consultas de NFSe por chave e de DPS começam pelo ambiente 1 e, se ele responder que a "
+                       "nota não existe, seguem para o 2. O retorno mostra a resposta de cada um. Qualquer outra falha "
+                       "encerra a consulta no ambiente em que aconteceu.", corpo))
     h.append(Paragraph("As consultas do Nacional passam por um repasse da própria aplicação, porque os servidores do "
                        "gov.br não aceitam chamadas direto do navegador. Rodando o painel localmente essas telas não funcionam.", nota))
 
@@ -217,7 +222,7 @@ def construir():
                        "inferência pelos nomes do script e do mapeamento do componente, usados só como apoio. Quando a "
                        "ligação não vem da conferência, o popup diz de onde veio. As notas conferidas são do leiaute 1.01, e o "
                        "popup do 1.02 avisa quando a ligação foi herdada delas. O popup também mostra a tabela de conversão, "
-                       "as condições, o que a documentação da API diz do campo e as fontes com arquivo e linha.", corpo))
+                       "as condições, o que a documentação da API diz do campo e as fontes, com arquivo, linha e data da leitura.", corpo))
     h.append(Paragraph("Quando as fontes discordam (por exemplo, a lib lê um campo que a documentação não traz), a tag "
                        "mostra o aviso discreto Inconsistências nas fontes. O popup lista cada uma; para uma informação "
                        "precisa, valide nos scripts.", corpo))
@@ -288,8 +293,6 @@ def construir():
     h.append(item("O código que monta o XML a partir das chaves da lib não está entre as fontes. A ligação de cada "
                   "chave com a tag vem da conferência de notas, da documentação ou dos nomes do componente, e o popup "
                   "diz qual."))
-    h.append(item("As consultas de NFSe por chave e de DPS ainda não procuram a nota no ambiente 2, onde fica a nota "
-                  "emitida com RTC009."))
     h.append(item("O lado do PlugNotas no leiaute 1.02 vem da documentação da API e do que valia no 1.01, porque ainda não há "
                   "nota do 1.02 na conferência."))
     h.append(item("O validador confere CNPJ só com números. O Nacional aceita CNPJ com letras desde 10/08/2026, mas falta "

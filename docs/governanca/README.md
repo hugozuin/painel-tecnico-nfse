@@ -59,7 +59,7 @@ TecnoApps, da indicação do responsável de negócio e do revisor, do aceite da
 | Data de criação | 2026 (primeira versão como "Consulta e Sincronização de Notas") |
 | Nível de governança atual | Aplicação crítica |
 | Registro no TecnoApps | Pendente |
-| Versão | 4.3.0 |
+| Versão | 4.4.0 |
 
 ## Classificação: Aplicação crítica
 

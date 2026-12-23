@@ -10,7 +10,7 @@ Operações em lote na API PlugNotas, consultas ao Ambiente Nacional da NFS-e,
 de-para do XML do Nacional, relação IBS e CBS e validação do JSON de emissão,
 num único painel que roda no navegador.
 
-![Versão](https://img.shields.io/badge/vers%C3%A3o-4.3.0-4f46e5)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-4.4.0-4f46e5)
 ![Node](https://img.shields.io/badge/node-24.x-339933?logo=node.js&logoColor=white)
 ![Hospedagem](https://img.shields.io/badge/hospedagem-Vercel%20gru1-000000?logo=vercel&logoColor=white)
 ![Build](https://img.shields.io/badge/build-nenhum-6b7280)
@@ -100,13 +100,15 @@ cliente final.
 
 ### Ambiente Nacional
 
-- Consultas ao ADN e à Sefin: convênio, alíquota, benefício, CNC, NFS-e por
-  chave e DPS, em produção ou produção restrita. O DANFSe saiu porque o
-  Nacional desativou essa API em 03/08/2026; o documento sai pela Consulta
-  Pública, pelo Portal do Contribuinte ou pelo Painel Municipal.
+- Consultas ao ADN e à Sefin: convênio, alíquota e serviços do município,
+  benefício, CNC, NFS-e por chave e DPS, em produção ou produção restrita. O
+  DANFSe saiu porque o Nacional desativou essa API em 03/08/2026; o documento
+  sai pela Consulta Pública, pelo Portal do Contribuinte ou pelo Painel
+  Municipal.
 - A produção tem dois ambientes desde 08/12/2026: o 1, com o leiaute 1.01, e o
-  2, com o 1.02 da NT 009. NFS-e por chave e DPS consultam só o ambiente 1; a
-  nota emitida com `RTC009` fica no 2.
+  2, com o 1.02 da NT 009. NFS-e por chave e DPS começam pelo 1 e, se ele não
+  encontrar a nota, seguem para o 2, onde fica a emitida com `RTC009`. O cartão
+  **Retorno** mostra a resposta de cada um.
 - **As consultas exigem certificado digital.** O consultor carrega um A1
   ICP-Brasil (`.pfx` ou `.p12`), de qualquer CNPJ, e a senha na tela. O arquivo
   e a senha são lidos no navegador; só a chave e a cadeia seguem para o
@@ -420,8 +422,6 @@ operação e as exceções em aberto estão em
 
 ## Limitações conhecidas
 
-- **Ambiente 2 da produção.** NFS-e por chave e DPS ainda não consultam o
-  `/v2` da Sefin, onde fica a nota emitida com `RTC009`.
 - **Lado do PlugNotas no 1.02.** Vem da documentação da API e do que valia no
   1.01, porque a lib ainda não foi lida com `RTC009`. Parte das ligações sai
   dos nomes do componente; o popup diz de onde veio cada uma.
