@@ -3,8 +3,9 @@ docs.plugnotas.com.br carrega) e achata o esquema de emissão do Nacional em
 caminhos do JSON, com tipo, tamanho, valores aceitos e padrão. Lê também, na
 própria descrição, o nome do campo no XML e o que ela diz da NT 009: campo ou
 valor ainda não aceito pelo Nacional, já liberado (com as datas), que só vale
-com versaoEsquema RTC009 ou que a API recusa com RTC009, com o substituto. De
-cada grupo, traz também os campos que o esquema exige.
+com versaoEsquema RTC009 ou que a API recusa com RTC009, com o substituto; e o
+atributo do XML que a API define, com o campo que decide. De cada grupo, traz
+também os campos que o esquema exige.
 
 A marca de um grupo vale para tudo o que está dentro dele."""
 
@@ -24,6 +25,7 @@ SO_COM_RTC009 = re.compile(SEM_RTC009 + r",? o (?:campo|grupo)(?: inteiro)? é i
 VALOR_SO_COM_RTC009 = re.compile(r"O valor `(\w+)`[^\n]*só é aceito com `RTC009`")
 RECUSADO_COM_RTC009 = re.compile(
     r"(?:Não é aceito com `RTC009`|o campo é \*\*rejeitado\*\*|a API rejeita o campo|O campo \*\*não é aceito\*\*)(.*?)(?=" + SEM_RTC009 + r"|\Z)", re.S)
+DEFINIDO_PELA_API = re.compile(r"o atributo `(\w+)` do XML[^\n:]*? é definido pela API conforme [^\n:]*?`(\w+)`")
 CONDICOES_DA_RECUSA = (("valor maior que zero", "maiorQueZero"), ("valor diferente de zero", "diferenteDeZero"))
 NOME_NO_XML = re.compile(
     r"[Ee]nviad[oa]s?(?: no XML)? como (?:um |uma |o |o grupo )?`(?P<enviado>\w+)`(?: em `(?P<dentro>\w+)`)?"
@@ -131,6 +133,9 @@ def marcas_da_descricao(descricao):
     valores = VALOR_SO_COM_RTC009.findall(descricao)
     if valores:
         marcas["valoresSoComRtc009"] = valores
+    definido = DEFINIDO_PELA_API.search(descricao)
+    if definido:
+        marcas["definidoPelaApi"] = {"atributo": definido.group(1), "conforme": definido.group(2)}
     return marcas
 
 

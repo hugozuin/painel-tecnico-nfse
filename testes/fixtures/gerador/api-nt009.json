@@ -8,6 +8,7 @@
   } },
   "dadosNfseNacional": { "type": "object", "properties": {
    "versaoEsquema": { "type": "string", "description": "Esquema do teste. Preenche `vTeste` no XML e `vOutro` no XML." },
+   "versao": { "type": "string", "description": "Versão do teste, de envio opcional.\n\n* No teste, o atributo `versao` do XML é definido pela API conforme a conta e o `versaoEsquema` da nota: `9.8` com `RTC009` e `9.7` sem." },
    "reducao": {
     "type": "array",
     "description": "Reduções do teste (grupo `vRedTeste` no XML).\n\n* **Não é aceito com `RTC009`**: os grupos `vRedTeste` e `gTeste` viraram `vAjusteTeste`. Os domínios mudaram.\n* Informe os documentos em `servico[].ibscbs.ajuste` e o ajuste em `servico[].ibscbs.percentualAjuste` / `valorAjuste`.\n* Sem `versaoEsquema=RTC009` nada muda: o campo segue no `servico[].ibscbs.moveis`.",

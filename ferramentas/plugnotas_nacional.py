@@ -15,6 +15,12 @@ da documentação pública da API.
         informação dentro do grupo novo (ligação por substituição). A leitura
         que era só apoio de um campo recusado sai junto com ele
 
+Cada leiaute usa as próprias notas. Valor curto ou zerado que coincide só liga
+um campo à tag sem outra ligação ou cujas ligações as notas contradizem, e a tag
+que o leiaute descreve como concatenação de campos não é comparada com um só. O
+atributo que a documentação diz ser definido pela API fica com o campo que
+decide, nos dois leiautes.
+
 Sem uma leitura da lib que conheça o RTC009, o 1.02 usa o que ela faz com
 RTC007, porque a documentação da API diz que o RTC009 inclui todas as regras
 dele."""
@@ -34,6 +40,7 @@ ANCORAS_DA_DOCUMENTACAO = {
     "servico[].ibscbs": DPS + "IBSCBS/",
 }
 MARCA_DO_CAMPO_DE_FORA = {"1.01": "soComRtc009", "1.02": "recusadoComRtc009"}
+TAG_COMPOSTA = "concatenação de campos"
 ABREVIACOES = (("codigo", "cod"), ("descricao", "desc"), ("numero", "num"), ("inscricao", "insc"))
 PALAVRAS_GENERICAS = {
     "tipo", "tipos", "codigo", "valor", "valores", "numero", "descricao", "grupo", "informacoes", "informacao",
@@ -69,7 +76,7 @@ def nos_da_documentacao(documentacao):
 
 def sem_vez_no_leiaute(documentacao, leiaute):
     marca = MARCA_DO_CAMPO_DE_FORA[leiaute]
-    marcados = {caminho for caminho, no in nos_da_documentacao(documentacao).items() if marca in no}
+    marcados = {caminho for caminho, no in nos_da_documentacao(documentacao).items() if marca in no or "definidoPelaApi" in no}
     return lambda campo: campo in marcados or any(ancestral in marcados for ancestral in ancestrais(campo))
 
 
@@ -140,7 +147,7 @@ def ligar_pela_documentacao(documentacao, entradas, fora):
     por_nome = {}
     for entrada in tags_da_dps(entradas):
         por_nome.setdefault(entrada["tag"], []).append(entrada)
-    grupos, ligacoes = dict(ANCORAS_DA_DOCUMENTACAO), {}
+    grupos, ligacoes = dict(ANCORAS_DA_DOCUMENTACAO), atributos_definidos_pela_api(documentacao, por_nome)
     for caminho, no in sorted(nos_da_documentacao(documentacao).items(), key=lambda par: par[0].count(".")):
         if fora(caminho):
             continue
@@ -157,6 +164,12 @@ def ligar_pela_documentacao(documentacao, entradas, fora):
         if not no_grupo and len(set(achadas)) == 1:
             ligacoes.setdefault(achadas[0], []).append(caminho)
     return ligacoes
+
+
+def atributos_definidos_pela_api(documentacao, por_nome):
+    definicoes = [no["definidoPelaApi"] for no in documentacao["campos"].values() if "definidoPelaApi" in no]
+    return {chave(entrada): [definicao["conforme"]] for definicao in definicoes
+            for entrada in por_nome.get(definicao["atributo"], []) if entrada["elemento"] == "A"}
 
 
 def dentro_do_grupo_ligado(caminho, candidatas, grupos):
@@ -255,9 +268,14 @@ def montar_leiaute(contexto, conferencia):
     blocos, das_notas = {}, conferencia.get("tags", {})
     contexto["comTagPropria"] = confirmadas_por_valor_proprio(das_notas)
     for entrada in folhas_da_dps(contexto["entradas"]):
-        blocos[chave(entrada)] = bloco_da_tag(entrada, contexto, das_notas.get(chave(entrada), {}))
+        blocos[chave(entrada)] = bloco_da_tag(entrada, contexto, registro_comparavel(entrada, das_notas))
     manter_copia_direta_so_com_tag_unica(blocos)
     return blocos
+
+
+def registro_comparavel(entrada, das_notas):
+    registro = das_notas.get(chave(entrada), {})
+    return {**registro, "ligacoes": {}} if TAG_COMPOSTA in entrada["descricao"] else registro
 
 
 def marcar_mudancas(blocos, entradas, documentacao):
@@ -346,6 +364,11 @@ def confirmada(dados):
     return dados is not None and dados["iguais"] == dados["ambos"]
 
 
+def contradita(ligacoes, candidato):
+    dados = avaliacao(ligacoes, candidato)
+    return dados is not None and not confirmada(dados)
+
+
 def confirmadas_por_valor_proprio(das_notas):
     return {candidato for registro in das_notas.values() for candidato in registro.get("ligacoes", {})
             if candidato.startswith("lib:") and confirmada(avaliacao(registro["ligacoes"], candidato)) and not registro["ligacoes"][candidato]["trivial"]}
@@ -401,8 +424,10 @@ def descobrir_nas_notas(entrada, contexto, propostas, ligacoes, codigos):
     if lidos_pela_lib or any(not ligacoes[c]["trivial"] for c in confirmadas):
         return chaves, []
     candidatos = [c for c in ligacoes if c not in propostas and (
-        c.startswith("json:") or (c[4:] in sondagem and dentro_do_dominio(sondagem[c[4:]], codigos)))]
+        not contexto["fora"](c[5:]) if c.startswith("json:") else c[4:] in sondagem and dentro_do_dominio(sondagem[c[4:]], codigos))]
     escolhidos = escolher_descobertas(candidatos, ligacoes, entrada, contexto["comTagPropria"])
+    if any(motivos != {"getRps"} and not contradita(ligacoes, proposta) for proposta, motivos in propostas.items()):
+        escolhidos = [c for c in escolhidos if not ligacoes[c]["trivial"]]
     return chaves + [c[4:] for c in escolhidos if c.startswith("lib:")], [c[5:] for c in escolhidos if c.startswith("json:")]
 
 
@@ -425,7 +450,7 @@ def chaves_da_tag(entrada, contexto, propostas, registro_das_notas, codigos):
     da_lib = [c for c in propostas if c.startswith("lib:") and c[4:] in contexto["sondagem"]]
     com_elo = [c for c in da_lib if "mapping" in propostas[c]] or [c for c in da_lib if herdadas.get(c) == "mapping"]
     confirmadas = [c for c in da_lib if confirmada(avaliacao(ligacoes, c)) or herdadas.get(c) == "conferencia"]
-    contradito = any(avaliacao(ligacoes, c) and not confirmada(avaliacao(ligacoes, c)) for c in com_elo)
+    contradito = any(contradita(ligacoes, c) for c in com_elo)
     achadas, campos = [], []
     if not com_elo or contradito:
         achadas, campos = descobrir_nas_notas(entrada, contexto, propostas, ligacoes, codigos)
@@ -451,7 +476,7 @@ def bloco_da_tag(entrada, contexto, registro_das_notas):
         if confirmada(avaliacao(ligacoes, candidato)):
             direta = "conferencia"
         origem["ligacao"] = direta or herdadas.get(candidato) or ("componente" if motivos else padrao)
-        if not direta and candidato in herdadas and not avaliacao(ligacoes, candidato):
+        if not direta and candidato in herdadas:
             origem["herdadaDo"] = "1.01"
         dados = ligacoes.get(candidato)
         if dados and (dados["ambos"] or dados.get("semTag")):
@@ -466,8 +491,8 @@ def bloco_da_tag(entrada, contexto, registro_das_notas):
         return completar(origem, f"lib:{nome}", padrao)
 
     def origem_do_json(campos, fonte, extra=None, padrao="componente"):
-        avaliados = [(ligacoes.get(f"json:{c}") or {}, c) for c in campos]
-        melhor = max(avaliados, key=lambda par: (par[0].get("ambos", 0), par[0].get("semTag", 0)))[1]
+        avaliados = [(ligacoes.get(f"json:{c}") or {}, c) for c in campos if c != CAMPO_DO_ESQUEMA or len(campos) == 1]
+        melhor = max(avaliados, key=lambda par: tuple(par[0].get(contagem, 0) for contagem in ("ambos", "iguais", "semTag")))[1]
         if fonte == "getRps":
             campos = [c for c in campos if c in documentacao["campos"]] or campos
         origem = {"fonte": fonte, **(extra or {}), "campos": [{"json": c} for c in campos], "ligacao": ""}

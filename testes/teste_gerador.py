@@ -109,6 +109,8 @@ conferir_marcas("liberado, com as duas datas", "servico[].exterior.numeroNovo",
 conferir_marcas("liberado só na homologação", "servico[].exterior.valorFatura",
                 {"liberado": {"item": "2.12", "homologacao": "2026-11-24", "producao": ""}, "soComRtc009": True})
 conferir_marcas("valor que só vale com RTC009", "servico[].exterior.modo", {"valoresSoComRtc009": ["5"]})
+conferir_caso("atributo do XML que a API define por outro campo", marcados["versao"].get("definidoPelaApi") == {"atributo": "versao", "conforme": "versaoEsquema"}
+              and sum("definidoPelaApi" in no for no in marcados.values()) == 1, str(marcados["versao"]))
 conferir_marcas("texto de um grupo sobre outro campo não marca o grupo", "servico[].ibscbs.imovel", {})
 conferir_marcas("descrição ao lado da referência do esquema", "servico[].ibscbs.imovel.endereco.cep",
                 {"recusadoComRtc009": {"quando": "", "substitutos": ["servico[].ibscbs.imovel.municipio"]}})
@@ -513,6 +515,60 @@ for caso, presente, avaliada in (("nota sem explicação", 5, confirmacoes(4)), 
 conferir_caso("script que lê do TX2 um campo sem chave na lib não diz que a tag é preenchida",
               all(com_notas[versao]["prest/xNada"]["situacao"] == "semOrigem" and com_notas[versao]["prest/xNada"]["apoio"]["tx2"] == ["NomeSemChave"] for versao in com_notas),
               str(com_notas["1.02"]["prest/xNada"]))
+
+print("\n== o que as notas de cada leiaute confirmam ==")
+VERSAO_DA_DPS = {**tag_ficticia("versao", "A"), "caminho": "NFSe/infNFSe/DPS/"}
+leiautes_conferidos = {versao: [
+    VERSAO_DA_DPS, tag_ficticia("Id", descricao="Identificador formado pela concatenação de campos do teste."),
+    tag_ficticia("prest/regTeste"), tag_ficticia("prest/anexoTeste"), tag_ficticia("valores/totImpMun", titulo="Total dos impostos do município"),
+    *(tag_ficticia(f"valores/{nome}", titulo=f"Total dos impostos {de}") for nome, de in (("totImpEst", "do estado"), ("totImpFed", "da União"), ("totImpOutros", "de outros"))),
+] for versao in ("1.01", "1.02")}
+leitura_conferida = {
+    "sondagem": {"1.01": {
+        "DocumentoTeste": chave_ficticia("prestador.documento"), "RegimeTeste": chave_ficticia("prestador.regime"), "AnexoTeste": chave_ficticia("prestador.anexo"),
+        "TotalImpostoMunicipio": chave_ficticia("servico[].total.municipio"), "TotalImpostoEstado": chave_ficticia("servico[].total.estado"),
+        "TotalImpostoUniao": chave_ficticia("servico[].total.uniao")}},
+    "getRps": [{"chave": "totalimpostooutros", "linha": "getRps.js:8", "json": ["servico[].total.outros"], "marcas": []},
+               {"chave": "regimeteste", "linha": "getRps.js:9", "json": ["versaoEsquema", "servico[].exterior.modo", "servico[].ibscbs.finalidade"], "marcas": []}],
+    "componente": {"1.01": {DPS + tag: {"datasets": [nome], "tx2": [nome], "linhas": [10]} for tag, nome in {
+        "Id": "DocumentoTeste", "prest/regTeste": "RegimeTeste", "prest/anexoTeste": "AnexoTeste", "valores/totImpMun": "TotalImpostoMunicipio",
+        "valores/totImpEst": "TotalImpostoEstado", "valores/totImpFed": "TotalImpostoUniao", "valores/totImpOutros": "TotalImpostoOutros"}.items()}},
+}
+ZERO_QUE_COINCIDE = {"lib:TotalImpostoMunicipio": confirmacoes(1, True)}
+notas_conferidas = {
+    "1.01": {"NFSe/infNFSe/DPS/versao": {"json:versao": confirmacoes(2)}, DPS + "prest/regTeste": {"lib:RegimeTeste": confirmacoes(4)},
+             DPS + "prest/anexoTeste": {"lib:AnexoTeste": confirmacoes(4)}},
+    "1.02": {"NFSe/infNFSe/DPS/versao": {"json:versao": {"ambos": 3, "iguais": 0, "trivial": False}},
+             DPS + "Id": {"lib:DocumentoTeste": {"ambos": 3, "iguais": 0, "trivial": False}},
+             DPS + "prest/regTeste": {"lib:RegimeTeste": {"ambos": 3, "iguais": 1, "trivial": False}, "json:versaoEsquema": {"ambos": 3, "iguais": 0, "trivial": True},
+                                      "json:servico[].exterior.modo": {"ambos": 1, "iguais": 0, "trivial": True}, "json:servico[].ibscbs.finalidade": confirmacoes(1, True)},
+             DPS + "prest/anexoTeste": {"lib:AnexoTeste": confirmacoes(3)}, DPS + "valores/totImpEst": ZERO_QUE_COINCIDE,
+             DPS + "valores/totImpFed": {**ZERO_QUE_COINCIDE, "lib:TotalImpostoUniao": {"ambos": 2, "iguais": 1, "trivial": True}}, DPS + "valores/totImpOutros": ZERO_QUE_COINCIDE},
+}
+conferidos, _ = plugnotas_nacional.montar_os_leiautes(leiautes_conferidos, documentacao_nt009, leitura_conferida, lambda contexto: {
+    "tags": {tag: {"presente": 5, "ligacoes": ligacoes_da_tag} for tag, ligacoes_da_tag in notas_conferidas[contexto["leiaute"]].items()}})
+com_nota = {tag.rpartition("/")[2]: bloco for tag, bloco in conferidos["1.02"].items()}
+
+
+def tipos_de_inconsistencia(bloco):
+    return [inconsistencia["tipo"] for inconsistencia in bloco.get("inconsistencias", []) if inconsistencia["tipo"] != "foraDaDocumentacao"]
+
+
+conferir_caso("valor curto ou zerado que coincide não acrescenta campo à tag que já tem ligação", chaves_da_origem(com_nota["totImpEst"]) == ["TotalImpostoEstado"],
+              str(chaves_da_origem(com_nota["totImpEst"])))
+conferir_caso("coincidência de valor curto ainda liga a tag sem ligação e a que as notas contradizem",
+              chaves_da_origem(com_nota["totImpOutros"]) == ["TotalImpostoMunicipio"] and chaves_da_origem(com_nota["totImpFed"]) == ["TotalImpostoUniao", "TotalImpostoMunicipio"],
+              str([chaves_da_origem(com_nota[tag]) for tag in ("totImpOutros", "totImpFed")]))
+conferir_caso("tag formada por vários campos não é comparada com um só", tipos_de_inconsistencia(com_nota["Id"]) == [] and "notas" not in primeira(com_nota["Id"]), str(com_nota["Id"]))
+conferir_caso("atributo definido pela API vem do campo que a documentação cita, nos dois leiautes e contra a coincidência das notas",
+              all(conferidos[versao]["NFSe/infNFSe/DPS/versao"]["origens"] == [{"fonte": "json", "campos": [{"json": "versaoEsquema"}], "ligacao": "documentacao"}]
+                  and "inconsistencias" not in conferidos[versao]["NFSe/infNFSe/DPS/versao"] for versao in conferidos), str(com_nota["versao"]))
+conferir_caso("ligação do 1.01 que as notas do 1.02 contradizem diz de onde veio e mostra a divergência", primeira(com_nota["regTeste"]).get("herdadaDo") == "1.01"
+              and "divergenciaNasNotas" in tipos_de_inconsistencia(com_nota["regTeste"]), str(com_nota["regTeste"]))
+conferir_caso("ligação do 1.01 confirmada por nota do 1.02 deixa de depender dele", primeira(com_nota["anexoTeste"])["ligacao"] == "conferencia"
+              and "herdadaDo" not in primeira(com_nota["anexoTeste"]) and primeira(com_nota["anexoTeste"])["notas"]["iguais"] == 3, str(primeira(com_nota["anexoTeste"])))
+conferir_caso("o getRps é avaliado pelo campo que bate, não pelo versaoEsquema, que ele lê só para decidir",
+              com_nota["regTeste"]["apoio"]["origens"][0]["notas"] == {"comparadas": 1, "iguais": 1, "semTag": 0}, str(com_nota["regTeste"]["apoio"]["origens"]))
 
 print("\n== geração em dois passos ==")
 leiautes_da_nota = {versao: [
