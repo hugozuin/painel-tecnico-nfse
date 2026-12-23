@@ -10,6 +10,8 @@ import { analisarLeiaute } from "./analise/leiaute.js";
 import { analisarValores } from "./analise/valores.js";
 import { analisarRetencoes } from "./analise/retencoes.js";
 import { analisarIss } from "./analise/iss.js";
+import { analisarComposicao } from "./analise/composicao.js";
+import { analisarCondominio } from "./analise/condominio.js";
 import { analisarIbsCbs } from "./analise/ibscbs.js";
 import { analisarPeloDePara } from "./analise/de-para.js";
 import { ESCOPO_NACIONAL } from "./analise/achado.js";
@@ -24,7 +26,7 @@ const CONFERENCIAS_DA_NOTA = [
   analisarEsquema, analisarPelaNt009, analisarObrigatorios, aplicarRegrasDeclarativas, analisarTextos, analisarNomesDeCampo,
   analisarTiposTrocados, analisarDocumentosFiscais, analisarLeiaute, analisarPeloDePara
 ];
-const CONFERENCIAS_DO_SERVICO = [analisarValores, analisarRetencoes, analisarIss, analisarDescricao];
+const CONFERENCIAS_DO_SERVICO = [analisarValores, analisarRetencoes, analisarIss, analisarComposicao, analisarCondominio, analisarDescricao];
 const ORDEM_DA_SEVERIDADE = { erro: 0, alerta: 1, informacao: 2 };
 
 export function analisarEmissao(documento, dados = {}) {

@@ -62,6 +62,11 @@
   texto entre o 1.01 e o 1.02. A regra que o Anexo I não diz onde é executada
   avisa isso no achado. Nos grupos da NT 009, cobra também os campos que a
   documentação da API exige.
+- O validador refaz as contas que a API não faz. Na locação (99.03), o valor do
+  serviço e os descontos pelo percentual de copropriedade. No condomínio (99.05),
+  o valor pela soma das cobranças, os descontos por tipo e cada cobrança pela
+  soma dos detalhes, além do tipo de cobrança repetido e do detalhe que não
+  combina com o tipo.
 - Correção no validador: "Exigibilidade suspensa sem número de processo" e
   "Tributação imune sem tipo de imunidade" apareciam mesmo com
   `processoSuspensao` e `tipoImunidade` informados.

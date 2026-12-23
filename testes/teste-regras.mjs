@@ -1,4 +1,6 @@
 import { readFileSync } from "node:fs";
+import { analisarEmissao } from "../js/analise.js";
+import { detalhesPorCobranca } from "../js/analise/condominio.js";
 import { NOMES_DOS_OPERADORES } from "../js/analise/condicoes.js";
 import { criarContexto, esquemaDaNota, leiauteDoEsquema } from "../js/analise/contexto.js";
 import { analisarPeloDePara } from "../js/analise/de-para.js";
@@ -281,6 +283,64 @@ regras.filter(({ id }) => CASOS[id]).forEach((regra) => {
     && !/[{}]|undefined/.test(`${antes[0].detalhe} ${antes[0].fonte}`) && antes[0].tags.every((chave) => leiautes[leiaute].porChave.has(chave)),
   JSON.stringify([antes, depois]));
 });
+
+console.log("\n== regras conferidas em código, com JSON fictício ==");
+const CNPJ = "29062609000177";
+const PAGAMENTO = "servico[0].valor";
+const locacao = (valores) => ({ [CODIGO]: "990301", [`${PAGAMENTO}.servico`]: 500, [LOCACAO]: { percentualCopropriedade: 50, valorTotalOperacao: 1000, ...valores } });
+const condominio = (valores) => ({ [CODIGO]: "990501", [`${PAGAMENTO}.servico`]: 300, [`${IBS}.condominio`]: { cobrancas: [{ tipoCobranca: "01", valorCobranca: 200 }, { tipoCobranca: "02", valorCobranca: 100 }], ...valores } });
+const desconto = (tipoDesconto) => condominio({ descontos: [{ tipoDesconto, valorDesconto: 10 }, { tipoDesconto, valorDesconto: 5.5 }] });
+const CASOS_EM_CODIGO = [
+  ["E0433", "RTC009", { ...locacao(), [`${PAGAMENTO}.servico`]: 1000 }, { [`${PAGAMENTO}.servico`]: 500.01 }],
+  ["E0434", "RTC009", { ...locacao({ valorDescontoIncondicionadoTotal: 100 }) }, { [`${PAGAMENTO}.descontoIncondicionado`]: 50 }],
+  ["E0443", "RTC009", { ...locacao(), [`${PAGAMENTO}.descontoCondicionado`]: 10 }, { [`${LOCACAO}.valorDescontoCondicionadoTotal`]: 20 }],
+  ["E0438", "RTC009", { ...condominio(), [`${PAGAMENTO}.servico`]: 300.02 }, { [`${PAGAMENTO}.servico`]: 299.99 }],
+  ["E0456", "RTC009", desconto(1), { [`${PAGAMENTO}.descontoIncondicionado`]: 15.5 }],
+  ["E0457", "RTC009", desconto("2"), { [`${PAGAMENTO}.descontoCondicionado`]: 15.5 }],
+  ["E0977", "RTC009", { ...condominio(), [`${IBS}.condominio.cobrancas[1].tipoCobranca`]: "01" }, { [`${IBS}.condominio.cobrancas[1].tipoCobranca`]: "03" }],
+  ["E0981", "RTC009", { [`${COBRANCA}.valorCobranca`]: 10, [`${COBRANCA}.detalhes`]: [{ valorDetalhe: 5 }, { valorDetalhe: 4.99 }] }, { [`${COBRANCA}.detalhes[1].valorDetalhe`]: 5 }],
+  ["E0982", "RTC009", { [`${COBRANCA}.tipoCobranca`]: "03", [`${DETALHE}.tipoDetalhe`]: "001" }, { [`${DETALHE}.tipoDetalhe`]: "028" }]
+];
+const dadosDoValidador = { regras: { regras }, leiautes, ibscbs: ler("ibscbs"), situacao: ler("situacao-nt009") };
+const analisar = (valores) => analisarEmissao(montar(valores), dadosDoValidador);
+CASOS_EM_CODIGO.forEach(([codigo, versaoEsquema, comDefeito, correcao]) => {
+  const acusa = (valores) => analisar({ versaoEsquema, ...valores }).filter(({ detalhe }) => detalhe.startsWith(`Regra ${codigo}: `));
+  const [antes, depois] = [acusa(comDefeito), acusa({ ...comDefeito, ...correcao })];
+  const leiaute = leiauteDoEsquema(versaoEsquema);
+  conferir(`${codigo} (${leiaute})${antes[0] ? `: ${antes[0].titulo}` : ""}`, antes.length === 1 && antes[0].severidade === "erro" && depois.length === 0
+    && !/[{}]|undefined|NaN/.test(`${antes[0].detalhe} ${antes[0].fonte}`) && antes[0].fonte.startsWith(`Anexo I ${leiaute} (regra ${codigo} de `)
+    && antes[0].escopo.includes("Nacional") && antes[0].tags.every((chave) => leiautes[leiaute].porChave.has(chave)), JSON.stringify([antes, depois]));
+});
+const MODULOS_COM_CODIGO = ["composicao", "condominio"];
+const citados = MODULOS_COM_CODIGO.flatMap((modulo) => readFileSync(`js/analise/${modulo}.js`, "utf8").match(/\bE\d{4}\b/g));
+const semCasoEmCodigo = [...new Set(citados)].filter((codigo) => !CASOS_EM_CODIGO.some(([doCaso]) => doCaso === codigo));
+conferir("todo código citado nos módulos tem caso", semCasoEmCodigo.length === 0, semCasoEmCodigo.join(", "));
+
+const contasNaTolerancia = [condominio({ cobrancas: [{ tipoCobranca: "01", valorCobranca: 300.01 }] }), locacao({ percentualCopropriedade: 33.33, valorTotalOperacao: 1500.15 })];
+conferir("diferença de um centavo na conta fica na tolerância do leiaute", contasNaTolerancia.every((valores) => analisar({ versaoEsquema: "RTC009", ...valores }).every(({ detalhe }) => !/E0433|E0438/.test(detalhe))));
+const semParteDaConta = [locacao({ valorTotalOperacao: "" }), condominio({ cobrancas: [{ tipoCobranca: "01" }] }), { ...condominio(), [`${PAGAMENTO}.servico`]: "" }, desconto(3)];
+conferir("conta sem um dos valores não é conferida", semParteDaConta.every((valores) => analisar({ versaoEsquema: "RTC009", ...valores }).every(({ detalhe }) => !/E0433|E0438|E0456|E0457/.test(detalhe))));
+
+console.log("\n== o texto oficial ainda diz o que o código confere ==");
+const textoDaRegra = (versao, tag, codigo) => (leiautes[versao].porChave.get(`${RAIZ}${tag}`)?.regras.find((oficial) => oficial.codigo === codigo)?.regra || "").replace(/\s+/g, " ");
+const doTexto = (versao, codigo, tag, trechos) => {
+  const texto = textoDaRegra(versao, tag, codigo);
+  conferir(`${codigo} (${versao})`, trechos.every((trecho) => texto.includes(trecho)), texto || "regra ausente");
+};
+doTexto("1.02", "E0433", "valores/vServPrest/vServ", ["subitem 99.03", "vServ = pCopropriedade x vTotOper"]);
+doTexto("1.02", "E0434", "valores/vDescCondIncond/vDescIncond", ["subitem 99.03", "vDescIncond = pCopropriedade x vDescIncondTot"]);
+doTexto("1.02", "E0443", "valores/vDescCondIncond/vDescCond", ["subitem 99.03", "vDescCond = pCopropriedade x vDescCondTot"]);
+doTexto("1.02", "E0438", "valores/vServPrest/vServ", ["subitem 99.05", "vServ = ∑ vCobranca"]);
+doTexto("1.02", "E0456", "valores/vDescCondIncond/vDescIncond", ["subitem 99.05", "(tpDesconto) 1"]);
+doTexto("1.02", "E0457", "valores/vDescCondIncond/vDescCond", ["subitem 99.05", "(tpDesconto) 2"]);
+doTexto("1.02", "E0977", "IBSCBS/condominios/gCobranca/tpCobranca", ["mesmo tipo de cobrança mais de uma vez, exceto quando tpCobranca = 99"]);
+doTexto("1.02", "E0981", "IBSCBS/condominios/gCobranca/vCobranca", ["igual ao somatório do valor detalhado"]);
+const DETALHE_NO_XML = "IBSCBS/condominios/gCobranca/gDetCobranca/tpDetCobranca";
+const tiposDeCobranca = leiautes["1.02"].porChave.get(`${RAIZ}IBSCBS/condominios/gCobranca/tpCobranca`).valores;
+const detalhesAceitos = detalhesPorCobranca(textoDaRegra("1.02", DETALHE_NO_XML, "E0982"));
+conferir("E0982 (1.02): cada tipo de cobrança do XSD tem os detalhes lidos do texto", tiposDeCobranca.length === 6 && detalhesAceitos.size === 6
+  && tiposDeCobranca.every((tipo) => detalhesAceitos.get(String(Number(tipo)))?.includes("999")) && detalhesAceitos.get("1").join() === "1,2,3,4,5,6,18,35,36,999"
+  && detalhesAceitos.get("99").join() === "999", JSON.stringify([...detalhesAceitos]));
 
 console.log(falhas === 0 ? "\nTeste das regras do validador passou." : `\n${falhas} teste(s) falharam.`);
 process.exit(falhas === 0 ? 0 : 1);

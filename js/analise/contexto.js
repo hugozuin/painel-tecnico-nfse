@@ -1,21 +1,21 @@
 import { textoDaExecucao } from "../textos-nt009.js";
 import { achado, ESCOPO_NACIONAL, FONTES } from "./achado.js";
 
-const RAIZ = "NFSe/infNFSe/DPS/infDPS/";
+export const RAIZ_DA_DPS = "NFSe/infNFSe/DPS/infDPS/";
 export const CHAVES = {
-  pAliq: `${RAIZ}valores/trib/tribMun/pAliq`,
-  vPis: `${RAIZ}valores/trib/tribFed/piscofins/vPis`,
-  vCofins: `${RAIZ}valores/trib/tribFed/piscofins/vCofins`,
-  vRetCSLL: `${RAIZ}valores/trib/tribFed/vRetCSLL`,
-  tpRetPisCofins: `${RAIZ}valores/trib/tribFed/piscofins/tpRetPisCofins`,
-  grupoIbsCbs: `${RAIZ}IBSCBS`,
-  cIndOp: `${RAIZ}IBSCBS/cIndOp`,
-  cstIbsCbs: `${RAIZ}IBSCBS/valores/trib/CST`,
-  cClassTrib: `${RAIZ}IBSCBS/valores/trib/cClassTrib`,
-  destCNPJ: `${RAIZ}dest/CNPJ`,
-  destCPF: `${RAIZ}dest/CPF`,
-  destNIF: `${RAIZ}dest/NIF`,
-  destNaoNIF: `${RAIZ}dest/cNaoNIF`
+  pAliq: `${RAIZ_DA_DPS}valores/trib/tribMun/pAliq`,
+  vPis: `${RAIZ_DA_DPS}valores/trib/tribFed/piscofins/vPis`,
+  vCofins: `${RAIZ_DA_DPS}valores/trib/tribFed/piscofins/vCofins`,
+  vRetCSLL: `${RAIZ_DA_DPS}valores/trib/tribFed/vRetCSLL`,
+  tpRetPisCofins: `${RAIZ_DA_DPS}valores/trib/tribFed/piscofins/tpRetPisCofins`,
+  grupoIbsCbs: `${RAIZ_DA_DPS}IBSCBS`,
+  cIndOp: `${RAIZ_DA_DPS}IBSCBS/cIndOp`,
+  cstIbsCbs: `${RAIZ_DA_DPS}IBSCBS/valores/trib/CST`,
+  cClassTrib: `${RAIZ_DA_DPS}IBSCBS/valores/trib/cClassTrib`,
+  destCNPJ: `${RAIZ_DA_DPS}dest/CNPJ`,
+  destCPF: `${RAIZ_DA_DPS}dest/CPF`,
+  destNIF: `${RAIZ_DA_DPS}dest/NIF`,
+  destNaoNIF: `${RAIZ_DA_DPS}dest/cNaoNIF`
 };
 
 const ESQUEMAS = {
@@ -82,10 +82,11 @@ export function regraDoAnexo(contexto, chave, codigo, trecho = "") {
 }
 
 export function apontarRegra(contexto, registrar, { codigo, chave, severidade, titulo, campo, complemento, fonte }) {
-  const oficial = regraDoAnexo(contexto, chave, codigo);
+  const tag = contexto.traduzir(chave);
+  const oficial = regraDoAnexo(contexto, tag, codigo);
   if (!oficial) return;
   registrar({
-    ...achado(severidade, titulo, campo, [oficial.detalhe, complemento].filter(Boolean).join(" "), [oficial.fonte, fonte].filter(Boolean).join("; "), [chave]),
+    ...achado(severidade, titulo, campo, [oficial.detalhe, complemento].filter(Boolean).join(" "), [oficial.fonte, fonte].filter(Boolean).join("; "), [tag]),
     item: oficial.item, escopo: ESCOPO_NACIONAL
   });
 }
@@ -127,7 +128,7 @@ export function criarContexto(dados, esquema = "") {
     documentacao: carregado?.documentacao || { campos: {}, grupos: {} },
     comEsquema: esquema ? `Com versaoEsquema ${esquema}` : "Sem versaoEsquema",
     porChave: carregado?.porChave || new Map(), porJson, porJsonDireto, nomesDaLib, ibscbs: dados.ibscbs || null,
-    chaves: Object.fromEntries(Object.entries(CHAVES).map(([nome, chave]) => [nome, traduzir(chave)])),
+    traduzir, chaves: Object.fromEntries(Object.entries(CHAVES).map(([nome, chave]) => [nome, traduzir(chave)])),
     avisoDaCorrelacao: dados.situacao?.fontes[dados.ibscbs?.fontes.correlacao]?.aviso || "",
     entradasComPlugNotas: entradas.filter((entrada) => entrada.plugnotas?.situacao === "preenchida"),
     versaoDaDocumentacao: carregado?.fontes.plugnotas.api || "", apelidos: dados.regras?.apelidos || {}

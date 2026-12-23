@@ -1,5 +1,5 @@
 import { achado, FONTES } from "./achado.js";
-import { percorrerValores } from "./caminhos.js";
+import { percorrerValores, preenchido } from "./caminhos.js";
 
 export function arredondar(valor) {
   return Math.round((Number(valor) + Number.EPSILON) * 100) / 100;
@@ -8,6 +8,12 @@ export function arredondar(valor) {
 export function truncar(valor) {
   return Math.floor((Number(valor) + 1e-9) * 100) / 100;
 }
+
+export const numeroInformado = (valor, seFaltar = Number.NaN) => (preenchido(valor) ? Number(valor) : seFaltar);
+
+export const somar = (valores) => valores.reduce((total, valor) => total + numeroInformado(valor), 0);
+
+export const diferencaEmCentavos = (valor, esperado) => Math.abs(Math.round(valor * 100) - Math.round(esperado * 100));
 
 export function analisarValores(servico, caminhoServico, contexto, registrar) {
   const valores = servico?.valor || {};
