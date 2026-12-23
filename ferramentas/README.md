@@ -193,6 +193,7 @@ documentação da API não depende dos insumos.
    | `soComRtc009` | Sem RTC009, a API ignora o campo, sem erro |
    | `valoresSoComRtc009` | Valores que a API recusa sem RTC009 |
    | `recusadoComRtc009` | Com RTC009, a API recusa o campo: em `quando`, só acima de zero ou diferente de zero; em `substitutos`, os campos que o texto manda usar |
+   | `definidoPelaApi` | Atributo do XML que a API define, com o campo do JSON que decide. Hoje, `versao`, conforme o `versaoEsquema` |
 2. **Sondagem das props** (`sondar_lib.py` e `executar_lib.cjs`). Monta notas
    sintéticas com um valor sentinela em cada campo documentado, varia um campo
    por vez e observa a saída de cada chave. Daí saem a origem, a cópia direta,
@@ -276,6 +277,10 @@ DPS (caminho e tag):
 | Tema | Função | Regra |
 |---|---|---|
 | Descoberta nas notas | `escolher_descobertas` | Valor longo: fica o candidato igual em todas as notas e presente no maior número delas; com uma nota só, o de nome mais parecido com a tag. Código curto (até 2 caracteres): só com nome parecido (`semelhanca`, sem palavras genéricas como "tipo") e em pelo menos 3 notas, ou com semelhança forte. Se o escolhido por valor curto ou zerado já tem a própria tag, confirmada por valor maior, a descoberta não vale |
+| Valor curto em tag já ligada | `descobrir_nas_notas` | Coincidência de valor curto ou zerado não acrescenta campo à tag que já tem ligação da lib, do elo, da documentação ou do 1.01, a não ser que as notas contradigam todas elas |
+| Tag composta | `registro_comparavel` | A tag que o leiaute descreve como concatenação de campos (`infDPS/Id`) não é comparada com um campo só |
+| Atributo definido pela API | `atributos_definidos_pela_api` | Fica com o campo que decide (`versao` com `versaoEsquema`), e o campo de mesmo nome do atributo não entra em nenhum leiaute |
+| Contagem do getRps | `origem_do_json` | Com vários campos, vale a do mais comparado e, no empate, a do que mais bate. O `versaoEsquema` fica de fora, porque o getRps só o lê para decidir |
 | Nome só no componente | `chaves_da_tag` | Sai da tag quando uma chave confirmada por valor longo explica todas as notas em que a tag aparece, porque o script também lê campos só para decidir (ex.: o país do tomador, em `cMun`). O nome continua no apoio |
 | Elo do `Mapping.json` | `chaves_da_tag` | Com o elo, outra chave da lib só fica se as notas a confirmarem. Se as notas contradizem o elo, os dois aparecem, com a inconsistência |
 | Domínio | `dentro_do_dominio` | Chave com tabela só liga a tag cujos códigos cobrem todas as saídas. Valem os códigos do XSD e, sem eles, os da descrição |

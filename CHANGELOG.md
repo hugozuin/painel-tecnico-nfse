@@ -19,6 +19,13 @@
 - Pelo teclado, Enter no ícone leva o foco para o conteúdo do popup, e Esc o
   devolve ao ícone.
 - Correção no popup: "Em 1 notas" passa a "Em 1 nota conferida".
+- **De-para do 1.02** conferido em 5 notas com RTC009, que confirmam 60 tags. O
+  endereço da unidade imobiliária (`gUnidImob/end`) ganha campo do JSON, e em 1
+  das 5 a descrição do serviço (`xDescServ`) saiu diferente do JSON, o que
+  aparece como inconsistência.
+- Correção no de-para: a tag `versao` da DPS apontava para o campo `versao` do
+  JSON. Pela documentação, quem define o valor é a API, conforme o
+  `versaoEsquema`, e é ele que aparece nos dois leiautes.
 
 ### Mudanças internas
 
@@ -26,6 +33,9 @@
   e confere ordem, rejeições, cópia, teclado e posição na janela.
 - A conferência de notas do gerador roda sem a lib, com a última leitura dela, e
   aceita zip, JSON copiado do Mongo e XML da NFS-e (`leitura_das_notas.py`).
+- No gerador, valor curto ou zerado que coincide numa nota não acrescenta campo
+  à tag que já tem ligação, e `infDPS/Id`, que junta vários campos, não é
+  comparado com um só.
 
 ## 4.4.0 (dezembro de 2026): ambiente 2 da produção e parâmetros municipais
 

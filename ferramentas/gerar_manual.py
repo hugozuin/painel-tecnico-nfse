@@ -226,8 +226,9 @@ def construir():
     h.append(Paragraph("A ligação do campo com a tag vem, em ordem de força, da conferência de notas reais do Nacional (o valor "
                        "do XML bateu com o JSON ou com a saída da lib), da documentação pública da API e, por último, da "
                        "inferência pelos nomes do script e do mapeamento do componente, usados só como apoio. Quando a "
-                       "ligação não vem da conferência, o popup diz de onde veio. As notas conferidas são do leiaute 1.01, e o "
-                       "popup do 1.02 avisa quando a ligação foi herdada delas. O popup também mostra a tabela de conversão, "
+                       "ligação não vem da conferência, o popup diz de onde veio. Cada leiaute tem as próprias notas conferidas, e "
+                       "o popup do 1.02 avisa quando a ligação foi lida no 1.01 e nenhuma nota com RTC009 a confirmou. O popup "
+                       "também mostra a tabela de conversão, "
                        "as condições, o que a documentação da API diz do campo e as fontes, com arquivo, linha e data da leitura.", corpo))
     h.append(Paragraph("Quando as fontes discordam (por exemplo, a lib lê um campo que a documentação não traz), a tag "
                        "mostra o aviso discreto Inconsistências nas fontes. No popup, elas ficam recolhidas em Valores e "
@@ -299,8 +300,9 @@ def construir():
     h.append(item("O código que monta o XML a partir das chaves da lib não está entre as fontes. A ligação de cada "
                   "chave com a tag vem da conferência de notas, da documentação ou dos nomes do componente, e o popup "
                   "diz qual."))
-    h.append(item("O lado do PlugNotas no leiaute 1.02 vem da documentação da API e do que valia no 1.01, porque ainda não há "
-                  "nota do 1.02 na conferência."))
+    h.append(item("No leiaute 1.02, só 5 notas com RTC009 foram conferidas (dezembro de 2026), sem condomínio, evento, obra, "
+                  "destinatário, ajuste da base com documento nem retenções. Nessas tags, o lado do PlugNotas vem da "
+                  "documentação da API e do que valia no 1.01."))
     h.append(item("O validador confere CNPJ só com números. O Nacional aceita CNPJ com letras desde 10/08/2026, mas falta "
                   "confirmar se o PlugNotas aceita na NFS-e."))
     h.append(item("A API completa dados do prestador pelo cadastro e calcula valores antes da lib; nesses casos a "

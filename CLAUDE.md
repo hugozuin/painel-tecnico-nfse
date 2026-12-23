@@ -670,11 +670,12 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
   explica todas as notas em que ela aparece (`explica_todas_as_notas`), porque o
   script também lê campos só para decidir.
 - O componente TecnoNFSe (script `LoadEnvio.txt`, `Mapping.txt` e dataset) é só
-  apoio: a conferência de 11 notas reais (setembro de 2026) mostrou `verAplic`
-  `TSPD_1.0.1`, diferente do valor fixo do script, e tags iguais a chaves da lib
-  que o script não lê (`TipoRetIss`, `ValorIRRF`, telefone com DDD). Os nomes
-  dele foram relidos à parte em 23/12/2026 (`componenteLidoEm`), quando ele ainda
-  não tinha o mapeamento do 1.02; a lib e o getRps seguem os de 29/09/2026.
+  apoio: a conferência de 11 notas reais do 1.01 (setembro de 2026) e de 5 do
+  1.02 (dezembro de 2026) mostrou `verAplic` `TSPD_1.0.1`, diferente do valor
+  fixo do script, e tags iguais a chaves da lib que o script não lê
+  (`TipoRetIss`, `ValorIRRF`, telefone com DDD). Os nomes dele foram relidos à
+  parte em 23/12/2026 (`componenteLidoEm`), quando ele ainda não tinha o
+  mapeamento do 1.02; a lib e o getRps seguem os de 29/09/2026.
 - A conferência de notas (`conferir_notas.py`) compara só quando o campo de
   origem está no JSON, porque a API completa o prestador pelo cadastro e calcula
   valores antes da lib. Cada nota entra no leiaute da versão da DPS dela. Sem a
@@ -682,6 +683,11 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
   relatório marca `libExecutada`. `leitura_das_notas.py` lê pasta ou zip na
   memória, aceita JSON copiado do Mongo e XML da NFS-e e forma o par pelo nome
   ou por ao menos 40% dos valores do XML.
+- O que a coincidência numa nota não prova: valor curto ou zerado só liga campo
+  a tag sem outra ligação ou cujas ligações as notas contradizem; a tag que o
+  leiaute descreve como concatenação de campos (`infDPS/Id`) não é comparada com
+  um só; e o atributo que a documentação diz ser definido pela API (`versao`)
+  fica com o campo que decide (`versaoEsquema`, marca `definidoPelaApi`).
 - A convenção de chamada das props (raiz de cada função) é suposta, porque o
   `index.js` de `padrao-NACIONAL` não está nos insumos; `formatRounding` e
   `formatDate` são substituídos na execução, e o arredondamento aparece como
@@ -700,10 +706,10 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
 - Regra cujo caminho difere entre o leiaute e a aba de regras é associada por
   semelhança e marcada com `caminhoNaAbaDeRegras`.
 - Volume na geração de 23/12/2026: 1.01 com 416 tags, 438 regras e 202 das 248
-  folhas da DPS com campo do JSON (68 confirmadas em notas), 24 com
-  inconsistência; 1.02 com 455 tags, 562 regras e 238 das 268 folhas (67 pelas
-  notas do 1.01), 17 com inconsistência; 40 indOp, 209 itens, 731 NBS, 173
-  cClassTrib e 1.607 relações.
+  folhas da DPS com campo do JSON (67 confirmadas em notas), 24 com
+  inconsistência; 1.02 com 455 tags, 562 regras e 243 das 268 folhas (60
+  confirmadas pelas notas dele e 22 só pelas do 1.01), 18 com inconsistência; 40
+  indOp, 209 itens, 731 NBS, 173 cClassTrib e 1.607 relações.
 - `ferramentas/relatorio-geracao.json` traz a cobertura e as lacunas da última
   geração; `ferramentas/conferencia-notas.json`, o resultado agregado da
   conferência, por leiaute.
@@ -1089,9 +1095,9 @@ GET  /certificado   GET /certificado/{idCertificadoOrCpfCnpj}
 - O código que liga as chaves das props ao XML (`buildTx2/padrao-NACIONAL/index.js`
   e o que vem depois) e o `utils.js` (`formatRounding`) não estão nos insumos, e
   o Hugo não tem acesso. Sem nota que exercite a tag, a ligação vem dos nomes do
-  componente (131 tags no 1.01 e 97 no 1.02) ou do nome e códigos da tag (2).
-  O `Mapping.json` e mais notas com dedução, IBS/CBS com destinatário e imóvel,
-  tomador no exterior, evento, obra, pedágio e retenções confirmariam essas
+  componente (131 tags no 1.01 e 95 no 1.02) ou do nome e códigos da tag (2).
+  O `Mapping.json` e mais notas com dedução ou ajuste da base com documento,
+  destinatário, condomínio, evento, obra, pedágio e retenções confirmariam essas
   ligações: basta gerar de novo com `--mapping-json` e `--notas`.
 - O que falta da adequação à NT 009 (4.4.0):
   - **Consultas com nota e parâmetro que existam.** As de 23/12/2026 usaram
@@ -1106,9 +1112,11 @@ GET  /certificado   GET /certificado/{idCertificadoOrCpfCnpj}
   - **Insumos.** A leitura da lib é a de 29/09/2026, sem RTC009, e o componente
     ainda não tem o mapeamento do 1.02 nem `Mapping.json` (conferido em
     23/12/2026). O Hugo não tem como rodar o passo da lib (informado em
-    23/12/2026): ele depende de quem a mantém. A conferência das notas com RTC009
-    roda sem ela. Até um dos dois sair, o lado do PlugNotas no 1.02 vem da
-    documentação da API e do que valia no 1.01.
+    23/12/2026): ele depende de quem a mantém. A conferência de 23/12/2026, com 5
+    notas RTC009 e sem a lib, confirmou 60 tags do 1.02 (tomador no exterior,
+    comércio exterior, locação e bens móveis entre elas). As demais seguem a
+    documentação da API e o que valia no 1.01, até sair a leitura da lib ou
+    haver nota que as exercite.
   - **CNPJ alfanumérico.** O Nacional aceita desde 10/08/2026, mas a
     documentação da API só cita letras no CNPJ de NF-e e NFC-e. Máscaras,
     `somenteNumeros` e validador seguem só com dígitos até a confirmação.

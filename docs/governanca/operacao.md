@@ -266,8 +266,8 @@ PlugNotas, e o repasse só fala com os domínios do Nacional.
   Nacional (Swagger) e as respostas a identificadores fictícios; o terceiro, do
   componente, só nomes de tag e de campo e números de linha. Nenhum código
   interno nem certificado entrou na sessão. Em 23/12/2026, um zip com notas
-  reais foi anexado a ela: o agente não o abriu, e a conferência dessas notas
-  roda na máquina do Hugo, que devolve só nomes de campo e contagens.
+  reais foi anexado a ela: o agente não o abriu, e a conferência de 5 dessas
+  notas rodou na máquina do Hugo, que devolveu só nomes de campo e contagens.
 - **Conta:** pessoal, não corporativa, e a homologação da ferramenta não foi
   confirmada. Fica em exceção (E4, `excecoes.md`) até a conta corporativa.
 - **Declaração no código:** os commits feitos com o agente levam o trailer
