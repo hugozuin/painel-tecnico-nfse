@@ -92,7 +92,10 @@ python ferramentas/gerar_definicoes.py --anexos fontes/nacional --api <api.json>
 # reler também os insumos internos e as notas (só o Hugo; o Node precisa estar instalado)
 python ferramentas/gerar_definicoes.py --anexos fontes/nacional --api <api.json> \
   --lib <pasta props> --rps <getRps.js> --script <LoadEnvio.txt> --mapeamento <Mapping.txt> \
-  --mapping-json <Mapping.json> --notas <pasta com pares de notas>
+  --mapping-json <Mapping.json> --notas <pasta ou zip com as notas>
+
+# conferir só as notas, sem a lib, com a última leitura dela (só o Hugo)
+python ferramentas/gerar_definicoes.py --anexos fontes/nacional --api <api.json> --notas <pasta ou zip>
 
 # regenerar o manual em PDF (reportlab e svglib)
 python ferramentas/gerar_manual.py
@@ -102,7 +105,7 @@ python ferramentas/gerar_manual.py
 (`.gitignore`). Sem `--api`, o gerador grava só os leiautes e as tabelas. Sem
 `--lib`, vale a última leitura dos insumos
 (`ferramentas/leitura-dos-insumos.json`), e os outros parâmetros internos só
-valem junto dela. Sem `--notas`, vale o último
+valem junto dela, menos `--notas`. Sem `--notas`, vale o último
 `ferramentas/conferencia-notas.json`. O `api.json` é público: baixar de
 `https://docs.plugnotas.com.br/api.json`.
 
@@ -214,10 +217,10 @@ ferramentas/            gerar_definicoes.py, que chama os demais; só fonte púb
                         leitura_planilhas.py, tabelas_ibscbs.py, documentacao_api.py, plugnotas_nacional.py,
                         inconsistencias.py; insumos internos: leitura_dos_insumos.py, sondar_lib.py, executar_lib.cjs,
                         leitura_da_lib.py, leitura_getrps.py, leitura_mapping.py, leitura_componente.py,
-                        conferir_notas.py; atualizar_fontes.py, gerar_manual.py; relatorio-geracao.json,
-                        leitura-dos-insumos.json (nomes, linhas e tabelas), conferencia-notas.json (só nomes e
-                        contagens), README.md (cadeia e regras do gerador), expurgar_historico.mjs (expurgo do histórico
-                        num espelho temporário, sem publicar)
+                        leitura_das_notas.py, conferir_notas.py; atualizar_fontes.py, gerar_manual.py;
+                        relatorio-geracao.json, leitura-dos-insumos.json (nomes, linhas e tabelas),
+                        conferencia-notas.json (só nomes e contagens), README.md (cadeia e regras do gerador),
+                        expurgar_historico.mjs (expurgo do histórico num espelho temporário, sem publicar)
 testes/                 suítes Node (guia em testes/README.md), executar.mjs, teste_fontes.py, teste_gerador.py,
                         conferir_fixtures.py, fixtures/gerador/ (fixtures sintéticas do gerador), fixtures/validador/
                         (notas fictícias completas do teste-cenarios.mjs), sigilo.mjs
@@ -674,7 +677,11 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
   não tinha o mapeamento do 1.02; a lib e o getRps seguem os de 29/09/2026.
 - A conferência de notas (`conferir_notas.py`) compara só quando o campo de
   origem está no JSON, porque a API completa o prestador pelo cadastro e calcula
-  valores antes da lib. Cada nota entra no leiaute da versão da DPS dela.
+  valores antes da lib. Cada nota entra no leiaute da versão da DPS dela. Sem a
+  lib, `aplicar_leitura` repete em cada nota o que a última sondagem guardou, e o
+  relatório marca `libExecutada`. `leitura_das_notas.py` lê pasta ou zip na
+  memória, aceita JSON copiado do Mongo e XML da NFS-e e forma o par pelo nome
+  ou por ao menos 40% dos valores do XML.
 - A convenção de chamada das props (raiz de cada função) é suposta, porque o
   `index.js` de `padrao-NACIONAL` não está nos insumos; `formatRounding` e
   `formatDate` são substituídos na execução, e o arredondamento aparece como
@@ -1098,9 +1105,10 @@ GET  /certificado   GET /certificado/{idCertificadoOrCpfCnpj}
     `regras-validacao.json`).
   - **Insumos.** A leitura da lib é a de 29/09/2026, sem RTC009, e o componente
     ainda não tem o mapeamento do 1.02 nem `Mapping.json` (conferido em
-    23/12/2026). Até o Hugo gerar com a lib, o `Mapping.json` e notas emitidas
-    com RTC009, o lado do PlugNotas no 1.02 vem da documentação da API e do que
-    valia no 1.01.
+    23/12/2026). O Hugo não tem como rodar o passo da lib (informado em
+    23/12/2026): ele depende de quem a mantém. A conferência das notas com RTC009
+    roda sem ela. Até um dos dois sair, o lado do PlugNotas no 1.02 vem da
+    documentação da API e do que valia no 1.01.
   - **CNPJ alfanumérico.** O Nacional aceita desde 10/08/2026, mas a
     documentação da API só cita letras no CNPJ de NF-e e NFC-e. Máscaras,
     `somenteNumeros` e validador seguem só com dígitos até a confirmação.

@@ -258,13 +258,16 @@ PlugNotas, e o repasse só fala com os domínios do Nacional.
   `claude/serene-noether-a9475t`, já incorporado ao `main`; e a adequação à
   NT 009 (4.3.0 e 4.4.0) e o popup das tags (4.5.0), em dezembro de 2026, nos
   branches `claude/dazzling-archimedes-atzhfc`,
-  `feature/nt009-ambiente-2-e-parametros-municipais` e
-  `feature/depara-popup-ordem-e-rejeicoes`. A adequação à NT 009 usou fontes
+  `feature/nt009-ambiente-2-e-parametros-municipais`,
+  `feature/depara-popup-ordem-e-rejeicoes` e
+  `feature/conferencia-de-notas-sem-a-lib`. A adequação à NT 009 usou fontes
   públicas, o que o repositório já publicava e o resultado de três scripts de
   leitura que o Hugo rodou na máquina dele: dois trazem a descrição das APIs do
   Nacional (Swagger) e as respostas a identificadores fictícios; o terceiro, do
   componente, só nomes de tag e de campo e números de linha. Nenhum código
-  interno, certificado ou nota real entrou na sessão.
+  interno nem certificado entrou na sessão. Em 23/12/2026, um zip com notas
+  reais foi anexado a ela: o agente não o abriu, e a conferência dessas notas
+  roda na máquina do Hugo, que devolve só nomes de campo e contagens.
 - **Conta:** pessoal, não corporativa, e a homologação da ferramenta não foi
   confirmada. Fica em exceção (E4, `excecoes.md`) até a conta corporativa.
 - **Declaração no código:** os commits feitos com o agente levam o trailer

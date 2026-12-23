@@ -24,6 +24,8 @@
 
 - Suíte nova `teste-popup.mjs`, que abre o popup das 871 tags dos dois leiautes
   e confere ordem, rejeições, cópia, teclado e posição na janela.
+- A conferência de notas do gerador roda sem a lib, com a última leitura dela, e
+  aceita zip, JSON copiado do Mongo e XML da NFS-e (`leitura_das_notas.py`).
 
 ## 4.4.0 (dezembro de 2026): ambiente 2 da produção e parâmetros municipais
 

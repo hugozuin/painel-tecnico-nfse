@@ -21,7 +21,8 @@ inteira fica fora do deploy (`.vercelignore`).
 | [`leitura_getrps.py`](leitura_getrps.py) | Lê o `getRps.js` sem executá-lo (fonte secundária) | Python |
 | [`leitura_mapping.py`](leitura_mapping.py) | Lê o `Mapping.json` do Nacional, o elo entre a chave da lib e a tag do XML | Python |
 | [`leitura_componente.py`](leitura_componente.py) | Lê o script e o mapeamento do componente, sem executá-los (apoio) | Python |
-| [`conferir_notas.py`](conferir_notas.py) | Compara pares de JSON e XML de notas reais com o de-para | Python, Node |
+| [`leitura_das_notas.py`](leitura_das_notas.py) | Lê as notas da conferência, de uma pasta ou de um zip, e junta o JSON e o XML de cada uma | Python |
+| [`conferir_notas.py`](conferir_notas.py) | Compara pares de JSON e XML de notas reais com o de-para, com a lib ou com a última leitura dela | Python e, com `--lib`, Node |
 | [`gerar_manual.py`](gerar_manual.py) | Gera o manual de uso `documentacao.pdf` | Python 3.10+, reportlab, svglib |
 | [`expurgar_historico.mjs`](expurgar_historico.mjs) | Prepara, num espelho temporário, o expurgo das versões antigas com dado sensível do histórico do Git; não publica nada | Node, git 2.24+, git-filter-repo 2.47.0 |
 | `leitura-dos-insumos.json` | O que a última leitura dos insumos guardou | Gerado |
@@ -120,24 +121,25 @@ python ferramentas/gerar_definicoes.py --anexos fontes/nacional \
   --script <LoadEnvio.txt> \
   --mapeamento <Mapping.txt> \
   --mapping-json <Mapping.json> \
-  --notas <pasta com pares de notas>
+  --notas <pasta ou zip com as notas>
 ```
 
 | Parâmetro | Conteúdo | Origem |
 |---|---|---|
 | `--anexos` | Pasta com o manifesto e os arquivos do Portal | Público, em `fontes/nacional` |
-| `--api` | Documentação da API, obrigatória junto de `--lib` | Público |
+| `--api` | Documentação da API, obrigatória junto de `--lib` e de `--notas` | Público |
 | `--lib` | Pasta `props` de `buildTx2/padrao-NACIONAL` | Interno |
 | `--rps` | `buildTx2/getRps.js` | Interno |
 | `--script` | `Scripts/Nacional/LoadEnvio.txt` do componente | Interno, só apoio |
 | `--mapeamento` | `Esquemas/Nacional/v1.01/Mapping.txt` do componente | Interno, só apoio |
 | `--mapping-json` | `Mapping.json` do Nacional | Interno, opcional |
-| `--notas` | Pasta com pares `<nome>.json` (JSON de emissão) e `<nome>.xml` (DPS gerada) | Interno e sensível |
+| `--notas` | Pasta ou zip com o JSON de emissão e o XML de cada nota (formatos em "As notas da conferência") | Interno e sensível |
 | `--saida` | Pasta de destino dos JSON (`definicoes`, se omitido) | |
 
-Os outros parâmetros internos só valem junto de `--lib`. Sem `--notas`, vale o
-último `conferencia-notas.json`; com `--notas`, cada nota entra no leiaute da
-versão da DPS dela, e só muda a conferência do leiaute que tiver nota na pasta.
+Os outros parâmetros internos só valem junto de `--lib`, menos `--notas`: sem a
+lib, a conferência usa a última leitura dela. Sem `--notas`, vale o último
+`conferencia-notas.json`; com `--notas`, cada nota entra no leiaute da versão da
+DPS dela, e só muda a conferência do leiaute que tiver nota.
 O uso completo está em `python ferramentas/gerar_definicoes.py --help`.
 
 > [!IMPORTANT]
@@ -230,7 +232,27 @@ documentação da API não depende dos insumos.
 7. **Conferência de notas** (`conferir_notas.py`). Para cada tag do XML,
    compara o valor com os campos do JSON e com a saída da lib aplicada à mesma
    nota. Compara só quando o campo de origem está no JSON (a API completa o
-   prestador pelo cadastro e calcula valores antes da lib).
+   prestador pelo cadastro e calcula valores antes da lib). Sem a lib,
+   `aplicar_leitura` (`sondar_lib.py`) repete em cada nota o que a sondagem
+   guardou: origens, condições, tabelas, concatenação e soma. O que a lib grava
+   sem depender do JSON fica de fora, e `libExecutada`, no relatório, diz qual
+   dos dois valeu.
+
+### As notas da conferência
+
+`leitura_das_notas.py` lê a pasta ou o zip na memória, sem extrair nem gravar
+nada:
+
+- **JSON:** o corpo enviado à API ou a nota copiada do Mongo (shell, Compass ou
+  Extended JSON), um ou vários por arquivo, em `.json`, `.txt` ou `.js`. Só vale
+  como nota o objeto que tem `servico`.
+- **XML:** a DPS ou a NFS-e do Nacional, que traz a DPS dentro. XML municipal
+  não tem DPS e fica de fora.
+- **Par:** o JSON e o XML de mesmo nome ou, na falta dele, o JSON que tem mais
+  valores do XML, com ao menos 40% deles (`MINIMO_EM_COMUM`).
+
+As contagens de arquivos ignorados, ilegíveis, sem DPS e sem par saem no fim, sem
+nome de arquivo.
 
 ### Formato do `plugnotas-nacional.json`
 
@@ -277,11 +299,12 @@ ponte de nomes.
 ## Conferir notas isoladamente
 
 ```bash
-python ferramentas/conferir_notas.py --notas <pasta> --lib <pasta props> --api <api.json> --saida <arquivo fora do repositório>
+python ferramentas/conferir_notas.py --notas <pasta ou zip> --api <api.json> --saida <arquivo fora do repositório>
 ```
 
 Mostra, por tag, os candidatos e as contagens, sem valores. Use para investigar
-uma divergência antes de gerar de novo.
+uma divergência antes de gerar de novo. Com `--lib <pasta props>`, executa a lib
+em vez de repetir a última leitura dela.
 
 ## Trocar um anexo por versão nova
 

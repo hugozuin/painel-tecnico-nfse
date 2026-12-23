@@ -35,12 +35,14 @@ Uso:
 
   com os insumos, acrescente:
       --lib <pasta props> --rps <getRps.js> --script <LoadEnvio.txt> \\
-      --mapeamento <Mapping.txt> --mapping-json <Mapping.json> --notas <pasta>
+      --mapeamento <Mapping.txt> --mapping-json <Mapping.json> \\
+      --notas <pasta ou zip>
 
 Sem --api, saem só os leiautes e as tabelas, e o plugnotas-nacional.json fica
-como na última geração. Sem --lib, vale a última leitura dos insumos. Sem
---notas, vale a última conferência (ferramentas/conferencia-notas.json); com
---notas, só muda a do leiaute que tiver nota na pasta.
+como na última geração. Sem --lib, vale a última leitura dos insumos, também
+para conferir as notas. Sem --notas, vale a última conferência
+(ferramentas/conferencia-notas.json); com --notas, só muda a do leiaute que
+tiver nota.
 Requer Python 3.10+, openpyxl e, com --lib, Node.
 """
 

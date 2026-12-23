@@ -21,10 +21,11 @@ python testes/conferir_fixtures.py --insumos <pasta dos insumos internos>   # s�
 ```
 
 `teste_gerador.py` cobre a leitura da documentação da API, a sondagem das
-props, a conferência de notas, a leitura do getRps, o script e o mapeamento do
-componente, as regras de decisão, a montagem do lado do PlugNotas nos leiautes
-1.01 e 1.02, a leitura dos XSD e das planilhas, as tabelas do IBS e da CBS e a
-atualização das fontes. Usa só as fixtures de `fixtures/gerador/`, escritas do
+props, a conferência de notas (com a lib e sem ela, de pasta ou zip, com JSON
+copiado do Mongo e XML da NFS-e), a leitura do getRps, o script e o mapeamento
+do componente, as regras de decisão, a montagem do lado do PlugNotas nos
+leiautes 1.01 e 1.02, a leitura dos XSD e das planilhas, as tabelas do IBS e da
+CBS e a atualização das fontes. Usa só as fixtures de `fixtures/gerador/`, escritas do
 zero: props mínimas, duas especificações reduzidas, um getRps, um script Pascal
 inventado, um mapeamento e um par de nota fictício. `conferir_fixtures.py` prova isso: falha se alguma linha
 significativa das fixtures aparecer nos insumos (inclusive dentro dos zips) ou
