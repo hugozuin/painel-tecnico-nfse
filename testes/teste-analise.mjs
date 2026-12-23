@@ -4,6 +4,7 @@ import { noMesmoItem, percorrerValores, resolverCaminho, preenchido } from "../j
 import { CHAVES, criarContexto, chavesDoJson, esquemaDaNota, regraDoAnexo, significadoDoCodigo } from "../js/analise/contexto.js";
 import { analisarEsquema } from "../js/analise/esquema.js";
 import { analisarPelaNt009 } from "../js/analise/nt009.js";
+import { analisarObrigatorios } from "../js/analise/obrigatorios.js";
 import { aplicarRegrasDeclarativas } from "../js/analise/regras-declarativas.js";
 import { analisarTextos, analisarDescricao } from "../js/analise/texto.js";
 import { analisarNomesDeCampo, analisarTiposTrocados } from "../js/analise/campos.js";
@@ -199,6 +200,23 @@ const soNaRestrita = comItemRestrito("producao", "RTC009");
 conferir("item só em produção restrita vira um erro em produção, com o texto do catálogo", soNaRestrita.length === 1 && soNaRestrita[0].severidade === "erro" && soNaRestrita[0].item === "2.7"
   && soNaRestrita[0].campo === "servico[0].ibscbs.bensMoveis[0].ncm" && soNaRestrita[0].detalhe.includes(dados.situacao.situacoes.restrita.significado), resumo(soNaRestrita));
 conferir("na homologação o item só em produção restrita passa", semAviso(comItemRestrito("homologacao", "RTC009")));
+
+console.log("\n== campos obrigatórios dos grupos ==");
+const comObrigatorios = Object.entries(gruposDaApi).filter(([, { obrigatorios }]) => obrigatorios);
+const faltasNoGrupo = (grupo, conteudo, esquema) => daNota(analisarObrigatorios, comCampo(grupo, conteudo, esquema)).filter(({ campo }) => campo.startsWith(caminhoReal(grupo)));
+const gruposErrados = comObrigatorios.filter(([grupo, { obrigatorios, soComRtc009, naoAceito }]) => {
+  const itens = (valor) => (obrigatorios[0].startsWith(`${grupo}[]`) ? [valor] : valor);
+  const [aceito, outro] = soComRtc009 ? ["RTC009", ""] : ["", "RTC009"];
+  const faltantes = faltasNoGrupo(grupo, itens({ qualquer: "x" }), aceito);
+  const completo = Object.fromEntries(obrigatorios.map((campo) => [campo.split(".").pop(), 0]));
+  const esperados = naoAceito ? [] : obrigatorios.map(caminhoReal);
+  return faltantes.map(({ campo }) => campo).sort().join() !== esperados.sort().join() || !bemFormados(faltantes)
+    || [faltasNoGrupo(grupo, itens(completo), aceito), faltasNoGrupo(grupo, itens({ qualquer: "x" }), outro), faltasNoGrupo(grupo, itens({}), aceito)].some((lista) => lista.length > 0);
+}).map(([grupo]) => grupo);
+conferir("cada campo exigido num grupo da NT 009 é cobrado só no esquema que aceita o grupo, e só com o grupo informado",
+  comObrigatorios.length > 10 && comObrigatorios.some(([, { naoAceito }]) => naoAceito) && gruposErrados.length === 0, gruposErrados.join(", "));
+conferir("o achado cita o grupo e a tag do campo", daNota(analisarObrigatorios, { versaoEsquema: "RTC009", servico: [{ ibscbs: { condominio: { cobrancas: [{ tipoCobranca: "01" }] } } }] })
+  .some(({ campo, detalhe, tags }) => campo.endsWith("cobrancas[0].valorCobranca") && detalhe.includes("grupo cobrancas") && tags.join().endsWith("gCobranca/vCobranca")));
 
 console.log("\n== regras declarativas ==");
 const declarativas = daNota(aplicarRegrasDeclarativas, { prestador: { cpfcnpj: "1" }, servico: [{ codigo: "01.01" }] });

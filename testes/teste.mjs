@@ -44,8 +44,8 @@ conferir("cada leiaute com a sua descrição da mesma tag", tag("1.01", "vRetCSL
   && tag("1.02", "vRetCSLL").descricao.includes("de acordo com a indicação no campo tpRetPisCofins"));
 const chavesFora = Object.values(CHAVES).filter((c) => !leiautes["1.02"].porChave.has(c));
 conferir("todas as CHAVES estão na posição do leiaute 1.02", chavesFora.length === 0, chavesFora.join(", "));
-const tagsDasRegrasFora = regras.regras.flatMap((r) => r.tags || []).filter((c) => !leiautes["1.02"].porChave.has(c));
-conferir("todas as tags das regras estão na posição do leiaute 1.02", tagsDasRegrasFora.length === 0, tagsDasRegrasFora.join(", "));
+const tagsDasRegrasFora = regras.regras.flatMap((r) => (r.tags || []).filter((c) => !leiautes["1.02"].porChave.has(c) && !(r.leiautes?.join() === "1.01" && leiautes["1.01"].porChave.has(c))));
+conferir("todas as tags das regras estão na posição do leiaute 1.02, ou na do 1.01 quando a regra é só dele", tagsDasRegrasFora.length === 0, tagsDasRegrasFora.join(", "));
 conferir("toda regra declarativa cita a fonte ou o código do Anexo I", regras.regras.every((r) => r.fonte || r.codigo));
 
 console.log("\n== de-para: ligação com o PlugNotas ==");

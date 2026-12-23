@@ -55,12 +55,13 @@
   `numeroDUIMP`). Sem RTC009, avisa que a API ignora o campo exclusivo da
   NT 009 e aponta como erro o `modoPrestacao` 5. A lista vem das marcas da
   documentação da API, sem nada digitado, e muda sozinha na próxima geração.
-- O validador ganha 68 regras do XSD, do Anexo I e da documentação da API, com o
+- O validador ganha 74 regras do XSD, do Anexo I e da documentação da API, com o
   código e o texto oficial de cada uma: condomínio (99.05), locação e imóvel
   (99.03), bens móveis (99.04.01), comércio exterior, evento e `ajusteBC`. Cada
   nota segue as regras do seu leiaute, inclusive onde a mesma regra mudou de
   texto entre o 1.01 e o 1.02. A regra que o Anexo I não diz onde é executada
-  avisa isso no achado.
+  avisa isso no achado. Nos grupos da NT 009, cobra também os campos que a
+  documentação da API exige.
 - Correção no validador: "Exigibilidade suspensa sem número de processo" e
   "Tributação imune sem tipo de imunidade" apareciam mesmo com
   `processoSuspensao` e `tipoImunidade` informados.

@@ -126,7 +126,8 @@ def gravar_lado_do_plugnotas(argumentos, leiautes, agora):
         gravar_json(RELATORIO_DA_CONFERENCIA, conferencia, recuo=1)
         for leiaute, sobras in pares.items():
             print(f"notas:   {len(sobras)} par(es) sem leiaute correspondente (versão da DPS: {leiaute or 'ausente'})")
-    marcados = {caminho: {marca: no[marca] for marca in MARCAS_DA_NT009 if marca in no} for caminho, no in documentacao["grupos"].items()}
+    marcados = {caminho: {nome: no[nome] for nome in (*MARCAS_DA_NT009, "obrigatorios") if nome in no}
+                for caminho, no in documentacao["grupos"].items() if any(marca in no for marca in MARCAS_DA_NT009)}
     gravar_json(argumentos.saida / "plugnotas-nacional.json", {
         "versao": 1,
         "geradoEm": agora,
@@ -139,7 +140,7 @@ def gravar_lado_do_plugnotas(argumentos, leiautes, agora):
                             for leiaute, dados in conferencia["leiautes"].items()},
         },
         "campos": {caminho: {nome: valor for nome, valor in campo.items() if nome != "descricao"} for caminho, campo in documentacao["campos"].items()},
-        "grupos": {caminho: marcas for caminho, marcas in marcados.items() if marcas},
+        "grupos": marcados,
         "leiautes": blocos,
     })
     for leiaute, contagem in relatorio["plugnotas"].items():

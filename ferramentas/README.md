@@ -233,7 +233,8 @@ documentação da API não depende dos insumos.
 ### Formato do `plugnotas-nacional.json`
 
 `campos` e `grupos` trazem o que a documentação da API diz de cada caminho, com
-as marcas da NT 009. `leiautes` traz, para cada leiaute, um bloco por folha da
+as marcas da NT 009. No grupo marcado, `obrigatorios` lista os campos que ele
+exige. `leiautes` traz, para cada leiaute, um bloco por folha da
 DPS (caminho e tag):
 
 | Campo | Conteúdo |

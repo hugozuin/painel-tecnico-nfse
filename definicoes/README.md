@@ -196,7 +196,8 @@ tela. Domínio novo também precisa entrar em `DOMINIOS_LIBERADOS`, em
 `regras-validacao.json` traz as regras declarativas. As conferências que
 exigem cálculo ficam em `js/analise/`. Os campos da NT 009 que a API ainda não
 aceita, recusa com RTC009 ou ignora sem ele não têm regra digitada: saem das
-marcas de `plugnotas-nacional.json` (`js/analise/nt009.js`).
+marcas de `plugnotas-nacional.json` (`js/analise/nt009.js`), assim como os
+campos que cada grupo exige (`js/analise/obrigatorios.js`).
 
 ```json
 {
@@ -225,7 +226,7 @@ marcas de `plugnotas-nacional.json` (`js/analise/nt009.js`).
 | `severidade` | `erro`, `alerta` ou `informacao` |
 | `mensagem` | Texto do achado; com `codigo`, só o complemento |
 | `fonte` | O documento que sustenta a regra. **Obrigatório** sem `codigo` |
-| `tags` | Caminhos completos das tags no leiaute 1.02; ligam o achado ao popup de regras |
+| `tags` | Caminhos completos das tags no leiaute 1.02, ou no 1.01 quando a regra é só dele; ligam o achado ao popup de regras |
 
 O leiaute segue o `versaoEsquema` da nota: 1.02 com RTC009 e 1.01 com RTC007 ou
 sem o campo. Em `mensagem` e `fonte`, `{leiaute}` vira a versão conferida e
@@ -252,6 +253,7 @@ mudou de lugar é trocada pela posição antiga, lida dos leiautes gerados.
 | Tipo | Parâmetros | Confere |
 |---|---|---|
 | `obrigatorio` | Nenhum | Campo presente e preenchido em cada item da lista |
+| `completo` | `campos` | Todos os campos presentes quando o grupo é informado; `tags` segue a ordem de `campos` |
 | `proibido`, `aviso` | Nenhum | Campo informado quando a regra vale |
 | `digitos` | `quantidade` (número ou lista) | Quantidade de dígitos, ignorando a máscara |
 | `formato` | `expressao` | Expressão regular |

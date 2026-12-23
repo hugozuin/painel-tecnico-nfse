@@ -80,6 +80,8 @@ conferir("obrigatorio com quando e sem item não aponta nada", aplicar({ campo: 
 conferir("obrigatorio: grupo vazio conta como ausente", campos(aplicar({ campo: "servico[].grupo", tipo: "obrigatorio" }, montar({ "servico[0].grupo": { valor: "" }, "servico[1].grupo": { valor: 0 } }))) === "servico[0].grupo");
 conferir("proibido e aviso ignoram campo vazio e apontam o informado", ["proibido", "aviso"].every((tipo) =>
   campos(aplicar({ campo: "servico[].marca", tipo }, montar({ "servico[0].marca": "", "servico[1].marca": 0 }))) === "servico[1].marca"));
+const completo = aplicar({ campo: "servico[].grupo", tipo: "completo", campos: ["a", "b", "c"], tags: ["tagA", "tagB", "tagC"] }, { servico: [{ grupo: { a: 1, c: 0 } }, { grupo: {} }, {}] });
+conferir("completo aponta cada campo que falta no grupo informado, com a tag dele", campos(completo) === "servico[0].grupo.b" && completo[0].tags.join() === "tagB", JSON.stringify(completo));
 conferir("umDeles aceita qualquer uma das alternativas", aplicar({ campo: "tomador", tipo: "umDeles", alternativas: ["a", "b"] }, { tomador: { b: 0 } }).length === 0
   && campos(aplicar({ campo: "tomador", tipo: "umDeles", alternativas: ["a", "b"] }, { tomador: { c: 1 } })) === "tomador.a ou b");
 conferir("soUmDeles aponta as alternativas informadas juntas",
@@ -128,6 +130,9 @@ doCatalogo("tipo conhecido, severidade e título", ({ tipo, severidade, titulo }
 doCatalogo("fonte ou código do Anexo I, e mensagem quando não há código", ({ fonte, codigo, mensagem }) => !codigo && !(fonte && mensagem));
 doCatalogo("cada condição com campo e um operador conhecido", ({ quando: exigidas = [], salvo = [] }) => [...exigidas, ...salvo].some(({ campo, ...operadores }) =>
   !campo || Object.keys(operadores).length !== 1 || !NOMES_DOS_OPERADORES.includes(Object.keys(operadores)[0])));
+const tagsDoCampo = (versao, campo) => leiautes[versao].entradas.filter(({ plugnotas: ligacao }) => ligacao?.json?.includes(campo)).map(({ caminho, tag }) => `${caminho}${tag}`);
+doCatalogo("completo: a tag de cada campo é a que ele preenche", ({ tipo, campo, campos: exigidos, tags, leiautes: declarados = Object.keys(leiautes) }) => tipo === "completo"
+  && !exigidos.every((nome, posicao) => declarados.every((versao) => tagsDoCampo(versao, `${campo}.${nome}`).includes(tags[posicao]))));
 doCatalogo("leiautes entre os gerados", ({ leiautes: declarados = [] }) => declarados.some((versao) => !leiautes[versao]));
 const oficialNo = (versao, regra) => contextoCom([{ ...regra, leiautes: undefined }], ESQUEMAS[versao]).regrasDeclarativas[0];
 const comCodigoOficial = regras.filter(({ codigo }) => codigo);
@@ -219,6 +224,9 @@ const CASOS = {
   "bens-moveis-fora-do-990401": ["RTC009", { [CODIGO]: "990301", [`${IBS}.bensMoveis[0].ncm`]: "84713012" }, { [CODIGO]: "990401" }],
   "bem-movel-sem-quantidade": ["RTC009", { [`${IBS}.bensMoveis[0].quantidade`]: 0 }, { [`${IBS}.bensMoveis[0].quantidade`]: 1 }],
 
+  "comercio-exterior-incompleto": ["RTC009", { [EXTERIOR]: { modoPrestacao: 1, vinculoPrestacao: 0, tipoMoeda: "220" } }, { [`${EXTERIOR}.tipoMDIC`]: 0 }],
+  "comercio-exterior-sem-valor": ["RTC007", { [`${EXTERIOR}.modoPrestacao`]: 1 }, { [`${EXTERIOR}.valorServicos`]: 100 }],
+  "comercio-exterior-a-confirmar": ["", { [EXTERIOR]: { tipoFomentoPrestador: "01", tipoFomentoTomador: "01" } }, { [`${EXTERIOR}.tipoMovimentacaoBens`]: 1 }],
   "modo-de-prestacao-desconhecido": ["", { [`${EXTERIOR}.modoPrestacao`]: 0 }, { [`${EXTERIOR}.modoPrestacao`]: 1 }],
   "fomento-do-prestador-desconhecido": ["", { [`${EXTERIOR}.tipoFomentoPrestador`]: "00" }, { [`${EXTERIOR}.tipoFomentoPrestador`]: "01" }],
   "fomento-do-tomador-desconhecido": ["RTC009", { [`${EXTERIOR}.tipoFomentoTomador`]: "00" }, { [`${EXTERIOR}.tipoFomentoTomador`]: "10" }],
@@ -252,6 +260,9 @@ const CASOS = {
   "ajuste-acima-do-servico": ["RTC009", { "servico[0].valor.servico": 100, [`${DOCUMENTO}.valorAjusteAplicado`]: 101 }, { "servico[0].valor.servico": 101 }],
   "ajuste-acima-do-documento": ["RTC009", { [`${DOCUMENTO}.valorTotalDocumento`]: 50, [`${DOCUMENTO}.valorAjusteAplicado`]: 60 }, { [`${DOCUMENTO}.valorTotalDocumento`]: 60 }],
   "ajuste-com-mais-de-um-documento": ["RTC009", { [`${DOCUMENTO}.nacional.chave`]: "x", [`${DOCUMENTO}.fiscal.numero`]: "1" }, { [`${DOCUMENTO}.fiscal.numero`]: "" }],
+  "documento-nacional-incompleto": ["RTC009", { [`${DOCUMENTO}.nacional.tipoChave`]: 1 }, { [`${DOCUMENTO}.nacional.chave`]: "9".repeat(50) }],
+  "documento-fiscal-incompleto": ["RTC009", { [`${DOCUMENTO}.fiscal`]: { codigoCidade: "4115200", numero: "1" } }, { [`${DOCUMENTO}.fiscal.descricao`]: "Recibo" }],
+  "documento-nao-fiscal-incompleto": ["RTC009", { [`${DOCUMENTO}.naoFiscal.numero`]: "1" }, { [`${DOCUMENTO}.naoFiscal.descricao`]: "Contrato" }],
   "ajuste-sem-documento-fiscal": ["RTC009", { [`${DOCUMENTO}.tipoAjuste`]: "103", [`${DOCUMENTO}.naoFiscal.numero`]: "1" }, { [`${DOCUMENTO}.tipoAjuste`]: "105" }],
   "ajuste-com-documento-fiscal-recente": ["RTC009", { [`${DOCUMENTO}.fiscal.numero`]: "1", [`${DOCUMENTO}.dataCompetencia`]: "2026-01-01" }, { [`${DOCUMENTO}.dataCompetencia`]: "2025-12-31" }],
   "ajuste-com-competencia-depois-da-emissao": ["RTC009", { [`${DOCUMENTO}.dataEmissao`]: "2026-11-30", [`${DOCUMENTO}.dataCompetencia`]: "2026-12-01" }, { [`${DOCUMENTO}.dataEmissao`]: "2026-12-01" }],

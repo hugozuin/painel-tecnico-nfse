@@ -3,7 +3,8 @@ docs.plugnotas.com.br carrega) e achata o esquema de emissão do Nacional em
 caminhos do JSON, com tipo, tamanho, valores aceitos e padrão. Lê também, na
 própria descrição, o nome do campo no XML e o que ela diz da NT 009: campo ou
 valor ainda não aceito pelo Nacional, já liberado (com as datas), que só vale
-com versaoEsquema RTC009 ou que a API recusa com RTC009, com o substituto.
+com versaoEsquema RTC009 ou que a API recusa com RTC009, com o substituto. De
+cada grupo, traz também os campos que o esquema exige.
 
 A marca de um grupo vale para tudo o que está dentro dele."""
 
@@ -66,6 +67,9 @@ def ler_documentacao(arquivo):
         if propriedades:
             if caminho and not caminho.endswith("[]"):
                 grupos.setdefault(caminho, {"tipo": "object", "descricao": descricao})
+            exigidos = [f"{caminho}.{nome}" for nome in no.get("required", []) if nome in propriedades]
+            if caminho and exigidos:
+                grupos[caminho.removesuffix("[]")].setdefault("obrigatorios", exigidos)
             for nome, filho in propriedades.items():
                 visitar(filho, f"{caminho}.{nome}" if caminho else nome, profundidade + 1, vistos)
             return

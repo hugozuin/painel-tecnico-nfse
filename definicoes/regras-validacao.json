@@ -608,6 +608,40 @@
       "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/bensMoveis/qtdNCMBemMovel"]
     },
     {
+      "id": "comercio-exterior-incompleto",
+      "campo": "servico[].infExterior",
+      "tipo": "completo",
+      "campos": ["modoPrestacao", "vinculoPrestacao", "tipoMoeda", "tipoMDIC"],
+      "severidade": "erro",
+      "titulo": "Grupo infExterior incompleto",
+      "mensagem": "A documentação da API traz o campo como obrigatório no grupo, e a tag tem ocorrência 1-1 no leiaute {leiaute}.",
+      "fonte": "{documentacao} e XSD {leiaute} (grupo comExt)",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/serv/comExt/mdPrestacao", "NFSe/infNFSe/DPS/infDPS/serv/comExt/vincPrest", "NFSe/infNFSe/DPS/infDPS/serv/comExt/tpMoeda", "NFSe/infNFSe/DPS/infDPS/serv/comExt/mdic"]
+    },
+    {
+      "id": "comercio-exterior-sem-valor",
+      "campo": "servico[].infExterior",
+      "tipo": "completo",
+      "campos": ["valorServicos"],
+      "leiautes": ["1.01"],
+      "severidade": "erro",
+      "titulo": "Grupo infExterior sem o valor em moeda estrangeira",
+      "mensagem": "Sem versaoEsquema RTC009, a documentação da API exige o campo no grupo. No leiaute {leiaute}, a tag vServMoeda tem ocorrência 1-1.",
+      "fonte": "{documentacao} e XSD {leiaute} (grupo comExt)",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/serv/comExt/vServMoeda"]
+    },
+    {
+      "id": "comercio-exterior-a-confirmar",
+      "campo": "servico[].infExterior",
+      "tipo": "completo",
+      "campos": ["tipoFomentoPrestador", "tipoFomentoTomador", "tipoMovimentacaoBens"],
+      "severidade": "alerta",
+      "titulo": "Campo de infExterior que o leiaute exige",
+      "mensagem": "A tag tem ocorrência 1-1 no leiaute {leiaute}, e a documentação da API não diz o que vai no XML quando o campo falta.",
+      "fonte": "XSD {leiaute} (grupo comExt)",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/serv/comExt/mecAFComexP", "NFSe/infNFSe/DPS/infDPS/serv/comExt/mecAFComexT", "NFSe/infNFSe/DPS/infDPS/serv/comExt/movTempBens"]
+    },
+    {
       "id": "modo-de-prestacao-desconhecido",
       "campo": "servico[].infExterior.modoPrestacao",
       "tipo": "proibido",
@@ -975,6 +1009,42 @@
       "mensagem": "A documentação da API aceita no máximo um documento por ajuste: nacional, fiscal ou naoFiscal. No leiaute {leiaute}, os três são elementos de escolha.",
       "fonte": "{documentacao} e XSD {leiaute} (grupo docAjusteBC)",
       "tags": ["NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/dFeNacional", "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/docFiscalOutro", "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/docOutro"]
+    },
+    {
+      "id": "documento-nacional-incompleto",
+      "campo": "servico[].ibscbs.ajusteBC[].nacional",
+      "tipo": "completo",
+      "campos": ["tipoChave", "chave"],
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Documento nacional incompleto",
+      "mensagem": "A tag tem ocorrência 1-1 no grupo dFeNacional do leiaute {leiaute}.",
+      "fonte": "XSD {leiaute} (grupo dFeNacional)",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/dFeNacional/tipoChaveDFe", "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/dFeNacional/chaveDFe"]
+    },
+    {
+      "id": "documento-fiscal-incompleto",
+      "campo": "servico[].ibscbs.ajusteBC[].fiscal",
+      "tipo": "completo",
+      "campos": ["codigoCidade", "numero", "descricao"],
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Documento fiscal incompleto",
+      "mensagem": "A tag tem ocorrência 1-1 no grupo docFiscalOutro do leiaute {leiaute}.",
+      "fonte": "XSD {leiaute} (grupo docFiscalOutro)",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/docFiscalOutro/cMunDocFiscal", "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/docFiscalOutro/nDocFiscal", "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/docFiscalOutro/xDocFiscal"]
+    },
+    {
+      "id": "documento-nao-fiscal-incompleto",
+      "campo": "servico[].ibscbs.ajusteBC[].naoFiscal",
+      "tipo": "completo",
+      "campos": ["numero", "descricao"],
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Documento não fiscal incompleto",
+      "mensagem": "A tag tem ocorrência 1-1 no grupo docOutro do leiaute {leiaute}.",
+      "fonte": "XSD {leiaute} (grupo docOutro)",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/docOutro/nDoc", "NFSe/infNFSe/DPS/infDPS/valores/vAjusteBC/documentos/docAjusteBC/docOutro/xDoc"]
     },
     {
       "id": "ajuste-sem-documento-fiscal",

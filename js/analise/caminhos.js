@@ -52,3 +52,5 @@ export function preenchido(valor) {
 export function informado(valor) {
   return valor !== null && typeof valor === "object" ? Object.values(valor).some(informado) : preenchido(valor);
 }
+
+export const grupoInformado = (valor) => typeof valor === "object" && informado(valor);

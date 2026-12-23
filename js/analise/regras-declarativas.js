@@ -1,5 +1,5 @@
 import { achado, ESCOPO_NACIONAL } from "./achado.js";
-import { informado, noMesmoItem, preenchido, resolverCaminho } from "./caminhos.js";
+import { grupoInformado, informado, noMesmoItem, preenchido, resolverCaminho } from "./caminhos.js";
 import { ordenavel, regraVale } from "./condicoes.js";
 
 const FONTE_PADRAO_DAS_REGRAS = "definicoes/regras-validacao.json";
@@ -24,6 +24,7 @@ const CONFERENCIAS_DA_REGRA = {
   obrigatorio: conferirObrigatorio,
   proibido: apontarInformado,
   aviso: apontarInformado,
+  completo: conferirCompleto,
   umDeles: conferirUmDeles,
   soUmDeles: conferirSoUmDeles,
   limite: conferirLimite
@@ -34,8 +35,8 @@ export const TIPOS_QUE_CONFEREM_VALOR = Object.keys(CONFERENCIAS_POR_VALOR);
 export const TIPOS_DE_REGRA = [...Object.keys(CONFERENCIAS_DA_REGRA), ...TIPOS_QUE_CONFEREM_VALOR];
 
 export function aplicarRegrasDeclarativas(nota, contexto, registrar) {
-  contexto.regrasDeclarativas.forEach((regra) => aplicarRegra(nota, regra, (campo, detalhe) => registrar({
-    ...achado(regra.severidade, regra.titulo, campo, detalhe, regra.fonte || FONTE_PADRAO_DAS_REGRAS, regra.tags),
+  contexto.regrasDeclarativas.forEach((regra) => aplicarRegra(nota, regra, (campo, detalhe, tags = regra.tags) => registrar({
+    ...achado(regra.severidade, regra.titulo, campo, detalhe, regra.fonte || FONTE_PADRAO_DAS_REGRAS, tags),
     ...(regra.item && { item: regra.item }), ...(regra.doAnexo && { escopo: ESCOPO_NACIONAL })
   })));
 }
@@ -60,6 +61,14 @@ function conferirObrigatorio(documento, regra, registrar) {
 
 function apontarInformado(documento, regra, registrar) {
   pontosDaRegra(documento, regra).filter(({ valor }) => informado(valor)).forEach(({ caminho }) => registrar(caminho, regra.mensagem));
+}
+
+function conferirCompleto(documento, regra, registrar) {
+  pontosDaRegra(documento, regra).filter(({ valor }) => grupoInformado(valor)).forEach(({ valor, caminho }) => {
+    regra.campos.forEach((campo, posicao) => {
+      if (!informado(valor[campo])) registrar(`${caminho}.${campo}`, regra.mensagem, [regra.tags[posicao]]);
+    });
+  });
 }
 
 function conferirUmDeles(documento, regra, registrar) {

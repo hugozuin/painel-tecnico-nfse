@@ -93,6 +93,9 @@ conferir_marcas("campo dentro do grupo herda a marca", "servico[].ibscbs.pagamen
 conferir_marcas("valor que já é aceito num campo não aceito", "servico[].ibscbs.finalidade",
                 {"naoAceito": {"item": "2.2", "detalhe": "sem data de implantação", "exceto": ["0"]}})
 conferir_marcas("grupo inteiro ignorado sem RTC009", "servico[].ibscbs.moveis[].descricao", {"soComRtc009": True})
+conferir_caso("campos que o grupo exige, só os que o esquema descreve",
+              documentacao_nt009["grupos"]["servico[].ibscbs.moveis"].get("obrigatorios") == ["servico[].ibscbs.moveis[].descricao"]
+              and "obrigatorios" not in documentacao_nt009["grupos"]["servico[].ibscbs.pagamentos"])
 conferir_marcas("recusado com RTC009, com os três substitutos", "reducao", TROCA_DA_REDUCAO)
 conferir_marcas("a recusa do grupo vale para o que está dentro dele", "reducao[].referencia.endereco.cep", TROCA_DA_REDUCAO)
 conferir_marcas("recusado só acima de zero", "servico[].valor.reducoes",

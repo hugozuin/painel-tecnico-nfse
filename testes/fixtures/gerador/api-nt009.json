@@ -40,7 +40,7 @@
      "moveis": {
       "type": "array",
       "description": "Bens do teste.\n\n* Sem `versaoEsquema=RTC009` o grupo inteiro é ignorado.",
-      "items": { "type": "object", "properties": { "descricao": { "type": "string" } } }
+      "items": { "type": "object", "required": ["descricao", "semDescricaoNoEsquema"], "properties": { "descricao": { "type": "string" } } }
      },
      "imovel": { "type": "object", "description": "Imóvel do teste. Sem `versaoEsquema=RTC009`, `municipio` é ignorado.", "properties": {
       "municipio": { "type": "number", "description": "Município. Enviado como `cMun` em `imovel`.\n\n* Sem `versaoEsquema=RTC009` o campo é ignorado." },
