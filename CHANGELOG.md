@@ -155,8 +155,12 @@
 - `regras-validacao.json` passa à versão 3: `quando` e `salvo` dizem em que caso
   a regra vale, `codigo` cita o texto oficial da regra no Anexo I e `leiautes`
   limita a regra a um leiaute. O tipo `condicional` sai, e entram `proibido`,
-  `aviso`, `limite` e `soUmDeles` (`js/analise/condicoes.js` e
-  `definicoes/README.md`).
+  `aviso`, `completo`, `limite` e `soUmDeles` (`js/analise/condicoes.js` e
+  `definicoes/README.md`). `prazoDoIbsCbs` guarda os prazos do Ato Conjunto.
+- Três suítes novas: `teste-situacao.mjs` (catálogo da NT 009),
+  `teste-regras.mjs` (um JSON que dispara e um que não dispara cada regra) e
+  `teste-cenarios.mjs` (nove notas fictícias completas, em
+  `testes/fixtures/validador/`, com a lista inteira de achados).
 - `js/leiautes.js` junta cada leiaute ao lado do PlugNotas quando a tela ou o
   validador precisa dele, e `js/textos-nt009.js` guarda os textos da NT 009 sem
   DOM. Saem `de-para-nacional.json`, a NT 009 1.0 e os anexos VI 1.03 e 1.04.00.

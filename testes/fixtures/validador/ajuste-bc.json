@@ -1,0 +1,113 @@
+{
+  "idIntegracao": "cenario-ajuste-bc",
+  "versaoEsquema": "RTC009",
+  "rps": {
+    "dataEmissao": "2026-12-15T10:00:00-03:00",
+    "competencia": "2026-12-15"
+  },
+  "prestador": {
+    "cpfCnpj": "29062609000177",
+    "inscricaoMunicipal": "12345",
+    "razaoSocial": "Prestador Fictício Ltda",
+    "simplesNacional": false,
+    "regimeTributario": 3,
+    "endereco": {
+      "logradouro": "Rua de Exemplo",
+      "numero": "100",
+      "bairro": "Centro",
+      "codigoCidade": "4115200",
+      "descricaoCidade": "Maringá",
+      "estado": "PR",
+      "cep": "87013000"
+    }
+  },
+  "tomador": {
+    "cpfCnpj": "12345678909",
+    "razaoSocial": "Tomador Fictício",
+    "email": "tomador@exemplo.com.br",
+    "endereco": {
+      "logradouro": "Avenida de Exemplo",
+      "numero": "200",
+      "bairro": "Centro",
+      "codigoCidade": "4106902",
+      "descricaoCidade": "Curitiba",
+      "estado": "PR",
+      "cep": "80010000"
+    }
+  },
+  "servico": [
+    {
+      "codigo": "090201",
+      "codigoNbs": "118054000",
+      "discriminacao": "Pacote fictício de viagem",
+      "valor": {
+        "servico": 2000
+      },
+      "iss": {
+        "tipoTributacao": 6,
+        "exigibilidade": 1,
+        "aliquota": 2,
+        "retido": false
+      },
+      "ibscbs": {
+        "codigoOperacao": "100301",
+        "ajusteBC": [
+          {
+            "tipoAjuste": "102",
+            "valorTotalDocumento": 900,
+            "valorAjusteAplicado": 900,
+            "dataEmissao": "2026-12-10",
+            "dataCompetencia": "2026-12-10",
+            "naoFiscal": {
+              "numero": "1",
+              "descricao": "Recibo fictício de hospedagem"
+            },
+            "fornecedor": {
+              "cpfCnpj": "12345678000195",
+              "razaoSocial": "Hotel Fictício Ltda",
+              "endereco": {
+                "logradouro": "Rua de Exemplo",
+                "numero": "300",
+                "bairro": "Centro",
+                "codigoCidade": "4115200",
+                "estado": "PR",
+                "cep": "87013000"
+              }
+            }
+          },
+          {
+            "tipoAjuste": "102",
+            "valorTotalDocumento": 500,
+            "valorAjusteAplicado": 400,
+            "dataEmissao": "2026-12-11",
+            "dataCompetencia": "2026-12-10",
+            "naoFiscal": {
+              "numero": "2",
+              "descricao": "Fatura fictícia de passeio"
+            },
+            "fornecedor": {
+              "nif": "EX456",
+              "razaoSocial": "Example Tours",
+              "endereco": {
+                "logradouro": "Example Street",
+                "numero": "10",
+                "bairro": "Downtown",
+                "codigoCidade": "9999999",
+                "descricaoCidade": "Example City",
+                "estado": "Example State",
+                "cep": "EX1 2PL",
+                "codigoPais": "GB"
+              }
+            }
+          }
+        ],
+        "valores": {
+          "tributacao": {
+            "cst": "200",
+            "cct": "200051"
+          }
+        }
+      }
+    }
+  ]
+}

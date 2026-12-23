@@ -1,0 +1,102 @@
+{
+  "idIntegracao": "cenario-condominio-9905",
+  "versaoEsquema": "RTC009",
+  "rps": {
+    "dataEmissao": "2026-12-15T10:00:00-03:00",
+    "competencia": "2026-12-15"
+  },
+  "prestador": {
+    "cpfCnpj": "29062609000177",
+    "inscricaoMunicipal": "12345",
+    "razaoSocial": "Prestador Fictício Ltda",
+    "simplesNacional": false,
+    "regimeTributario": 3,
+    "endereco": {
+      "logradouro": "Rua de Exemplo",
+      "numero": "100",
+      "bairro": "Centro",
+      "codigoCidade": "4115200",
+      "descricaoCidade": "Maringá",
+      "estado": "PR",
+      "cep": "87013000"
+    }
+  },
+  "tomador": {
+    "cpfCnpj": "12345678909",
+    "razaoSocial": "Tomador Fictício",
+    "email": "tomador@exemplo.com.br",
+    "endereco": {
+      "logradouro": "Avenida de Exemplo",
+      "numero": "200",
+      "bairro": "Centro",
+      "codigoCidade": "4106902",
+      "descricaoCidade": "Curitiba",
+      "estado": "PR",
+      "cep": "80010000"
+    }
+  },
+  "servico": [
+    {
+      "codigo": "990501",
+      "codigoNbs": "110019000",
+      "discriminacao": "Taxa fictícia de condomínio",
+      "valor": {
+        "servico": 800,
+        "descontoCondicionado": 20
+      },
+      "iss": {
+        "tipoTributacao": 4,
+        "exigibilidade": 2
+      },
+      "ibscbs": {
+        "codigoOperacao": "020201",
+        "imovel": {
+          "codigoMunicipio": "4115200",
+          "unidadesImoveis": [
+            {
+              "codigoCIB": "1234567A"
+            }
+          ]
+        },
+        "condominio": {
+          "dataVencimentoOriginal": "2026-12-10",
+          "cobrancas": [
+            {
+              "tipoCobranca": "01",
+              "valorCobranca": 700,
+              "detalhes": [
+                {
+                  "tipoDetalhe": "001",
+                  "valorDetalhe": 450
+                },
+                {
+                  "tipoDetalhe": "999",
+                  "descricaoDetalhe": "Outra despesa fictícia",
+                  "valorDetalhe": 250
+                }
+              ]
+            },
+            {
+              "tipoCobranca": "99",
+              "descricaoCobranca": "Uso fictício do salão",
+              "valorCobranca": 100
+            }
+          ],
+          "descontos": [
+            {
+              "tipoDesconto": 2,
+              "descricaoDesconto": "Pontualidade",
+              "valorDesconto": 20
+            }
+          ]
+        },
+        "valores": {
+          "tributacao": {
+            "cst": "200",
+            "cct": "200046"
+          }
+        }
+      }
+    }
+  ]
+}
