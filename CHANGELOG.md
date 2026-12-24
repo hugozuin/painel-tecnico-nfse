@@ -1,5 +1,92 @@
 # Histórico de versões
 
+## 4.5.0 (dezembro de 2026): popup das tags reorganizado
+
+### Mudanças visíveis
+
+- O popup de cada tag, no de-para e no validador, mostra primeiro o que mais
+  importa: descrição, valores e geração (o que o PlugNotas grava) e rejeições.
+  Depois vêm a situação na NT 009, a posição no outro leiaute, as diferenças
+  entre XSD e Anexo I e as fontes.
+- Cada rejeição começa fechada, com o código e um resumo de até duas linhas, e
+  abre ao clicar no quadro ou na seta. Quando a mensagem é igual à de outra
+  rejeição da tag, o resumo mostra a regra; quando só o começo se repete, ele
+  pula para a parte que muda.
+- Ao buscar um código de rejeição no de-para (ex.: `E0531`) e abrir a tag, a
+  rejeição dele vem em primeiro e já aberta, com o popup rolado até ela. No
+  1.02, vale também o código que ela tem no 1.01, quando mudou.
+- **Copiar rejeição**, na rejeição aberta, leva só ela, com código, leiaute, tag,
+  caminho e fonte, para colar no atendimento. Se a regra está só no Anexo VI, a
+  situação dela vai junto.
+- Notas explicativas longas, inconsistências e fontes de apoio também começam
+  recolhidas. **Copiar** leva tudo, inclusive o que está fechado.
+- O popup não cobre mais o ícone que o abriu, o que impedia clicar nele para
+  fixar. Abrir uma rejeição também fixa o popup.
+- Pelo teclado, Enter no ícone leva o foco para o conteúdo do popup, e Esc o
+  devolve ao ícone.
+- Correção no popup: "Em 1 notas" passa a "Em 1 nota conferida".
+- **De-para do 1.02** conferido em 5 notas com RTC009, que confirmam 60 tags. O
+  endereço da unidade imobiliária (`gUnidImob/end`) ganha campo do JSON, e em 1
+  das 5 a descrição do serviço (`xDescServ`) saiu diferente do JSON, o que
+  aparece como inconsistência.
+- Correção no de-para: a tag `versao` da DPS apontava para o campo `versao` do
+  JSON. Pela documentação, quem define o valor é a API, conforme o
+  `versaoEsquema`, e é ele que aparece nos dois leiautes.
+
+### Mudanças internas
+
+- Suíte nova `teste-popup.mjs`, que abre o popup das 871 tags dos dois leiautes
+  e confere ordem, rejeições, código buscado, cópia, teclado e posição na janela.
+- A conferência de notas do gerador roda sem a lib, com a última leitura dela, e
+  aceita zip, JSON copiado do Mongo e XML da NFS-e (`leitura_das_notas.py`).
+- No gerador, valor curto ou zerado que coincide numa nota não acrescenta campo
+  à tag que já tem ligação, e `infDPS/Id`, que junta vários campos, não é
+  comparado com um só.
+
+## 4.4.0 (dezembro de 2026): ambiente 2 da produção e parâmetros municipais
+
+### Mudanças visíveis
+
+- **NFSe por chave de acesso** e **DPS por identificador** passam a procurar a
+  nota nos dois ambientes da produção do Nacional: começam pelo 1 e, se ele
+  responder que ela não existe (404), seguem para o 2, onde fica a nota emitida
+  com RTC009. Chave ou DPS com letras vai direto ao 2, porque o 1 só aceita
+  números. Qualquer outra falha aparece como está. O Retorno e o texto copiado
+  mostram o status e a URL de cada ambiente consultado.
+- As duas aceitam o identificador como está no XML, com o prefixo `NFS` ou
+  `DPS`, que sai antes do envio.
+- A tela da DPS avisa que o Nacional só devolve a chave da nota para
+  certificado do prestador, do tomador ou do intermediário.
+- Tela nova **Serviços do município**: lista os serviços que o município
+  parametrizou no Nacional em uma data, com código, descrição e alíquota.
+- **Benefício municipal** passa a consultar pelo número do benefício (tag `nBM`)
+  e pelo código IBGE do município. Antes pedia o CPF ou CNPJ, mas a API recebe o
+  número.
+- **De-para do Nacional:** mais 31 tags do leiaute 1.01 mostram os nomes usados
+  no componente, e o popup diz em que data a lib e o componente foram lidos.
+- Correção no de-para: o `cNaoNIF` do fornecedor, em `gReeRepRes`, apontava para
+  o campo da dedução. Passa a apontar para o `fornecedor.naoNif` de
+  `documentosReferenciados`.
+- Correção no de-para: cinco tags do 1.01, quatro delas também no 1.02 (ex.:
+  `docRef`), diziam que o PlugNotas as preenche com valor fixo, numeração ou
+  cadastro da empresa. As fontes só mostram que o componente lê um campo sem
+  ligação conhecida com o JSON, e é isso que o popup passa a dizer.
+
+### Mudanças internas
+
+- O repasse libera os caminhos por domínio: o `/v2` vale só na Sefin de
+  produção, e o log mantém `v2` na rota.
+- `ambientes` do `rotas-nacional.json` traz, por servidor, a lista de endereços
+  a consultar, na ordem, e as telas recebem `contexto.bases(rota)` no lugar de
+  `contexto.base`. No catálogo, são novos `entrada.removerPrefixo` e, no
+  endereço, `recusaLetras`.
+- No gerador, o nome que o script do componente só consulta deixa de virar origem
+  da tag quando a nota já confirma a chave da lib em todas as notas.
+- `leitura-dos-insumos.json` guarda a data da leitura do componente
+  (`componenteLidoEm`), separada da data da leitura da lib.
+- Os branches passam a seguir o padrão Conventional Branch, com nome que diz o que
+  fazem.
+
 ## 4.3.0 (dezembro de 2026): adequação à Nota Técnica 009
 
 ### Mudanças visíveis

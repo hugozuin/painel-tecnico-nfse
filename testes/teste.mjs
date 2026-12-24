@@ -459,6 +459,13 @@ conferir("controle: limitePorRequisicao recusado fora de lote-conjunto, zero, fr
     { tipo: "lote-conjunto", limitePorRequisicao: "50" }].every((entrada) => !limitePorRequisicaoAceito({ entrada }))
     && limitePorRequisicaoAceito({ entrada: { tipo: "lote-conjunto", limitePorRequisicao: 50 } }));
 conferirTodasAsRotas("entrada.limitePorRequisicao só em lote-conjunto e como inteiro positivo", limitePorRequisicaoAceito);
+conferirTodasAsRotas("entrada.removerPrefixo só em lote e em texto",
+  (rota) => rota.entrada?.removerPrefixo === undefined || (rota.entrada.tipo === "lote" && typeof rota.entrada.removerPrefixo === "string" && rota.entrada.removerPrefixo !== ""));
+const enderecosPorServidor = ler("rotas-nacional").ambientes.flatMap(({ id, rotulo, ...servidores }) =>
+  Object.entries(servidores).map(([servidor, enderecos]) => ({ servidor: `${id}.${servidor}`, enderecos })));
+const semQuemAceiteLetras = enderecosPorServidor.filter(({ enderecos }) => enderecos.every(({ recusaLetras }) => recusaLetras)).map(({ servidor }) => servidor);
+conferir("todo servidor do Nacional tem um endereço que aceita letras, para nenhum identificador ficar sem consulta",
+  enderecosPorServidor.length > 0 && semQuemAceiteLetras.length === 0, semQuemAceiteLetras.join(", "));
 conferirTodasAsRotas("rota sensível tem texto de confirmação",
   (rota) => !rota.sensivel || (typeof rota.confirmar === "string" && rota.confirmar.trim() !== ""));
 

@@ -75,6 +75,8 @@ export function normalizarBusca(texto) {
   return String(texto || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
 
+export const termosDaBusca = (consulta) => normalizarBusca(consulta).split(/\s+/).filter(Boolean);
+
 export function separarIdentificadores(textoBruto) {
   const vistos = new Set();
   const lista = [];

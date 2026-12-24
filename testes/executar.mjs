@@ -16,6 +16,7 @@ const suites = [
   "teste-fluxo.mjs",
   "teste-resolve.mjs",
   "teste-componentes.mjs",
+  "teste-popup.mjs",
   "teste-proxy.mjs",
   "teste-interface.mjs",
   "teste-execucao.mjs",

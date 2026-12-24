@@ -188,7 +188,7 @@ pessoal ou credencial, comunique Segurança da Informação (Dados, seção 8).
 | Sinal | Onde ver | O que fazer |
 |---|---|---|
 | Saúde da função | `GET /api/saude` responde 200 com a versão | Se falhar, conferir o deploy e os logs da função |
-| Consultas ao Nacional | Log da função: uma linha JSON por consulta (`evento: "repasse-nacional"`) | Muitos 502 com `ETIMEDOUT`: instabilidade do Nacional; muitos 403: alguém tentando usar o repasse para outros destinos; muitos 400 com `recusa: "sem-certificado"` ou 405: chamadas feitas fora da tela |
+| Consultas ao Nacional | Log da função: uma linha JSON por chamada (`evento: "repasse-nacional"`). NFS-e por chave e DPS deixam duas quando o ambiente 1 não acha a nota: a primeira com 404 em `/SefinNacional` e a segunda em `/v2`; com letras no identificador, só a de `/v2` | Muitos 502 com `ETIMEDOUT`: instabilidade do Nacional; muitos 403: alguém tentando usar o repasse para outros destinos; muitos 400 com `recusa: "sem-certificado"` ou 405: chamadas feitas fora da tela |
 | Abuso do repasse | Log da função (campo `recusa`) e regra de rate limit no Firewall da Vercel (a criar, abaixo) | Ajustar o limite da regra; se não bastar, bloquear o repasse (Interrupção) |
 | Erros de tela | Painel de logs da sessão (botão Logs) e exportação em TXT | Anexar o log exportado ao chamado |
 
@@ -216,7 +216,9 @@ fica no painel, e o registro versionado é a seção 9 do `CLAUDE.md`
 2. Começar com a ação Log, com janela e limite folgados, e salvar: Save Rule >
    Review Changes > Publish. Medir por uma semana o pico por IP nos lotes da
    equipe (os consultores podem sair pelo mesmo IP da empresa), pela visão
-   geral do Firewall e pelos logs da função, que duram 1 hora.
+   geral do Firewall e pelos logs da função, que duram 1 hora. Em NFS-e por
+   chave e DPS, cada item pode gerar duas chamadas, uma por ambiente da
+   produção.
 3. Trocar a ação para 429, com limite acima do pico medido.
 4. Registrar nome, janela, limite, ação e data na seção 9 do `CLAUDE.md`.
 
@@ -254,9 +256,19 @@ PlugNotas, e o repasse só fala com os domínios do Nacional.
   também sessões na nuvem (Claude Code na web) com escrita no repositório pelo
   aplicativo do GitHub: 6 commits de autoria "Claude" em 28/09/2026 e o branch
   `claude/serene-noether-a9475t`, já incorporado ao `main`; e a adequação à
-  NT 009 (4.3.0), em dezembro de 2026, no branch
-  `claude/dazzling-archimedes-atzhfc`. Esta última usou só fontes públicas e o
-  que o repositório já publicava, sem insumo interno nem nota real.
+  NT 009 (4.3.0 e 4.4.0) e o popup das tags (4.5.0), em dezembro de 2026, nos
+  branches `claude/dazzling-archimedes-atzhfc`,
+  `feature/nt009-ambiente-2-e-parametros-municipais`,
+  `feature/depara-popup-ordem-e-rejeicoes`,
+  `feature/conferencia-de-notas-sem-a-lib` e
+  `feature/depara-rejeicao-buscada-e-copia`. A adequação à NT 009 usou fontes
+  públicas, o que o repositório já publicava e o resultado de três scripts de
+  leitura que o Hugo rodou na máquina dele: dois trazem a descrição das APIs do
+  Nacional (Swagger) e as respostas a identificadores fictícios; o terceiro, do
+  componente, só nomes de tag e de campo e números de linha. Nenhum código
+  interno nem certificado entrou na sessão. Em 23/12/2026, um zip com notas
+  reais foi anexado a ela: o agente não o abriu, e a conferência de 5 dessas
+  notas rodou na máquina do Hugo, que devolveu só nomes de campo e contagens.
 - **Conta:** pessoal, não corporativa, e a homologação da ferramenta não foi
   confirmada. Fica em exceção (E4, `excecoes.md`) até a conta corporativa.
 - **Declaração no código:** os commits feitos com o agente levam o trailer

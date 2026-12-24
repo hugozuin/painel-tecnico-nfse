@@ -21,7 +21,8 @@ inteira fica fora do deploy (`.vercelignore`).
 | [`leitura_getrps.py`](leitura_getrps.py) | Lê o `getRps.js` sem executá-lo (fonte secundária) | Python |
 | [`leitura_mapping.py`](leitura_mapping.py) | Lê o `Mapping.json` do Nacional, o elo entre a chave da lib e a tag do XML | Python |
 | [`leitura_componente.py`](leitura_componente.py) | Lê o script e o mapeamento do componente, sem executá-los (apoio) | Python |
-| [`conferir_notas.py`](conferir_notas.py) | Compara pares de JSON e XML de notas reais com o de-para | Python, Node |
+| [`leitura_das_notas.py`](leitura_das_notas.py) | Lê as notas da conferência, de uma pasta ou de um zip, e junta o JSON e o XML de cada uma | Python |
+| [`conferir_notas.py`](conferir_notas.py) | Compara pares de JSON e XML de notas reais com o de-para, com a lib ou com a última leitura dela | Python e, com `--lib`, Node |
 | [`gerar_manual.py`](gerar_manual.py) | Gera o manual de uso `documentacao.pdf` | Python 3.10+, reportlab, svglib |
 | [`expurgar_historico.mjs`](expurgar_historico.mjs) | Prepara, num espelho temporário, o expurgo das versões antigas com dado sensível do histórico do Git; não publica nada | Node, git 2.24+, git-filter-repo 2.47.0 |
 | `leitura-dos-insumos.json` | O que a última leitura dos insumos guardou | Gerado |
@@ -120,24 +121,25 @@ python ferramentas/gerar_definicoes.py --anexos fontes/nacional \
   --script <LoadEnvio.txt> \
   --mapeamento <Mapping.txt> \
   --mapping-json <Mapping.json> \
-  --notas <pasta com pares de notas>
+  --notas <pasta ou zip com as notas>
 ```
 
 | Parâmetro | Conteúdo | Origem |
 |---|---|---|
 | `--anexos` | Pasta com o manifesto e os arquivos do Portal | Público, em `fontes/nacional` |
-| `--api` | Documentação da API, obrigatória junto de `--lib` | Público |
+| `--api` | Documentação da API, obrigatória junto de `--lib` e de `--notas` | Público |
 | `--lib` | Pasta `props` de `buildTx2/padrao-NACIONAL` | Interno |
 | `--rps` | `buildTx2/getRps.js` | Interno |
 | `--script` | `Scripts/Nacional/LoadEnvio.txt` do componente | Interno, só apoio |
 | `--mapeamento` | `Esquemas/Nacional/v1.01/Mapping.txt` do componente | Interno, só apoio |
 | `--mapping-json` | `Mapping.json` do Nacional | Interno, opcional |
-| `--notas` | Pasta com pares `<nome>.json` (JSON de emissão) e `<nome>.xml` (DPS gerada) | Interno e sensível |
+| `--notas` | Pasta ou zip com o JSON de emissão e o XML de cada nota (formatos em "As notas da conferência") | Interno e sensível |
 | `--saida` | Pasta de destino dos JSON (`definicoes`, se omitido) | |
 
-Os outros parâmetros internos só valem junto de `--lib`. Sem `--notas`, vale o
-último `conferencia-notas.json`; com `--notas`, cada nota entra no leiaute da
-versão da DPS dela, e só muda a conferência do leiaute que tiver nota na pasta.
+Os outros parâmetros internos só valem junto de `--lib`, menos `--notas`: sem a
+lib, a conferência usa a última leitura dela. Sem `--notas`, vale o último
+`conferencia-notas.json`; com `--notas`, cada nota entra no leiaute da versão da
+DPS dela, e só muda a conferência do leiaute que tiver nota.
 O uso completo está em `python ferramentas/gerar_definicoes.py --help`.
 
 > [!IMPORTANT]
@@ -166,13 +168,15 @@ usa o que ele guardou, por isso uma release nova da NT 009 ou uma mudança na
 documentação da API não depende dos insumos.
 
 > [!NOTE]
-> O `leitura-dos-insumos.json` de hoje foi montado a partir do de-para que
-> estava publicado, com a leitura de 29/09/2026. Ele não tem o que aquele
-> de-para não mostrava: 64 chaves da lib e 40 campos do mapeamento que não
-> tinham tag no anexo VI 1.04 (`insumos.semLugarNoDeParaAnterior`, no
-> `relatorio-geracao.json`) e as leituras do getRps iguais às da lib. Por isso,
-> endereço do imóvel e parte de `docDedRed` aparecem sem campo no 1.01. Gerar
-> uma vez com os insumos resolve.
+> A lib e o getRps do `leitura-dos-insumos.json` de hoje são da leitura de
+> 29/09/2026, montada a partir do de-para que estava publicado. Falta o que
+> aquele de-para não mostrava: 64 chaves da lib que não tinham tag no anexo VI
+> 1.04 (`insumos.semLugarNoDeParaAnterior`, no `relatorio-geracao.json`) e as
+> leituras do getRps iguais às da lib. Por isso, endereço do imóvel e parte de
+> `docDedRed` aparecem sem campo no 1.01. Os nomes do componente são de
+> 23/12/2026 (`componenteLidoEm`), lidos à parte, só do script e do mapeamento
+> do 1.01: naquela data o componente ainda não tinha o do 1.02. Gerar uma vez
+> com os insumos traz tudo com a mesma data.
 
 ### Como a ligação é montada
 
@@ -189,6 +193,7 @@ documentação da API não depende dos insumos.
    | `soComRtc009` | Sem RTC009, a API ignora o campo, sem erro |
    | `valoresSoComRtc009` | Valores que a API recusa sem RTC009 |
    | `recusadoComRtc009` | Com RTC009, a API recusa o campo: em `quando`, só acima de zero ou diferente de zero; em `substitutos`, os campos que o texto manda usar |
+   | `definidoPelaApi` | Atributo do XML que a API define, com o campo do JSON que decide. Hoje, `versao`, conforme o `versaoEsquema` |
 2. **Sondagem das props** (`sondar_lib.py` e `executar_lib.cjs`). Monta notas
    sintéticas com um valor sentinela em cada campo documentado, varia um campo
    por vez e observa a saída de cada chave. Daí saem a origem, a cópia direta,
@@ -228,7 +233,27 @@ documentação da API não depende dos insumos.
 7. **Conferência de notas** (`conferir_notas.py`). Para cada tag do XML,
    compara o valor com os campos do JSON e com a saída da lib aplicada à mesma
    nota. Compara só quando o campo de origem está no JSON (a API completa o
-   prestador pelo cadastro e calcula valores antes da lib).
+   prestador pelo cadastro e calcula valores antes da lib). Sem a lib,
+   `aplicar_leitura` (`sondar_lib.py`) repete em cada nota o que a sondagem
+   guardou: origens, condições, tabelas, concatenação e soma. O que a lib grava
+   sem depender do JSON fica de fora, e `libExecutada`, no relatório, diz qual
+   dos dois valeu.
+
+### As notas da conferência
+
+`leitura_das_notas.py` lê a pasta ou o zip na memória, sem extrair nem gravar
+nada:
+
+- **JSON:** o corpo enviado à API ou a nota copiada do Mongo (shell, Compass ou
+  Extended JSON), um ou vários por arquivo, em `.json`, `.txt` ou `.js`. Só vale
+  como nota o objeto que tem `servico`.
+- **XML:** a DPS ou a NFS-e do Nacional, que traz a DPS dentro. XML municipal
+  não tem DPS e fica de fora.
+- **Par:** o JSON e o XML de mesmo nome ou, na falta dele, o JSON que tem mais
+  valores do XML, com ao menos 40% deles (`MINIMO_EM_COMUM`).
+
+As contagens de arquivos ignorados, ilegíveis, sem DPS e sem par saem no fim, sem
+nome de arquivo.
 
 ### Formato do `plugnotas-nacional.json`
 
@@ -239,7 +264,7 @@ DPS (caminho e tag):
 
 | Campo | Conteúdo |
 |---|---|
-| `situacao` | `preenchida`, `semCampoJson` (fixo, numeração ou cadastro), `camposPrefeitura` (só pelos campos da prefeitura, via `@`, com o nome em `campoPrefeitura`) ou `semOrigem` |
+| `situacao` | `preenchida`, `semCampoJson` (fixo, numeração ou cadastro), `camposPrefeitura` (só pelos campos da prefeitura, via `@`, com o nome em `campoPrefeitura`) ou `semOrigem`, inclusive quando o script lê do TX2 um campo sem chave na leitura da lib |
 | `json`, `jsonCopiaDireta` | Campos do JSON; os de cópia direta recebem a conferência de tamanho e tipo no validador |
 | `origens` | Fonte (`lib`, `getRps` ou `json`), chave, arquivo e linha, campos com modo e condições, tabelas, `ligacao` e `notas` da conferência. `herdadaDo` marca a ligação que veio do 1.01 sem nota que a confirme no 1.02 |
 | `origens[].ligacao` | `conferencia`, `mapping`, `documentacao`, `componente`, `nome` ou `substituicao` (com o campo antigo em `trocaDe`) |
@@ -252,6 +277,11 @@ DPS (caminho e tag):
 | Tema | Função | Regra |
 |---|---|---|
 | Descoberta nas notas | `escolher_descobertas` | Valor longo: fica o candidato igual em todas as notas e presente no maior número delas; com uma nota só, o de nome mais parecido com a tag. Código curto (até 2 caracteres): só com nome parecido (`semelhanca`, sem palavras genéricas como "tipo") e em pelo menos 3 notas, ou com semelhança forte. Se o escolhido por valor curto ou zerado já tem a própria tag, confirmada por valor maior, a descoberta não vale |
+| Valor curto em tag já ligada | `descobrir_nas_notas` | Coincidência de valor curto ou zerado não acrescenta campo à tag que já tem ligação da lib, do elo, da documentação ou do 1.01, a não ser que as notas contradigam todas elas |
+| Tag composta | `registro_comparavel` | A tag que o leiaute descreve como concatenação de campos (`infDPS/Id`) não é comparada com um campo só |
+| Atributo definido pela API | `atributos_definidos_pela_api` | Fica com o campo que decide (`versao` com `versaoEsquema`), e o campo de mesmo nome do atributo não entra em nenhum leiaute |
+| Contagem do getRps | `origem_do_json` | Com vários campos, vale a do mais comparado e, no empate, a do que mais bate. O `versaoEsquema` fica de fora, porque o getRps só o lê para decidir |
+| Nome só no componente | `chaves_da_tag` | Sai da tag quando uma chave confirmada por valor longo explica todas as notas em que a tag aparece, porque o script também lê campos só para decidir (ex.: o país do tomador, em `cMun`). O nome continua no apoio |
 | Elo do `Mapping.json` | `chaves_da_tag` | Com o elo, outra chave da lib só fica se as notas a confirmarem. Se as notas contradizem o elo, os dois aparecem, com a inconsistência |
 | Domínio | `dentro_do_dominio` | Chave com tabela só liga a tag cujos códigos cobrem todas as saídas. Valem os códigos do XSD e, sem eles, os da descrição |
 | Bloqueio da descoberta | `descobrir_nas_notas` | Com uma chave da lib já confirmada, outra só entra se ler os mesmos campos |
@@ -274,11 +304,12 @@ ponte de nomes.
 ## Conferir notas isoladamente
 
 ```bash
-python ferramentas/conferir_notas.py --notas <pasta> --lib <pasta props> --api <api.json> --saida <arquivo fora do repositório>
+python ferramentas/conferir_notas.py --notas <pasta ou zip> --api <api.json> --saida <arquivo fora do repositório>
 ```
 
 Mostra, por tag, os candidatos e as contagens, sem valores. Use para investigar
-uma divergência antes de gerar de novo.
+uma divergência antes de gerar de novo. Com `--lib <pasta props>`, executa a lib
+em vez de repetir a última leitura dela.
 
 ## Trocar um anexo por versão nova
 

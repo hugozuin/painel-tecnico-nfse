@@ -1,4 +1,4 @@
-import { normalizarBusca } from "./shared.js";
+import { normalizarBusca, termosDaBusca } from "./shared.js";
 
 export const POSICAO = { item: 0, nbs: 1, atividade: 2, indOp: 3, local: 4, classificacao: 5 };
 
@@ -25,7 +25,6 @@ export const indicadorDe = (dados, codigo) => dados.indOp[codigo] || dados.indOp
 export const todosOsIndOp = (dados) => Object.entries({ ...dados.indOp, ...dados.indOpForaDaTabela })
   .sort(([primeiro], [segundo]) => primeiro.localeCompare(segundo));
 
-const termosDaBusca = (consulta) => normalizarBusca(consulta).split(/\s+/).filter(Boolean);
 const temTodos = (termos, texto) => termos.every((termo) => normalizarBusca(texto).includes(termo));
 
 export function buscarItens(dados, consulta) {

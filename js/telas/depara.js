@@ -1,4 +1,4 @@
-import { criar, aguardarDigitacao, normalizarBusca, CHAVES_ARMAZENAMENTO } from "../shared.js";
+import { criar, aguardarDigitacao, normalizarBusca, termosDaBusca, CHAVES_ARMAZENAMENTO } from "../shared.js";
 import { carregarDefinicao } from "../definicoes.js";
 import { carregarLeiaute, chaveDaTag } from "../leiautes.js";
 import { iconeDaTag } from "../tags.js";
@@ -30,7 +30,7 @@ export function grupoDoCaminho(caminho) {
 }
 
 export function filtrarDePara(itens, consulta, { situacoes = [], mudancas = [], plugnotas = [], grupos = [] } = {}) {
-  const termos = normalizarBusca(consulta).split(/\s+/).filter(Boolean);
+  const termos = termosDaBusca(consulta);
   const primeiro = termos[0] || "";
   return itens
     .filter(({ entrada, grupo, busca }) => (situacoes.length === 0 || situacoes.includes(entrada.situacao))
@@ -112,7 +112,7 @@ export async function montar(container) {
     if (anterior) anterior.seletor.replaceWith(filtros.seletor);
     else busca.after(filtros.seletor);
     const fontes = dados.fontes.nacional.map((fonte) => catalogo.fontes[fonte].titulo).join("; ");
-    instrucoes.textContent = "Passe o mouse no ícone de cada tag para ver as regras de negócio e como o PlugNotas preenche a tag. "
+    instrucoes.textContent = "Passe o mouse no ícone de cada tag para ver a descrição, como o PlugNotas preenche a tag e as rejeições. "
       + `Shift ou clique fixam o popup. Fontes: ${fontes}. Gerado em ${new Date(dados.geradoEm).toLocaleDateString("pt-BR")}.`;
     reiniciar();
   }
@@ -135,7 +135,7 @@ export async function montar(container) {
       procurarNoOutroLeiaute(busca.value, desenho);
       return;
     }
-    lista.replaceChildren(...filtrados.slice(0, visiveis).map((item) => montarItemDePara(leiaute, item.entrada)));
+    lista.replaceChildren(...filtrados.slice(0, visiveis).map((item) => montarItemDePara(leiaute, item.entrada, busca.value)));
   }
 
   async function procurarNoOutroLeiaute(consulta, desenhoDaBusca) {
@@ -239,7 +239,7 @@ function linhaDaMudanca(idDoOutro, { caminhos, doGrupo } = {}) {
   ]);
 }
 
-function montarItemDePara(leiaute, entrada) {
+function montarItemDePara(leiaute, entrada, consulta) {
   const { id: idDoOutro } = leiaute.outro;
   const mudanca = entrada.outroLeiaute;
   const item = itemPorId(entrada.item);
@@ -254,7 +254,7 @@ function montarItemDePara(leiaute, entrada) {
     criar("header", {}, [
       criar("code", { class: "tag-nome", texto: entrada.tag }),
       criar("span", { class: "tag-titulo", texto: entrada.titulo }),
-      iconeDaTag(leiaute, entrada),
+      iconeDaTag(leiaute, entrada, consulta),
       item ? distintivoDoItem(item) : null
     ]),
     criar("p", { class: "tag-caminho", texto: chaveDaTag(entrada) }),

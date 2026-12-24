@@ -1,8 +1,11 @@
 import { criar } from "./shared.js";
+import { blocoRecolhido, grupoDoPopup } from "./info.js";
 import { enumerar, textosDasMarcas } from "./textos-nt009.js";
 
 export const AVISO_DE_INCONSISTENCIA = "Há inconsistências entre as fontes desta tag. Para uma informação precisa, valide nos scripts.";
 const CAMPO_DO_ESQUEMA = "versaoEsquema";
+const TITULO_DA_GERACAO = "Valores e geração";
+const NOTA_DA_CONFERENCIA = "A conferência compara o JSON enviado com o XML. A API pode completar dados do prestador pelo cadastro e calcular valores antes da lib; nesses casos o valor não bate.";
 
 const MARCAS_DO_GETRPS = {
   primeiroServico: "usa só o primeiro serviço",
@@ -82,6 +85,8 @@ const TEXTOS_DA_SITUACAO = {
   semOrigem: () => "No PlugNotas: campo do JSON não identificado nas fontes analisadas."
 };
 
+const textoDaSituacaoNoPlugNotas = (plugnotas) => (TEXTOS_DA_SITUACAO[plugnotas.situacao] || TEXTOS_DA_SITUACAO.semOrigem)(plugnotas);
+
 export function resumoDoPlugNotas(entrada) {
   if (!ehDaDps(entrada)) return criar("p", { class: "depara-plugnotas depara-sem-origem", texto: "Gerada pelo Nacional na autorização da NFS-e." });
   const plugnotas = entrada.plugnotas;
@@ -89,7 +94,7 @@ export function resumoDoPlugNotas(entrada) {
   const aviso = temInconsistencia(plugnotas) ? marcaDeInconsistencia() : null;
   if (plugnotas.situacao !== "preenchida") {
     return criar("div", { class: "depara-plugnotas" }, [
-      criar("span", { class: "depara-sem-origem", texto: (TEXTOS_DA_SITUACAO[plugnotas.situacao] || TEXTOS_DA_SITUACAO.semOrigem)(plugnotas) }),
+      criar("span", { class: "depara-sem-origem", texto: textoDaSituacaoNoPlugNotas(plugnotas) }),
       aviso
     ]);
   }
@@ -132,9 +137,9 @@ function valorDaTabela(valor) {
 }
 
 function tabelaDeConversao(tabela) {
-  const titulo = tabela.esquema ? ` (${tabela.esquema === "RTC007" ? "com" : "sem"} versaoEsquema RTC007)` : "";
+  const esquema = tabela.esquema ? ` ${tabela.esquema === "RTC007" ? "com" : "sem"} versaoEsquema RTC007` : "";
   return [
-    criar("p", { class: "popup-mensagem", texto: `Conversão de ${tabela.json}${titulo}:` }),
+    criar("p", { class: "popup-mensagem", texto: `Conversão${esquema}:` }),
     criar("table", { class: "popup-tabela" }, [
       criar("thead", {}, [criar("tr", {}, [criar("th", { texto: "No JSON" }), criar("th", { texto: "Gravado" })])]),
       criar("tbody", {}, Object.entries(tabela.valores).map(([entrada, saida]) =>
@@ -144,90 +149,108 @@ function tabelaDeConversao(tabela) {
 }
 
 function textoDaFonte(origem) {
-  if (origem.fonte === "lib") return `Lib do PlugNotas, chave ${origem.chave}${origem.linha ? ` (${origem.linha})` : ""}`;
-  if (origem.fonte === "getRps") return `getRps.js, chave ${origem.chave}${origem.linha ? ` (${origem.linha})` : ""}, uso no Nacional não confirmado`;
-  return "Campo do JSON";
+  const chave = `chave ${origem.chave}${origem.linha ? ` (${origem.linha})` : ""}`;
+  if (origem.fonte === "lib") return `Lib do PlugNotas, ${chave}.`;
+  if (origem.fonte === "getRps") return `getRps.js, ${chave}, uso no Nacional não confirmado.`;
+  return "";
 }
+
+const notasConferidas = (quantidade) => (quantidade === 1 ? "1 nota conferida" : `${quantidade} notas conferidas`);
 
 function textosDasNotas(origem) {
   const notas = origem.notas;
   if (!notas) return [];
   const textos = [];
-  if (notas.semSinais) textos.push(`Em ${notas.semSinais} notas conferidas, o texto saiu com sinais, acentos, espaços ou quebras de linha diferentes.`);
-  if (notas.semTag) textos.push(`Em ${notas.semTag} notas o campo veio no JSON e a tag não saiu no XML.`);
+  if (notas.semSinais) textos.push(`Em ${notasConferidas(notas.semSinais)}, o texto saiu com sinais, acentos, espaços ou quebras de linha diferentes.`);
+  if (notas.semTag) textos.push(`Em ${notasConferidas(notas.semTag)}, o campo veio no JSON e a tag não saiu no XML.`);
   return textos;
 }
 
 function textoDaHeranca(origem, libComRtc009) {
   const ligacao = `Ligação lida no leiaute ${origem.herdadaDo}.`;
   if (libComRtc009 && origem.fonte === "lib") return `${ligacao} O campo do JSON foi lido na lib com RTC009.`;
-  return `${ligacao} Vale aqui porque o RTC009 inclui as regras do RTC007; falta confirmar na lib com RTC009.`;
+  return `${ligacao} Vale aqui porque o RTC009 inclui as regras do RTC007; falta confirmar com RTC009, na lib ou em uma nota.`;
 }
 
-function blocoDaOrigem(origem, libComRtc009) {
-  const linhas = [criar("p", { class: "popup-regra-detalhes", texto: textoDaFonte(origem) })];
-  (origem.campos || []).forEach((campo) => {
-    const modo = textoDoModo(campo);
-    linhas.push(criar("p", { class: "popup-texto" }, [criar("code", { texto: campo.json }), modo ? ` ${modo}` : ""]));
-    (campo.condicoes || []).forEach((condicao) => linhas.push(criar("p", { class: "popup-mensagem", texto: textoDaCondicao(condicao) })));
-  });
-  (origem.tabelas || []).forEach((tabela) => linhas.push(...tabelaDeConversao(tabela)));
-  (origem.exigeNumero || []).forEach((campo) => linhas.push(criar("p", { class: "popup-mensagem", texto: `A lib só usa ${campo} quando ele vem como número; como texto, é ignorado.` })));
-  const marcas = (origem.marcas || []).map((marca) => MARCAS_DO_GETRPS[marca]).filter(Boolean);
-  if (marcas.length) linhas.push(criar("p", { class: "popup-mensagem", texto: `O getRps.js ${listaDeValores(marcas)}.` }));
-  if (LIGACOES[origem.ligacao]) linhas.push(criar("p", { class: "popup-nota", texto: LIGACOES[origem.ligacao] }));
-  if (origem.trocaDe?.length) linhas.push(criar("p", { class: "popup-nota", texto: `Entra no lugar de ${enumerar(origem.trocaDe)}.` }));
-  if (origem.herdadaDo) linhas.push(criar("p", { class: "popup-nota", texto: textoDaHeranca(origem, libComRtc009) }));
-  textosDasNotas(origem).forEach((texto) => linhas.push(criar("p", { class: "popup-nota", texto })));
-  return criar("div", { class: "popup-regra" }, linhas);
+function textoDaDocumentacao({ tipo, tamanho, valores, padrao }) {
+  const partes = [
+    tipo,
+    tamanho ? `até ${tamanho} caracteres` : "",
+    valores?.length ? `valores ${valores.join(", ")}` : "",
+    padrao !== undefined ? `padrão ${padrao}` : ""
+  ].filter(Boolean);
+  return partes.length ? `Na documentação da API: ${partes.join(" · ")}.` : "";
 }
 
-function blocoDaDocumentacao(documentado) {
-  const partes = [documentado.tipo, documentado.tamanho ? `até ${documentado.tamanho} caracteres` : "",
-    documentado.valores?.length ? `valores ${documentado.valores.join(", ")}` : "",
-    documentado.padrao !== undefined ? `padrão ${documentado.padrao}` : ""].filter(Boolean).join(" · ");
+const paragrafos = (classe, textos) => textos.filter(Boolean).map((texto) => criar("p", { class: classe, texto }));
+
+function linhasDoCampo(campo, origem, documentacao) {
+  const lido = (origem.campos || []).find(({ json }) => json === campo);
+  const documentado = documentacao.find((item) => item.campo === campo);
+  const modo = lido ? textoDoModo(lido) : "";
   return [
-    criar("p", { class: "popup-mensagem" }, [criar("code", { texto: documentado.campo }), partes ? ` ${partes}` : ""]),
-    ...textosDasMarcas(documentado).map((texto) => criar("p", { class: "popup-nota", texto }))
+    criar("p", { class: "popup-texto" }, [criar("code", { texto: campo }), modo ? ` ${modo}` : ""]),
+    ...(documentado ? paragrafos("popup-mensagem", [textoDaDocumentacao(documentado), ...textosDasMarcas(documentado)]) : []),
+    ...paragrafos("popup-mensagem", (lido?.condicoes || []).map(textoDaCondicao)),
+    ...(origem.tabelas || []).filter(({ json }) => json === campo).flatMap(tabelaDeConversao),
+    ...(origem.exigeNumero?.includes(campo) ? paragrafos("popup-mensagem", [`A lib só usa ${campo} quando ele vem como número; como texto, é ignorado.`]) : [])
   ];
 }
 
-function blocoDasInconsistencias(inconsistencias) {
+function blocoDaOrigem(origem, libComRtc009, documentacao = []) {
+  const campos = [...new Set([...(origem.campos || []), ...(origem.tabelas || [])].map(({ json }) => json))];
+  const marcas = (origem.marcas || []).map((marca) => MARCAS_DO_GETRPS[marca]).filter(Boolean);
+  return criar("div", { class: "popup-regra" }, [
+    ...campos.flatMap((campo) => linhasDoCampo(campo, origem, documentacao)),
+    ...paragrafos("popup-mensagem", [marcas.length ? `O getRps.js ${listaDeValores(marcas)}.` : ""]),
+    ...paragrafos("popup-nota", [
+      textoDaFonte(origem),
+      LIGACOES[origem.ligacao],
+      origem.trocaDe?.length ? `Entra no lugar de ${enumerar(origem.trocaDe)}.` : "",
+      origem.herdadaDo ? textoDaHeranca(origem, libComRtc009) : "",
+      ...textosDasNotas(origem)
+    ])
+  ]);
+}
+
+function avisoComInconsistencias({ inconsistencias = [] }) {
+  if (!inconsistencias.length) return [];
+  const nasNotas = inconsistencias.some((item) => item.tipo === "divergenciaNasNotas");
   return [
     criar("p", { class: "popup-inconsistencia", texto: AVISO_DE_INCONSISTENCIA }),
-    ...inconsistencias.map((item) => criar("div", { class: "popup-regra" }, [
-      criar("p", { class: "popup-texto", texto: item.texto }),
-      item.fontes?.length ? criar("p", { class: "popup-mensagem", texto: `Fontes: ${item.fontes.join("; ")}` }) : null
-    ]))
+    blocoRecolhido(`Inconsistências (${inconsistencias.length})`, [
+      ...inconsistencias.map((item) => criar("div", { class: "popup-regra" }, [
+        criar("p", { class: "popup-texto", texto: item.texto }),
+        item.fontes?.length ? criar("p", { class: "popup-mensagem", texto: `Fontes: ${item.fontes.join("; ")}` }) : null
+      ])),
+      ...paragrafos("popup-nota", [nasNotas ? NOTA_DA_CONFERENCIA : ""])
+    ])
   ];
 }
 
-function blocoDoApoio(apoio, libComRtc009) {
-  const linhas = (apoio.origens || []).map((origem) => blocoDaOrigem(origem, libComRtc009));
-  if (apoio.tx2?.length) linhas.push(criar("p", { class: "popup-mensagem", texto: `Campos do TX2 lidos pelo script: ${apoio.tx2.join(", ")}.` }));
-  if (apoio.datasets?.length) linhas.push(criar("p", { class: "popup-mensagem", texto: `Campos do mapeamento: ${apoio.datasets.join(", ")}.` }));
-  if (apoio.linhas?.length) linhas.push(criar("p", { class: "popup-mensagem", texto: `Script do Nacional (LoadEnvio.txt), linha(s) ${apoio.linhas.join(", ")}.` }));
-  if (!linhas.length) return [];
-  if (apoio.leiaute) linhas.push(criar("p", { class: "popup-nota", texto: `Nomes do script e do mapeamento do leiaute ${apoio.leiaute}.` }));
-  return [criar("details", { class: "popup-apoio" }, [criar("summary", { texto: "Fontes de apoio (componente e getRps.js)" }), ...linhas])];
+export function blocoDoApoio(entrada, libComRtc009 = false) {
+  const { origens: origensDeApoio = [], tx2, datasets, linhas, leiaute } = entrada.plugnotas?.apoio || {};
+  const conteudo = [
+    ...origensDeApoio.map((origem) => blocoDaOrigem(origem, libComRtc009)),
+    ...paragrafos("popup-mensagem", [
+      tx2?.length ? `Campos do TX2 lidos pelo script: ${tx2.join(", ")}.` : "",
+      datasets?.length ? `Campos do mapeamento: ${datasets.join(", ")}.` : "",
+      linhas?.length ? `Script do Nacional (LoadEnvio.txt), linha(s) ${linhas.join(", ")}.` : ""
+    ])
+  ];
+  if (!conteudo.length) return null;
+  if (leiaute) conteudo.push(criar("p", { class: "popup-nota", texto: `Nomes do script e do mapeamento do leiaute ${leiaute}.` }));
+  return blocoRecolhido("Fontes de apoio (componente e getRps.js)", conteudo, { classe: "popup-apoio" });
 }
 
-export function secoesDoPlugNotas(entrada, libComRtc009 = false) {
-  if (!ehDaDps(entrada)) return [criar("h4", { texto: "No PlugNotas" }), criar("p", { class: "popup-vazio", texto: "Tag gerada pelo Nacional na autorização da NFS-e; não vem do JSON." })];
-  const plugnotas = entrada.plugnotas;
-  if (!plugnotas) return [];
-  const blocos = [criar("h4", { texto: "No PlugNotas" })];
-  if (plugnotas.situacao !== "preenchida") {
-    blocos.push(criar("p", { class: "popup-vazio", texto: (TEXTOS_DA_SITUACAO[plugnotas.situacao] || TEXTOS_DA_SITUACAO.semOrigem)(plugnotas) }));
-  }
-  origens(plugnotas).forEach((origem) => blocos.push(blocoDaOrigem(origem, libComRtc009)));
-  if (plugnotas.documentacao?.length) {
-    blocos.push(criar("h4", { texto: "Na documentação da API" }), ...plugnotas.documentacao.flatMap(blocoDaDocumentacao));
-  }
-  if (temInconsistencia(plugnotas)) blocos.push(criar("h4", { texto: "Inconsistências" }), ...blocoDasInconsistencias(plugnotas.inconsistencias));
-  if ((plugnotas.inconsistencias || []).some((item) => item.tipo === "divergenciaNasNotas")) {
-    blocos.push(criar("p", { class: "popup-nota", texto: "A conferência compara o JSON enviado com o XML. A API pode completar dados do prestador pelo cadastro e calcular valores antes da lib; nesses casos o valor não bate." }));
-  }
-  blocos.push(...blocoDoApoio(plugnotas.apoio || {}, libComRtc009));
-  return blocos;
+export function grupoDaGeracao(entrada, libComRtc009 = false) {
+  const { plugnotas } = entrada;
+  if (!ehDaDps(entrada)) return grupoDoPopup(TITULO_DA_GERACAO, paragrafos("popup-vazio", ["Tag gerada pelo Nacional na autorização da NFS-e; não vem do JSON."]));
+  if (!plugnotas) return null;
+  const semPreenchimento = plugnotas.situacao === "preenchida" ? "" : textoDaSituacaoNoPlugNotas(plugnotas);
+  return grupoDoPopup(TITULO_DA_GERACAO, [
+    ...paragrafos("popup-vazio", [semPreenchimento]),
+    ...origens(plugnotas).map((origem) => blocoDaOrigem(origem, libComRtc009, plugnotas.documentacao)),
+    ...avisoComInconsistencias(plugnotas)
+  ]);
 }

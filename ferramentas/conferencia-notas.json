@@ -7735,6 +7735,6098 @@
      }
     }
    }
+  },
+  "1.02": {
+   "geradoEm": "2026-12-23T22:16:21+00:00",
+   "pares": 5,
+   "libExecutada": false,
+   "verAplic": {
+    "TSPD_1.0.1": 5
+   },
+   "errosDaLib": {},
+   "caminhosSemTag": [],
+   "tags": {
+    "NFSe/infNFSe/DPS/infDPS/IBSCBS/bensMoveis/cNCMBemMovel": {
+     "presente": 1,
+     "ligacoes": {
+      "json:servico[].ibscbs.bensMoveis[].ncm": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/IBSCBS/bensMoveis/qtdNCMBemMovel": {
+     "presente": 1,
+     "ligacoes": {
+      "json:emitente.tipo": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.bensMoveis[].quantidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.valores.tributacao.cct": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ClassificacaoTributariaIbsCbs": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoRetIss": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/IBSCBS/bensMoveis/xNCMBemMovel": {
+     "presente": 1,
+     "ligacoes": {
+      "json:servico[].ibscbs.bensMoveis[].descricao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/IBSCBS/cIndOp": {
+     "presente": 4,
+     "ligacoes": {
+      "json:servico[].ibscbs.codigoOperacao": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:CodigoOperacao": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/cMun": {
+     "presente": 1,
+     "ligacoes": {
+      "json:cidadePrestacao.codigo": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].ibscbs.imovel.codigoMunicipio": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:tomador.endereco.codigoCidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:CodigoCidadeTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gLocacao/dVencOrig": {
+     "presente": 1,
+     "ligacoes": {
+      "json:servico[].ibscbs.imovel.locacao.dataVencimentoOriginal": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gLocacao/pCopropriedade": {
+     "presente": 1,
+     "ligacoes": {
+      "json:servico[].ibscbs.imovel.locacao.percentualCopropriedade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].ibscbs.imovel.unidadesImoveis[].endereco.numero": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gLocacao/vTotOper": {
+     "presente": 1,
+     "ligacoes": {
+      "json:servico[].apuracaoPropria.baseCalculoPisCofins": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].ibscbs.imovel.locacao.valorTotalOperacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].retencao.cofins.baseCalculo": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].retencao.pis.baseCalculo": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].valor.baseCalculo": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].valor.liquido": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].valor.servico": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].valor.unitario": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:ValorServicos": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gUnidImob/end/CEP": {
+     "presente": 1,
+     "ligacoes": {
+      "json:servico[].ibscbs.imovel.unidadesImoveis[].endereco.cep": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gUnidImob/end/nro": {
+     "presente": 1,
+     "ligacoes": {
+      "json:servico[].ibscbs.imovel.locacao.percentualCopropriedade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].ibscbs.imovel.unidadesImoveis[].endereco.numero": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gUnidImob/end/xBairro": {
+     "presente": 1,
+     "ligacoes": {
+      "json:servico[].ibscbs.imovel.unidadesImoveis[].endereco.bairro": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gUnidImob/end/xCpl": {
+     "presente": 1,
+     "ligacoes": {
+      "json:servico[].ibscbs.imovel.unidadesImoveis[].endereco.complemento": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gUnidImob/end/xLgr": {
+     "presente": 1,
+     "ligacoes": {
+      "json:servico[].ibscbs.imovel.unidadesImoveis[].endereco.logradouro": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gUnidImob/gAjusteBCLocImoveis/tpAjusteBCLocImoveis": {
+     "presente": 1,
+     "ligacoes": {
+      "json:rps.serie": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.imovel.unidadesImoveis[].ajustesBCLocImoveis[].tipoAjuste": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].quantidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoRetIss": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/IBSCBS/imovel/gUnidImob/gAjusteBCLocImoveis/vAjusteBCLocImoveis": {
+     "presente": 1,
+     "ligacoes": {
+      "json:servico[].ibscbs.imovel.unidadesImoveis[].ajustesBCLocImoveis[].valorAjuste": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/IBSCBS/indFinal": {
+     "presente": 5,
+     "ligacoes": {
+      "json:servico[].apuracaoPropria.cofins.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].apuracaoPropria.cofins.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].apuracaoPropria.pis.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].apuracaoPropria.pis.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].deducao.tipo": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.destinatario.indicador": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.finalidadeNFSe": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.operacaoPessoal": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.valores.tributacao.cst": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoMDIC": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.valorServicos": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.vinculoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.aliquota": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.tipoImunidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cofins.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cofins.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cpp.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cpp.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.csll.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.csll.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.irrf.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.irrf.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.pis.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.pis.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.tipoRetencaoPisCofinsCSLL": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].tributacaoTotal.federal.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].tributacaoTotal.federal.valorPercentual": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].tributacaoTotal.municipal.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].tributacaoTotal.municipal.valorPercentual": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].valor.deducoes": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].valor.descontoIncondicionado": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:tomador.cpfCnpj": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:tomador.endereco.numero": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:AliquotaISS": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CodigoVinculoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CpfCnpjTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:DescontoIncondicionado": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:FinalidadeNFSe": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:IndicadorDestinatario": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:NumeroTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:OperacaoPessoal": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:SituacaoTributariaIbsCbs": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoMDIC": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoRetPisCofins": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorCSLL": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorCofins": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorIRRF": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorPis": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorTotalTribFed": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorTotalTribMun": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/CST": {
+     "presente": 5,
+     "ligacoes": {
+      "json:servico[].ibscbs.destinatario.indicador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.finalidadeNFSe": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.operacaoPessoal": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.valores.tributacao.cst": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].iss.aliquota": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].valor.descontoIncondicionado": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:tomador.endereco.numero": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:AliquotaISS": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:DescontoIncondicionado": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:FinalidadeNFSe": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:IndicadorDestinatario": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:NumeroTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:OperacaoPessoal": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:SituacaoTributariaIbsCbs": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/cClassTrib": {
+     "presente": 5,
+     "ligacoes": {
+      "json:emitente.tipo": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:regimeApuracaoTributaria": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].codigoTributacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].ibscbs.bensMoveis[].quantidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].ibscbs.valores.tributacao.cct": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].iss.exigibilidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].quantidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:ClassificacaoTributariaIbsCbs": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:CodigoTributacaoMunicipio": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:TipoRetIss": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:TipoTributacaoIss": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/Id": {
+     "presente": 5,
+     "ligacoes": {
+      "json:emitente.codigoCidade": {
+       "ambos": 1,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:rps.serie": {
+       "ambos": 1,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:CpfCnpjPrestador": {
+       "ambos": 5,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/cLocEmi": {
+     "presente": 5,
+     "ligacoes": {
+      "json:cidadePrestacao.codigo": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:emitente.codigoCidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].codigoCidadeIncidencia": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].ibscbs.imovel.codigoMunicipio": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:tomador.endereco.codigoCidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:CodigoCidadeTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/dCompet": {
+     "presente": 5,
+     "ligacoes": {
+      "json:rps.competencia": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:rps.dataEmissao": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/dhEmi": {
+     "presente": 5,
+     "ligacoes": {
+      "json:rps.competencia": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:rps.dataEmissao": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/finNFSe": {
+     "presente": 5,
+     "ligacoes": {
+      "json:servico[].apuracaoPropria.cofins.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].apuracaoPropria.cofins.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].apuracaoPropria.pis.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].apuracaoPropria.pis.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].deducao.tipo": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.destinatario.indicador": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.finalidadeNFSe": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.operacaoPessoal": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.valores.tributacao.cst": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoMDIC": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.valorServicos": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.vinculoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.aliquota": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.tipoImunidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cofins.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cofins.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cpp.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cpp.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.csll.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.csll.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.irrf.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.irrf.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.pis.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.pis.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.tipoRetencaoPisCofinsCSLL": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].tributacaoTotal.federal.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].tributacaoTotal.federal.valorPercentual": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].tributacaoTotal.municipal.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].tributacaoTotal.municipal.valorPercentual": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].valor.deducoes": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].valor.descontoIncondicionado": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:tomador.cpfCnpj": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:tomador.endereco.numero": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:AliquotaISS": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CodigoVinculoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CpfCnpjTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:DescontoIncondicionado": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:FinalidadeNFSe": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:IndicadorDestinatario": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:NumeroTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:OperacaoPessoal": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:SituacaoTributariaIbsCbs": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoMDIC": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoRetPisCofins": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorCSLL": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorCofins": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorIRRF": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorPis": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorTotalTribFed": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorTotalTribMun": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/indDest": {
+     "presente": 5,
+     "ligacoes": {
+      "json:servico[].apuracaoPropria.cofins.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].apuracaoPropria.cofins.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].apuracaoPropria.pis.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].apuracaoPropria.pis.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].deducao.tipo": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.destinatario.indicador": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.finalidadeNFSe": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.operacaoPessoal": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.valores.tributacao.cst": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoMDIC": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.valorServicos": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.vinculoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.aliquota": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.tipoImunidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cofins.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cofins.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cpp.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cpp.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.csll.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.csll.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.irrf.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.irrf.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.pis.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.pis.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.tipoRetencaoPisCofinsCSLL": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].tributacaoTotal.federal.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].tributacaoTotal.federal.valorPercentual": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].tributacaoTotal.municipal.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].tributacaoTotal.municipal.valorPercentual": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].valor.deducoes": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].valor.descontoIncondicionado": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:tomador.cpfCnpj": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:tomador.endereco.numero": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:AliquotaISS": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CodigoVinculoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CpfCnpjTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:DescontoIncondicionado": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:FinalidadeNFSe": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:IndicadorDestinatario": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:NumeroTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:OperacaoPessoal": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:SituacaoTributariaIbsCbs": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoMDIC": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoRetPisCofins": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorCSLL": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorCofins": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorIRRF": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorPis": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorTotalTribFed": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorTotalTribMun": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/nDPS": {
+     "presente": 5,
+     "ligacoes": {
+      "json:servico[].iss.tipoTributacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoTributacaoIss": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/prest/CNPJ": {
+     "presente": 5,
+     "ligacoes": {
+      "json:prestador.cpfCnpj": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:CpfCnpjPrestador": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/prest/CPF": {
+     "presente": 0,
+     "ligacoes": {
+      "lib:CpfCnpjPrestador": {
+       "ambos": 0,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 5,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/prest/IM": {
+     "presente": 1,
+     "ligacoes": {}
+    },
+    "NFSe/infNFSe/DPS/infDPS/prest/email": {
+     "presente": 5,
+     "ligacoes": {}
+    },
+    "NFSe/infNFSe/DPS/infDPS/prest/fone": {
+     "presente": 4,
+     "ligacoes": {}
+    },
+    "NFSe/infNFSe/DPS/infDPS/prest/regTrib/opSimpNac": {
+     "presente": 5,
+     "ligacoes": {
+      "json:emitente.tipo": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:prestador.anexoSimplesNacional": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:rps.serie": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.bensMoveis[].quantidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.imovel.unidadesImoveis[].ajustesBCLocImoveis[].tipoAjuste": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.valores.tributacao.cct": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.modoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoFomentoPrestador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoFomentoTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoMovimentacaoBens": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].quantidade": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ClassificacaoTributariaIbsCbs": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CodigoModoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoFomentoPrestador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoFomentoTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoMovimentacaoBens": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoRetIss": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/prest/regTrib/regApTribSN": {
+     "presente": 2,
+     "ligacoes": {
+      "json:emitente.tipo": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:regimeApuracaoTributaria": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].codigoTributacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.valores.tributacao.cct": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.exigibilidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].quantidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ClassificacaoTributariaIbsCbs": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CodigoTributacaoMunicipio": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoRetIss": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoTributacaoIss": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/prest/regTrib/regEspTrib": {
+     "presente": 5,
+     "ligacoes": {
+      "json:servico[].apuracaoPropria.cofins.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].apuracaoPropria.cofins.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].apuracaoPropria.pis.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].apuracaoPropria.pis.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].deducao.tipo": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.destinatario.indicador": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.finalidadeNFSe": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.operacaoPessoal": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.valores.tributacao.cst": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoMDIC": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.valorServicos": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.vinculoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.aliquota": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.tipoImunidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cofins.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cofins.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cpp.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cpp.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.csll.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.csll.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.irrf.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.irrf.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.pis.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.pis.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.tipoRetencaoPisCofinsCSLL": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].tributacaoTotal.federal.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].tributacaoTotal.federal.valorPercentual": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].tributacaoTotal.municipal.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].tributacaoTotal.municipal.valorPercentual": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].valor.deducoes": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].valor.descontoIncondicionado": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:tomador.cpfCnpj": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:tomador.endereco.numero": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:AliquotaISS": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CodigoVinculoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CpfCnpjTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:DescontoIncondicionado": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:FinalidadeNFSe": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:IndicadorDestinatario": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:NumeroTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:OperacaoPessoal": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:SituacaoTributariaIbsCbs": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoMDIC": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoRetPisCofins": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorCSLL": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorCofins": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorIRRF": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorPis": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorTotalTribFed": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorTotalTribMun": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/serie": {
+     "presente": 5,
+     "ligacoes": {
+      "json:emitente.tipo": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:regimeApuracaoTributaria": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:rps.serie": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].codigoTributacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.bensMoveis[].quantidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.imovel.unidadesImoveis[].ajustesBCLocImoveis[].tipoAjuste": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.valores.tributacao.cct": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.modoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoFomentoPrestador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoFomentoTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoMovimentacaoBens": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.exigibilidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].quantidade": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ClassificacaoTributariaIbsCbs": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CodigoModoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CodigoTributacaoMunicipio": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoFomentoPrestador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoFomentoTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoMovimentacaoBens": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoRetIss": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoTributacaoIss": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/serv/cServ/cNBS": {
+     "presente": 5,
+     "ligacoes": {
+      "json:servico[].codigoNbs": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:CodigoNbs": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/serv/cServ/cTribMun": {
+     "presente": 1,
+     "ligacoes": {
+      "json:emitente.tipo": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:regimeApuracaoTributaria": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].codigoTributacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].ibscbs.valores.tributacao.cct": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].iss.exigibilidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:ClassificacaoTributariaIbsCbs": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:CodigoTributacaoMunicipio": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:TipoRetIss": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:TipoTributacaoIss": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/serv/cServ/cTribNac": {
+     "presente": 5,
+     "ligacoes": {
+      "json:servico[].codigo": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:CodigoItemListaServico": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/serv/cServ/xDescServ": {
+     "presente": 5,
+     "ligacoes": {
+      "json:informacoesComplementares": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].discriminacao": {
+       "ambos": 5,
+       "iguais": 4,
+       "semSinais": 1,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:DiscriminacaoServico": {
+       "ambos": 5,
+       "iguais": 4,
+       "semSinais": 1,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/serv/comExt/mdPrestacao": {
+     "presente": 1,
+     "ligacoes": {
+      "json:servico[].infExterior.modoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoFomentoPrestador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoFomentoTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoMovimentacaoBens": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].quantidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CodigoModoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoFomentoPrestador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoFomentoTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoMovimentacaoBens": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoRetIss": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/serv/comExt/mdic": {
+     "presente": 1,
+     "ligacoes": {
+      "json:servico[].ibscbs.destinatario.indicador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.finalidadeNFSe": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.operacaoPessoal": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoMDIC": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.valorServicos": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.vinculoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.tipoImunidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:tomador.cpfCnpj": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:AliquotaISS": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CodigoVinculoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CpfCnpjTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:FinalidadeNFSe": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:IndicadorDestinatario": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:OperacaoPessoal": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoMDIC": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/serv/comExt/mecAFComexP": {
+     "presente": 1,
+     "ligacoes": {
+      "json:servico[].infExterior.modoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoFomentoPrestador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoFomentoTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoMovimentacaoBens": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].quantidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CodigoModoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoFomentoPrestador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoFomentoTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoMovimentacaoBens": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoRetIss": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/serv/comExt/mecAFComexT": {
+     "presente": 1,
+     "ligacoes": {
+      "json:servico[].infExterior.modoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoFomentoPrestador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoFomentoTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoMovimentacaoBens": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].quantidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CodigoModoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoFomentoPrestador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoFomentoTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoMovimentacaoBens": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoRetIss": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/serv/comExt/movTempBens": {
+     "presente": 1,
+     "ligacoes": {
+      "json:servico[].infExterior.modoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoFomentoPrestador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoFomentoTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoMovimentacaoBens": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].quantidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CodigoModoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoFomentoPrestador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoFomentoTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoMovimentacaoBens": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoRetIss": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/serv/comExt/tpMoeda": {
+     "presente": 1,
+     "ligacoes": {
+      "json:servico[].infExterior.tipoMoeda": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:TipoMoedaEstrangeira": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/serv/comExt/vincPrest": {
+     "presente": 1,
+     "ligacoes": {
+      "json:servico[].ibscbs.destinatario.indicador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.finalidadeNFSe": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.operacaoPessoal": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoMDIC": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.valorServicos": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.vinculoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.tipoImunidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:tomador.cpfCnpj": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:AliquotaISS": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CodigoVinculoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CpfCnpjTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:FinalidadeNFSe": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:IndicadorDestinatario": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:OperacaoPessoal": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoMDIC": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/serv/infoCompl/xInfComp": {
+     "presente": 2,
+     "ligacoes": {
+      "json:informacoesComplementares": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].discriminacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:DiscriminacaoServico": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/serv/locPrest/cLocPrestacao": {
+     "presente": 5,
+     "ligacoes": {
+      "json:cidadePrestacao.codigo": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:emitente.codigoCidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].codigoCidadeIncidencia": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].ibscbs.imovel.codigoMunicipio": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:tomador.endereco.codigoCidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:CodigoCidadeTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/toma/CNPJ": {
+     "presente": 2,
+     "ligacoes": {
+      "json:tomador.cpfCnpj": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:CpfCnpjTomador": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 3,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/toma/CPF": {
+     "presente": 2,
+     "ligacoes": {
+      "json:tomador.cpfCnpj": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:CpfCnpjTomador": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 3,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/toma/NIF": {
+     "presente": 1,
+     "ligacoes": {
+      "json:tomador.codigoEstrangeiro": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:NifTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/toma/email": {
+     "presente": 3,
+     "ligacoes": {
+      "json:tomador.email": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:EmailTomador": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/toma/end/endExt/cEndPost": {
+     "presente": 1,
+     "ligacoes": {
+      "json:tomador.endereco.cep": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:CepTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 4,
+       "trivial": false
+      },
+      "lib:CodigoEnderecoTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 4,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/toma/end/endExt/cPais": {
+     "presente": 1,
+     "ligacoes": {
+      "json:tomador.endereco.codigoPais": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:PaisTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 3,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/toma/end/endExt/xCidade": {
+     "presente": 1,
+     "ligacoes": {
+      "json:tomador.endereco.descricaoCidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:DescricaoCidadeTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 3,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/toma/end/endExt/xEstProvReg": {
+     "presente": 1,
+     "ligacoes": {
+      "json:tomador.endereco.estado": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:RegiaoTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 4,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/toma/end/endNac/CEP": {
+     "presente": 4,
+     "ligacoes": {
+      "json:tomador.endereco.cep": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:CepTomador": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 1,
+       "trivial": false
+      },
+      "lib:CodigoEnderecoTomador": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 1,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/toma/end/endNac/cMun": {
+     "presente": 4,
+     "ligacoes": {
+      "json:cidadePrestacao.codigo": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].ibscbs.imovel.codigoMunicipio": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:tomador.endereco.codigoCidade": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:CodigoCidadeTomador": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 1,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/toma/end/nro": {
+     "presente": 5,
+     "ligacoes": {
+      "json:servico[].ibscbs.finalidadeNFSe": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.operacaoPessoal": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.valores.tributacao.cst": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:tomador.endereco.numero": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:AliquotaISS": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:FinalidadeNFSe": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:NumeroTomador": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:OperacaoPessoal": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:SituacaoTributariaIbsCbs": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/toma/end/xBairro": {
+     "presente": 5,
+     "ligacoes": {
+      "json:tomador.endereco.bairro": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:BairroTomador": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/toma/end/xCpl": {
+     "presente": 3,
+     "ligacoes": {
+      "json:tomador.endereco.complemento": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:ComplementoTomador": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/toma/end/xLgr": {
+     "presente": 5,
+     "ligacoes": {
+      "json:tomador.endereco.logradouro": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:EnderecoTomador": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/toma/fone": {
+     "presente": 1,
+     "ligacoes": {
+      "lib:TelefoneTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/toma/xNome": {
+     "presente": 5,
+     "ligacoes": {
+      "json:tomador.razaoSocial": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:RazaoSocialTomador": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/tpAmb": {
+     "presente": 5,
+     "ligacoes": {
+      "json:emitente.tipo": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:regimeApuracaoTributaria": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].codigoTributacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.valores.tributacao.cct": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.modoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoFomentoPrestador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoFomentoTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoMovimentacaoBens": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.exigibilidade": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].quantidade": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ClassificacaoTributariaIbsCbs": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CodigoModoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CodigoTributacaoMunicipio": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoFomentoPrestador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoFomentoTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoMovimentacaoBens": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoRetIss": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoTributacaoIss": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/tpEmit": {
+     "presente": 5,
+     "ligacoes": {
+      "json:emitente.tipo": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:regimeApuracaoTributaria": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:rps.serie": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].codigoTributacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.bensMoveis[].quantidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.imovel.unidadesImoveis[].ajustesBCLocImoveis[].tipoAjuste": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.valores.tributacao.cct": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.modoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoFomentoPrestador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoFomentoTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoMovimentacaoBens": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.exigibilidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].quantidade": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ClassificacaoTributariaIbsCbs": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CodigoModoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CodigoTributacaoMunicipio": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoFomentoPrestador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoFomentoTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoMovimentacaoBens": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoRetIss": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoTributacaoIss": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/pTotTrib/pTotTribEst": {
+     "presente": 1,
+     "ligacoes": {
+      "json:servico[].ibscbs.destinatario.indicador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.finalidadeNFSe": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.operacaoPessoal": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoMDIC": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.valorServicos": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.vinculoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.tipoImunidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:tomador.cpfCnpj": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:AliquotaISS": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CodigoVinculoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CpfCnpjTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:FinalidadeNFSe": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:IndicadorDestinatario": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:OperacaoPessoal": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoMDIC": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/pTotTrib/pTotTribFed": {
+     "presente": 1,
+     "ligacoes": {
+      "json:servico[].tributacaoTotal.federal.valorPercentual": {
+       "ambos": 0,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 1,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/pTotTrib/pTotTribMun": {
+     "presente": 1,
+     "ligacoes": {
+      "json:servico[].tributacaoTotal.municipal.valorPercentual": {
+       "ambos": 0,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 1,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/vTotTrib/vTotTribEst": {
+     "presente": 4,
+     "ligacoes": {
+      "json:servico[].apuracaoPropria.cofins.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].apuracaoPropria.cofins.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].apuracaoPropria.pis.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].apuracaoPropria.pis.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].deducao.tipo": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.destinatario.indicador": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.finalidadeNFSe": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.operacaoPessoal": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.valores.tributacao.cst": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.aliquota": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cofins.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cofins.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cpp.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cpp.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.csll.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.csll.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.irrf.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.irrf.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.pis.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.pis.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.tipoRetencaoPisCofinsCSLL": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].tributacaoTotal.federal.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].tributacaoTotal.federal.valorPercentual": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].tributacaoTotal.municipal.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].tributacaoTotal.municipal.valorPercentual": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].valor.deducoes": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].valor.descontoIncondicionado": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:tomador.endereco.numero": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:AliquotaISS": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:DescontoIncondicionado": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:FinalidadeNFSe": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:IndicadorDestinatario": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:NumeroTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:OperacaoPessoal": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:SituacaoTributariaIbsCbs": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoRetPisCofins": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorCSLL": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorCofins": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorIRRF": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorPis": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorTotalTribFed": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorTotalTribMun": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/vTotTrib/vTotTribFed": {
+     "presente": 4,
+     "ligacoes": {
+      "json:servico[].apuracaoPropria.cofins.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].apuracaoPropria.cofins.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].apuracaoPropria.pis.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].apuracaoPropria.pis.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].deducao.tipo": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.destinatario.indicador": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.finalidadeNFSe": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.operacaoPessoal": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.valores.tributacao.cst": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.aliquota": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cofins.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cofins.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cpp.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cpp.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.csll.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.csll.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.irrf.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.irrf.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.pis.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.pis.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.tipoRetencaoPisCofinsCSLL": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].tributacaoTotal.federal.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].tributacaoTotal.federal.valorPercentual": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].tributacaoTotal.municipal.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].tributacaoTotal.municipal.valorPercentual": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].valor.deducoes": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].valor.descontoIncondicionado": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:tomador.endereco.numero": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:AliquotaISS": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:DescontoIncondicionado": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:FinalidadeNFSe": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:IndicadorDestinatario": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:NumeroTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:OperacaoPessoal": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:SituacaoTributariaIbsCbs": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoRetPisCofins": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorCSLL": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorCofins": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorIRRF": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorPis": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorTotalTribFed": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorTotalTribMun": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/valores/trib/totTrib/vTotTrib/vTotTribMun": {
+     "presente": 4,
+     "ligacoes": {
+      "json:servico[].apuracaoPropria.cofins.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].apuracaoPropria.cofins.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].apuracaoPropria.pis.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].apuracaoPropria.pis.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].deducao.tipo": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.destinatario.indicador": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.finalidadeNFSe": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.operacaoPessoal": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.valores.tributacao.cst": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.aliquota": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cofins.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cofins.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cpp.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cpp.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.csll.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.csll.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.irrf.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.irrf.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.pis.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.pis.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.tipoRetencaoPisCofinsCSLL": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].tributacaoTotal.federal.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].tributacaoTotal.federal.valorPercentual": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].tributacaoTotal.municipal.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].tributacaoTotal.municipal.valorPercentual": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].valor.deducoes": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].valor.descontoIncondicionado": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:tomador.endereco.numero": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:AliquotaISS": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:DescontoIncondicionado": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:FinalidadeNFSe": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:IndicadorDestinatario": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:NumeroTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:OperacaoPessoal": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:SituacaoTributariaIbsCbs": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoRetPisCofins": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorCSLL": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorCofins": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorIRRF": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorPis": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorTotalTribFed": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorTotalTribMun": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/CST": {
+     "presente": 5,
+     "ligacoes": {
+      "json:servico[].apuracaoPropria.cstPisCofins": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.destinatario.indicador": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.finalidadeNFSe": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.operacaoPessoal": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.valores.tributacao.cst": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoMDIC": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.valorServicos": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.vinculoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.aliquota": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.tipoImunidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cofins.cst": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.pis.cst": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.tipoRetencaoPisCofinsCSLL": {
+       "ambos": 1,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].valor.descontoIncondicionado": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:tomador.cpfCnpj": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:tomador.endereco.numero": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:versaoEsquema": {
+       "ambos": 5,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:AliquotaISS": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CodigoVinculoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CpfCnpjTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:DescontoIncondicionado": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:FinalidadeNFSe": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:IndicadorDestinatario": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:NumeroTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:OperacaoPessoal": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:SituacaoTributariaIbsCbs": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoCST": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoMDIC": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/tpRetPisCofins": {
+     "presente": 5,
+     "ligacoes": {
+      "json:servico[].apuracaoPropria.cofins.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].apuracaoPropria.cofins.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].apuracaoPropria.pis.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].apuracaoPropria.pis.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].deducao.tipo": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.destinatario.indicador": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.finalidadeNFSe": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.operacaoPessoal": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.valores.tributacao.cst": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoMDIC": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.valorServicos": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.vinculoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.aliquota": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.tipoImunidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cofins.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cofins.retido": {
+       "ambos": 1,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cofins.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cpp.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.cpp.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.csll.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.csll.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.irrf.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.irrf.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.pis.aliquota": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.pis.retido": {
+       "ambos": 1,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.pis.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].retencao.tipoRetencaoPisCofinsCSLL": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].tributacaoTotal.federal.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].tributacaoTotal.federal.valorPercentual": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].tributacaoTotal.municipal.valor": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].tributacaoTotal.municipal.valorPercentual": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].valor.deducoes": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].valor.descontoIncondicionado": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:tomador.cpfCnpj": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:tomador.endereco.numero": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:versaoEsquema": {
+       "ambos": 5,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:AliquotaISS": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CodigoVinculoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CpfCnpjTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:DescontoIncondicionado": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:FinalidadeNFSe": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:IndicadorDestinatario": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:NumeroTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:OperacaoPessoal": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:SituacaoTributariaIbsCbs": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoMDIC": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoRetPisCofins": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorCSLL": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorCofins": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorIRRF": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorPis": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorTotalTribFed": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ValorTotalTribMun": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/vBCPisCofins": {
+     "presente": 0,
+     "ligacoes": {
+      "json:servico[].apuracaoPropria.baseCalculoPisCofins": {
+       "ambos": 0,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 1,
+       "trivial": true
+      },
+      "json:servico[].retencao.cofins.baseCalculo": {
+       "ambos": 0,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 1,
+       "trivial": true
+      },
+      "json:servico[].retencao.pis.baseCalculo": {
+       "ambos": 0,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 1,
+       "trivial": true
+      },
+      "json:versaoEsquema": {
+       "ambos": 0,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 5,
+       "trivial": true
+      },
+      "lib:ValorBCPisCofins": {
+       "ambos": 0,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 4,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/vCofins": {
+     "presente": 0,
+     "ligacoes": {
+      "json:servico[].apuracaoPropria.cofins.valor": {
+       "ambos": 0,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 1,
+       "trivial": true
+      },
+      "json:servico[].retencao.cofins.valor": {
+       "ambos": 0,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 1,
+       "trivial": true
+      },
+      "lib:ValorCofins": {
+       "ambos": 0,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 1,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/piscofins/vPis": {
+     "presente": 0,
+     "ligacoes": {
+      "json:servico[].apuracaoPropria.pis.valor": {
+       "ambos": 0,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 1,
+       "trivial": true
+      },
+      "json:servico[].retencao.pis.valor": {
+       "ambos": 0,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 1,
+       "trivial": true
+      },
+      "lib:ValorPis": {
+       "ambos": 0,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 1,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/vRetCP": {
+     "presente": 0,
+     "ligacoes": {
+      "json:servico[].retencao.cpp.valor": {
+       "ambos": 0,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 1,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/vRetCSLL": {
+     "presente": 0,
+     "ligacoes": {
+      "json:servico[].retencao.cofins.valor": {
+       "ambos": 0,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 1,
+       "trivial": true
+      },
+      "json:servico[].retencao.csll.valor": {
+       "ambos": 0,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 1,
+       "trivial": true
+      },
+      "json:servico[].retencao.pis.valor": {
+       "ambos": 0,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 1,
+       "trivial": true
+      },
+      "json:versaoEsquema": {
+       "ambos": 0,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 5,
+       "trivial": true
+      },
+      "lib:ValorCSLL": {
+       "ambos": 0,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 1,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/valores/trib/tribFed/vRetIRRF": {
+     "presente": 0,
+     "ligacoes": {
+      "lib:ValorIRRF": {
+       "ambos": 0,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 1,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/cPaisResult": {
+     "presente": 1,
+     "ligacoes": {
+      "json:tomador.endereco.codigoPais": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:PaisTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/pAliq": {
+     "presente": 0,
+     "ligacoes": {
+      "lib:AliquotaISS": {
+       "ambos": 0,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 5,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/tpRetISSQN": {
+     "presente": 5,
+     "ligacoes": {
+      "json:emitente.tipo": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:regimeApuracaoTributaria": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:rps.serie": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].codigoTributacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.bensMoveis[].quantidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.imovel.unidadesImoveis[].ajustesBCLocImoveis[].tipoAjuste": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.valores.tributacao.cct": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.modoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoFomentoPrestador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoFomentoTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].infExterior.tipoMovimentacaoBens": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.exigibilidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.tipoTributacao": {
+       "ambos": 4,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].quantidade": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ClassificacaoTributariaIbsCbs": {
+       "ambos": 3,
+       "iguais": 3,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CodigoModoPrestacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CodigoTributacaoMunicipio": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoFomentoPrestador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoFomentoTomador": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoMovimentacaoBens": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoRetIss": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoTributacaoIss": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/valores/trib/tribMun/tribISSQN": {
+     "presente": 5,
+     "ligacoes": {
+      "json:emitente.tipo": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:regimeApuracaoTributaria": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].codigoTributacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].ibscbs.valores.tributacao.cct": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.exigibilidade": {
+       "ambos": 3,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].iss.tipoTributacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "json:servico[].quantidade": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:ClassificacaoTributariaIbsCbs": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:CodigoTributacaoMunicipio": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoRetIss": {
+       "ambos": 2,
+       "iguais": 2,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      },
+      "lib:TipoTributacaoIss": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/valores/vDescCondIncond/vDescIncond": {
+     "presente": 0,
+     "ligacoes": {
+      "lib:DescontoIncondicionado": {
+       "ambos": 0,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 1,
+       "trivial": true
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/valores/vServPrest/vServ": {
+     "presente": 5,
+     "ligacoes": {
+      "json:servico[].apuracaoPropria.baseCalculoPisCofins": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].ibscbs.imovel.locacao.valorTotalOperacao": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].retencao.cofins.baseCalculo": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].retencao.pis.baseCalculo": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].valor.baseCalculo": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].valor.liquido": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].valor.servico": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "json:servico[].valor.unitario": {
+       "ambos": 1,
+       "iguais": 1,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:ValorBCPisCofins": {
+       "ambos": 4,
+       "iguais": 4,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      },
+      "lib:ValorServicos": {
+       "ambos": 5,
+       "iguais": 5,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    },
+    "NFSe/infNFSe/DPS/infDPS/verAplic": {
+     "presente": 5,
+     "ligacoes": {}
+    },
+    "NFSe/infNFSe/DPS/versao": {
+     "presente": 5,
+     "ligacoes": {
+      "json:versao": {
+       "ambos": 3,
+       "iguais": 0,
+       "semSinais": 0,
+       "semTag": 0,
+       "trivial": false
+      }
+     }
+    }
+   }
   }
  }
 }

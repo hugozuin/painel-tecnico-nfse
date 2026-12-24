@@ -2,6 +2,31 @@ import { pausar, mensagemDeErroInesperado } from "../../shared.js";
 import { registrarLog } from "../../registro.js";
 import { requisitar } from "../../plugnotas.js";
 
+const NAO_ENCONTRADO = 404;
+const TEM_LETRA = /[a-z]/i;
+
+function basesDoItem(rota, contexto, item) {
+  const temLetra = TEM_LETRA.test(semPrefixo(item, rota.entrada?.removerPrefixo));
+  return contexto.bases(rota).filter(({ recusaLetras }) => !(recusaLetras && temLetra));
+}
+
+async function chamarAteEncontrar({ rota, contexto, estado, item, dados, credencial }) {
+  const consultas = [];
+  let resposta;
+  for (const { rotulo, endereco } of basesDoItem(rota, contexto, item)) {
+    const alvo = montarEndereco(rota, endereco, item, dados);
+    resposta = await requisitar({
+      ...prepararPedido(rota, contexto, alvo),
+      apiKey: credencial,
+      sessao: estado.sessao,
+      comoBlob: rota.resultado?.tipo === "arquivo"
+    });
+    consultas.push({ rotulo, status: resposta.status, destino: alvo.url });
+    if (resposta.status !== NAO_ENCONTRADO || estado.sessao.cancelada) break;
+  }
+  return { ...resposta, consultas };
+}
+
 export async function executarItemAItem({ rota, contexto, estado, itens, dados, credencial, aoResponder, aoAvancar }) {
   const respondidos = new Set();
   const registrados = new Set();
@@ -19,15 +44,8 @@ export async function executarItemAItem({ rota, contexto, estado, itens, dados, 
   };
 
   await estado.pool.executar(itens, async (item, posicao) => {
-    const alvo = montarEndereco(rota, contexto, item, dados);
-    const resposta = await requisitar({
-      ...prepararPedido(rota, contexto, alvo),
-      apiKey: credencial,
-      sessao: estado.sessao,
-      comoBlob: rota.resultado?.tipo === "arquivo"
-    });
-
-    responder({ item, resposta: { ...resposta, destino: alvo.url }, posicao });
+    const resposta = await chamarAteEncontrar({ rota, contexto, estado, item, dados, credencial });
+    responder({ item, resposta, posicao });
     avancar(posicao);
     if (rota.sensivel) await pausar(150);
   }, () => estado.sessao.cancelada, (item, posicao, erro) => {
@@ -39,7 +57,8 @@ export async function executarItemAItem({ rota, contexto, estado, itens, dados, 
 }
 
 export async function executarConjunto({ rota, contexto, estado, itens, dados, credencial }) {
-  const alvo = montarEndereco(rota, contexto, "", dados);
+  const [{ endereco }] = contexto.bases(rota);
+  const alvo = montarEndereco(rota, endereco, "", dados);
   const resposta = await requisitar({
     ...prepararPedido(rota, contexto, { ...alvo, corpo: itens }),
     apiKey: credencial,
@@ -72,9 +91,13 @@ export async function executarConjuntoEmPartes({ rota, contexto, estado, itens, 
   }
 }
 
-export function montarEndereco(rota, contexto, item, dados) {
+function semPrefixo(item, prefixo) {
+  return prefixo && item.startsWith(prefixo) ? item.slice(prefixo.length) : item;
+}
+
+export function montarEndereco(rota, base, item, dados) {
   let caminho = rota.caminho;
-  caminho = caminho.replace("{item}", encodeURIComponent(item));
+  caminho = caminho.replace("{item}", encodeURIComponent(semPrefixo(item, rota.entrada?.removerPrefixo)));
   Object.entries(dados.caminho).forEach(([chave, valor]) => {
     caminho = caminho.replace(`{${chave}}`, encodeURIComponent(valor));
   });
@@ -85,7 +108,6 @@ export function montarEndereco(rota, contexto, item, dados) {
     consulta.set(chave, item);
   }
 
-  const base = contexto.base(rota);
   const url = `${base}${caminho}${consulta.toString() ? `?${consulta}` : ""}`;
   const semCorpo = (rota.metodo || "GET") === "GET" || Object.keys(dados.corpo).length === 0;
   const corpo = semCorpo ? undefined : dados.corpo;

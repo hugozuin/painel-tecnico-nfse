@@ -10,7 +10,7 @@ Operações em lote na API PlugNotas, consultas ao Ambiente Nacional da NFS-e,
 de-para do XML do Nacional, relação IBS e CBS e validação do JSON de emissão,
 num único painel que roda no navegador.
 
-![Versão](https://img.shields.io/badge/vers%C3%A3o-4.3.0-4f46e5)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-4.5.0-4f46e5)
 ![Node](https://img.shields.io/badge/node-24.x-339933?logo=node.js&logoColor=white)
 ![Hospedagem](https://img.shields.io/badge/hospedagem-Vercel%20gru1-000000?logo=vercel&logoColor=white)
 ![Build](https://img.shields.io/badge/build-nenhum-6b7280)
@@ -100,25 +100,31 @@ cliente final.
 
 ### Ambiente Nacional
 
-- Consultas ao ADN e à Sefin: convênio, alíquota, benefício, CNC, NFS-e por
-  chave e DPS, em produção ou produção restrita. O DANFSe saiu porque o
-  Nacional desativou essa API em 03/08/2026; o documento sai pela Consulta
-  Pública, pelo Portal do Contribuinte ou pelo Painel Municipal.
+- Consultas ao ADN e à Sefin: convênio, alíquota e serviços do município,
+  benefício, CNC, NFS-e por chave e DPS, em produção ou produção restrita. O
+  DANFSe saiu porque o Nacional desativou essa API em 03/08/2026; o documento
+  sai pela Consulta Pública, pelo Portal do Contribuinte ou pelo Painel
+  Municipal.
 - A produção tem dois ambientes desde 08/12/2026: o 1, com o leiaute 1.01, e o
-  2, com o 1.02 da NT 009. NFS-e por chave e DPS consultam só o ambiente 1; a
-  nota emitida com `RTC009` fica no 2.
+  2, com o 1.02 da NT 009. NFS-e por chave e DPS começam pelo 1 e, se ele não
+  encontrar a nota, seguem para o 2, onde fica a emitida com `RTC009`. Com
+  letras no identificador, a consulta vai direto ao 2. O cartão **Retorno**
+  mostra a resposta de cada ambiente consultado.
 - **As consultas exigem certificado digital.** O consultor carrega um A1
-  ICP-Brasil (`.pfx` ou `.p12`), de qualquer CNPJ, e a senha na tela. O arquivo
-  e a senha são lidos no navegador; só a chave e a cadeia seguem para o
-  repasse, a cada consulta, sem serem guardadas.
+  ICP-Brasil (`.pfx` ou `.p12`) e a senha na tela. Serve o de qualquer CNPJ,
+  menos na DPS: ali o Nacional só devolve a chave da nota ao prestador, ao
+  tomador ou ao intermediário. O arquivo e a senha são lidos no navegador; só a
+  chave e a cadeia seguem para o repasse, a cada consulta, sem serem guardadas.
 
 ### Conhecimento do XML e da reforma tributária
 
 - **De-para do Nacional:** todas as tags dos leiautes 1.01 e 1.02 (NT 009), à
   escolha na tela, com nome, ordem e ocorrência do XSD e regras do Anexo I. A
   busca aceita tag, descrição, caminho, código de rejeição (ex.: `E0580`) ou
-  campo do JSON. O popup de cada tag traz as regras de negócio, o campo do JSON
-  que a preenche, a situação na NT 009 e a posição no outro leiaute.
+  campo do JSON. O popup de cada tag traz a descrição, o campo do JSON que a
+  preenche, as rejeições (fechadas, com código e resumo; a do código buscado já
+  vem aberta), a situação na NT 009 e a posição no outro leiaute. Dá para copiar
+  o popup inteiro ou uma rejeição só.
 - **Situação da NT 009:** o que cada item da nota já permite na produção, na
   produção restrita e no PlugNotas, com release, datas e fontes. O mesmo
   indicativo aparece no de-para, na relação IBS e CBS, no validador e nas
@@ -131,7 +137,7 @@ cliente final.
   pelo leiaute do `versaoEsquema` de cada nota (1.02 com `RTC009`, 1.01 com
   `RTC007` ou sem o campo) e pelo ambiente da empresa. Aponta o campo que a
   NT 009 substituiu, o que ainda não é aceito e o que a API ignora. Cada achado
-  cita a fonte e liga as tags afetadas ao popup de regras.
+  cita a fonte e liga as tags afetadas ao popup de cada uma.
 
 ### Recursos da interface
 
@@ -239,7 +245,7 @@ python testes/teste_fontes.py     # leiautes e tabelas conferidos contra os XSD 
 python testes/teste_gerador.py    # ferramentas do de-para, com insumos fictícios
 ```
 
-São 18 suítes Node, com cerca de 1.600 verificações, entre elas:
+São 19 suítes Node, com cerca de 1.700 verificações, entre elas:
 
 | Área | O que é garantido |
 |---|---|
@@ -247,7 +253,7 @@ São 18 suítes Node, com cerca de 1.600 verificações, entre elas:
 | Contrato | Rotas conferidas na documentação do PlugNotas e todo o catálogo conferido por teste genérico |
 | Validador | Toda regra com um JSON fictício que a dispara e outro que não, nos dois leiautes, e nove notas completas com a lista inteira de achados |
 | NT 009 | Catálogo com fonte, datas coerentes com a situação e tags que existem no leiaute |
-| Interface | A aplicação montada no jsdom, tela a tela |
+| Interface | A aplicação montada no jsdom, tela a tela, e o popup de cada tag dos dois leiautes |
 | Padrões | Sem comentários no código, sem `innerHTML` e afins, tela sem importar outra tela, núcleo sem DOM, gancho `pre-push` ligado, pipelines com actions fixadas por SHA e só leitura |
 | Desempenho | JS da abertura até 49 KB com gzip; buscas e validação dentro do orçamento |
 
@@ -420,8 +426,6 @@ operação e as exceções em aberto estão em
 
 ## Limitações conhecidas
 
-- **Ambiente 2 da produção.** NFS-e por chave e DPS ainda não consultam o
-  `/v2` da Sefin, onde fica a nota emitida com `RTC009`.
 - **Lado do PlugNotas no 1.02.** Vem da documentação da API e do que valia no
   1.01, porque a lib ainda não foi lida com `RTC009`. Parte das ligações sai
   dos nomes do componente; o popup diz de onde veio cada uma.
@@ -436,8 +440,10 @@ operação e as exceções em aberto estão em
    padrões de código e decisões registradas.
 2. Código, textos e mensagens de commit em português; nomes descritivos e sem
    comentários no código.
-3. Commits pequenos, com mensagem no imperativo (ex.: "Adiciona CSP no
-   vercel.json").
+3. Branch com nome que diz o que ela faz, no padrão
+   [Conventional Branch](https://conventional-branch.github.io/) (ex.:
+   `feature/nt009-ambiente-2-e-parametros-municipais`), e commits pequenos, com
+   mensagem no imperativo (ex.: "Adiciona CSP no vercel.json").
 4. `npm test` verde antes de cada commit. Todo defeito corrigido ganha um teste
    que falha no código antigo.
 5. Rota nova ou alterada é conferida antes na

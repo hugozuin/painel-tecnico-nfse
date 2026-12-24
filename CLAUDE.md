@@ -92,7 +92,10 @@ python ferramentas/gerar_definicoes.py --anexos fontes/nacional --api <api.json>
 # reler também os insumos internos e as notas (só o Hugo; o Node precisa estar instalado)
 python ferramentas/gerar_definicoes.py --anexos fontes/nacional --api <api.json> \
   --lib <pasta props> --rps <getRps.js> --script <LoadEnvio.txt> --mapeamento <Mapping.txt> \
-  --mapping-json <Mapping.json> --notas <pasta com pares de notas>
+  --mapping-json <Mapping.json> --notas <pasta ou zip com as notas>
+
+# conferir só as notas, sem a lib, com a última leitura dela (só o Hugo)
+python ferramentas/gerar_definicoes.py --anexos fontes/nacional --api <api.json> --notas <pasta ou zip>
 
 # regenerar o manual em PDF (reportlab e svglib)
 python ferramentas/gerar_manual.py
@@ -102,7 +105,7 @@ python ferramentas/gerar_manual.py
 (`.gitignore`). Sem `--api`, o gerador grava só os leiautes e as tabelas. Sem
 `--lib`, vale a última leitura dos insumos
 (`ferramentas/leitura-dos-insumos.json`), e os outros parâmetros internos só
-valem junto dela. Sem `--notas`, vale o último
+valem junto dela, menos `--notas`. Sem `--notas`, vale o último
 `ferramentas/conferencia-notas.json`. O `api.json` é público: baixar de
 `https://docs.plugnotas.com.br/api.json`.
 
@@ -178,9 +181,10 @@ js/perfis.js            perfis cifrados, sem DOM: formato gravado, cifra de cada
 js/chave-dos-perfis.js  chave que cifra os perfis: criada pelo navegador, não exportável, guardada no IndexedDB
 js/certificado.js       leitura do A1 no navegador (forge) e cartão do certificado
 js/mascaras.js          máscaras dos campos do catálogo (campos[].mascara): formatação, tamanho e preenchimento completo
-js/info.js              ícone de informação com popup (passar o mouse, Shift ou clique fixa, Esc fecha)
-js/tags.js              conteúdo do popup de cada tag: regras, situação, posição no outro leiaute e lado do PlugNotas
-js/origem-plugnotas.js  lado do PlugNotas de cada tag: resumo na lista do de-para e seções do popup
+js/info.js              ícone de informação com popup (passar o mouse, Shift ou clique fixa, Esc fecha), grupos e
+                        blocos recolhidos do popup, posição na janela, foco pelo teclado e cópia
+js/tags.js              popup de cada tag: descrição, geração, rejeições recolhidas, situação, outro leiaute e fontes
+js/origem-plugnotas.js  lado do PlugNotas de cada tag: resumo na lista do de-para e grupo Valores e geração do popup
 js/relacao-ibscbs.js    buscas e agrupamentos da relação IBS e CBS, sem DOM, usados pela tela e pelo validador
 js/cartoes-ibscbs.js    cartões da relação IBS e CBS: item, NBS, indOp, CST e cClassTrib
 js/analise.js           agregador do validador: analisarEmissao e a API pública (reexports)
@@ -213,10 +217,10 @@ ferramentas/            gerar_definicoes.py, que chama os demais; só fonte púb
                         leitura_planilhas.py, tabelas_ibscbs.py, documentacao_api.py, plugnotas_nacional.py,
                         inconsistencias.py; insumos internos: leitura_dos_insumos.py, sondar_lib.py, executar_lib.cjs,
                         leitura_da_lib.py, leitura_getrps.py, leitura_mapping.py, leitura_componente.py,
-                        conferir_notas.py; atualizar_fontes.py, gerar_manual.py; relatorio-geracao.json,
-                        leitura-dos-insumos.json (nomes, linhas e tabelas), conferencia-notas.json (só nomes e
-                        contagens), README.md (cadeia e regras do gerador), expurgar_historico.mjs (expurgo do histórico
-                        num espelho temporário, sem publicar)
+                        leitura_das_notas.py, conferir_notas.py; atualizar_fontes.py, gerar_manual.py;
+                        relatorio-geracao.json, leitura-dos-insumos.json (nomes, linhas e tabelas),
+                        conferencia-notas.json (só nomes e contagens), README.md (cadeia e regras do gerador),
+                        expurgar_historico.mjs (expurgo do histórico num espelho temporário, sem publicar)
 testes/                 suítes Node (guia em testes/README.md), executar.mjs, teste_fontes.py, teste_gerador.py,
                         conferir_fixtures.py, fixtures/gerador/ (fixtures sintéticas do gerador), fixtures/validador/
                         (notas fictícias completas do teste-cenarios.mjs), sigilo.mjs
@@ -239,9 +243,9 @@ vercel.json             cabeçalhos HTTP
 ```
 
 Tamanho atual dos módulos maiores: `telas/resolve.js` 509 linhas, `fluxo-resolve.js` 395,
-`credencial.js` 352, `shared.js` 331, `app.js` 283, `api/proxy.js` 278, `telas/depara.js` 265,
-`origem-plugnotas.js` 233, `telas/lote/retorno.js` 230, `cartoes-ibscbs.js` 217, `analise/retencoes.js` 163,
-`analise/contexto.js` 148, `perfis.js` 113, `styles.css` 1095.
+`credencial.js` 352, `shared.js` 333, `app.js` 279, `api/proxy.js` 277, `telas/depara.js` 265,
+`origem-plugnotas.js` 256, `telas/lote/retorno.js` 246, `cartoes-ibscbs.js` 217, `tags.js` 208, `info.js` 207,
+`analise/retencoes.js` 163, `analise/contexto.js` 148, `perfis.js` 113, `styles.css` 1130.
 
 ## 5. Arquitetura e fluxos
 
@@ -279,6 +283,9 @@ servem às telas agrupadas.
 - `entrada.limitePorRequisicao` (inteiro positivo, só em `lote-conjunto`):
   acima do limite, a lista vai em várias chamadas de até esse tamanho. Hoje só
   a interrupção usa, com 50 (seção 8).
+- `entrada.removerPrefixo` (texto, só em `lote`): sai do começo do item antes do
+  envio, e o Retorno mostra o item como foi digitado. Usam a chave da NFS-e
+  (`NFS`) e a DPS (`DPS`), prefixos do `Id` no XML (seção 5.5).
 - `resultado.tipo`: `tabela` (com `colunas`), `json`, `arquivo` (extensão fixa
   ou deduzida do Content-Type) ou `mensagem`.
 - `campos[].destino`: `corpo.x`, `caminho.x` ou `consulta.x`.
@@ -291,20 +298,22 @@ servem às telas agrupadas.
 - Rotas que alteram dado levam `sensivel` e `confirmar`; aparecem marcadas no
   menu e pedem confirmação.
 - No Nacional, `servidor` escolhe `adn` ou `sefin`, e o ambiente (produção ou
-  produção restrita) é escolhido na tela.
+  produção restrita) é escolhido na tela. Cada ambiente traz, por servidor, a
+  lista de endereços a consultar, na ordem (seção 5.3).
 - Os `exemplo` são sempre textos neutros. Nunca use IDs, CNPJs ou chaves reais
   (ver seção 6).
 - Contrato de tela: todo módulo de `js/telas/` exporta
   `montar(container, rota, contexto)`. O `app.js` escolhe o módulo pelo mapa
   `TELAS` (`tipoDaTela`: resolve, depara, ibscbs, validador, situacao, nacional,
   variantes ou rota) e monta o `contexto` num lugar só (`contextoDaRota`), com a forma
-  `{ exigeApiKey, concorrencia, descricaoBase, base, prepararPedido?,
-  controles?, travarControles?, impedimento? }`. A tela do Nacional completa
-  `base`, `prepararPedido`, `travarControles` e `impedimento`, que dependem do
-  seletor de ambiente e do certificado; a agrupada acrescenta `controles` e
-  `travarControles`. `impedimento()` devolve o motivo que impede a execução
-  (no Nacional, A1 não carregado) ou texto vazio; com motivo, o motor mostra o
-  aviso e não chama nada. Telas com
+  `{ exigeApiKey, concorrencia, descricaoBase, bases, prepararPedido?,
+  controles?, travarControles?, impedimento? }`. `bases(rota)` devolve, na ordem
+  de consulta, os endereços da rota, cada um como `{ rotulo?, endereco }`. A tela
+  do Nacional completa `bases`, `prepararPedido`, `travarControles` e
+  `impedimento`, que dependem do seletor de ambiente e do certificado; a agrupada
+  acrescenta `controles` e `travarControles`. `impedimento()` devolve o motivo que
+  impede a execução (no Nacional, A1 não carregado) ou texto vazio; com motivo, o
+  motor mostra o aviso e não chama nada. Telas com
   execução (`lote.js`, `variantes.js`, `nacional.js`, `resolve.js`) devolvem
   `{ emExecucao(), desmontar() }`; `desmontar` cancela a sessão se houver
   execução e marca a tela como desmontada, e uma confirmação de lote (rota
@@ -325,7 +334,8 @@ servem às telas agrupadas.
   `js/telas/lote/entrada.js` trata, `campos[].destino`, variantes apontando para
   rotas ocultas do mesmo catálogo e `confirmar` em toda rota `sensivel`. A
   abertura continua conferindo só id, título e caminho (ou tela) em
-  `rotas.json`, e servidor e caminho em `rotas-nacional.json`.
+  `rotas.json`, e servidor, com endereço em cada ambiente, e caminho em
+  `rotas-nacional.json`.
 
 ### 5.2 Telas agrupadas
 
@@ -382,10 +392,16 @@ servem às telas agrupadas.
   cancelada"). Com uma parte só, tudo fica como antes ("<n> item(ns)
   enviados").
 - Campos fixos da tela valem para todos os itens.
-- A `base` da rota é lida uma vez no início de cada execução e vale para todos
-  os itens do lote. `contexto.travarControles?.(executando)` é chamado junto de
-  `travarRequisicao`; no Nacional ele trava o seletor de ambiente, e trocar o
-  ambiente no meio do lote não muda a URL dos itens seguintes.
+- As `bases` da rota são lidas uma vez no início de cada execução e valem para
+  todos os itens do lote. `contexto.travarControles?.(executando)` é chamado
+  junto de `travarRequisicao`; no Nacional ele trava o seletor de ambiente, e
+  trocar o ambiente no meio do lote não muda a URL dos itens seguintes.
+- Rota com mais de uma base (`chamarAteEncontrar`, em `lote/execucao.js`): só o
+  404 leva o item à base seguinte; qualquer outra resposta fica como está. Base
+  com `recusaLetras` é pulada quando o item tem letras, sem contar o prefixo que
+  sai (`basesDoItem`). É uma chamada por base, não uma nova tentativa, e o prazo
+  vale para cada uma. O Retorno e o texto copiado trazem o status e a URL de cada
+  base consultada.
 - Cartão **Retorno** sempre visível, o último da tela: antes de executar, mostra
   o estado vazio; depois, um campo com o corpo completo, status HTTP, tipo do
   conteúdo, tempo e a URL de destino.
@@ -480,24 +496,50 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
 - A produção tem dois ambientes desde 08/12/2026 (cronograma da NT 009): o 1, em
   `/SefinNacional`, só aceita o leiaute 1.01, e o 2, em `/v2`, só o 1.02. A
   produção restrita só tem o 1.02, em `/SefinNacional`. ADN (Parâmetros
-  Municipais e CNC) é comum aos dois. `nfse-chave` e `dps` consultam só o
-  ambiente 1, com o aviso em `observacao`; o `/v2` ainda não está em
-  `CAMINHOS_LIBERADOS` (seção 9). O DANFSe saiu do catálogo e do repasse, porque
-  o Nacional desativou essa API na produção em 03/08/2026.
-- O repasse só aceita `https` e os domínios exatos de `DOMINIOS_LIBERADOS`
-  (adn e sefin, produção e produção restrita), na porta padrão e sem usuário ou
-  senha na URL (o Node os transformaria em cabeçalho `Authorization`). Prazo
-  total de 30 s por consulta, não só de ociosidade. Erros viram 502 com `erro`,
-  `codigo` e `dica` (`dicaDoErro`).
-- Caminhos liberados: só os do catálogo (`CAMINHOS_LIBERADOS`, por servidor),
-  com cada trecho variável em `[0-9A-Za-z._~-]` (sem `%`, então sem barra
-  codificada), e parâmetros de consulta só onde o catálogo usa
-  (`CONSULTAS_LIBERADAS`: `codMunicipio` e `inscricaoFederal` no CNC, sem
-  repetição). O caminho é conferido depois da normalização da URL, que é o que o
-  Node envia. Fora disso, 403 antes de conferir o PEM e sem chamar o Nacional.
-  `testes/teste-proxy.mjs` exige que a lista seja igual aos caminhos e
-  parâmetros do `rotas-nacional.json`: rota nova do Nacional entra nas duas
-  listas, com teste (Padrão Técnico, item 7: SSRF e Path Traversal).
+  Municipais e CNC) é comum aos dois. O DANFSe saiu do catálogo e do repasse,
+  porque o Nacional desativou essa API na produção em 03/08/2026.
+- `nfse-chave` e `dps` consultam o ambiente 1 e, só se ele responder 404, o 2;
+  com letras no identificador, vão direto ao 2 (seção 8). Conferido em
+  23/12/2026, com certificado, pelo Swagger e por consultas a identificadores
+  fictícios:
+  - o `/v2` tem os mesmos métodos do `/SefinNacional`, e nota ou DPS inexistente
+    volta 404 nos dois e na produção restrita (`E2401` e `E2404`);
+  - o ambiente 1 responde 400 a letras, na chave (`E2406`, "deve conter 50
+    números") e na DPS (`E2400`, "deve conter 42 números"). O XSD 1.01 só tem
+    números nelas, e o 1.02 aceita letras (`recusaLetras` na base do ambiente 1);
+  - o `/v2` e a produção restrita recusam a DPS com o prefixo do XML (400
+    `E2400`), e a tela o tira, assim como o `NFS` da chave (`removerPrefixo`);
+  - `tipoAmbiente` não diz qual ambiente respondeu: vem 1 nos dois da produção, 2
+    na restrita e 0 quando a DPS não é encontrada.
+- A DPS só devolve a chave da nota se o certificado for do prestador, do tomador
+  ou do intermediário (manual dos contribuintes do Emissor Público API, 1.0 de
+  17/03/2025, item 1.4). O manual não põe essa condição na NFS-e por chave.
+- Parâmetros Municipais, pelo Swagger lido em 23/12/2026: convênio; alíquota de
+  um código de tributação; todos os serviços do município numa data
+  (`AAAA-MM-DD`); e benefício pelo município e pelo número (tag `nBM`), não pelo
+  CPF ou CNPJ. Alíquota e benefício aceitam a competência em `AAAA-MM`, embora o
+  Swagger traga `date-time`. A lista de serviços de Belo Horizonte tem 129 mil
+  caracteres e veio em 0,4 s, longe dos 4 MB e dos 30 s do repasse. O Swagger
+  traz também o histórico de alíquotas, os regimes especiais e as retenções, que
+  o painel não oferece.
+- CNC, pelo Swagger lido em 23/12/2026: `/cnc/consulta/cad` com `codMunicipio` e
+  `inscricaoFederal`, como no catálogo. Há também `indicadorMunicipal`, que o
+  painel não oferece.
+- O repasse só aceita `https` e os domínios exatos de `DOMINIOS_LIBERADOS`, que
+  são os de `CAMINHOS_LIBERADOS` (adn e sefin, produção e produção restrita), na
+  porta padrão e sem usuário ou senha na URL (o Node os transformaria em
+  cabeçalho `Authorization`). Prazo total de 30 s por consulta, não só de
+  ociosidade. Erros viram 502 com `erro`, `codigo` e `dica` (`dicaDoErro`).
+- Caminhos liberados: só os do catálogo (`CAMINHOS_LIBERADOS`, por domínio, com
+  o `/v2` só em `sefin.nfse.gov.br`), com cada trecho variável em
+  `[0-9A-Za-z._~-]` (sem `%`, então sem barra codificada), e parâmetros de
+  consulta só onde o catálogo usa (`CONSULTAS_LIBERADAS`: `codMunicipio` e
+  `inscricaoFederal` no CNC, sem repetição). O caminho é conferido depois da
+  normalização da URL, que é o que o Node envia. Fora disso, 403 antes de
+  conferir o PEM e sem chamar o Nacional. `testes/teste-proxy.mjs` exige que a
+  lista seja igual aos caminhos e parâmetros do `rotas-nacional.json`: rota nova
+  do Nacional entra nas duas listas, com teste (Padrão Técnico, item 7: SSRF e
+  Path Traversal).
 - Pedidos de outros sites: `Sec-Fetch-Site` diferente de `same-origin` ou
   `none` recebe 403 antes de ler o corpo; cliente sem o
   cabeçalho (curl, monitoramento) segue. O POST só aceita
@@ -521,7 +563,8 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
   texto) é conferida antes, na leitura do corpo. O corpo
   da requisição nunca é registrado: o único `console` do repasse é o log
   estruturado, uma linha JSON por chamada com `evento`, `horario`, `metodo`,
-  `status`, `dominio`, `rota` (trechos com número viram `{id}`),
+  `status`, `dominio`, `rota` (trechos com número viram `{id}`, menos a versão do
+  caminho, como `v2`),
   `certificado`, `codigo`, `recusa` e `duracaoMs`; há teste de que nada
   mais entra. `recusa` é um código curto do motivo (`metodo`, `origem`,
   `tipo`, `tamanho`, `corpo`, `url`, `dominio`, `porta`,
@@ -622,14 +665,29 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
   `Mapping.json`, documentação da API, nomes do componente e, para chave com
   tabela, nome e códigos da tag. O 1.02 herda essas ligações na posição nova da
   tag, sem o que a API recusa com RTC009, e recebe os campos que a documentação
-  liga à tag; `herdadaDo` marca a que nenhuma nota do 1.02 confirmou.
+  liga à tag; `herdadaDo` marca a que nenhuma nota do 1.02 confirmou. Nome que só
+  o componente traz sai da tag quando uma chave confirmada por valor longo
+  explica todas as notas em que ela aparece (`explica_todas_as_notas`), porque o
+  script também lê campos só para decidir.
 - O componente TecnoNFSe (script `LoadEnvio.txt`, `Mapping.txt` e dataset) é só
-  apoio: a conferência de 11 notas reais (setembro de 2026) mostrou `verAplic`
-  `TSPD_1.0.1`, diferente do valor fixo do script, e tags iguais a chaves da lib
-  que o script não lê (`TipoRetIss`, `ValorIRRF`, telefone com DDD).
+  apoio: a conferência de 11 notas reais do 1.01 (setembro de 2026) e de 5 do
+  1.02 (dezembro de 2026) mostrou `verAplic` `TSPD_1.0.1`, diferente do valor
+  fixo do script, e tags iguais a chaves da lib que o script não lê
+  (`TipoRetIss`, `ValorIRRF`, telefone com DDD). Os nomes dele foram relidos à
+  parte em 23/12/2026 (`componenteLidoEm`), quando ele ainda não tinha o
+  mapeamento do 1.02; a lib e o getRps seguem os de 29/09/2026.
 - A conferência de notas (`conferir_notas.py`) compara só quando o campo de
   origem está no JSON, porque a API completa o prestador pelo cadastro e calcula
-  valores antes da lib. Cada nota entra no leiaute da versão da DPS dela.
+  valores antes da lib. Cada nota entra no leiaute da versão da DPS dela. Sem a
+  lib, `aplicar_leitura` repete em cada nota o que a última sondagem guardou, e o
+  relatório marca `libExecutada`. `leitura_das_notas.py` lê pasta ou zip na
+  memória, aceita JSON copiado do Mongo e XML da NFS-e e forma o par pelo nome
+  ou por ao menos 40% dos valores do XML.
+- O que a coincidência numa nota não prova: valor curto ou zerado só liga campo
+  a tag sem outra ligação ou cujas ligações as notas contradizem; a tag que o
+  leiaute descreve como concatenação de campos (`infDPS/Id`) não é comparada com
+  um só; e o atributo que a documentação diz ser definido pela API (`versao`)
+  fica com o campo que decide (`versaoEsquema`, marca `definidoPelaApi`).
 - A convenção de chamada das props (raiz de cada função) é suposta, porque o
   `index.js` de `padrao-NACIONAL` não está nos insumos; `formatRounding` e
   `formatDate` são substituídos na execução, e o arredondamento aparece como
@@ -648,10 +706,10 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
 - Regra cujo caminho difere entre o leiaute e a aba de regras é associada por
   semelhança e marcada com `caminhoNaAbaDeRegras`.
 - Volume na geração de 23/12/2026: 1.01 com 416 tags, 438 regras e 202 das 248
-  folhas da DPS com campo do JSON (68 confirmadas em notas), 25 com
-  inconsistência; 1.02 com 455 tags, 562 regras e 238 das 268 folhas (67 pelas
-  notas do 1.01), 17 com inconsistência; 40 indOp, 209 itens, 731 NBS, 173
-  cClassTrib e 1.607 relações.
+  folhas da DPS com campo do JSON (67 confirmadas em notas), 24 com
+  inconsistência; 1.02 com 455 tags, 562 regras e 243 das 268 folhas (60
+  confirmadas pelas notas dele e 22 só pelas do 1.01), 18 com inconsistência; 40
+  indOp, 209 itens, 731 NBS, 173 cClassTrib e 1.607 relações.
 - `ferramentas/relatorio-geracao.json` traz a cobertura e as lacunas da última
   geração; `ferramentas/conferencia-notas.json`, o resultado agregado da
   conferência, por leiaute.
@@ -728,7 +786,23 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
 ### 5.9 Interface transversal
 
 - Popup de informação: passar o mouse abre; Shift ou clique fixam; Esc, clique
-  fora ou o botão fecham.
+  fora ou o botão fecham. Abre abaixo ou acima do ícone, onde houver mais
+  espaço, sem cobri-lo; em janela baixa demais, vale a altura legível. Depois de
+  aberto, só o clique num bloco recalcula a posição (o evento `toggle` também vem
+  de bloco que já nasce aberto e do **Copiar**). Pelo teclado, Enter no ícone
+  leva o foco para o conteúdo, e Esc o devolve ao ícone.
+- Popup das tags, no de-para e no validador, nesta ordem: descrição, valores e
+  geração (com as inconsistências recolhidas), rejeições, situação na NT 009,
+  posição no outro leiaute, diferenças entre XSD e Anexo I e fontes. Cada
+  rejeição começa fechada, com código e resumo (`resumosDasRegras`, em
+  `js/tags.js`: a mensagem; a regra, se a mensagem se repete na tag; sem o começo
+  igual ao de outra, se for longo). Abrir uma fixa o popup, e **Copiar** leva
+  também o que está fechado. Se a busca do de-para traz o código inteiro dela
+  (ou, no 1.02, o que ela tinha no 1.01, `codigoAnterior`), a rejeição vem em
+  primeiro e aberta, com o popup rolado até ela. **Copiar rejeição** leva só a
+  que está aberta, com código, leiaute, tag, caminho e fonte (e a situação, se a
+  regra está só no anexo VI), sem o campo do JSON, porque parte das ligações é
+  inferida.
 - Logs: histórico da sessão num painel lateral aberto pelo botão **Logs** do
   cabeçalho, com contador. Traz Identificar-se, Exportar (TXT) e Limpar. O
   histórico fica em `js/registro.js`, sem DOM; `app.js` assina com `ouvirLogs`
@@ -941,6 +1015,12 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
 - Commits pequenos, mensagem no imperativo em português (ex.: "Adiciona CSP no
   vercel.json"). `npm test` verde antes de cada commit; o gancho `.githooks/pre-push`
   roda de novo antes de cada push, porque todo commit no `main` vai ao ar.
+- Branch com nome que diz o que ela faz, no padrão
+  [Conventional Branch](https://conventional-branch.github.io/):
+  `<tipo>/<descricao>`, em minúsculas, sem acento e com hífens (ex.:
+  `feature/nt009-ambiente-2-e-parametros-municipais`). Tipos: `feature/`,
+  `bugfix/`, `hotfix/`, `release/` e `chore/`. Vale também para o agente: o nome
+  automático da sessão (`claude/...`) é trocado antes do primeiro push.
 
 ## 8. Decisões registradas (não reverter sem falar com o Hugo)
 
@@ -988,10 +1068,13 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
 | De-para abre no 1.02 e lembra a última escolha; um JSON por leiaute só com fonte pública e um terceiro com o lado do PlugNotas | Plano da NT 009, 22/12/2026: o lado do Nacional se atualiza sem os insumos internos |
 | Situação da NT 009 num catálogo escrito à mão, com tela própria em Ferramentas; se o XSD traz a tag e o cronograma diz que o item não foi liberado, vale o cronograma | Pedido do Hugo em 21/12/2026 e plano de 22/12/2026 |
 | DANFSe fora das consultas do Nacional | Plano da NT 009, 22/12/2026: a API foi desativada na produção em 03/08/2026 e saiu da tabela oficial |
-| NFS-e por chave e DPS consultam o ambiente 1 e, só se ele responder que a nota não existe, o 2 (`/v2`); outra falha aparece como está, e o Retorno mostra o status de cada ambiente | Plano da NT 009, 22/12/2026. A segunda consulta não é nova tentativa, e as duas bases são lidas uma vez por lote. **Ainda não implementado** (seção 9) |
+| NFS-e por chave e DPS consultam o ambiente 1 e, só se ele responder que a nota não existe, o 2 (`/v2`); com letras no identificador, vão direto ao 2; outra falha aparece como está, e o Retorno mostra o status de cada ambiente consultado | Plano da NT 009, 22/12/2026. A segunda consulta não é nova tentativa, e as duas bases são lidas uma vez por lote. A ida direta ao 2 é ajuste de 23/12/2026: o ambiente 1 responde 400 a letras, e a consulta pararia nele |
+| Consulta de todos os serviços do município numa data, e benefício pelo número no lugar do CPF ou CNPJ | Plano da NT 009, 22/12/2026, com os caminhos do Swagger dos Parâmetros Municipais lido em 23/12/2026 |
 | Seletor Produção ou Homologação no validador, com Produção como padrão | Plano da NT 009, 22/12/2026: a homologação só aceita RTC009 |
 | Grupo `ibscbs` ausente é alerta, nunca erro; antes do prazo do Ato Conjunto, informação | Plano da NT 009, 22/12/2026: a E0855 exige o grupo, e o Portal diz que a falta não rejeita a nota até 31/12/2026 |
 | Regra que o Portal desligou depois de publicar o Anexo I continua no leiaute, com a data e a fonte | Plano da NT 009, 22/12/2026 |
+| Popup das tags na ordem descrição, valores e geração e rejeições, com o resto depois; cada rejeição fechada, aberta na seta | Pedido do Hugo em 23/12/2026: mostrar primeiro o que importa, em todas as tags dos dois leiautes |
+| Código buscado no de-para abre o popup com a rejeição dele em primeiro e aberta; botão que copia uma rejeição só, para o atendimento | Escolha do Hugo em 23/12/2026, entre as ideias de melhoria do popup |
 | `main` sem proteção no servidor até o GitLab, sem assinar o GitHub Pro | Decisão delegada pelo Hugo em 14/12/2026: o Pro seria custo novo numa conta pessoal que a política quer tirar de uso; compensam o gancho `pre-push`, as regras do agente, a integração só pelo Hugo e as Deployment Checks (exceção E3) |
 | Expurgo das 11 versões antigas do histórico sem esperar a origem dos dados, feito pelo Hugo com `ferramentas/expurgar_historico.mjs` | Decisão delegada pelo Hugo em 14/12/2026: na dúvida vale a classificação mais restritiva (Dados §4), e o guia do GitHub recomenda reescrever o histórico quando o dado não pode ser revogado |
 
@@ -1020,23 +1103,28 @@ GET  /certificado   GET /certificado/{idCertificadoOrCpfCnpj}
 - O código que liga as chaves das props ao XML (`buildTx2/padrao-NACIONAL/index.js`
   e o que vem depois) e o `utils.js` (`formatRounding`) não estão nos insumos, e
   o Hugo não tem acesso. Sem nota que exercite a tag, a ligação vem dos nomes do
-  componente (131 tags no 1.01 e 97 no 1.02) ou do nome e códigos da tag (2).
-  O `Mapping.json` e mais notas com dedução, IBS/CBS com destinatário e imóvel,
-  tomador no exterior, evento, obra, pedágio e retenções confirmariam essas
+  componente (131 tags no 1.01 e 95 no 1.02) ou do nome e códigos da tag (2).
+  O `Mapping.json` e mais notas com dedução ou ajuste da base com documento,
+  destinatário, condomínio, evento, obra, pedágio e retenções confirmariam essas
   ligações: basta gerar de novo com `--mapping-json` e `--notas`.
-- O que falta da adequação à NT 009 (4.3.0):
-  - **Ambiente 2.** `/v2/nfse/{item}` e `/v2/dps/{item}`, só em
-    `sefin.nfse.gov.br`, com a segunda consulta da seção 8. Espera os caminhos
-    no Swagger, que pede certificado, e o status que a Sefin devolve para nota
-    inexistente. `CAMINHOS_LIBERADOS` é por servidor, não por domínio, e
-    `rotaSemIdentificadores` trocaria `v2` por `{id}` no log: os dois precisam
-    mudar junto, assim como a `observacao` das duas rotas.
-  - **Parâmetros Municipais.** O manual dos Municípios do Emissor Público 1.2
-    traz a consulta de todos os serviços do município numa competência e a do
-    benefício pelo número, não pelo CPF ou CNPJ. Esperam o mesmo Swagger.
-  - **Insumos.** A leitura guardada é a de 29/09/2026, sem RTC009. Até o Hugo
-    gerar com a lib, o `Mapping.json` e notas emitidas com RTC009, o lado do
-    PlugNotas no 1.02 vem da documentação da API e do que valia no 1.01.
+- O que falta da adequação à NT 009 (4.4.0):
+  - **Consultas com nota e parâmetro que existam.** As de 23/12/2026 usaram
+    identificadores fictícios e só provam o formato. Falta o Hugo testar na
+    prévia, com o A1: uma nota de cada ambiente, pela chave e pela DPS; e uma
+    alíquota que exista (ex.: Belo Horizonte, 3106200, código 01.01.01.001, que a
+    lista de serviços traz com 2,5%).
+  - **Virada de 2027.** O Portal garante que a falta do grupo `ibscbs` não rejeita
+    a nota até 31/12/2026. Depois disso, conferir o que ele diz e rever a
+    severidade e o texto do achado (seção 5.8 e `orientacao`, em
+    `regras-validacao.json`).
+  - **Insumos.** A leitura da lib é a de 29/09/2026, sem RTC009, e o componente
+    ainda não tem o mapeamento do 1.02 nem `Mapping.json` (conferido em
+    23/12/2026). O Hugo não tem como rodar o passo da lib (informado em
+    23/12/2026): ele depende de quem a mantém. A conferência de 23/12/2026, com 5
+    notas RTC009 e sem a lib, confirmou 60 tags do 1.02 (tomador no exterior,
+    comércio exterior, locação e bens móveis entre elas). As demais seguem a
+    documentação da API e o que valia no 1.01, até sair a leitura da lib ou
+    haver nota que as exercite.
   - **CNPJ alfanumérico.** O Nacional aceita desde 10/08/2026, mas a
     documentação da API só cita letras no CNPJ de NF-e e NFC-e. Máscaras,
     `somenteNumeros` e validador seguem só com dígitos até a confirmação.

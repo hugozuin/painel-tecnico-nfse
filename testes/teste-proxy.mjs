@@ -82,9 +82,11 @@ conferir("nenhuma recusa chegou a chamar o Nacional", pedidosAoNacional.length =
 
 console.log("\n== caminhos liberados: só as consultas do catálogo do Nacional ==");
 const catalogoNacional = JSON.parse(readFileSync("definicoes/rotas-nacional.json", "utf8"));
-const caminhosDoCatalogo = catalogoNacional.rotas.map((rota) => `${rota.servidor} ${rota.caminho}`).sort();
-const caminhosDoRepasse = Object.entries(CAMINHOS_LIBERADOS).flatMap(([servidor, caminhos]) => caminhos.map((caminho) => `${servidor} ${caminho}`)).sort();
-conferir("lista do repasse igual aos caminhos do rotas-nacional.json", JSON.stringify(caminhosDoRepasse) === JSON.stringify(caminhosDoCatalogo),
+const consultasPorAmbiente = catalogoNacional.ambientes.flatMap((ambiente) => catalogoNacional.rotas
+  .flatMap((rota) => ambiente[rota.servidor].map(({ endereco }) => ({ ambiente, rota, endereco }))));
+const caminhosDoCatalogo = consultasPorAmbiente.map(({ rota, endereco }) => `${endereco.slice("https://".length)}${rota.caminho}`).sort();
+const caminhosDoRepasse = Object.entries(CAMINHOS_LIBERADOS).flatMap(([dominio, caminhos]) => caminhos.map((caminho) => `${dominio}${caminho}`)).sort();
+conferir("lista do repasse igual aos domínios e caminhos do rotas-nacional.json", JSON.stringify(caminhosDoRepasse) === JSON.stringify(caminhosDoCatalogo),
   `repasse: ${caminhosDoRepasse.join(", ")} | catálogo: ${caminhosDoCatalogo.join(", ")}`);
 const consultasDoCatalogo = Object.fromEntries(catalogoNacional.rotas
   .map((rota) => [rota.caminho, [...(rota.campos || []).map((campo) => campo.destino), rota.parametroItem || ""]
@@ -94,26 +96,28 @@ conferir("parâmetros de consulta liberados iguais aos do catálogo",
   JSON.stringify(Object.fromEntries(Object.entries(CONSULTAS_LIBERADAS).map(([caminho, chaves]) => [caminho, [...chaves].sort()]))) === JSON.stringify(consultasDoCatalogo),
   JSON.stringify(consultasDoCatalogo));
 const exemplosDoCatalogo = {
-  item: "4115200", codigoTributacao: "06.04.01.002", competencia: "2026-01", inscricaoFederal: "12345678000195"
+  item: "4115200", codigoTributacao: "06.04.01.002", competencia: "2026-01", codigoMunicipio: "4115200"
 };
-const urlDoCatalogo = (rota, ambiente) => {
+const urlDoCatalogo = (rota, endereco) => {
   const caminho = rota.caminho.replace(/\{(\w+)\}/g, (_, nome) => exemplosDoCatalogo[nome] ?? "33".repeat(25));
   const consulta = rota.parametroItem ? "?codMunicipio=4115200&inscricaoFederal=12.345.678%2F0001-95" : "";
-  return `${ambiente[rota.servidor]}${caminho}${consulta}`;
+  return `${endereco}${caminho}${consulta}`;
 };
-for (const ambiente of catalogoNacional.ambientes) {
-  for (const rota of catalogoNacional.rotas) {
-    const antes = pedidosAoNacional.length;
-    const endereco = urlDoCatalogo(rota, ambiente);
-    const retorno = await executar({ method: "POST", body: { url: endereco, certificado: certificadoDeTeste } });
-    conferir(`${rota.id} em ${ambiente.id} segue para o Nacional`, retorno.status === 502 && pedidosAoNacional.length === antes + 1, `${endereco} ${retorno.status} ${JSON.stringify(retorno.corpo)}`);
-  }
+for (const { ambiente, rota, endereco } of consultasPorAmbiente) {
+  const antes = pedidosAoNacional.length;
+  const url = urlDoCatalogo(rota, endereco);
+  const retorno = await executar({ method: "POST", body: { url, certificado: certificadoDeTeste } });
+  conferir(`${rota.id} em ${ambiente.id} segue para ${endereco}`, retorno.status === 502 && pedidosAoNacional.length === antes + 1, `${url} ${retorno.status} ${JSON.stringify(retorno.corpo)}`);
 }
 const pedidosAntesDosCaminhos = pedidosAoNacional.length;
 const caminhosRecusados = [
   ["caminho fora do catálogo no ADN", "https://adn.nfse.gov.br/contribuintes/DFe/0"],
   ["raiz do domínio", "https://adn.nfse.gov.br/"],
   ["caminho da Sefin no domínio do ADN", "https://adn.nfse.gov.br/SefinNacional/nfse/123"],
+  ["ambiente 2 no domínio do ADN", "https://adn.nfse.gov.br/v2/nfse/123"],
+  ["ambiente 2 na produção restrita, que não tem /v2", "https://sefin.producaorestrita.nfse.gov.br/v2/nfse/123"],
+  ["consulta do ambiente 2 fora do catálogo", "https://sefin.nfse.gov.br/v2/nfse/123/eventos"],
+  ["outra versão no lugar do /v2", "https://sefin.nfse.gov.br/v3/nfse/123"],
   ["DANFSe, que o Nacional desativou", "https://adn.nfse.gov.br/danfse/123"],
   ["caminho do ADN no domínio da Sefin", "https://sefin.nfse.gov.br/parametrizacao/4115200/convenio"],
   ["barra no fim depois de trecho fixo", "https://adn.nfse.gov.br/parametrizacao/4115200/convenio/"],
@@ -192,6 +196,8 @@ const recusaDeCaminho = registrosDoRepasse.find((registro) => registro.recusa ==
 conferir("recusa de caminho registra domínio e rota sem identificadores", recusaDeCaminho?.dominio && !/\d/.test(recusaDeCaminho.rota), JSON.stringify(recusaDeCaminho));
 conferir("rota perde os trechos com número", rotaSemIdentificadores("/parametros_municipais/3504107/convenio") === "/parametros_municipais/{id}/convenio"
   && rotaSemIdentificadores("/SefinNacional/dps/DPS35503081234") === "/SefinNacional/dps/{id}" && rotaSemIdentificadores("/") === "/");
+conferir("rota mostra o ambiente 2 no log e continua sem o identificador", rotaSemIdentificadores("/v2/nfse/3504107") === "/v2/nfse/{id}"
+  && rotaSemIdentificadores("/v2/dps/V2") === "/v2/dps/{id}" && rotaSemIdentificadores("/v2026/nfse") === "/{id}/nfse");
 
 console.log("\n== verificação de saúde ==");
 const { default: responderSaude, VERSAO } = await import("../api/saude.js");

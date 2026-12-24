@@ -35,12 +35,14 @@ Uso:
 
   com os insumos, acrescente:
       --lib <pasta props> --rps <getRps.js> --script <LoadEnvio.txt> \\
-      --mapeamento <Mapping.txt> --mapping-json <Mapping.json> --notas <pasta>
+      --mapeamento <Mapping.txt> --mapping-json <Mapping.json> \\
+      --notas <pasta ou zip>
 
 Sem --api, saem só os leiautes e as tabelas, e o plugnotas-nacional.json fica
-como na última geração. Sem --lib, vale a última leitura dos insumos. Sem
---notas, vale a última conferência (ferramentas/conferencia-notas.json); com
---notas, só muda a do leiaute que tiver nota na pasta.
+como na última geração. Sem --lib, vale a última leitura dos insumos, também
+para conferir as notas. Sem --notas, vale a última conferência
+(ferramentas/conferencia-notas.json); com --notas, só muda a do leiaute que
+tiver nota.
 Requer Python 3.10+, openpyxl e, com --lib, Node.
 """
 
@@ -49,7 +51,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from conferir_notas import conferir, dependencias_da_sondagem, ler_pares, separar_por_leiaute
+from conferir_notas import conferir, ler_pares, separar_por_leiaute
 from documentacao_api import MARCAS_DA_NT009, ler_documentacao
 from leiaute_nacional import gerar_leiautes
 from leitura_dos_insumos import ler_insumos
@@ -99,13 +101,17 @@ def gravar_leitura_dos_insumos(argumentos, documentacao, leiautes, agora):
 
 def conferidor(argumentos, publicaveis, agora, esquemas):
     conferencia = ler_json(RELATORIO_DA_CONFERENCIA, {"leiautes": {}})
-    pares = separar_por_leiaute(ler_pares(argumentos.notas)) if argumentos.notas else {}
+    pares = {}
+    if argumentos.notas:
+        lidos, resumo = ler_pares(argumentos.notas)
+        pares = separar_por_leiaute(lidos)
+        print("notas:   " + ", ".join(f"{nome} {quantidade}" for nome, quantidade in resumo.items()))
 
     def conferir_leiaute(contexto):
         leiaute = contexto["leiaute"]
         if leiaute in pares:
             conferencia["leiautes"][leiaute] = {"geradoEm": agora, **conferir(
-                pares.pop(leiaute), argumentos.lib, dependencias_da_sondagem(contexto["sondagem"]),
+                pares.pop(leiaute), contexto["sondagem"], argumentos.lib,
                 {tag: set(candidatos) for tag, candidatos in contexto["propostas"].items()}, publicaveis, canonizador(contexto["entradas"]),
                 esquemas.get(leiaute))}
         return conferencia["leiautes"].get(leiaute, {})
@@ -135,6 +141,7 @@ def gravar_lado_do_plugnotas(argumentos, leiautes, agora):
             "api": f"api.json {documentacao['versao']}",
             **leitura["fontes"],
             "insumosLidosEm": leitura["geradoEm"][:10],
+            "componenteLidoEm": leitura.get("componenteLidoEm", leitura["geradoEm"][:10]),
             "libSondadaComRtc009": esquemas.get("1.02") == ESQUEMA_RTC009,
             "conferencia": {leiaute: {"pares": dados["pares"], "data": dados["geradoEm"][:10], "verAplic": sorted(dados["verAplic"])}
                             for leiaute, dados in conferencia["leiautes"].items()},
@@ -169,10 +176,10 @@ def main():
     parser.add_argument("--situacao", default=Path("definicoes/situacao-nt009.json"), type=Path)
     parser.add_argument("--saida", default=Path("definicoes"), type=Path)
     argumentos = parser.parse_args()
-    if argumentos.lib and not argumentos.api:
-        parser.error("--lib precisa de --api: a sondagem parte dos campos da documentação.")
-    if not argumentos.lib and any((argumentos.getRps, argumentos.script, argumentos.mapeamento, argumentos.mappingJson, argumentos.notas)):
-        parser.error("--rps, --script, --mapeamento, --mapping-json e --notas só valem junto de --lib.")
+    if (argumentos.lib or argumentos.notas) and not argumentos.api:
+        parser.error("--lib e --notas precisam de --api: a sondagem e a conferência partem dos campos da documentação.")
+    if not argumentos.lib and any((argumentos.getRps, argumentos.script, argumentos.mapeamento, argumentos.mappingJson)):
+        parser.error("--rps, --script, --mapeamento e --mapping-json só valem junto de --lib.")
     agora = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
     relatorio = ler_json(RELATORIO_DA_GERACAO)

@@ -1,24 +1,23 @@
 import https from "node:https";
 
-export const DOMINIOS_LIBERADOS = [
-  "adn.nfse.gov.br",
-  "adn.producaorestrita.nfse.gov.br",
-  "sefin.nfse.gov.br",
-  "sefin.producaorestrita.nfse.gov.br"
+const CAMINHOS_DO_ADN = [
+  "/parametrizacao/{item}/convenio",
+  "/parametrizacao/{item}/{codigoTributacao}/{competencia}/aliquota",
+  "/parametrizacao/{item}/{competencia}/servicos",
+  "/parametrizacao/{codigoMunicipio}/{item}/{competencia}/beneficio",
+  "/cnc/consulta/cad"
 ];
+const CAMINHOS_DA_SEFIN = ["/SefinNacional/nfse/{item}", "/SefinNacional/dps/{item}"];
+const CAMINHOS_DO_AMBIENTE_2 = ["/v2/nfse/{item}", "/v2/dps/{item}"];
 
 export const CAMINHOS_LIBERADOS = {
-  adn: [
-    "/parametrizacao/{item}/convenio",
-    "/parametrizacao/{item}/{codigoTributacao}/{competencia}/aliquota",
-    "/parametrizacao/{item}/{inscricaoFederal}/{competencia}/beneficio",
-    "/cnc/consulta/cad"
-  ],
-  sefin: [
-    "/SefinNacional/nfse/{item}",
-    "/SefinNacional/dps/{item}"
-  ]
+  "adn.nfse.gov.br": CAMINHOS_DO_ADN,
+  "adn.producaorestrita.nfse.gov.br": CAMINHOS_DO_ADN,
+  "sefin.nfse.gov.br": [...CAMINHOS_DA_SEFIN, ...CAMINHOS_DO_AMBIENTE_2],
+  "sefin.producaorestrita.nfse.gov.br": CAMINHOS_DA_SEFIN
 };
+
+export const DOMINIOS_LIBERADOS = Object.keys(CAMINHOS_LIBERADOS);
 
 export const CONSULTAS_LIBERADAS = {
   "/cnc/consulta/cad": ["codMunicipio", "inscricaoFederal"]
@@ -32,6 +31,7 @@ const VERSAO_MINIMA_TLS = "TLSv1.2";
 
 const TRECHO_LIBERADO = /^[0-9A-Za-z._~-]{1,100}$/;
 const VALOR_DE_CONSULTA_LIBERADO = /^[0-9A-Za-z./-]{1,100}$/;
+const TRECHO_DE_VERSAO = /^v\d$/;
 const SITES_ACEITOS = ["same-origin", "none"];
 const CORPO_EM_JSON = /^application\/json\s*(?:;|$)/i;
 const ERRO_SEM_CERTIFICADO = "Consulta sem certificado: o Nacional exige certificado digital em todas as consultas. Carregue o certificado A1 na tela.";
@@ -196,8 +196,7 @@ function trechosConferem(modelo, caminho) {
 }
 
 export function caminhoLiberado(endereco) {
-  const servidor = endereco.hostname.split(".")[0];
-  const modelo = (CAMINHOS_LIBERADOS[servidor] || []).find((caminho) => trechosConferem(caminho, endereco.pathname));
+  const modelo = (CAMINHOS_LIBERADOS[endereco.hostname] || []).find((caminho) => trechosConferem(caminho, endereco.pathname));
   if (!modelo) return false;
   const chaves = [...endereco.searchParams.keys()];
   const aceitas = CONSULTAS_LIBERADAS[modelo] || [];
@@ -231,7 +230,7 @@ function recusar(resposta, { status, erro, recusa }) {
 }
 
 export function rotaSemIdentificadores(caminho) {
-  return caminho.split("/").map((trecho) => (/\d/.test(trecho) ? "{id}" : trecho)).join("/").slice(0, 200);
+  return caminho.split("/").map((trecho) => (/\d/.test(trecho) && !TRECHO_DE_VERSAO.test(trecho) ? "{id}" : trecho)).join("/").slice(0, 200);
 }
 
 function registrarConsulta(resumo) {

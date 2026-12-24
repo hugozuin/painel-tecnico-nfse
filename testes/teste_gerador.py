@@ -24,7 +24,7 @@ import gerar_definicoes as gerador
 import leiaute_nacional
 import plugnotas_nacional
 import tabelas_ibscbs
-from conferir_notas import comparar, conferir, dependencias_da_sondagem, formas, ler_pares, separar_por_leiaute
+from conferir_notas import comparar, conferir, formas, ler_pares, separar_por_leiaute
 from documentacao_api import ler_documentacao, nomes_no_xml, valores_da_descricao
 from leitura_componente import ler_componente, ler_script
 from leitura_dos_insumos import ler_insumos, ler_lib
@@ -32,7 +32,7 @@ from leitura_getrps import ler_getrps
 from leitura_mapping import ler_mapping
 from leitura_planilhas import abrir_planilha, ler_leiaute, ler_regras
 from leitura_xsd import ler_xsd
-from sondar_lib import diagnosticar, sondar
+from sondar_lib import aplicar_leitura, aplicar_lib, diagnosticar, sondar
 
 falhas = 0
 
@@ -109,6 +109,8 @@ conferir_marcas("liberado, com as duas datas", "servico[].exterior.numeroNovo",
 conferir_marcas("liberado só na homologação", "servico[].exterior.valorFatura",
                 {"liberado": {"item": "2.12", "homologacao": "2026-11-24", "producao": ""}, "soComRtc009": True})
 conferir_marcas("valor que só vale com RTC009", "servico[].exterior.modo", {"valoresSoComRtc009": ["5"]})
+conferir_caso("atributo do XML que a API define por outro campo", marcados["versao"].get("definidoPelaApi") == {"atributo": "versao", "conforme": "versaoEsquema"}
+              and sum("definidoPelaApi" in no for no in marcados.values()) == 1, str(marcados["versao"]))
 conferir_marcas("texto de um grupo sobre outro campo não marca o grupo", "servico[].ibscbs.imovel", {})
 conferir_marcas("descrição ao lado da referência do esquema", "servico[].ibscbs.imovel.endereco.cep",
                 {"recusadoComRtc009": {"quando": "", "substitutos": ["servico[].ibscbs.imovel.municipio"]}})
@@ -166,9 +168,9 @@ conferir_caso("lib que não muda com RTC009 fica com o que faz no RTC007, sem a 
 conferir_caso("tabela sem relação com o esquema não ganha condição", tabela(sem_o_rtc009["sondagem"]["1.01"]["RegimePrestador"], "prestador.regime").keys() == {"json", "valores"})
 
 print("\n== conferência de notas ==")
-pares = ler_pares(FIXTURES / "notas")
+pares, _ = ler_pares(FIXTURES / "notas")
 conferir_caso("par escolhe a nota mais parecida com o XML", len(pares) == 1 and pares[0][0]["prestador"]["cpfCnpj"] == "DOCUMENTO-FICTICIO")
-relatorio = conferir(pares, FIXTURES / "props", dependencias_da_sondagem(sondagem),
+relatorio = conferir(pares, sondagem, FIXTURES / "props",
                      {"NFSe/infNFSe/DPS/infDPS/prest/regTrib/regEspTrib": {"lib:RegimePrestador"}})
 tags = relatorio["tags"]
 fone = tags["NFSe/infNFSe/DPS/infDPS/prest/fone"]["ligacoes"]
@@ -182,13 +184,80 @@ conferir_caso("texto igual sem sinais", descricao["iguais"] == 1 and descricao["
 conferir_caso("verAplic do XML e nota no leiaute da versão da DPS",
               relatorio["verAplic"] == {"TESTE_1": 1} and {v: len(p) for v, p in separar_por_leiaute(pares).items()} == {"1.01": 1})
 nota_com_rtc009 = [({"versaoEsquema": "RTC009", "servico": [{"proprio": {"valor": 12.5}, "retido": {"valor": 99}}]}, {"NFSe/infNFSe/DPS/infDPS/valores/vTeste": ["12.50"]})]
-conferidas = [conferir(nota_com_rtc009, FIXTURES / "props", dependencias_da_sondagem(sondagem), esquema=esquema)["tags"]["NFSe/infNFSe/DPS/infDPS/valores/vTeste"]["ligacoes"]
+conferidas = [conferir(nota_com_rtc009, sondagem, FIXTURES / "props", esquema=esquema)["tags"]["NFSe/infNFSe/DPS/infDPS/valores/vTeste"]["ligacoes"]
               for esquema in (None, "RTC007")]
 conferir_caso("nota com RTC009 e lib que não o conhece: vale o esquema da sondagem", ["lib:ValorImposto" in ligacoes for ligacoes in conferidas] == [False, True], str(conferidas))
 texto_do_relatorio = json.dumps(relatorio, ensure_ascii=False)
 conferir_caso("relatório sem valores das notas", not any(valor in texto_do_relatorio for valor in ("DOCUMENTO-FICTICIO", "4439990000", "Linha um", "150.5")))
 conferir_caso("formas: CNPJ com máscara", "d:12345678000100" in formas("12.345.678/0001-00"))
 conferir_caso("comparar texto com sinais", comparar(["Olá, mundo"], ["Ola mundo"], set()) == "igualSemSinais")
+
+print("\n== conferência de notas sem a lib ==")
+pela_leitura = conferir(pares, sondagem, None, {"NFSe/infNFSe/DPS/infDPS/prest/regTrib/regEspTrib": {"lib:RegimePrestador"}})
+conferir_caso("a última leitura da lib confere igual à lib executada", pela_leitura["tags"] == relatorio["tags"]
+              and [r["libExecutada"] for r in (pela_leitura, relatorio)] == [False, True], str(pela_leitura["tags"]))
+nota_do_rtc007 = {"versaoEsquema": "RTC007", "servico": [{"modo": "1", "proprio": {"valor": 12.5}, "retido": {"valor": 99, "ativo": False}}], "prestador": {"regime": 2}}
+nota_com_mais_campos = {"servico": [{"modo": 1, "data": "2026-12-10", "codigo": "9", "retido": {"ativo": True, "valor": 0}}], "prestador": {"telefone": {"ddd": "44"}, "regime": 7}}
+notas_da_leitura = [nota_do_rtc007, {**nota_do_rtc007, "versaoEsquema": None}, nota_com_mais_campos, {"servico": [{}], "prestador": {}}]
+for chave_da_lib in sorted(sondagem):
+    executada, repetida = ([{v for v in map(str, saida["valores"].get(chave_da_lib, [])) if v not in ("", "None")} for saida in saidas]
+                           for saidas in (aplicar_lib(FIXTURES / "props", notas_da_leitura), aplicar_leitura(sondagem, notas_da_leitura)))
+    conferir_caso(f"{chave_da_lib}: a leitura repete a lib", all(uma == outra or (not uma and outra <= {"0"}) for uma, outra in zip(repetida, executada)), f"{repetida} {executada}")
+duas_tabelas = {"linha": "", "origens": [], "exigeNumero": [], "tabelas": [
+    {"json": "prestador.regime", "valores": {"ausente": "1", "5": "2"}}, {"json": "prestador.simples", "valores": {"ausente": "1", "true": "3"}}]}
+conferir_caso("tabelas que discordam não dão valor", [aplicar_leitura({"C": duas_tabelas}, [{"prestador": prestador}])[0]["valores"]["C"]
+              for prestador in ({}, {"simples": True}, {"regime": 5, "simples": True})] == [["1"], [], []])
+
+pasta_das_notas = Path(tempfile.mkdtemp(prefix="notas-"))
+XML_DA_DPS = (FIXTURES / "notas" / "nota-a.xml").read_text(encoding="utf-8")
+JSON_DA_NOTA = json.loads((FIXTURES / "notas" / "nota-a.json").read_text(encoding="utf-8"))
+NOTA_DO_SHELL = """/* 1 */
+{ _id: ObjectId('abc'), criadaEm: ISODate("2026-12-10T12:00:00Z"), nulo: null, ativo: true, vazio: [Object],
+  prestador: { cpfCnpj: 'DOCUMENTO-FICTICIO', "telefone": { ddd: "44", numero: '39990000' }, regime: NumberInt(1) },
+  servico: { codigo: '987601', discriminacao: 'Linha um\\n' +
+      'linha d\\u006fis', valor: { servico: NumberDecimal("150.50") }, retido: { ativo: true, valor: 3, aliquota: -2.5 } } }
+/* 2 */
+{ prestador: { cpfCnpj: 'OUTRO' }, servico: [] }
+/* 3 */
+{ situacao: 'CONCLUIDO', prestador: 'SO O RESUMO DA NOTA' }"""
+NOTA_DO_COMPASS = {"_id": {"$oid": "abc"}, "nfse": {"prestador": {"cpfCnpj": "DOCUMENTO-FICTICIO"}, "servico": [{"valor": {"servico": {"$numberDecimal": "150.5"}}}]}}
+
+
+def gravar_notas(arquivos):
+    shutil.rmtree(pasta_das_notas)
+    pasta_das_notas.mkdir()
+    for nome, conteudo in arquivos.items():
+        (pasta_das_notas / nome).parent.mkdir(exist_ok=True)
+        (pasta_das_notas / nome).write_bytes(conteudo if isinstance(conteudo, bytes) else conteudo.encode("utf-8"))
+    return pasta_das_notas
+
+
+try:
+    XML_DA_NFSE = f'<?xml version="1.0" encoding="UTF-8"?><NFSe xmlns="http://exemplo.invalid/nfse"><infNFSe><xLocEmi>Cidade</xLocEmi>{XML_DA_DPS}</infNFSe></NFSe>'
+    da_nfse, resumo = ler_pares(gravar_notas({"nota-a.json": json.dumps(JSON_DA_NOTA), "nota-a.xml": "\ufeff" + XML_DA_NFSE}))
+    conferir_caso("NFS-e com a DPS dentro vale como a DPS", da_nfse == pares and resumo["xmlComDps"] == 1, str(resumo))
+    pacote = pasta_das_notas / "notas.zip"
+    with zipfile.ZipFile(pacote, "w") as arquivo:
+        arquivo.writestr("tipo 1/da api.json", json.dumps(JSON_DA_NOTA))
+        arquivo.writestr("tipo 1/NFSe 123.XML", XML_DA_NFSE)
+        arquivo.writestr("tipo 2/sem par.json", json.dumps([{"servico": [{"codigo": "1"}]}]))
+        arquivo.writestr("tipo 2/municipal.xml", "<RPS><Numero>1</Numero></RPS>")
+        arquivo.writestr("tipo 2/quebrado.xml", "<DPS><a></DPS>")
+        arquivo.writestr("leia-me.pdf", b"%PDF")
+    do_zip, resumo = ler_pares(pacote)
+    conferir_caso("zip, pastas e nomes diferentes: o par é o JSON com mais valores em comum", do_zip == pares, str(resumo))
+    conferir_caso("resumo só com contagens", resumo == {"arquivos": 6, "ignorados": 1, "ilegiveis": 1, "xmlSemDps": 1, "notasEmJson": 3, "xmlComDps": 1, "pares": 1}, str(resumo))
+    do_shell, resumo = ler_pares(gravar_notas({"a.txt": NOTA_DO_SHELL.encode("utf-16"), "b.xml": XML_DA_NFSE}))
+    lida = do_shell[0][0] if do_shell else {}
+    conferir_caso("nota copiada do shell do Mongo", lida.get("prestador") == {"cpfCnpj": "DOCUMENTO-FICTICIO", "telefone": {"ddd": "44", "numero": "39990000"}, "regime": 1}
+                  and lida["servico"] == [{"codigo": "987601", "discriminacao": "Linha um\nlinha dois", "valor": {"servico": 150.5}, "retido": {"ativo": True, "valor": 3, "aliquota": -2.5}}]
+                  and resumo["notasEmJson"] == 2, str(do_shell)[:600])
+    do_compass, _ = ler_pares(gravar_notas({"a.json": json.dumps(NOTA_DO_COMPASS), "a.xml": XML_DA_DPS}))
+    conferir_caso("nota copiada do Compass, dentro de outro objeto", do_compass[0][0] == {"prestador": {"cpfCnpj": "DOCUMENTO-FICTICIO"}, "servico": [{"valor": {"servico": 150.5}}]}, str(do_compass)[:400])
+    sem_semelhanca, _ = ler_pares(gravar_notas({"a.json": json.dumps(JSON_DA_NOTA[1]), "b.xml": XML_DA_DPS}))
+    conferir_caso("sem nome igual nem valores em comum, não forma par", sem_semelhanca == [])
+finally:
+    shutil.rmtree(pasta_das_notas)
 
 print("\n== getRps.js ==")
 getrps = ler_getrps(FIXTURES / "getRps.js")
@@ -416,6 +485,91 @@ conferir_caso("o elo preenche a tag que estava sem campo, e o 1.02 o herda", ori
               and origens_com_elos["1.02"]["prest/xNada"] == [("FinalidadeTeste", "mapping", "1.01")], str(origens_com_elos["1.02"]["prest/xNada"]))
 conferir_caso("elo com chave que a sondagem não viu não muda a tag", blocos_com_elos["1.01"][DPS + "prest/xFixo"]["situacao"] == "semCampoJson")
 
+PAIS_TESTE = "servico[].exterior.pais"
+nomes_a_mais = {DPS + "serv/comExt/nAntigo": {"datasets": ["NumeroAntigo"], "tx2": ["NumeroAntigo", "PaisTeste"], "linhas": [10]},
+                DPS + "prest/xNada": {"datasets": ["xNada"], "tx2": ["NomeSemChave"], "linhas": [30]}}
+leitura_com_pais = {**leitura_ficticia, "sondagem": {"1.01": {**leitura_ficticia["sondagem"]["1.01"], "PaisTeste": chave_ficticia(PAIS_TESTE)}},
+                    "componente": {"1.01": {**leitura_ficticia["componente"]["1.01"], **nomes_a_mais}}}
+
+
+def montar_com_pais(presente, ligacoes_da_tag):
+    conferencia = {"tags": {DPS + "serv/comExt/nAntigo": {"presente": presente, "ligacoes": ligacoes_da_tag}}}
+    montados, _ = plugnotas_nacional.montar_os_leiautes(
+        leiautes_ficticios, documentacao_nt009, leitura_com_pais, lambda contexto: conferencia if contexto["leiaute"] == "1.01" else {})
+    return {versao: {tag.removeprefix(DPS): bloco for tag, bloco in por_tag.items()} for versao, por_tag in montados.items()}
+
+
+def chaves_da_origem(bloco):
+    return [origem.get("chave") for origem in bloco["origens"]]
+
+
+sem_notas = montar_com_pais(0, {})["1.01"]["serv/comExt/nAntigo"]
+conferir_caso("sem nota, valem os dois nomes que o script lê para a tag", chaves_da_origem(sem_notas) == ["NumeroAntigo", "PaisTeste"], str(chaves_da_origem(sem_notas)))
+com_notas = montar_com_pais(4, {"lib:NumeroAntigo": confirmacoes(4)})
+conferir_caso("chave que explica todas as notas dispensa a que só tem o nome no script, que continua no apoio",
+              chaves_da_origem(com_notas["1.01"]["serv/comExt/nAntigo"]) == ["NumeroAntigo"] and PAIS_TESTE not in com_notas["1.01"]["serv/comExt/nAntigo"]["json"]
+              and com_notas["1.01"]["serv/comExt/nAntigo"]["apoio"]["tx2"] == ["NumeroAntigo", "PaisTeste"], str(com_notas["1.01"]["serv/comExt/nAntigo"]))
+for caso, presente, avaliada in (("nota sem explicação", 5, confirmacoes(4)), ("valor curto ou zerado", 4, confirmacoes(4, True))):
+    parcial = montar_com_pais(presente, {"lib:NumeroAntigo": avaliada})["1.01"]["serv/comExt/nAntigo"]
+    conferir_caso(f"com {caso}, a chave que só tem o nome no script continua", chaves_da_origem(parcial) == ["NumeroAntigo", "PaisTeste"], str(chaves_da_origem(parcial)))
+conferir_caso("script que lê do TX2 um campo sem chave na lib não diz que a tag é preenchida",
+              all(com_notas[versao]["prest/xNada"]["situacao"] == "semOrigem" and com_notas[versao]["prest/xNada"]["apoio"]["tx2"] == ["NomeSemChave"] for versao in com_notas),
+              str(com_notas["1.02"]["prest/xNada"]))
+
+print("\n== o que as notas de cada leiaute confirmam ==")
+VERSAO_DA_DPS = {**tag_ficticia("versao", "A"), "caminho": "NFSe/infNFSe/DPS/"}
+leiautes_conferidos = {versao: [
+    VERSAO_DA_DPS, tag_ficticia("Id", descricao="Identificador formado pela concatenação de campos do teste."),
+    tag_ficticia("prest/regTeste"), tag_ficticia("prest/anexoTeste"), tag_ficticia("valores/totImpMun", titulo="Total dos impostos do município"),
+    *(tag_ficticia(f"valores/{nome}", titulo=f"Total dos impostos {de}") for nome, de in (("totImpEst", "do estado"), ("totImpFed", "da União"), ("totImpOutros", "de outros"))),
+] for versao in ("1.01", "1.02")}
+leitura_conferida = {
+    "sondagem": {"1.01": {
+        "DocumentoTeste": chave_ficticia("prestador.documento"), "RegimeTeste": chave_ficticia("prestador.regime"), "AnexoTeste": chave_ficticia("prestador.anexo"),
+        "TotalImpostoMunicipio": chave_ficticia("servico[].total.municipio"), "TotalImpostoEstado": chave_ficticia("servico[].total.estado"),
+        "TotalImpostoUniao": chave_ficticia("servico[].total.uniao")}},
+    "getRps": [{"chave": "totalimpostooutros", "linha": "getRps.js:8", "json": ["servico[].total.outros"], "marcas": []},
+               {"chave": "regimeteste", "linha": "getRps.js:9", "json": ["versaoEsquema", "servico[].exterior.modo", "servico[].ibscbs.finalidade"], "marcas": []}],
+    "componente": {"1.01": {DPS + tag: {"datasets": [nome], "tx2": [nome], "linhas": [10]} for tag, nome in {
+        "Id": "DocumentoTeste", "prest/regTeste": "RegimeTeste", "prest/anexoTeste": "AnexoTeste", "valores/totImpMun": "TotalImpostoMunicipio",
+        "valores/totImpEst": "TotalImpostoEstado", "valores/totImpFed": "TotalImpostoUniao", "valores/totImpOutros": "TotalImpostoOutros"}.items()}},
+}
+ZERO_QUE_COINCIDE = {"lib:TotalImpostoMunicipio": confirmacoes(1, True)}
+notas_conferidas = {
+    "1.01": {"NFSe/infNFSe/DPS/versao": {"json:versao": confirmacoes(2)}, DPS + "prest/regTeste": {"lib:RegimeTeste": confirmacoes(4)},
+             DPS + "prest/anexoTeste": {"lib:AnexoTeste": confirmacoes(4)}},
+    "1.02": {"NFSe/infNFSe/DPS/versao": {"json:versao": {"ambos": 3, "iguais": 0, "trivial": False}},
+             DPS + "Id": {"lib:DocumentoTeste": {"ambos": 3, "iguais": 0, "trivial": False}},
+             DPS + "prest/regTeste": {"lib:RegimeTeste": {"ambos": 3, "iguais": 1, "trivial": False}, "json:versaoEsquema": {"ambos": 3, "iguais": 0, "trivial": True},
+                                      "json:servico[].exterior.modo": {"ambos": 1, "iguais": 0, "trivial": True}, "json:servico[].ibscbs.finalidade": confirmacoes(1, True)},
+             DPS + "prest/anexoTeste": {"lib:AnexoTeste": confirmacoes(3)}, DPS + "valores/totImpEst": ZERO_QUE_COINCIDE,
+             DPS + "valores/totImpFed": {**ZERO_QUE_COINCIDE, "lib:TotalImpostoUniao": {"ambos": 2, "iguais": 1, "trivial": True}}, DPS + "valores/totImpOutros": ZERO_QUE_COINCIDE},
+}
+conferidos, _ = plugnotas_nacional.montar_os_leiautes(leiautes_conferidos, documentacao_nt009, leitura_conferida, lambda contexto: {
+    "tags": {tag: {"presente": 5, "ligacoes": ligacoes_da_tag} for tag, ligacoes_da_tag in notas_conferidas[contexto["leiaute"]].items()}})
+com_nota = {tag.rpartition("/")[2]: bloco for tag, bloco in conferidos["1.02"].items()}
+
+
+def tipos_de_inconsistencia(bloco):
+    return [inconsistencia["tipo"] for inconsistencia in bloco.get("inconsistencias", []) if inconsistencia["tipo"] != "foraDaDocumentacao"]
+
+
+conferir_caso("valor curto ou zerado que coincide não acrescenta campo à tag que já tem ligação", chaves_da_origem(com_nota["totImpEst"]) == ["TotalImpostoEstado"],
+              str(chaves_da_origem(com_nota["totImpEst"])))
+conferir_caso("coincidência de valor curto ainda liga a tag sem ligação e a que as notas contradizem",
+              chaves_da_origem(com_nota["totImpOutros"]) == ["TotalImpostoMunicipio"] and chaves_da_origem(com_nota["totImpFed"]) == ["TotalImpostoUniao", "TotalImpostoMunicipio"],
+              str([chaves_da_origem(com_nota[tag]) for tag in ("totImpOutros", "totImpFed")]))
+conferir_caso("tag formada por vários campos não é comparada com um só", tipos_de_inconsistencia(com_nota["Id"]) == [] and "notas" not in primeira(com_nota["Id"]), str(com_nota["Id"]))
+conferir_caso("atributo definido pela API vem do campo que a documentação cita, nos dois leiautes e contra a coincidência das notas",
+              all(conferidos[versao]["NFSe/infNFSe/DPS/versao"]["origens"] == [{"fonte": "json", "campos": [{"json": "versaoEsquema"}], "ligacao": "documentacao"}]
+                  and "inconsistencias" not in conferidos[versao]["NFSe/infNFSe/DPS/versao"] for versao in conferidos), str(com_nota["versao"]))
+conferir_caso("ligação do 1.01 que as notas do 1.02 contradizem diz de onde veio e mostra a divergência", primeira(com_nota["regTeste"]).get("herdadaDo") == "1.01"
+              and "divergenciaNasNotas" in tipos_de_inconsistencia(com_nota["regTeste"]), str(com_nota["regTeste"]))
+conferir_caso("ligação do 1.01 confirmada por nota do 1.02 deixa de depender dele", primeira(com_nota["anexoTeste"])["ligacao"] == "conferencia"
+              and "herdadaDo" not in primeira(com_nota["anexoTeste"]) and primeira(com_nota["anexoTeste"])["notas"]["iguais"] == 3, str(primeira(com_nota["anexoTeste"])))
+conferir_caso("o getRps é avaliado pelo campo que bate, não pelo versaoEsquema, que ele lê só para decidir",
+              com_nota["regTeste"]["apoio"]["origens"][0]["notas"] == {"comparadas": 1, "iguais": 1, "semTag": 0}, str(com_nota["regTeste"]["apoio"]["origens"]))
+
 print("\n== geração em dois passos ==")
 leiautes_da_nota = {versao: [
     tag_ficticia("prest/fone", titulo="Telefone de contato do prestador"), tag_ficticia("prest/regTrib/regEspTrib"), tag_ficticia("valores/vServPrest/vServ"), tag_ficticia("serv/cServ/xDescServ"),
@@ -438,7 +592,7 @@ try:
                   (conferencias["1.01"]["geradoEm"][:10], conferencias["1.01"]["pares"]) == ("2026-02-03", 1) and conferencias["1.02"]["pares"] == 3)
     conferir_caso("telefone ligado pela nota", primeira(gerado["leiautes"]["1.01"][DPS + "prest/fone"]).get("chave") == "ContatoPrestador")
     conferir_caso("fontes dizem de onde veio e se a lib foi sondada com RTC009", gerado["fontes"]["api"] == "api.json 9.9.9-teste"
-                  and gerado["fontes"]["insumosLidosEm"] == "2026-02-03" and gerado["fontes"]["libSondadaComRtc009"] is False
+                  and gerado["fontes"]["insumosLidosEm"] == gerado["fontes"]["componenteLidoEm"] == "2026-02-03" and gerado["fontes"]["libSondadaComRtc009"] is False
                   and gerado["fontes"]["conferencia"]["1.01"] == {"pares": 1, "data": "2026-02-03", "verAplic": ["TESTE_1"]}, str(gerado["fontes"]))
     conferir_caso("campos da documentação sem o texto da descrição", all("descricao" not in campo for campo in gerado["campos"].values()) and "prestador.cpfCnpj" in gerado["campos"])
     so_com_api = argparse.Namespace(api=FIXTURES / "api.json", notas=None, saida=pasta_da_geracao, **dict.fromkeys(gerador.ORIGEM_DOS_INSUMOS))
@@ -446,6 +600,10 @@ try:
     gerador.gravar_lado_do_plugnotas(so_com_api, leiautes_da_nota, "2026-03-04T00:00:00+00:00")
     conferir_caso("sem os insumos, a leitura guardada dá o mesmo arquivo", (pasta_da_geracao / "plugnotas-nacional.json").read_bytes() == antes)
     guardado = gerador.LEITURA_DOS_INSUMOS.read_text(encoding="utf-8") + antes.decode("utf-8")
+    gerador.LEITURA_DOS_INSUMOS.write_text(json.dumps({**json.loads(gerador.LEITURA_DOS_INSUMOS.read_text(encoding="utf-8")), "componenteLidoEm": "2026-02-20"}), encoding="utf-8")
+    gerador.gravar_lado_do_plugnotas(so_com_api, leiautes_da_nota, "2026-03-04T00:00:00+00:00")
+    com_componente_novo = json.loads((pasta_da_geracao / "plugnotas-nacional.json").read_text(encoding="utf-8"))["fontes"]
+    conferir_caso("componente lido depois da lib tem data própria", (com_componente_novo["insumosLidosEm"], com_componente_novo["componenteLidoEm"]) == ("2026-02-03", "2026-02-20"))
     conferir_caso("nenhum trecho de código no que foi gravado", not any(marca in guardado for marca in ("=>", "require(", "module.exports", "SetarCampo", "function")))
 finally:
     for nome, arquivo in arquivos_do_gerador.items():

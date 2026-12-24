@@ -1,6 +1,6 @@
 # Testes
 
-Suítes automatizadas do Painel Técnico NFS-e: cerca de 1.600 verificações em 18
+Suítes automatizadas do Painel Técnico NFS-e: cerca de 1.700 verificações em 19
 suítes Node, mais o teste das ferramentas do de-para, a conferência dos dados
 contra as planilhas dos anexos e a verificação de CSP num navegador real.
 
@@ -21,10 +21,11 @@ python testes/conferir_fixtures.py --insumos <pasta dos insumos internos>   # s�
 ```
 
 `teste_gerador.py` cobre a leitura da documentação da API, a sondagem das
-props, a conferência de notas, a leitura do getRps, o script e o mapeamento do
-componente, as regras de decisão, a montagem do lado do PlugNotas nos leiautes
-1.01 e 1.02, a leitura dos XSD e das planilhas, as tabelas do IBS e da CBS e a
-atualização das fontes. Usa só as fixtures de `fixtures/gerador/`, escritas do
+props, a conferência de notas (com a lib e sem ela, de pasta ou zip, com JSON
+copiado do Mongo e XML da NFS-e), a leitura do getRps, o script e o mapeamento
+do componente, as regras de decisão, a montagem do lado do PlugNotas nos
+leiautes 1.01 e 1.02, a leitura dos XSD e das planilhas, as tabelas do IBS e da
+CBS e a atualização das fontes. Usa só as fixtures de `fixtures/gerador/`, escritas do
 zero: props mínimas, duas especificações reduzidas, um getRps, um script Pascal
 inventado, um mapeamento e um par de nota fictício. `conferir_fixtures.py` prova isso: falha se alguma linha
 significativa das fixtures aparecer nos insumos (inclusive dentro dos zips) ou
@@ -56,9 +57,10 @@ repositório, com `git config core.hooksPath .githooks`. Fora do pipeline,
 | `teste-fluxo.mjs` | Cliente HTTP e tentativas do Resolve: resolve, Retry-After, cancelamento e pool, inclusive tarefa que lança ou rejeita (`aoFalhar`, sem rejeição solta); caracterização de `executarResolve` e `consultarEventos` com relógio simulado (sequência exata de pedidos, pausas, redução de ritmo e log em 11 roteiros: 429, 503, falha de rede, resolve em andamento até 12 verificações, em processamento nos eventos e cancelamento no meio da pausa); registro da sessão sem DOM (histórico entregue a quem assina, formato do texto e limpeza) e máscara de CPF e e-mail nas mensagens da API que vão para o log. Roda sem `document` |
 | `teste-resolve.mjs` | Regras e orquestração do lote do Resolve (`executarLoteResolve`) com a API simulada, inclusive o cancelamento e a exceção num item (desfecho Erro, uma vez só, também na consulta de eventos e na espera do Nacional e no fechamento das abertas ao cancelar). Roda sem `document` |
 | `teste-componentes.mjs` | Cartão, interruptor, popup, máscaras dos campos e o motor das telas de rota, inclusive o item que lança depois de gravado no Retorno (gravado uma vez só); lote de conjunto em partes de até `limitePorRequisicao` (ordem, progresso, cancelamento, falha numa parte e 150 ms entre partes da rota sensível) |
+| `teste-popup.mjs` | Popup de todas as tags dos dois leiautes: ordem dos grupos, uma rejeição fechada por regra, com código e resumo que a distingue das outras, texto inteiro ao abrir, inconsistências e fontes de apoio recolhidas. Com o código na busca, a rejeição dele em primeiro e aberta, uma a uma, com o popup rolado até ela. Também abrir uma rejeição (fixa o popup), copiar tudo ou uma rejeição só, foco pelo teclado e posição na janela: nunca cobre o ícone, não sai da tela nem se move sozinho, com as medidas simuladas |
 | `teste-proxy.mjs` | Controle de acesso, dicas de erro, log e saúde das funções de `api/` |
 | `teste-interface.mjs` | A aplicação montada no jsdom, tela a tela; confirmação que espera a anterior ser respondida e abre com o foco em Cancelar quando pedido; painel de logs com o que foi registrado antes da abertura, cor por nível e contadores |
-| `teste-execucao.mjs` | Execução das rotas no jsdom: lotes, Nacional pelo repasse, certificado, máscaras e exceção inesperada que não trava a tela de rota (item a item e de conjunto) nem a do Resolve, inclusive quando o lote lança antes de encerrar; ciclo de vida com chamadas pendentes: sair pelo menu ou pelo `hashchange` com execução em andamento (confirmação, recusa com o hash restaurado, cancelamento sem chamada nova e alerta no log, também no Resolve), navegação ignorada com a confirmação de saída ou outra confirmação aberta (sem substituí-la), confirmação de rota sensível ou do Resolve respondida depois de sair da tela sem chamada, sem pergunta quando não há execução, variantes, toggle e ambiente do Nacional travados durante o lote e URLs de um lote do Nacional com o ambiente trocado no meio; interrupção com 120 IDs (confirmação com o número de requisições, três POSTs, um bloco de Retorno por parte, cópia e partes não enviadas ao cancelar) |
+| `teste-execucao.mjs` | Execução das rotas no jsdom: lotes, Nacional pelo repasse, com a nota procurada no ambiente 2 só quando o 1 responde 404 ou quando o identificador tem letras, certificado, máscaras e exceção inesperada que não trava a tela de rota (item a item e de conjunto) nem a do Resolve, inclusive quando o lote lança antes de encerrar; ciclo de vida com chamadas pendentes: sair pelo menu ou pelo `hashchange` com execução em andamento (confirmação, recusa com o hash restaurado, cancelamento sem chamada nova e alerta no log, também no Resolve), navegação ignorada com a confirmação de saída ou outra confirmação aberta (sem substituí-la), confirmação de rota sensível ou do Resolve respondida depois de sair da tela sem chamada, sem pergunta quando não há execução, variantes, toggle e ambiente do Nacional travados durante o lote e URLs de um lote do Nacional com o ambiente trocado no meio; interrupção com 120 IDs (confirmação com o número de requisições, três POSTs, um bloco de Retorno por parte, cópia e partes não enviadas ao cancelar) |
 | `teste-atualizacao.mjs` | Leitura e conferência das definições |
 | `teste-certificado.mjs` | Leitura do A1 e conexão TLS com certificado de cliente |
 | `teste-perfis.mjs` | Cifra dos perfis de API Key (`js/perfis.js` e `js/chave-dos-perfis.js`), sem `document`: formato gravado sem texto em claro, IV de 12 bytes novo em cada campo e a cada gravação, integridade (cifra alterada, trocada entre perfis ou entre campos, outra chave), cifra conferida antes de gravar, leitura do que está gravado (vazio, lista de versão anterior, lista pendente ao lado dos perfis cifrados e conteúdo ilegível), junção da lista antiga com a troca de API Key só quando confirmada, limites de um perfil novo e a chave que cifra: AES-GCM de 256 bits, não exportável, uma só mesmo com duas abas criando ao mesmo tempo, gravada com durabilidade `strict`, conexão fechada, valor inesperado tratado como ausente, banco apagado inteiro e falha do navegador tratada como chave indisponível. Usa o IndexedDB simulado de `indexeddb-falso.mjs` |

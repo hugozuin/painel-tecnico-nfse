@@ -60,7 +60,8 @@ export function registrarResultado({ rota, estado, area, tabela }, { item, respo
   }
 
   if (tipo === "json") {
-    estado.registros.push({ item, status: resposta.status, mensagem: resposta.mensagem, dados: resposta.dados, texto: resposta.texto });
+    const { status, mensagem, dados, texto, consultas } = resposta;
+    estado.registros.push({ item, status, mensagem, dados, texto, consultas });
     area.appendChild(blocoRetorno(item, resposta, rota.metodo || "GET"));
     return;
   }
@@ -71,7 +72,7 @@ export function registrarResultado({ rota, estado, area, tabela }, { item, respo
 
 export function registrarConjunto({ rota, estado, area }, rotulo, { resposta, destino }) {
   estado.registros.push({ item: rotulo, status: resposta.status, mensagem: resposta.mensagem, dados: resposta.dados, texto: resposta.texto });
-  area.appendChild(blocoRetorno(rotulo, { ...resposta, destino }, rota.metodo || "POST"));
+  area.appendChild(blocoRetorno(rotulo, { ...resposta, consultas: [{ destino }] }, rota.metodo || "POST"));
 }
 
 export function registrarNaoEnviados({ estado, area }, rotulo) {
@@ -173,6 +174,21 @@ export function textoDoRetorno(resposta) {
   return resposta.texto || resposta.mensagem || "";
 }
 
+function textoDoStatus(status) {
+  return status ? `HTTP ${status}` : "Sem resposta";
+}
+
+function situacaoPorAmbiente(consultas = []) {
+  return consultas.filter(({ rotulo }) => rotulo).map(({ rotulo, status }) => `${rotulo}: ${textoDoStatus(status)}`);
+}
+
+function linhasDaConsulta(consulta, metodo) {
+  return criar("div", { class: "retorno-consulta" }, [
+    ...situacaoPorAmbiente([consulta]).map((texto) => criar("p", { class: "retorno-meta", texto })),
+    criar("p", { class: "retorno-url", texto: `${metodo} ${consulta.destino}` })
+  ]);
+}
+
 function blocoRetorno(item, resposta, metodo) {
   const corpo = textoDoRetorno(resposta);
   const campo = criar("textarea", {
@@ -185,7 +201,7 @@ function blocoRetorno(item, resposta, metodo) {
   return criar("section", { class: `retorno ${resposta.ok ? "retorno-ok" : "retorno-erro"}` }, [
     criar("header", {}, [
       criar("span", { class: "mono", texto: item }),
-      criar("span", { class: `badge ${resposta.ok ? "badge-success" : "badge-error"}`, texto: resposta.status ? `HTTP ${resposta.status}` : "Sem resposta" }),
+      criar("span", { class: `badge ${resposta.ok ? "badge-success" : "badge-error"}`, texto: textoDoStatus(resposta.status) }),
       resposta.tipo ? criar("span", { class: "retorno-meta", texto: resposta.tipo }) : null,
       Number.isFinite(resposta.duracaoMs) ? criar("span", { class: "retorno-meta", texto: `${resposta.duracaoMs} ms` }) : null,
       criar("button", {
@@ -196,7 +212,7 @@ function blocoRetorno(item, resposta, metodo) {
         }
       })
     ]),
-    resposta.destino ? criar("p", { class: "retorno-url", texto: `${metodo} ${resposta.destino}` }) : null,
+    ...(resposta.consultas || []).map((consulta) => linhasDaConsulta(consulta, metodo)),
     campo
   ]);
 }
@@ -204,7 +220,7 @@ function blocoRetorno(item, resposta, metodo) {
 function textoDoResultado(estado, rota) {
   return estado.registros.map((registro) => {
     if (rota.resultado?.tipo === "json") {
-      return `${registro.item}\n${textoDoRetorno(registro)}`;
+      return [registro.item, ...situacaoPorAmbiente(registro.consultas), textoDoRetorno(registro)].join("\n");
     }
     const partes = Object.entries(registro)
       .filter(([chave]) => chave !== "item" && chave !== "dados")

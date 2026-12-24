@@ -1,12 +1,15 @@
-import { criar } from "./shared.js";
-import { iconeInfo, conteudoDoPopup, secaoDoPopup } from "./info.js";
+import { criar, normalizarBusca, termosDaBusca } from "./shared.js";
+import { blocoRecolhido, conteudoDoPopup, copiarComAviso, grupoDoPopup, iconeInfo } from "./info.js";
 import { definicoes } from "./definicoes.js";
 import { chaveDaTag } from "./leiautes.js";
-import { secoesDoPlugNotas } from "./origem-plugnotas.js";
-import { citacaoDaFonte, itemPorId, listaDeFontes, seloDaSituacao, textoDaSituacao } from "./situacao.js";
+import { blocoDoApoio, grupoDaGeracao } from "./origem-plugnotas.js";
+import { citacaoDaFonte, itemPorId, listaDeFontes, rotuloDaSituacao, seloDaSituacao, textoDaSituacao } from "./situacao.js";
 import { dataBrasileira, enumerar, nomeDoItem, referenciaDoItem, textoDaExecucao, textoDasDatas } from "./textos-nt009.js";
 
 const NOVIDADES = { nova: "Nova", alterada: "Mudou" };
+const LIMITE_DAS_NOTAS_ABERTAS = 240;
+const TRECHO_VISIVEL_DO_RESUMO = 100;
+const TRECHO_ANTES_DA_DIFERENCA = 25;
 
 export const semRaizDaNota = (caminho) => caminho.replace("NFSe/infNFSe/", "");
 
@@ -32,28 +35,34 @@ export function textosDoOutroLeiaute(leiaute, entrada) {
   ].filter(Boolean);
 }
 
-function secaoDaSituacao(item) {
-  if (!item) return [];
+function grupoDaDescricao({ descricao, notas }) {
+  if (!descricao && !notas) return null;
+  return grupoDoPopup("Descrição", [
+    descricao ? criar("p", { class: "popup-texto", texto: descricao }) : null,
+    notas ? blocoRecolhido("Notas explicativas", [criar("p", { class: "popup-mensagem", texto: notas })], { aberto: notas.length <= LIMITE_DAS_NOTAS_ABERTAS }) : null
+  ]);
+}
+
+function grupoDaSituacao(item) {
+  if (!item) return null;
   const noPlugNotas = definicoes.situacao.situacoesNoPlugNotas[item.plugnotas.situacao];
-  return [
-    criar("h4", { texto: "Situação na NT 009" }),
+  return grupoDoPopup("Situação na NT 009", [
     criar("p", { class: "situacao" }, [seloDaSituacao(item.situacao), criar("span", { class: "popup-mensagem", texto: nomeDoItem(item) })]),
     criar("p", { class: "popup-mensagem", texto: [textoDasDatas(item), item.release ? `${item.release}.` : "", `No PlugNotas: ${noPlugNotas}.`].filter(Boolean).join(" ") })
-  ];
+  ]);
 }
 
-function secaoDoOutroLeiaute(leiaute, entrada) {
+function grupoDoOutroLeiaute(leiaute, entrada) {
   const textos = textosDoOutroLeiaute(leiaute, entrada);
-  return textos.length ? [criar("h4", { texto: `No leiaute ${leiaute.outro.id}` }), ...textos.map((texto) => criar("p", { class: "popup-mensagem", texto }))] : [];
+  return textos.length ? grupoDoPopup(`No leiaute ${leiaute.outro.id}`, textos.map((texto) => criar("p", { class: "popup-mensagem", texto }))) : null;
 }
 
-function secaoDasDivergencias(entrada) {
-  if (!entrada.divergencias) return [];
-  return [
-    criar("h4", { texto: "XSD e Anexo I diferentes" }),
-    ...entrada.divergencias.map((texto) => criar("p", { class: "popup-inconsistencia", texto })),
+function grupoDasDivergencias({ divergencias }) {
+  if (!divergencias) return null;
+  return grupoDoPopup("XSD e Anexo I diferentes", [
+    ...divergencias.map((texto) => criar("p", { class: "popup-inconsistencia", texto })),
     criar("p", { class: "popup-nota", texto: "Nome, ordem, tipo, tamanho e ocorrência seguem o XSD." })
-  ];
+  ]);
 }
 
 function notasDaRegra(leiaute, regra) {
@@ -71,72 +80,123 @@ function notasDaRegra(leiaute, regra) {
   ].filter(Boolean);
 }
 
-function blocoDaRegra(leiaute, regra) {
+const paragrafoRotulado = (classe, rotulo, texto) => (texto ? criar("p", { class: classe }, [criar("strong", { texto: `${rotulo}: ` }), texto]) : null);
+
+function tamanhoDoInicioComum(texto, outro) {
+  let tamanho = 0;
+  while (tamanho < texto.length && texto[tamanho] === outro[tamanho]) tamanho += 1;
+  return tamanho;
+}
+
+function resumosDasRegras(regras) {
+  const textos = regras.map(({ mensagem, regra }, posicao) =>
+    (!mensagem || regras.some((outra, i) => i !== posicao && outra.mensagem === mensagem) ? regra : mensagem));
+  return textos.map((texto, posicao) => {
+    const comum = Math.max(0, ...textos.filter((_, i) => i !== posicao).map((outro) => tamanhoDoInicioComum(texto, outro)));
+    const semDiferencaNoFim = !/\w/.test(texto.slice(comum));
+    if (comum <= TRECHO_VISIVEL_DO_RESUMO || semDiferencaNoFim) return texto;
+    return `… ${texto.slice(texto.lastIndexOf(" ", comum - TRECHO_ANTES_DA_DIFERENCA) + 1)}`;
+  });
+}
+
+const foiBuscada = (termos, { codigo, codigoAnterior }) => [codigo, codigoAnterior].some((nome) => nome && termos.includes(normalizarBusca(nome)));
+
+function botaoCopiarRejeicao(leiaute, entrada, regra, paragrafos) {
+  const texto = () => [
+    `Rejeição ${regra.codigo} no leiaute ${leiaute.id} do Nacional`,
+    regra.situacao ? `Situação: ${rotuloDaSituacao(regra.situacao)}` : "",
+    `Tag ${entrada.tag}: ${semRaizDaNota(chaveDaTag(entrada))}`,
+    ...paragrafos.map(({ textContent }) => textContent),
+    `Fonte: ${citacaoDaFonte(regra.situacao ? "anexo-vi" : `anexo-i-${leiaute.id}`)}.`
+  ].filter(Boolean).join("\n");
+  const botao = criar("button", {
+    type: "button", class: "btn btn-outline btn-xs popup-copiar-rejeicao", texto: "Copiar rejeição",
+    aoClicar: () => copiarComAviso(texto(), `Rejeição ${regra.codigo} copiada.`)
+  });
+  botao.setAttribute("aria-label", `Copiar rejeição ${regra.codigo}`);
+  return botao;
+}
+
+function blocoDaRegra(leiaute, entrada, { regra, resumo, buscada }) {
   const detalhes = [regra.aplicacao, regra.efeito, regra.nivel ? `Nível ${regra.nivel}` : ""].filter(Boolean).join(" · ");
-  return criar("div", { class: "popup-regra" }, [
-    criar("div", { class: "popup-regra-topo" }, [
+  const cabecalho = criar("span", { class: "popup-regra-cabecalho" }, [
+    criar("span", { class: "popup-regra-topo" }, [
       regra.codigo ? criar("span", { class: "badge badge-info", texto: regra.codigo }) : null,
       regra.situacao ? seloDaSituacao(regra.situacao) : null,
       regra.novidade ? criar("span", { class: "badge badge-neutral", texto: `${NOVIDADES[regra.novidade]} no ${leiaute.id}` }) : null,
-      regra.desligadaEm ? criar("span", { class: "badge badge-neutral", texto: "Desligada" }) : null,
-      detalhes ? criar("span", { class: "popup-regra-detalhes", texto: detalhes }) : null
+      regra.desligadaEm ? criar("span", { class: "badge badge-neutral", texto: "Desligada" }) : null
     ]),
-    criar("p", { class: "popup-texto", texto: regra.regra }),
-    regra.mensagem ? criar("p", { class: "popup-mensagem", texto: `Mensagem: ${regra.mensagem}` }) : null,
-    regra.observacao ? criar("p", { class: "popup-mensagem", texto: `Observação: ${regra.observacao}` }) : null,
-    ...notasDaRegra(leiaute, regra).map((texto) => criar("p", { class: "popup-nota", texto }))
+    criar("span", { class: "popup-regra-resumo", texto: resumo })
   ]);
+  const paragrafos = [
+    paragrafoRotulado("popup-texto", "Mensagem", regra.mensagem),
+    paragrafoRotulado("popup-texto", "Regra", regra.regra),
+    ...notasDaRegra(leiaute, regra).map((texto) => criar("p", { class: "popup-nota", texto })),
+    paragrafoRotulado("popup-mensagem", "Observação", regra.observacao),
+    detalhes ? criar("p", { class: "popup-regra-detalhes", texto: detalhes }) : null
+  ].filter(Boolean);
+  return blocoRecolhido([cabecalho], [botaoCopiarRejeicao(leiaute, entrada, regra, paragrafos), ...paragrafos],
+    { classe: "popup-regra popup-rejeicao", aberto: buscada });
 }
 
-function secaoDasRegras(leiaute, entrada) {
+function grupoDasRejeicoes(leiaute, entrada, consulta) {
   const { regras } = entrada;
   if (regras.length === 0) {
-    return [criar("h4", { texto: "Regras de negócio" }), criar("p", { class: "popup-vazio", texto: "As fontes do leiaute não trazem regra de negócio para esta tag." })];
+    return grupoDoPopup("Rejeições", [criar("p", { class: "popup-vazio", texto: "As fontes do leiaute não trazem regra de negócio para esta tag." })]);
   }
   const doAnexo = regras.some((regra) => !regra.situacao) ? `Fonte: ${citacaoDaFonte(`anexo-i-${leiaute.id}`)}.` : "";
   const vigencia = regras.some((regra) => regra.novidade)
     ? `As novas e as que mudaram valem em produção desde ${dataBrasileira(definicoes.situacao.leiautes[leiaute.id].producaoDesde)}.` : "";
   const origem = [doAnexo, vigencia].filter(Boolean).join(" ");
-  return [
-    criar("h4", { texto: `Regras de negócio (${regras.length})` }),
-    origem ? criar("p", { class: "popup-mensagem", texto: origem }) : null,
-    ...regras.map((regra) => blocoDaRegra(leiaute, regra))
-  ].filter(Boolean);
+  const resumos = resumosDasRegras(regras);
+  const termos = termosDaBusca(consulta);
+  const rejeicoes = regras.map((regra, posicao) => ({ regra, resumo: resumos[posicao], buscada: foiBuscada(termos, regra) }))
+    .sort((uma, outra) => outra.buscada - uma.buscada);
+  return grupoDoPopup(`Rejeições (${regras.length})`, [
+    ...rejeicoes.map((rejeicao) => blocoDaRegra(leiaute, entrada, rejeicao)),
+    origem ? criar("p", { class: "popup-mensagem", texto: origem }) : null
+  ], { inicial: rejeicoes[0].buscada });
 }
 
 export function textoDasFontesDoPlugNotas(leiaute) {
-  const { api, lib, mappingJson, insumosLidosEm, libSondadaComRtc009, conferencia } = leiaute.fontes.plugnotas;
+  const { api, lib, script, mappingJson, insumosLidosEm, componenteLidoEm, libSondadaComRtc009, conferencia } = leiaute.fontes.plugnotas;
   const notas = conferencia?.[leiaute.id];
   return [
     `documentação da API (${api})`,
     lib ? `lib do PlugNotas (${lib}), lida em ${dataBrasileira(insumosLidosEm)}${libSondadaComRtc009 ? "" : " sem RTC009"}` : "",
     mappingJson ? `ligação das chaves pelo ${mappingJson}` : "",
+    script ? `nomes do componente, lidos em ${dataBrasileira(componenteLidoEm)}` : "",
     notas ? `conferência de ${notas.pares} notas em ${dataBrasileira(notas.data)}` : ""
   ].filter(Boolean).join("; ");
 }
 
-function conteudoDaTag(leiaute, entrada) {
-  const item = itemPorId(entrada.item || entrada.outroLeiaute?.item);
-  return conteudoDoPopup([criar("code", { texto: entrada.tag }), ` ${entrada.titulo}`], [
-    ...secaoDaSituacao(item),
-    ...secaoDoOutroLeiaute(leiaute, entrada),
-    ...secaoDasDivergencias(entrada),
-    ...secoesDoPlugNotas(entrada, leiaute.fontes.plugnotas.libSondadaComRtc009),
-    ...secaoDasRegras(leiaute, entrada),
-    ...(entrada.descricao ? secaoDoPopup("Descrição", entrada.descricao) : []),
-    ...(entrada.notas ? secaoDoPopup("Notas explicativas", entrada.notas) : []),
-    criar("h4", { texto: "Fontes" }),
+function grupoDasFontes(leiaute, entrada, item) {
+  return grupoDoPopup("Fontes", [
     listaDeFontes([...new Set([...leiaute.fontes.nacional, ...(item?.fontes || [])])]),
-    criar("p", { class: "popup-mensagem", texto: `No PlugNotas: ${textoDasFontesDoPlugNotas(leiaute)}.` })
+    criar("p", { class: "popup-mensagem", texto: `No PlugNotas: ${textoDasFontesDoPlugNotas(leiaute)}.` }),
+    blocoDoApoio(entrada, leiaute.fontes.plugnotas.libSondadaComRtc009)
   ]);
 }
 
-export function iconeDaTag(leiaute, entrada) {
+function conteudoDaTag(leiaute, entrada, consulta) {
+  const item = itemPorId(entrada.item || entrada.outroLeiaute?.item);
+  return conteudoDoPopup([criar("code", { texto: entrada.tag })], [
+    grupoDaDescricao(entrada),
+    grupoDaGeracao(entrada, leiaute.fontes.plugnotas.libSondadaComRtc009),
+    grupoDasRejeicoes(leiaute, entrada, consulta),
+    grupoDaSituacao(item),
+    grupoDoOutroLeiaute(leiaute, entrada),
+    grupoDasDivergencias(entrada),
+    grupoDasFontes(leiaute, entrada, item)
+  ].filter(Boolean));
+}
+
+export function iconeDaTag(leiaute, entrada, consulta = "") {
   const quantidade = entrada.regras.length;
   return iconeInfo(
     `tag:${leiaute.id}:${chaveDaTag(entrada)}`,
-    () => conteudoDaTag(leiaute, entrada),
-    `Regras de negócio e origem no PlugNotas de ${entrada.tag}`,
+    () => conteudoDaTag(leiaute, entrada, consulta),
+    `Descrição, geração e rejeições de ${entrada.tag}`,
     quantidade ? String(quantidade) : ""
   );
 }

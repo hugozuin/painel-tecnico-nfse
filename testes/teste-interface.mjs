@@ -187,6 +187,19 @@ conferir("cada selo explica o que significa ao passar o mouse",
 conferir("nome do TX2 fora da lista", !primeiro?.textContent.includes("IssRetido"));
 await digitar(busca, "E0580");
 conferir("busca por código de rejeição", [...document.querySelectorAll(".tag-nome")].some((t) => t.textContent === "tpRetISSQN"));
+const abrirTagDaLista = (tag) => {
+  const alvo = [...document.querySelectorAll(".depara-item")].find((item) => item.querySelector(".tag-nome").textContent === tag).querySelector(".info-icone");
+  evento("mouseover", alvo);
+  return [...document.querySelectorAll(".info-popup .popup-rejeicao")].map((rejeicao) => `${rejeicao.querySelector(".badge-info").textContent}${rejeicao.open ? " aberta" : ""}`);
+};
+await digitar(busca, "e0650");
+const comOCodigoBuscado = abrirTagDaLista("tpRetISSQN");
+conferir("buscar o código e abrir a tag traz a rejeição dele em primeiro, já aberta",
+  comOCodigoBuscado[0] === "E0650 aberta" && comOCodigoBuscado.filter((rejeicao) => rejeicao.endsWith("aberta")).length === 1, comOCodigoBuscado.join(", "));
+await digitar(busca, "tpRetISSQN");
+const semCodigoBuscado = abrirTagDaLista("tpRetISSQN");
+conferir("buscar pela tag traz as rejeições na ordem do anexo, todas fechadas",
+  semCodigoBuscado[0] === "E0580" && semCodigoBuscado.length === comOCodigoBuscado.length && !semCodigoBuscado.some((rejeicao) => rejeicao.endsWith("aberta")), semCodigoBuscado.join(", "));
 await digitar(busca, "retencao do issqn");
 conferir("busca pela descrição", [...document.querySelectorAll(".tag-nome")].some((t) => t.textContent === "tpRetISSQN"));
 await digitar(busca, "tpRetISSQN");
@@ -195,9 +208,9 @@ const icone = document.querySelector(".depara-item .info-icone");
 evento("mouseover", icone);
 await esperar(30);
 conferir("popup abre ao passar o mouse", estadoDoPopup().aberto);
-conferir("popup traz as regras de negócio", estadoDoPopup().texto.includes("E0580") && estadoDoPopup().texto.includes("Regras de negócio"));
+conferir("popup traz as rejeições da tag", estadoDoPopup().texto.includes("E0580") && estadoDoPopup().texto.includes("Rejeições ("));
 conferir("popup traz a origem no PlugNotas com a tabela de conversão",
-  estadoDoPopup().texto.includes("No PlugNotas") && estadoDoPopup().texto.includes("TipoRetIss") && estadoDoPopup().texto.includes("verdadeiro"),
+  ["Valores e geração", "servico[].iss.retido", "TipoRetIss", "verdadeiro"].every((texto) => estadoDoPopup().texto.includes(texto)),
   estadoDoPopup().texto.slice(0, 400));
 conferir("popup sem a contagem de notas em que o valor bateu", !estadoDoPopup().texto.includes("bateu em"));
 tecla("Shift");
@@ -293,6 +306,10 @@ const popupDaSituacao = await abrirPopupDaTag("IBSCBS/valores/trib/CST");
 conferir("popup traz situação, datas, situação no PlugNotas e a fonte do cronograma",
   ["Situação na NT 009", "Em produção", "item 2.16", "Produção restrita desde 20/10/2026. Produção desde 08/12/2026. Release 1.", "No PlugNotas: ", "Cronograma"]
     .every((texto) => popupDaSituacao.includes(texto)), popupDaSituacao);
+const datasDosInsumos = ler("plugnotas-nacional").fontes;
+conferir("popup diz quando a lib e o componente foram lidos",
+  [["lida em", datasDosInsumos.insumosLidosEm], ["nomes do componente, lidos em", datasDosInsumos.componenteLidoEm]]
+    .every(([texto, data]) => popupDaSituacao.includes(`${texto} ${data.split("-").reverse().join("/")}`)), popupDaSituacao);
 await digitar(busca, "toma/xNome");
 conferir("a lista mostra a ocorrência no outro leiaute", itemDaLista("/toma/xNome").textContent.includes("(no 1.01, 1-1)"), itemDaLista("/toma/xNome").textContent);
 await digitar(busca, "E0433");
@@ -364,12 +381,15 @@ for (const id of ["nfse-chave", "dps"]) {
   await aguardarAte(() => document.querySelector(".tela .situacao"));
   const linhaDaRota = document.querySelector(".tela .situacao");
   conferir(`${id}: distintivo com a situação do ambiente 2`, linhaDaRota?.querySelector(".badge")?.textContent === "Em produção" && linhaDaRota.textContent.includes("Ambiente 2 da produção (/v2)"), linhaDaRota?.textContent);
-  conferir(`${id}: aviso de que a consulta vai só ao ambiente 1`, document.querySelector(".tela .aviso-caixa")?.textContent.includes("ainda não consulta"));
+  conferir(`${id}: aviso com a ordem dos dois ambientes`, document.querySelector(".tela .aviso-caixa")?.textContent.startsWith("Em produção, a consulta começa pelo ambiente 1 (/SefinNacional, leiaute 1.01) e, se ele não encontrar, segue para o ambiente 2 (/v2, leiaute 1.02)"));
   evento("mouseover", linhaDaRota.querySelector(".info-icone"));
   await esperar(30);
   conferir(`${id}: popup com data e fonte`, estadoDoPopup().texto.includes("Produção desde 08/12/2026.") && estadoDoPopup().texto.includes("conferida em"), estadoDoPopup().texto);
   tecla("Escape");
 }
+await abrir("servicos-municipio");
+await aguardarAte(() => document.querySelector(".tela .situacao"));
+conferir("serviços do município: distintivo do item dos Parâmetros Municipais", document.querySelector(".tela .situacao")?.textContent.includes("Parâmetros Municipais"), document.querySelector(".tela .situacao")?.textContent);
 await abrir("convenio");
 await esperar(50);
 conferir("rota sem item da nota fica sem distintivo", !document.querySelector(".tela .situacao") && document.querySelector(".tela .situacao-legenda").hidden);
@@ -449,7 +469,7 @@ const chip = [...document.querySelectorAll(".tag-xml")].find((t) => t.textConten
 conferir("chip da tag pAliq", Boolean(chip));
 evento("mouseover", chip.querySelector(".info-icone"));
 await esperar(30);
-conferir("popup de regras no chip", estadoDoPopup().texto.includes("E0595"));
+conferir("popup da tag no chip, com as rejeições", estadoDoPopup().texto.includes("E0595"));
 tecla("Escape");
 const cartaoDosAchados = () => document.querySelector(".findings-list").closest(".card");
 conferir("diz o leiaute conferido", cartaoDosAchados().textContent.includes("Nota conferida no leiaute 1.01 (sem versaoEsquema).") && cartaoDosAchados().textContent.includes("Tags do XML 1.01:"));

@@ -5,7 +5,7 @@ import { fonteDaLib } from "./conversoes.js";
 import { campoNoExterior } from "./endereco.js";
 
 const CHAVE_DO_SERVICO = "NFSe/infNFSe/DPS/infDPS/serv";
-
+const CAMPO_COM_CONFERENCIA_PROPRIA = "versaoEsquema";
 const SO_NO_ENDERECO_NACIONAL = /\bendereco\.(cep|estado)$/;
 
 function textoDoValor(valor) {
@@ -14,7 +14,7 @@ function textoDoValor(valor) {
 
 export function analisarPeloDePara(nota, contexto, registrar) {
   conferirQuantidadeDeServicos(nota, contexto, registrar);
-  const comRegraPropria = new Set(contexto.regrasDeclarativas.filter((regra) => !regra.quando).map((regra) => regra.campo));
+  const comRegraPropria = new Set([CAMPO_COM_CONFERENCIA_PROPRIA, ...contexto.regrasDeclarativas.filter((regra) => !regra.quando).map((regra) => regra.campo)]);
   const documentados = new Map();
   contexto.entradasComPlugNotas.forEach((entrada) => {
     const plugnotas = entrada.plugnotas;
