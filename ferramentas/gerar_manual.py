@@ -238,12 +238,14 @@ def construir():
 
     h.append(Paragraph("6. Relação IBS e CBS", secao))
     h.append(Paragraph("Escolha pesquisar por item da LC 116, por código de operação (indOp) ou por CST e cClassTrib. Pelo item, a "
-                       "tela lista os NBS do item com o indOp, se a operação é onerosa, se o adquirente é do exterior, o local "
-                       "de incidência do IBS e os cClassTrib. Pelo indOp, mostra as características da operação no anexo VII, a "
-                       "vigência, o que mudou em relação à versão anterior do anexo e os itens e NBS que o usam no anexo VIII. "
-                       "Pelo CST, mostra se o grupo gIBSCBS e o cIndOp se aplicam e os cClassTrib aceitos na NFS-e, pela tabela "
-                       "oficial. Todo código tem ícone de informação com a descrição da fonte. A aba REGRA inc. X do anexo "
-                       "VIII fica disponível no fim da tela.", corpo))
+                       "tela lista os NBS do item com o indOp, a atividade no Simples Nacional, o local de incidência do IBS e "
+                       "os cClassTrib. Pelo indOp, mostra as características da operação no anexo VII, a vigência da tabela, o "
+                       "que mudou em relação à versão anterior do anexo e os itens e NBS que o usam no anexo VIII. Pelo CST, "
+                       "mostra se o grupo gIBSCBS e o cIndOp se aplicam e os cClassTrib dele, com a marca da NFS-e, a redução "
+                       "e a vigência da tabela oficial.", corpo))
+    h.append(Paragraph("Todo código tem um ícone de informação com a descrição da fonte, e o nome de cada coluna tem um ícone "
+                       "menor, que explica o que ela significa. No fim da tela ficam a tabela com todos os códigos de operação "
+                       "e a que aplica o indOp às operações não onerosas e do exterior, do anexo VIII.", corpo))
     h.append(Paragraph("O Portal da NFS-e avisa que a tabela de correlação do anexo VIII é um trabalho inicial, sem regra de "
                        "negócio baseada nela. Use a tabela como orientação, não como motivo de rejeição.", corpo))
 

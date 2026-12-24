@@ -387,6 +387,9 @@ Quando o Portal publicar um release, uma versão da nota ou um anexo novo:
    que a lib faz com cada campo fica como na última leitura dos insumos
    internos; para atualizar, siga o guia em
    [ferramentas](../ferramentas/README.md#gerar-com-os-insumos-internos).
+   Se o anexo VIII mudar o título de uma coluna da tabela de operações não
+   onerosas e do exterior, ela aparece sem o ícone que a explica, até o texto
+   entrar em `js/colunas-ibscbs.js`.
 5. **Testes.** Rode `python testes/teste_fontes.py`,
    `python testes/teste_gerador.py` e `cd testes && npm test`.
 6. **Registro.** Anote a mudança no `CHANGELOG.md`.

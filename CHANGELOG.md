@@ -1,5 +1,21 @@
 # Histórico de versões
 
+## 4.6.0 (dezembro de 2026): colunas explicadas na relação IBS e CBS
+
+### Mudanças visíveis
+
+- **Relação IBS e CBS:** o nome de cada coluna das tabelas ganha um ícone de
+  informação, menor que o dos códigos, com o que a coluna significa e a fonte.
+- O manual deixa de citar colunas que o anexo VIII 1.02.00 não traz mais.
+
+### Mudanças internas
+
+- O texto de cada coluna da relação IBS e CBS fica em `js/colunas-ibscbs.js`, sem
+  DOM, com as fontes pelo id do catálogo da NT 009.
+- Os testes deixam de fixar a situação dos itens da NT 009 ainda não liberados: a
+  entrada de um release muda só fontes, catálogo e geração.
+- Teste novo para o popup aberto depois de outro rolado até o fim.
+
 ## 4.5.0 (dezembro de 2026): popup das tags reorganizado
 
 ### Mudanças visíveis
@@ -22,6 +38,8 @@
   recolhidas. **Copiar** leva tudo, inclusive o que está fechado.
 - O popup não cobre mais o ícone que o abriu, o que impedia clicar nele para
   fixar. Abrir uma rejeição também fixa o popup.
+- Todo popup abre no início. Antes, com um popup rolado até o fim, o seguinte
+  abria na mesma altura.
 - Pelo teclado, Enter no ícone leva o foco para o conteúdo do popup, e Esc o
   devolve ao ícone.
 - Correção no popup: "Em 1 notas" passa a "Em 1 nota conferida".

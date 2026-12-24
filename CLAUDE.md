@@ -187,6 +187,7 @@ js/tags.js              popup de cada tag: descrição, geração, rejeições r
 js/origem-plugnotas.js  lado do PlugNotas de cada tag: resumo na lista do de-para e grupo Valores e geração do popup
 js/relacao-ibscbs.js    buscas e agrupamentos da relação IBS e CBS, sem DOM, usados pela tela e pelo validador
 js/cartoes-ibscbs.js    cartões da relação IBS e CBS: item, NBS, indOp, CST e cClassTrib
+js/colunas-ibscbs.js    título, significado e fontes de cada coluna das tabelas da relação IBS e CBS, sem DOM
 js/analise.js           agregador do validador: analisarEmissao e a API pública (reexports)
 js/analise/             uma conferência por módulo. Apoio: achado, caminhos, condicoes, contexto, conversoes, endereco.
                         NT 009: esquema, nt009, obrigatorios, prazo-ibscbs. Nota: regras-declarativas, texto, campos,
@@ -244,8 +245,8 @@ vercel.json             cabeçalhos HTTP
 
 Tamanho atual dos módulos maiores: `telas/resolve.js` 509 linhas, `fluxo-resolve.js` 395,
 `credencial.js` 352, `shared.js` 333, `app.js` 279, `api/proxy.js` 277, `telas/depara.js` 265,
-`origem-plugnotas.js` 256, `telas/lote/retorno.js` 246, `cartoes-ibscbs.js` 217, `tags.js` 208, `info.js` 207,
-`analise/retencoes.js` 163, `analise/contexto.js` 148, `perfis.js` 113, `styles.css` 1130.
+`origem-plugnotas.js` 256, `telas/lote/retorno.js` 246, `cartoes-ibscbs.js` 241, `tags.js` 208, `info.js` 207,
+`analise/retencoes.js` 163, `analise/contexto.js` 148, `perfis.js` 113, `styles.css` 1132.
 
 ## 5. Arquitetura e fluxos
 
@@ -620,7 +621,9 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
   e a ordem dos leiautes no de-para. Só entra o que tem fonte.
 - Release nova da NT 009 exige só fontes, catálogo e nova geração, sem mexer no
   código: passo a passo em `definicoes/README.md`. Por isso nome de arquivo de
-  fonte, número de item e contagem não entram em código nem em teste.
+  fonte, número de item e contagem não entram em código, e nenhum teste fixa
+  contagem nem item ainda não liberado: ele lê o catálogo ou usa um item
+  fictício.
 - `config.json`: `atualizacaoRemota: false` (o GitHub só entrega arquivos de
   repositório público) e `botaoRepositorio: false` (botão oculto; `true` exibe).
   Com os dois desligados, `repositorio` fica vazio, para o site aberto não
@@ -717,6 +720,10 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
   cClassTrib e mostra os cClassTrib juntos (`agruparRelacoes`). O Portal avisa
   que o anexo VIII é um trabalho inicial, sem regra de negócio baseada nele, e a
   tela e o achado "fora da correlação" repetem o aviso.
+- O nome de cada coluna dessas tabelas tem um ícone, menor que o dos códigos, com
+  o significado e a fonte (`js/colunas-ibscbs.js`). Título que o anexo VIII mudar
+  na tabela de operações não onerosas e do exterior aparece sem ícone, até ganhar
+  texto.
 
 ### 5.8 Validador
 
@@ -789,8 +796,10 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
   fora ou o botão fecham. Abre abaixo ou acima do ícone, onde houver mais
   espaço, sem cobri-lo; em janela baixa demais, vale a altura legível. Depois de
   aberto, só o clique num bloco recalcula a posição (o evento `toggle` também vem
-  de bloco que já nasce aberto e do **Copiar**). Pelo teclado, Enter no ícone
-  leva o foco para o conteúdo, e Esc o devolve ao ícone.
+  de bloco que já nasce aberto e do **Copiar**). O conteúdo abre sempre no
+  início, mesmo depois de outro popup rolado, menos na busca por código de
+  rejeição (abaixo). Pelo teclado, Enter no ícone leva o foco para o conteúdo, e
+  Esc o devolve ao ícone.
 - Popup das tags, no de-para e no validador, nesta ordem: descrição, valores e
   geração (com as inconsistências recolhidas), rejeições, situação na NT 009,
   posição no outro leiaute, diferenças entre XSD e Anexo I e fontes. Cada
@@ -997,8 +1006,9 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
   (`telas/lote.js` e `telas/lote/`). Função usada por mais de uma tela vai para
   um módulo de apoio (ex.: `normalizarBusca` em `shared.js`). O núcleo
   (`NUCLEO_SEM_DOM`: `registro.js`, `fluxo-resolve.js`, `plugnotas.js`,
-  `analise.js`, `analise/`, `mascaras.js`, `relacao-ibscbs.js`, `leiautes.js`,
-  `textos-nt009.js`, `perfis.js`, `chave-dos-perfis.js` e
+  `analise.js`, `analise/`, `mascaras.js`, `relacao-ibscbs.js`,
+  `colunas-ibscbs.js`, `leiautes.js`, `textos-nt009.js`, `perfis.js`,
+  `chave-dos-perfis.js` e
   `telas/lote/execucao.js`) não cita `document`, `window`, `localStorage` nem `sessionStorage`. O núcleo registra
   log por `js/registro.js`, e suas suítes rodam sem `document`.
 - Testes: esperas longas da aplicação com o relógio simulado do `node:test`;
@@ -1075,6 +1085,7 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
 | Regra que o Portal desligou depois de publicar o Anexo I continua no leiaute, com a data e a fonte | Plano da NT 009, 22/12/2026 |
 | Popup das tags na ordem descrição, valores e geração e rejeições, com o resto depois; cada rejeição fechada, aberta na seta | Pedido do Hugo em 23/12/2026: mostrar primeiro o que importa, em todas as tags dos dois leiautes |
 | Código buscado no de-para abre o popup com a rejeição dele em primeiro e aberta; botão que copia uma rejeição só, para o atendimento | Escolha do Hugo em 23/12/2026, entre as ideias de melhoria do popup |
+| Popup sempre aberto no início, menos na busca por código; ícone menor no nome de cada coluna da relação IBS e CBS, com o significado e a fonte | Pedido do Hugo em 23/12/2026 |
 | `main` sem proteção no servidor até o GitLab, sem assinar o GitHub Pro | Decisão delegada pelo Hugo em 14/12/2026: o Pro seria custo novo numa conta pessoal que a política quer tirar de uso; compensam o gancho `pre-push`, as regras do agente, a integração só pelo Hugo e as Deployment Checks (exceção E3) |
 | Expurgo das 11 versões antigas do histórico sem esperar a origem dos dados, feito pelo Hugo com `ferramentas/expurgar_historico.mjs` | Decisão delegada pelo Hugo em 14/12/2026: na dúvida vale a classificação mais restritiva (Dados §4), e o guia do GitHub recomenda reescrever o histórico quando o dado não pode ser revogado |
 
@@ -1110,7 +1121,7 @@ GET  /certificado   GET /certificado/{idCertificadoOrCpfCnpj}
 - O que falta da adequação à NT 009 (4.4.0):
   - **Consultas com nota e parâmetro que existam.** As de 23/12/2026 usaram
     identificadores fictícios e só provam o formato. Falta o Hugo testar na
-    prévia, com o A1: uma nota de cada ambiente, pela chave e pela DPS; e uma
+    produção, com o A1: uma nota de cada ambiente, pela chave e pela DPS; e uma
     alíquota que exista (ex.: Belo Horizonte, 3106200, código 01.01.01.001, que a
     lista de serviços traz com 2,5%).
   - **Virada de 2027.** O Portal garante que a falta do grupo `ibscbs` não rejeita
