@@ -1,5 +1,14 @@
 # Histórico de versões
 
+## 4.6.1 (dezembro de 2026): situação do Emissor Web na NT 009
+
+### Mudanças visíveis
+
+- **Situação da NT 009:** o Emissor Web do Nacional para 99.02 a 99.05 passa a "Em
+  produção". O Portal o liberou em 23/12/2026, na produção e na produção restrita.
+- Fontes conferidas de novo em 24/12/2026. A Release 4 segue em desenvolvimento,
+  com previsão para o mesmo dia.
+
 ## 4.6.0 (dezembro de 2026): colunas explicadas na relação IBS e CBS
 
 ### Mudanças visíveis
