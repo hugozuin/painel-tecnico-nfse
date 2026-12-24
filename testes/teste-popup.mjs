@@ -166,6 +166,19 @@ conferir("com o código buscado, o popup abre nas rejeições", ateAsRejeicoes >
 conferir("sem código buscado, o popup abre na descrição", rolagemAoAbrir("") === 0 && rolagemAoAbrir(comVariasRegras.tag) === 0, String(corpo().scrollTop));
 dom.window.Element.prototype.getBoundingClientRect = medirElemento;
 
+console.log("\n== popup: abrir outro depois de rolar ==");
+const [iconeDoPrimeiro, iconeDoSegundo] = ["tribISSQN", "tpRetISSQN"]
+  .map((tag) => iconeDaTag(leiauteNovo, leiauteNovo.entradas.find((entrada) => entrada.tag === tag)));
+document.getElementById("lista").replaceChildren(iconeDoPrimeiro, iconeDoSegundo);
+for (const [gesto, tipo] of [["passar o mouse", "mouseover"], ["clicar", "click"]]) {
+  tecla("Escape");
+  evento(tipo, iconeDoPrimeiro, CLIQUE_DO_MOUSE);
+  corpo().scrollTop = 900;
+  evento(tipo, iconeDoSegundo, CLIQUE_DO_MOUSE);
+  conferir(`${gesto}: o segundo popup abre no início, com o primeiro rolado até o fim`,
+    corpo().scrollTop === 0 && corpo().querySelector(".popup-titulo").textContent === "tpRetISSQN", `${corpo().scrollTop} ${corpo().textContent.slice(0, 40)}`);
+}
+
 console.log("\n== popup: abrir e fechar uma rejeição ==");
 const icone = colocarNaPagina(leiauteNovo, comVariasRegras);
 evento("mouseover", icone);

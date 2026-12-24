@@ -1,12 +1,12 @@
 import { criar } from "./shared.js";
 import { iconeInfo, conteudoDoPopup, secaoDoPopup, fonteDoPopup } from "./info.js";
 import { montarCartao } from "./componentes.js";
+import { COLUNAS, colunaDaRegra } from "./colunas-ibscbs.js";
 import { agruparRelacoes, indicadorDe, mudancaDoIndOp, POSICAO, relacoesDe, todosOsIndOp } from "./relacao-ibscbs.js";
 import { itensDaTabela, textoDaSituacao } from "./situacao.js";
 import { dataBrasileira, nomeDoItem } from "./textos-nt009.js";
 
 const LIMITE_LINHAS = 300;
-const COLUNA_DA_ATIVIDADE = "Atividade no SN (cAtvSN)";
 const MUDANCAS = {
   novo: { classe: "badge-info", rotulo: "Novo no anexo VII" },
   mudou: { classe: "badge-info", rotulo: "Mudou no anexo VII" },
@@ -21,15 +21,6 @@ const simOuNao = (valor) => (valor ? "Sim" : "Não");
 const percentual = (valor) => (valor ? `${valor}%` : "-");
 const vigencia = ({ desde, ate }) => `desde ${dataBrasileira(desde)}${ate ? `, até ${dataBrasileira(ate)}` : ""}`;
 const celula = (conteudo) => criar("td", {}, Array.isArray(conteudo) ? conteudo : [conteudo]);
-
-export function tabela(cabecalho, linhas) {
-  return criar("div", { class: "table-wrapper" }, [
-    criar("table", { class: "data-table tabela-ibscbs" }, [
-      criar("thead", {}, [criar("tr", {}, cabecalho.map((titulo) => criar("th", { texto: titulo })))]),
-      criar("tbody", {}, linhas)
-    ])
-  ]);
-}
 
 export function montarRecolhido(titulo, conteudo) {
   return criar("section", { class: "card" }, [criar("details", { class: "recolhido" }, [criar("summary", { texto: titulo }), ...conteudo])]);
@@ -47,6 +38,39 @@ export function criarCartoes(dados, fontesDoCatalogo) {
     ]);
   }
 
+  const secoesDaAtividade = () => itensDaTabela("atividadesSN").flatMap((item) => secaoDoPopup(nomeDoItem(item), textoDaSituacao(item)));
+  const complementos = new Map([
+    [COLUNAS.atividade, secoesDaAtividade],
+    [COLUNAS.troca, () => secaoDoPopup("Data da troca", dados.trocaDoIndOpEm ? dataBrasileira(dados.trocaDoIndOpEm) : "Em branco no anexo.")]
+  ]);
+
+  function iconeDaColuna(coluna) {
+    const { titulo, explicacao, fontes } = coluna;
+    return iconeInfo(`coluna:${titulo}`, () => conteudoDoPopup(titulo, [
+      criar("p", { class: "popup-texto", texto: explicacao }),
+      ...(complementos.get(coluna)?.() || []),
+      fonteDoPopup(fontes.map((fonte) => fontesDoCatalogo[fonte].titulo).join("; "))
+    ]), `Significado da coluna ${titulo}`);
+  }
+
+  function cabecalhoDaColuna(coluna) {
+    const palavras = coluna.titulo.split(" ");
+    const ultimaPalavra = palavras.pop();
+    return criar("th", {}, [criar("div", { class: "titulo-da-coluna" }, [
+      ...palavras.map((palavra) => `${palavra} `),
+      criar("span", { class: "codigo-info" }, [ultimaPalavra, coluna.explicacao ? iconeDaColuna(coluna) : null])
+    ])]);
+  }
+
+  function tabela(colunas, linhas) {
+    return criar("div", { class: "table-wrapper" }, [
+      criar("table", { class: "data-table tabela-ibscbs" }, [
+        criar("thead", {}, [criar("tr", {}, colunas.map(cabecalhoDaColuna))]),
+        criar("tbody", {}, linhas)
+      ])
+    ]);
+  }
+
   function popupSimples(titulo, texto) {
     return () => conteudoDoPopup(titulo, [
       criar("p", { class: "popup-texto", texto: texto || "Sem descrição no anexo." }),
@@ -59,7 +83,7 @@ export function criarCartoes(dados, fontesDoCatalogo) {
   const infoIndOp = (codigo) => codigoComInfo("indOp", codigo, () => conteudoDoIndOp(codigo));
   const infoAtividade = (codigo) => codigoComInfo("cAtvSN", codigo, () => conteudoDoPopup(`cAtvSN ${codigo}`, [
     criar("p", { class: "popup-texto", texto: dados.atividadesSN[codigo] || "Sem descrição no anexo." }),
-    ...itensDaTabela("atividadesSN").flatMap((item) => secaoDoPopup(nomeDoItem(item), textoDaSituacao(item))),
+    ...secoesDaAtividade(),
     fonteDoPopup(tituloDaFonte("correlacao"))
   ]));
   const infoClassificacao = (codigo) => codigoComInfo("cClassTrib", codigo, () => conteudoDaClassificacao(codigo),
@@ -129,7 +153,7 @@ export function criarCartoes(dados, fontesDoCatalogo) {
     return montarCartao({
       titulo: [infoItem(item)],
       cabecalho: [criar("span", { class: "ibscbs-descricao", texto: dados.itens[item] })]
-    }, [tabela(["NBS", "indOp", COLUNA_DA_ATIVIDADE, "Local incidência IBS", "cClassTrib"], linhas), avisoDoLimite(grupos.length)]);
+    }, [tabela([COLUNAS.nbs, COLUNAS.indOp, COLUNAS.atividade, COLUNAS.local, COLUNAS.classificacao], linhas), avisoDoLimite(grupos.length)]);
   }
 
   function doIndOp(codigo) {
@@ -153,7 +177,7 @@ export function criarCartoes(dados, fontesDoCatalogo) {
         ...campos.map(({ rotulo, antes }) => [`${rotulo}, na versão anterior`, antes || "vazio"])
       ]),
       grupos.length
-        ? tabela(["Item LC 116", "NBS", COLUNA_DA_ATIVIDADE, "cClassTrib"], linhas)
+        ? tabela([COLUNAS.item, COLUNAS.nbs, COLUNAS.atividade, COLUNAS.classificacao], linhas)
         : criar("p", { class: "field-hint", texto: "Este indOp não aparece na tabela de correlação do anexo VIII." }),
       avisoDoLimite(grupos.length)
     ]);
@@ -182,7 +206,7 @@ export function criarCartoes(dados, fontesDoCatalogo) {
       ]
     }, [
       listaDeDetalhes([["gIBSCBS e cIndOp", textoDoGrupo(cst)], ["No leiaute 1.01", GRUPO_NO_1_01]]),
-      tabela(["cClassTrib", "Nome", "Na NFS-e", "Redução do IBS", "Redução da CBS", "Vigência"], linhas)
+      tabela([COLUNAS.classificacao, COLUNAS.nome, COLUNAS.naNfse, COLUNAS.reducaoIbs, COLUNAS.reducaoCbs, COLUNAS.vigencia], linhas)
     ]);
   }
 
@@ -201,7 +225,7 @@ export function criarCartoes(dados, fontesDoCatalogo) {
     });
     return montarRecolhido("Todos os códigos de operação: o que mudou e onde cada um aparece", [
       criar("p", { class: "field-hint", texto: `Mudanças: ${tituloDaFonte("indOp")} comparado com ${tituloDaFonte("indOpAnterior")}.` }),
-      tabela(["indOp", rotulos.tipoOperacao, "No anexo VII", "Marcado para NFS-e", "No Anexo C", "Na troca do Anexo I 1.02"], linhas)
+      tabela([COLUNAS.indOp, { ...COLUNAS.tipoOperacao, titulo: rotulos.tipoOperacao }, COLUNAS.mudanca, COLUNAS.marcaDaNfse, COLUNAS.anexoC, COLUNAS.troca], linhas)
     ]);
   }
 
@@ -209,7 +233,7 @@ export function criarCartoes(dados, fontesDoCatalogo) {
     const { titulo, colunas, linhas } = dados.regraDosIndOp;
     return montarRecolhido(titulo, [
       criar("p", { class: "field-hint", texto: `Fonte: ${tituloDaFonte("correlacao")}.` }),
-      tabela(colunas, linhas.map((linha) => criar("tr", {}, linha.map((valor) => celula(valor)))))
+      tabela(colunas.map(colunaDaRegra), linhas.map((linha) => criar("tr", {}, linha.map((valor) => celula(valor)))))
     ]);
   }
 

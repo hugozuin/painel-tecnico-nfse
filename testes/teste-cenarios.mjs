@@ -39,7 +39,9 @@ const DAS_RETENCOES = [
   `informacao: Soma das contribuições retidas em vRetCSLL @ ${SERVICO}.retencao`,
   `informacao: tpRetPisCofins calculado pela API @ ${SERVICO}.retencao`
 ];
-const NAO_LIBERADOS = [`${SERVICO}.codigoAtividadeSN`, `${IBS}.pagamentosVinculados`, `${IBS}.tpNFSeDebito`];
+const DOS_ITENS_PENDENTES = [`${SERVICO}.codigoAtividadeSN`, `${IBS}.pagamentosVinculados`, `${IBS}.tpNFSeDebito`];
+const documentadoComo = (caminho) => caminho.replace(/\[\d+\]/g, "[]");
+const aindaNaoAceito = (caminho) => ({ ...plugnotas.grupos, ...plugnotas.campos })[documentadoComo(caminho)].naoAceito;
 const SUBSTITUIDOS = [
   ["deducao", [{ forma: 1, tipo: 2, valorDeduzir: 10 }], "ajusteBC"],
   [`${SERVICO}.valor.deducoes`, 10, "valorAjusteBCISSQN"],
@@ -125,8 +127,8 @@ const CENARIOS = {
   },
   "campo-nao-liberado": {
     leiaute: "1.02",
-    achados: NAO_LIBERADOS.map((campo) => `${NAO_ACEITO} @ ${campo}`),
-    variacoes: [["sem RTC009, os três são ignorados", SEM_ESQUEMA, NAO_LIBERADOS.map((campo) => `${IGNORADO} @ ${campo}`)]]
+    achados: DOS_ITENS_PENDENTES.filter(aindaNaoAceito).map((campo) => `${NAO_ACEITO} @ ${campo}`),
+    variacoes: [["sem RTC009, os três são ignorados", SEM_ESQUEMA, DOS_ITENS_PENDENTES.map((campo) => `${IGNORADO} @ ${campo}`)]]
   }
 };
 
@@ -144,7 +146,7 @@ Object.entries(CENARIOS).forEach(([nome, { leiaute, achados: esperados = [], var
   const nota = lerNota(nome);
   const naoDocumentados = [];
   percorrerValores(nota, "", (valor, caminho) => {
-    const documentado = caminho.replace(/\[\d+\]/g, "[]");
+    const documentado = documentadoComo(caminho);
     if (!plugnotas.campos[documentado]) naoDocumentados.push(documentado);
   });
   conferir(`${nome}: usa só campos da documentação da API`, naoDocumentados.length === 0, naoDocumentados.join(", "));

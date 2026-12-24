@@ -105,8 +105,8 @@ console.log("\n== de-para: o que a documentação da API marca ==");
 const marcasDe = (campo) => textosDasMarcas(plugnotas.campos[campo]);
 const naoAceito = Object.keys(plugnotas.campos).find((campo) => plugnotas.campos[campo].naoAceito && !plugnotas.campos[campo].naoAceito.exceto);
 conferir("campo ainda não aceito cita o item da nota", marcasDe(naoAceito)[0].startsWith(`Ainda não aceito pela API (NT 009, item ${plugnotas.campos[naoAceito].naoAceito.item}): `), marcasDe(naoAceito)[0]);
-conferir("campo que só aceita um valor", marcasDe("servico[].ibscbs.finalidadeNFSe")[0].startsWith("Por enquanto, a API só aceita 0 (NT 009, item 2.2): ")
-  && marcasDe("servico[].ibscbs.finalidadeNFSe")[0].endsWith("Outro valor volta com erro 400."));
+conferir("campo que só aceita um valor", textosDasMarcas({ naoAceito: { item: "9.9", detalhe: "sem data", exceto: ["0"] } }).join()
+  === "Por enquanto, a API só aceita 0 (NT 009, item 9.9): sem data. Outro valor volta com erro 400.");
 conferir("campo liberado com as datas", marcasDe("servico[].evento.codigoCidade")[0] === "Liberado pela Sefin (NT 009, item 2.14): homologação em 24/11/2026 e produção em 08/12/2026.");
 conferir("campo que a API ignora sem RTC009", marcasDe("servico[].evento.codigoCidade")[1] === "Só vale com versaoEsquema RTC009. Sem ele, a API ignora o campo, sem erro.");
 conferir("valor que só vale com RTC009", marcasDe("servico[].infExterior.modoPrestacao").at(-1) === "O valor 5 só vale com versaoEsquema RTC009. Sem ele, a API responde erro 400.");
@@ -148,8 +148,10 @@ conferir("cada leiaute com a sua posição do destinatário", noLeiaute("1.01", 
   && noLeiaute("1.02", "dest") && !noLeiaute("1.02", "IBSCBS/dest"));
 conferir("a mudança de lugar vale nos dois sentidos", noLeiaute("1.01", "IBSCBS/valores/trib/gIBSCBS/CST").outroLeiaute.caminhos.join() === "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/CST"
   && noLeiaute("1.02", "IBSCBS/valores/trib/CST").outroLeiaute.caminhos.join() === "NFSe/infNFSe/DPS/infDPS/IBSCBS/valores/trib/gIBSCBS/CST");
-conferir("tag de item não liberado só no 1.02 e com a situação", noLeiaute("1.02", "IBSCBS/gPgtoVinc").situacao === "indisponivel"
-  && noLeiaute("1.02", "IBSCBS/gPgtoVinc").item === "2.8" && !noLeiaute("1.01", "IBSCBS/gPgtoVinc"));
+const naoLiberadas = publicados["1.02"].entradas.filter(({ situacao }) => situacao === "indisponivel");
+const itensNaoLiberados = situacaoDaNota.itens.filter(({ situacao }) => situacao === "indisponivel").map(({ id }) => id);
+const foraDaRegra = naoLiberadas.filter((entrada) => !itensNaoLiberados.includes(entrada.item) || chavesDe["1.01"].has(chaveDaTag(entrada)));
+conferir("tag de item não liberado só no 1.02 e com o item do catálogo", foraDaRegra.length === 0, citadas(foraDaRegra));
 
 console.log("\n== IBS e CBS: anexos VII e VIII ==");
 conferir("100301 com o tipo do anexo VII", ibscbs.indOp["100301"].tipoOperacao === "Demais serviços, em operações onerosas");
