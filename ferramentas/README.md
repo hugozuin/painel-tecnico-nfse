@@ -188,7 +188,7 @@ documentação da API não depende dos insumos.
 
    | Marca | O que a documentação diz |
    |---|---|
-   | `naoAceito` | Ainda não aceito pelo ambiente nacional, com o item, a previsão e, em `exceto`, os valores que já são aceitos |
+   | `naoAceito` | Ainda não aceito pelo ambiente nacional, com o item, o release e, em `exceto`, os valores que já são aceitos. A data prevista fica de fora: ela vem do cronograma, no catálogo da NT 009 |
    | `liberado` | Aceito, com o item e as datas na homologação e na produção |
    | `soComRtc009` | Sem RTC009, a API ignora o campo, sem erro |
    | `valoresSoComRtc009` | Valores que a API recusa sem RTC009 |
