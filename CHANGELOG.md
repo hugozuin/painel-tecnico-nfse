@@ -1,5 +1,25 @@
 # Histórico de versões
 
+## 4.8.0 (dezembro de 2026): tipo de operação no validador
+
+### Mudanças visíveis
+
+- **Validador:** confere `tipoOperacao` e `referenciasNFSe`, do grupo `ibscbs`,
+  pelas regras E0903 a E0906 do Anexo I. São quatro erros novos:
+  - compra governamental sem o tipo de operação;
+  - tipo de operação fora de compra governamental e dos serviços que o aceitam;
+  - tipo 2 ou 3 sem as NFS-e referenciadas;
+  - NFS-e referenciadas sem o tipo 2 ou 3.
+- Os serviços mudam com o leiaute da nota. No 1.01, os subitens 10.05, 15.09,
+  17.12 e 25.05 aceitam o campo e o exigem. No 1.02, só o 10.05 e o 17.12 o
+  aceitam fora de compra governamental, e nenhum serviço o exige.
+
+### Mudanças internas
+
+- São sete entradas em `regras-validacao.json`, sem código novo. Os testes
+  cobram a lista de serviços no texto oficial de cada leiaute.
+- O manual não deixa mais título de seção sozinho no fim da página.
+
 ## 4.7.0 (dezembro de 2026): avisos recolhidos na relação IBS e CBS
 
 ### Mudanças visíveis

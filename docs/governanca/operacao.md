@@ -257,15 +257,17 @@ PlugNotas, e o repasse só fala com os domínios do Nacional.
   aplicativo do GitHub: 6 commits de autoria "Claude" em 28/09/2026 e o branch
   `claude/serene-noether-a9475t`, já incorporado ao `main`; e a adequação à NT
   009 (4.3.0 e 4.4.0), o popup das tags (4.5.0), as colunas explicadas da
-  relação IBS e CBS (4.6.0), a situação do Emissor Web (4.6.1) e os avisos
-  recolhidos, com o adiamento da Release 4 (4.7.0), em dezembro de 2026, nos
-  branches `claude/dazzling-archimedes-atzhfc`,
+  relação IBS e CBS (4.6.0), a situação do Emissor Web (4.6.1), os avisos
+  recolhidos, com o adiamento da Release 4 (4.7.0), e o tipo de operação no
+  validador (4.8.0), em dezembro de 2026, nos branches
+  `claude/dazzling-archimedes-atzhfc`,
   `feature/nt009-ambiente-2-e-parametros-municipais`,
   `feature/depara-popup-ordem-e-rejeicoes`,
   `feature/conferencia-de-notas-sem-a-lib`,
   `feature/depara-rejeicao-buscada-e-copia`,
-  `feature/explicacao-das-colunas-ibs-cbs`, `bugfix/situacao-do-emissor-web` e
-  `feature/avisos-recolhidos-e-release-4-adiada`. A adequação à NT 009 usou
+  `feature/explicacao-das-colunas-ibs-cbs`, `bugfix/situacao-do-emissor-web`,
+  `feature/avisos-recolhidos-e-release-4-adiada` e
+  `feature/validador-regras-do-tipo-de-operacao`. A adequação à NT 009 usou
   fontes públicas, o que o repositório já publicava e o resultado de três
   scripts de leitura que o Hugo rodou na máquina dele: dois trazem a descrição
   das APIs do Nacional (Swagger) e as respostas a identificadores fictícios; o
