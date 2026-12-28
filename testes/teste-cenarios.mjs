@@ -31,6 +31,7 @@ const SERVICO = "servico[0]";
 const IBS = `${SERVICO}.ibscbs`;
 const CONDOMINIO = `${IBS}.condominio`;
 const EXTERIOR = `${SERVICO}.infExterior`;
+const COMPRA_GOVERNAMENTAL = { [`${IBS}.tipoEnteGovernamental`]: 1, [`${IBS}.tipoOperacao`]: 2, [`${IBS}.referenciasNFSe`]: [{ chave: "9".repeat(50) }] };
 const IGNORADO = "alerta: Campo que a API ignora sem RTC009";
 const RECUSADO = "erro: Campo recusado com RTC009";
 const NAO_ACEITO = "erro: Campo ainda não aceito pela API";
@@ -79,7 +80,11 @@ const CENARIOS = {
     variacoes: [
       ["aceita também na homologação", {}, [], "homologacao"],
       ["sem o grupo ibscbs", { [IBS]: undefined }, [`alerta: JSON sem o grupo ibscbs @ ${IBS}`]],
-      ["valor que o esquema não tem", { versaoEsquema: "RTC010" }, ["alerta: versaoEsquema fora dos valores aceitos @ versaoEsquema"]]
+      ["valor que o esquema não tem", { versaoEsquema: "RTC010" }, ["alerta: versaoEsquema fora dos valores aceitos @ versaoEsquema"]],
+      ["compra governamental com a NFS-e referenciada", COMPRA_GOVERNAMENTAL, []],
+      ["compra governamental sem a NFS-e referenciada", { ...COMPRA_GOVERNAMENTAL, [`${IBS}.referenciasNFSe`]: undefined },
+        [`erro: Tipo de operação 2 ou 3 sem NFS-e referenciadas @ ${IBS}.referenciasNFSe`]],
+      ["tipo de operação fora de compra governamental", { [`${IBS}.tipoOperacao`]: 1 }, [`erro: Tipo de operação fora dos casos permitidos @ ${IBS}.tipoOperacao`]]
     ]
   },
   "locacao-9903": {

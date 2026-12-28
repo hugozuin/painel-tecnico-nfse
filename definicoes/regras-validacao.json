@@ -649,6 +649,93 @@
       "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/bensMoveis/qtdNCMBemMovel"]
     },
     {
+      "id": "compra-governamental-sem-tipo-de-operacao-101",
+      "campo": "servico[].ibscbs.tipoOperacao",
+      "tipo": "obrigatorio",
+      "quando": [{ "campo": "servico[].ibscbs.tipoEnteGovernamental", "informado": true }],
+      "codigo": "E0903",
+      "leiautes": ["1.01"],
+      "severidade": "erro",
+      "titulo": "Compra governamental sem o tipo de operação",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/tpOper"]
+    },
+    {
+      "id": "compra-governamental-sem-tipo-de-operacao-102",
+      "campo": "servico[].ibscbs.tipoOperacao",
+      "tipo": "obrigatorio",
+      "quando": [{ "campo": "servico[].ibscbs.tipoEnteGovernamental", "informado": true }],
+      "codigo": "E0903",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Compra governamental sem o tipo de operação",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/tpOper"]
+    },
+    {
+      "id": "servico-sem-tipo-de-operacao",
+      "campo": "servico[].ibscbs.tipoOperacao",
+      "tipo": "obrigatorio",
+      "quando": [
+        { "campo": "servico[].ibscbs", "informado": true },
+        { "campo": "servico[].ibscbs.tipoEnteGovernamental", "informado": false },
+        { "campo": "servico[].codigo", "comecaCom": ["2505", "1509", "1712", "1005"] }
+      ],
+      "codigo": "E0903",
+      "leiautes": ["1.01"],
+      "severidade": "erro",
+      "titulo": "Serviço 10.05, 15.09, 17.12 ou 25.05 sem o tipo de operação",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/tpOper"]
+    },
+    {
+      "id": "tipo-de-operacao-nao-permitido-101",
+      "campo": "servico[].ibscbs.tipoOperacao",
+      "tipo": "proibido",
+      "quando": [
+        { "campo": "servico[].ibscbs.tipoEnteGovernamental", "informado": false },
+        { "campo": "servico[].codigo", "naoComecaCom": ["2505", "1509", "1712", "1005"] }
+      ],
+      "codigo": "E0904",
+      "leiautes": ["1.01"],
+      "severidade": "erro",
+      "titulo": "Tipo de operação fora dos casos permitidos",
+      "mensagem": "Pela mensagem oficial da rejeição, o campo é aceito em compra governamental, com tipoEnteGovernamental, ou num dos serviços listados.",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/tpOper"]
+    },
+    {
+      "id": "tipo-de-operacao-nao-permitido-102",
+      "campo": "servico[].ibscbs.tipoOperacao",
+      "tipo": "proibido",
+      "quando": [
+        { "campo": "servico[].ibscbs.tipoEnteGovernamental", "informado": false },
+        { "campo": "servico[].codigo", "naoComecaCom": ["1712", "1005"] }
+      ],
+      "codigo": "E0904",
+      "leiautes": ["1.02"],
+      "severidade": "erro",
+      "titulo": "Tipo de operação fora dos casos permitidos",
+      "mensagem": "Pela mensagem oficial da rejeição, o campo é aceito em compra governamental, com tipoEnteGovernamental, ou num dos serviços listados.",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/tpOper"]
+    },
+    {
+      "id": "tipo-de-operacao-sem-referencias",
+      "campo": "servico[].ibscbs.referenciasNFSe",
+      "tipo": "obrigatorio",
+      "quando": [{ "campo": "servico[].ibscbs.tipoOperacao", "em": [2, 3] }],
+      "codigo": "E0905",
+      "severidade": "erro",
+      "titulo": "Tipo de operação 2 ou 3 sem NFS-e referenciadas",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/gRefNFSe"]
+    },
+    {
+      "id": "referencias-com-outro-tipo-de-operacao",
+      "campo": "servico[].ibscbs.referenciasNFSe",
+      "tipo": "proibido",
+      "salvo": [{ "campo": "servico[].ibscbs.tipoOperacao", "foraDe": [1, 4, 5] }],
+      "codigo": "E0906",
+      "severidade": "erro",
+      "titulo": "NFS-e referenciadas sem o tipo de operação 2 ou 3",
+      "tags": ["NFSe/infNFSe/DPS/infDPS/IBSCBS/gRefNFSe"]
+    },
+    {
       "id": "comercio-exterior-incompleto",
       "campo": "servico[].infExterior",
       "tipo": "completo",
