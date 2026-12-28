@@ -24,8 +24,8 @@ FUNDO_SUAVE = colors.HexColor("#F7F8FC")
 
 titulo_capa = ParagraphStyle("tituloCapa", fontName="Helvetica-Bold", fontSize=28, leading=34, textColor=colors.white)
 subtitulo_capa = ParagraphStyle("subtituloCapa", fontName="Helvetica", fontSize=12.5, leading=18, textColor=colors.HexColor("#DCDAF7"))
-secao = ParagraphStyle("secao", fontName="Helvetica-Bold", fontSize=15.5, leading=20, textColor=INDIGO_ESCURO, spaceBefore=16, spaceAfter=8)
-subsecao = ParagraphStyle("subsecao", fontName="Helvetica-Bold", fontSize=11.5, leading=15, textColor=INDIGO_MEDIO, spaceBefore=10, spaceAfter=5)
+secao = ParagraphStyle("secao", fontName="Helvetica-Bold", fontSize=15.5, leading=20, textColor=INDIGO_ESCURO, spaceBefore=16, spaceAfter=8, keepWithNext=1)
+subsecao = ParagraphStyle("subsecao", fontName="Helvetica-Bold", fontSize=11.5, leading=15, textColor=INDIGO_MEDIO, spaceBefore=10, spaceAfter=5, keepWithNext=1)
 corpo = ParagraphStyle("corpo", fontName="Helvetica", fontSize=9.8, leading=14.5, textColor=TEXTO_BASE, spaceAfter=7)
 lista = ParagraphStyle("lista", parent=corpo, leftIndent=12, bulletIndent=2, spaceAfter=4)
 nota = ParagraphStyle("nota", fontName="Helvetica-Oblique", fontSize=9, leading=13, textColor=TEXTO_SUAVE, spaceAfter=7)
@@ -267,8 +267,8 @@ def construir():
         ["Campo que a API ainda não aceita, que a NT 009 substituiu ou que só vale com RTC009", "Documentação da API do PlugNotas"],
         ["Obrigatoriedade de campos e de grupos", "Anexo I, XSD e documentação da API"],
         ["Quantidade de dígitos, tamanho e tipo dos campos", "XSD, Anexo I e script do Nacional"],
-        ["Alíquota do ISS, retenções, locação, condomínio, ajuste da base, evento, endereço e comércio exterior",
-         "Anexo I do leiaute da nota, com o código da regra"],
+        ["Alíquota do ISS, retenções, locação, condomínio, ajuste da base, evento, endereço, comércio exterior e "
+         "tipo de operação", "Anexo I do leiaute da nota, com o código da regra"],
         ["Soma das contribuições em vRetCSLL e código de tpRetPisCofins", "Lib do PlugNotas, script do Nacional e Anexo I"],
         ["Grupo ibscbs ausente ou fora de servico[]", "Anexo I, Ato Conjunto RFB/CGIBS nº 7/2026, Portal e documentação da API"],
         ["CST, cClassTrib e indOp", "Tabela oficial de CST e cClassTrib, anexos VII e VIII e Anexo I"],

@@ -173,6 +173,9 @@ const AJUSTE = `${UNIDADE}.ajustesBCLocImoveis[0]`;
 const EXTERIOR = "servico[0].infExterior";
 const EVENTO = "servico[0].evento";
 const DOCUMENTO = `${IBS}.ajusteBC[0]`;
+const TIPO_DE_OPERACAO = `${IBS}.tipoOperacao`;
+const ENTE = `${IBS}.tipoEnteGovernamental`;
+const REFERENCIADA = `${IBS}.referenciasNFSe[0].chave`;
 const CASOS = {
   "prestador-documento-obrigatorio": ["", { "prestador.razaoSocial": "x" }, { "prestador.cpfCnpj": "29062609000177" }],
   "prestador-documento-digitos": ["", { "prestador.cpfCnpj": "123" }, { "prestador.cpfCnpj": "12345678909" }],
@@ -228,6 +231,14 @@ const CASOS = {
   "bens-moveis-ausentes": ["RTC009", { [CODIGO]: "990401" }, { [`${IBS}.bensMoveis[0].ncm`]: "84713012" }],
   "bens-moveis-fora-do-990401": ["RTC009", { [CODIGO]: "990301", [`${IBS}.bensMoveis[0].ncm`]: "84713012" }, { [CODIGO]: "990401" }],
   "bem-movel-sem-quantidade": ["RTC009", { [`${IBS}.bensMoveis[0].quantidade`]: 0 }, { [`${IBS}.bensMoveis[0].quantidade`]: 1 }],
+
+  "compra-governamental-sem-tipo-de-operacao-101": ["", { [ENTE]: 1 }, { [TIPO_DE_OPERACAO]: 1 }],
+  "compra-governamental-sem-tipo-de-operacao-102": ["RTC009", { [ENTE]: "4" }, { [TIPO_DE_OPERACAO]: "5" }],
+  "servico-sem-tipo-de-operacao": ["RTC007", { [CODIGO]: "17.12.01", [INDOP]: "100301" }, { [TIPO_DE_OPERACAO]: 1 }],
+  "tipo-de-operacao-nao-permitido-101": ["", { [CODIGO]: "010101", [TIPO_DE_OPERACAO]: 1 }, { [CODIGO]: "25.05.01" }],
+  "tipo-de-operacao-nao-permitido-102": ["RTC009", { [CODIGO]: "250501", [TIPO_DE_OPERACAO]: 1 }, { [CODIGO]: "10.05.01" }],
+  "tipo-de-operacao-sem-referencias": ["RTC009", { [TIPO_DE_OPERACAO]: 2 }, { [REFERENCIADA]: "9".repeat(50) }],
+  "referencias-com-outro-tipo-de-operacao": ["", { [TIPO_DE_OPERACAO]: 4, [REFERENCIADA]: "9".repeat(50) }, { [TIPO_DE_OPERACAO]: "3" }],
 
   "comercio-exterior-incompleto": ["RTC009", { [EXTERIOR]: { modoPrestacao: 1, vinculoPrestacao: 0, tipoMoeda: "220" } }, { [`${EXTERIOR}.tipoMDIC`]: 0 }],
   "comercio-exterior-sem-valor": ["RTC007", { [`${EXTERIOR}.modoPrestacao`]: 1 }, { [`${EXTERIOR}.valorServicos`]: 100 }],
@@ -407,6 +418,31 @@ conferir("prestador identificado por NIF não precisa de CNPJ quando o emitente 
   && comTitulo({ "prestador.nif": "X1" }, "CPF ou CNPJ do prestador ausente").length === 1);
 conferir("nota sem prestador emitida pelo tomador cobra o endereço dele", analisar({ versaoEsquema: "RTC009", ...importada }).some(({ campo, detalhe }) => campo === "prestador.endereco" && detalhe.startsWith("Regra E0142")));
 
+console.log("\n== tipo de operação e NFS-e referenciadas ==");
+const SEM_TIPO_NA_COMPRA = "Compra governamental sem o tipo de operação";
+const SEM_TIPO_NO_SERVICO = "Serviço 10.05, 15.09, 17.12 ou 25.05 sem o tipo de operação";
+const TIPO_INDEVIDO = "Tipo de operação fora dos casos permitidos";
+const SEM_REFERENCIAS = "Tipo de operação 2 ou 3 sem NFS-e referenciadas";
+const REFERENCIAS_INDEVIDAS = "NFS-e referenciadas sem o tipo de operação 2 ou 3";
+const DO_TIPO_DE_OPERACAO = [SEM_TIPO_NA_COMPRA, SEM_TIPO_NO_SERVICO, TIPO_INDEVIDO, SEM_REFERENCIAS, REFERENCIAS_INDEVIDAS];
+const LISTADOS_NO_101 = ["250501", "150901", "171201", "100501"];
+const daOperacao = (versaoEsquema, valores) => analisar({ versaoEsquema, [INDOP]: "100301", ...valores }).map(({ titulo }) => titulo).filter((titulo) => DO_TIPO_DE_OPERACAO.includes(titulo)).join();
+const porServico = (versaoEsquema, valores) => LISTADOS_NO_101.map((codigo) => daOperacao(versaoEsquema, { [CODIGO]: codigo, ...valores }));
+const osQuatro = (titulo) => LISTADOS_NO_101.map(() => titulo).join("|");
+[
+  ["no 1.01, os quatro serviços da lista exigem o campo", porServico("", {}).join("|"), osQuatro(SEM_TIPO_NO_SERVICO)],
+  ["no 1.01, os quatro serviços da lista aceitam o campo", porServico("RTC007", { [TIPO_DE_OPERACAO]: 1 }).join("|"), osQuatro("")],
+  ["no 1.02, nenhum serviço exige o campo por si só", porServico("RTC009", {}).join("|"), osQuatro("")],
+  ["no 1.02, só o 17.12 e o 10.05 aceitam o campo sem compra governamental", porServico("RTC009", { [TIPO_DE_OPERACAO]: 1 }).join("|"), [TIPO_INDEVIDO, TIPO_INDEVIDO, "", ""].join("|")],
+  ["compra governamental em serviço da lista gera um achado só", daOperacao("", { [CODIGO]: "171201", [ENTE]: 1 }), SEM_TIPO_NA_COMPRA],
+  ["compra governamental aceita o campo em serviço fora da lista", ["", "RTC009"].map((versao) => daOperacao(versao, { [CODIGO]: "010101", [ENTE]: 1, [TIPO_DE_OPERACAO]: 1 })).join(), ","],
+  ["serviço da lista sem o grupo ibscbs não gera achado", daOperacao("", { [CODIGO]: "171201", [INDOP]: undefined }), ""],
+  ["sem o código do serviço, a lista não é conferida", daOperacao("RTC009", { [TIPO_DE_OPERACAO]: 1 }), ""],
+  ["referência sem o tipo de operação", daOperacao("RTC009", { [CODIGO]: "010101", [REFERENCIADA]: "9".repeat(50) }), REFERENCIAS_INDEVIDAS],
+  ["referência sem a chave não conta como informada", daOperacao("RTC009", { [ENTE]: 1, [TIPO_DE_OPERACAO]: 3, [REFERENCIADA]: "" }), SEM_REFERENCIAS],
+  ["tipo fora da tabela não decide sobre as referências", daOperacao("RTC009", { [ENTE]: 1, [TIPO_DE_OPERACAO]: 7, [REFERENCIADA]: "9".repeat(50) }), ""]
+].forEach(([titulo, obtido, esperado]) => conferir(titulo, obtido === esperado, obtido));
+
 console.log("\n== o texto oficial ainda diz o que o código confere ==");
 const textoDaRegra = (versao, tag, codigo) => (leiautes[versao].porChave.get(`${RAIZ}${tag}`)?.regras.find((oficial) => oficial.codigo === codigo)?.regra || "").replace(/\s+/g, " ");
 const doTexto = (versao, codigo, tag, trechos) => {
@@ -452,6 +488,13 @@ doTexto("1.02", "E0490", `${DOCUMENTO_NO_XML}/cNaoNIF`, ["for 0, então a DPS de
 });
 doTexto("1.02", "E0500", "valores/vAjusteBC/vAjusteBCIBSCBSComExt", ["somente pode ser informado se tpEmit = 1 e tribISSQN = 3 ou tpEmit = 2 ou 3 e tribISSQN = 1"]);
 doTexto("1.02", "E0501", "valores/vAjusteBC/vAjusteBCIBSCBSComExt", ["for negativo", "menor ou igual ao valor do serviço"]);
+doTexto("1.01", "E0903", "IBSCBS/tpOper", ["se tpEnteGov for informado ou se o serviço prestado (cTribNac) corresponder", ": 25.05; 15.09; 17.12; 10.05."]);
+doTexto("1.02", "E0903", "IBSCBS/tpOper", ["tpOper deve ser informado se tpEnteGov for informado."]);
+[["1.01", ": 25.05; 15.09; 17.12; 10.05."], ["1.02", ": 17.12; 10.05."]].forEach(([versao, servicos]) => {
+  doTexto(versao, "E0904", "IBSCBS/tpOper", ["não pode ser informado se tpEnteGov não for informado ou o serviço (cTribNac) não corresponder", servicos]);
+  doTexto(versao, "E0905", "IBSCBS/gRefNFSe", ["deve ser informado quando tpOper = 2 ou 3."]);
+  doTexto(versao, "E0906", "IBSCBS/gRefNFSe", ["não pode ser informado se tpOper não for informado ou quando tpOper = 1, 4 ou 5."]);
+});
 doTexto("1.02", "E0855", "IBSCBS", ["É obrigatório declarar informações de IBS/CBS", "igual ou posterior a 01/10/2026"]);
 doTexto("1.02", "E0859", "IBSCBS/cIndOp", ["Não é permitido informar cIndOp", "ind_gIBSCBS = 0"]);
 doTexto("1.02", "E0860", "IBSCBS/cIndOp", ["É obrigatório informar cIndOp", "ind_gIBSCBS = 1"]);

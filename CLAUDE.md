@@ -761,6 +761,12 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
   (`ajuste-bc.js`), retenções, valores e ISS. `tabelas-ibscbs.js` confere CST,
   cClassTrib e indOp pelas tabelas de cada leiaute e diz, pelo `ind_gIBSCBS`,
   quando `gIBSCBS` e `cIndOp` se aplicam.
+- Tipo de operação (E0903 a E0906): fora de compra governamental, vale a lista
+  de serviços do Anexo I de cada leiaute. No 1.01, 10.05, 15.09, 17.12 e 25.05
+  aceitam e exigem o campo; no 1.02, só 10.05 e 17.12 o aceitam, e nenhum exige.
+  A conferência usa o código do serviço, porque parte das NBS correspondentes
+  serve também a outros subitens, e não cobra o campo de nota sem o grupo
+  `ibscbs`, porque a tag fica dentro dele.
 - Severidade das regras do Anexo I: só é erro a que a Sefin executa ou a que a
   documentação da API dá como rejeição. O achado diz quando a regra roda só no
   ADN ou quando o Anexo I não informa.
