@@ -247,7 +247,9 @@ def construir():
                        "menor, que explica o que ela significa. No fim da tela ficam a tabela com todos os códigos de operação "
                        "e a que aplica o indOp às operações não onerosas e do exterior, do anexo VIII.", corpo))
     h.append(Paragraph("O Portal da NFS-e avisa que a tabela de correlação do anexo VIII é um trabalho inicial, sem regra de "
-                       "negócio baseada nela. Use a tabela como orientação, não como motivo de rejeição.", corpo))
+                       "negócio baseada nela. Use a tabela como orientação, não como motivo de rejeição. Esse aviso e a "
+                       "situação de cada tabela na NT 009 ficam em Avisos sobre estas tabelas, uma linha abaixo da busca que "
+                       "abre com um clique.", corpo))
 
     h.append(Paragraph("7. Validador de JSON", secao))
     h.append(Paragraph("Cole o corpo do POST /nfse e o painel analisa tudo no navegador. O versaoEsquema de cada nota decide o "
