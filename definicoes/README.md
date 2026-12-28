@@ -340,7 +340,7 @@ itens da nota no projeto.
 | `tags` | Tags ligadas ao item. Caminho completo vale só para a tag; terminado em `/`, vale para o grupo inteiro; nome sem barra vale para toda tag com esse nome. Entre dois itens, vale o caminho mais específico |
 | `regras` | Códigos de regra do item cuja tag não pertence a ele |
 | `rotas` | Ids de `rotas-nacional.json` afetadas |
-| `tabelas` | Tabelas da tela Relação IBS e CBS que o item explica: `indOp`, `atividadesSN` ou `cClassTrib`. A tela mostra a situação e a `observacao` do item |
+| `tabelas` | Tabelas da tela Relação IBS e CBS que o item explica: `indOp`, `atividadesSN` ou `cClassTrib`. A tela mostra a situação e a `observacao` do item em **Avisos sobre estas tabelas** |
 | `mudancas` | Tags que mudaram de lugar ou de nome, com o caminho no leiaute 1.01 (`de`) e no 1.02 (`para`). Num grupo, as tags de dentro acompanham quando existem no destino com o mesmo nome. `para` vazio é tag que saiu, e aí `detalhe` explica. `fonte` só quando não for a nota técnica |
 
 `regrasDesligadas` lista as regras que o Portal desligou depois de publicar o
