@@ -581,7 +581,8 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
   ficar no pool.
 - Saúde: `GET /api/saude` devolve `{ situacao: "ok", versao }`, sem cache. A
   versão fica em `api/saude.js` e o teste exige que seja igual à do
-  `package.json`.
+  `package.json`, assim como a do selo do README, da ficha de governança, do
+  `CHANGELOG.md` e da capa do manual, que a lê de lá ao ser gerado.
 - Limitação de uso: não há limitador no código. Um contador em memória valeria
   por instância (a Vercel sobe várias e as zera a cada deploy), não protege
   custo (a invocação já foi cobrada) e, com os consultores saindo pelo mesmo IP

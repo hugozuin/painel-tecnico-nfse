@@ -22,6 +22,8 @@
 - O gerador só toma `true` e `false` como valores de campo booleano, mesmo que a
   descrição cite também os códigos do XML.
 - Teste novo: nenhuma previsão do catálogo é anterior à conferência.
+- A capa do manual, que seguia em 4.3, passa a ler a versão do `package.json`. Um
+  teste cobra a mesma versão nela, no README, na ficha de governança e aqui.
 
 ## 4.6.1 (dezembro de 2026): situação do Emissor Web na NT 009
 

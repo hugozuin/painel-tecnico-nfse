@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
+import { extrairTextoPdf } from "./sigilo.mjs";
 
 let falhas = 0;
 const conferir = (titulo, condicao, extra = "") => {
@@ -121,6 +122,20 @@ const linhasComentadas = [[".github/workflows/verificacao.yml", workflow], [".gi
 conferir("sem comentários nos pipelines", linhasComentadas.length === 0, linhasComentadas.join(", "));
 const suitesDoExecutor = readFileSync("testes/executar.mjs", "utf8");
 conferir("varredura do histórico roda no npm test", /"teste-historico\.mjs"/.test(suitesDoExecutor));
+
+console.log("\n== versão nos documentos ==");
+const { version: versaoDoPainel } = JSON.parse(readFileSync("package.json", "utf8"));
+const versaoCitada = (arquivo, formato) => readFileSync(arquivo, "utf8").match(formato)?.[1];
+const versoesCitadas = {
+  "README.md": versaoCitada("README.md", /badge\/vers%C3%A3o-([\d.]+)-/),
+  "docs/governanca/README.md": versaoCitada("docs/governanca/README.md", /^\| Versão \| ([\d.]+) \|/m),
+  "CHANGELOG.md": versaoCitada("CHANGELOG.md", /^## ([\d.]+) /m)
+};
+conferir("selo do README, ficha de governança e histórico na versão do package.json",
+  Object.values(versoesCitadas).every((versao) => versao === versaoDoPainel), JSON.stringify(versoesCitadas));
+const versaoNaCapa = extrairTextoPdf("documentacao.pdf").texto.match(/Versão (\d+\.\d+)/)?.[1];
+conferir("capa do manual na versão do package.json, sem o último número", versaoDoPainel.startsWith(`${versaoNaCapa}.`),
+  `${versaoNaCapa}. Rode python ferramentas/gerar_manual.py`);
 
 conferir("atributo hidden vence o display das classes", /\[hidden\]\s*\{\s*display:\s*none\s*!important;?\s*\}/.test(estilos));
 
