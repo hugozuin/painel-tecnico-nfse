@@ -1,3 +1,5 @@
+import json
+
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
 from reportlab.lib import colors
@@ -9,6 +11,7 @@ from svglib.svglib import svg2rlg
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
+VERSAO = json.loads((RAIZ / "package.json").read_text(encoding="utf-8"))["version"].rsplit(".", 1)[0]
 
 INDIGO_ESCURO = colors.HexColor("#2D2A8C")
 INDIGO_MEDIO = colors.HexColor("#4A44C4")
@@ -108,7 +111,7 @@ def construir():
           Paragraph("Manual de uso da ferramenta interna da Consultoria Técnica NFS-e.<br/>"
                     "Operações da API PlugNotas e do Ambiente Nacional, de-para do XML,<br/>"
                     "relação IBS e CBS, validador de JSON e situação da NT 009.", subtitulo_capa),
-          Spacer(1, 40), Paragraph("Versão 4.3", subtitulo_capa), Paragraph("Dezembro de 2026", subtitulo_capa),
+          Spacer(1, 40), Paragraph(f"Versão {VERSAO}", subtitulo_capa), Paragraph("Dezembro de 2026", subtitulo_capa),
           Paragraph("Desenvolvido por Hugo Zuin · Uso interno TecnoSpeed", subtitulo_capa),
           NextPageTemplate("conteudo"), PageBreak()]
 
@@ -247,7 +250,9 @@ def construir():
                        "menor, que explica o que ela significa. No fim da tela ficam a tabela com todos os códigos de operação "
                        "e a que aplica o indOp às operações não onerosas e do exterior, do anexo VIII.", corpo))
     h.append(Paragraph("O Portal da NFS-e avisa que a tabela de correlação do anexo VIII é um trabalho inicial, sem regra de "
-                       "negócio baseada nela. Use a tabela como orientação, não como motivo de rejeição.", corpo))
+                       "negócio baseada nela. Use a tabela como orientação, não como motivo de rejeição. Esse aviso e a "
+                       "situação de cada tabela na NT 009 ficam em Avisos sobre estas tabelas, uma linha abaixo da busca que "
+                       "abre com um clique.", corpo))
 
     h.append(Paragraph("7. Validador de JSON", secao))
     h.append(Paragraph("Cole o corpo do POST /nfse e o painel analisa tudo no navegador. O versaoEsquema de cada nota decide o "

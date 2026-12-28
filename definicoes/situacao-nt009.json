@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "conferidoEm": "2026-12-24",
+  "conferidoEm": "2026-12-28",
   "notaTecnica": "Nota Técnica SE/CGNFS-e nº 009, versão 1.02, de 23/10/2026",
   "situacoes": {
     "producao": {
@@ -42,93 +42,93 @@
     "cronograma": {
       "titulo": "Cronograma das Releases da Nota Técnica 009",
       "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/cronograma-das-releases-da-nota-tecnica-009",
-      "atualizadaEm": "2026-12-23",
-      "conferidaEm": "2026-12-24"
+      "atualizadaEm": "2026-12-24",
+      "conferidaEm": "2026-12-28"
     },
     "implantacoes": {
       "titulo": "Atualizações e Implantações",
       "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes",
       "atualizadaEm": "2026-12-23",
-      "conferidaEm": "2026-12-24"
+      "conferidaEm": "2026-12-28"
     },
     "apis": {
       "titulo": "APIs de produção restrita e produção",
       "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/apis-prod-restrita-e-producao",
       "atualizadaEm": "2026-12-18",
-      "conferidaEm": "2026-12-24"
+      "conferidaEm": "2026-12-28"
     },
     "documentacao-atual": {
       "titulo": "Documentação atual (produção)",
       "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual",
-      "atualizadaEm": "2026-12-18",
-      "conferidaEm": "2026-12-24"
+      "atualizadaEm": "2026-12-24",
+      "conferidaEm": "2026-12-28"
     },
     "nota-tecnica": {
       "titulo": "Nota Técnica 009, versão 1.02",
       "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/nt-009-se-cgnfse-v1-02.pdf",
       "atualizadaEm": "2026-10-23",
-      "conferidaEm": "2026-12-24"
+      "conferidaEm": "2026-12-28"
     },
     "xsd-1.01": {
       "titulo": "Esquemas XSD 1.01 (ambiente 1)",
       "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/esquemas-xsd-v1.01-20260209.zip",
       "atualizadaEm": "2026-02-09",
-      "conferidaEm": "2026-12-24"
+      "conferidaEm": "2026-12-28"
     },
     "xsd-1.02": {
       "titulo": "Esquemas XSD 1.02 (ambiente 2)",
       "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/esquemas-xsd-v1.02-20261208.zip",
       "atualizadaEm": "2026-12-08",
-      "conferidaEm": "2026-12-24"
+      "conferidaEm": "2026-12-28"
     },
     "anexo-i-1.01": {
       "titulo": "Anexo I 1.01, leiaute e regras",
       "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/anexo-i-sefin-adn-dps-nfse-snnfse-v1.01-20260209.xlsx",
       "atualizadaEm": "2026-02-09",
-      "conferidaEm": "2026-12-24"
+      "conferidaEm": "2026-12-28"
     },
     "anexo-i-1.02": {
       "titulo": "Anexo I 1.02, leiaute e regras",
       "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/anexo-i-sefin-adn-dps-nfse-snnfse-v1-02-20261210.xlsx",
       "atualizadaEm": "2026-12-10",
-      "conferidaEm": "2026-12-24"
+      "conferidaEm": "2026-12-28"
     },
     "anexo-vi": {
       "titulo": "Anexo VI 1.04.02",
       "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/anexovi-leiautesrn_rtc_ibscbs-v1-04-02-nt009.xlsx",
       "atualizadaEm": "2026-10-23",
-      "conferidaEm": "2026-12-24"
+      "conferidaEm": "2026-12-28"
     },
     "anexo-vii": {
       "titulo": "Anexo VII 1.03.00, tabela cIndOp",
       "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/anexovii-indop_ibscbs_v1-03-00-nt009.xlsx",
       "atualizadaEm": "2026-10-01",
-      "conferidaEm": "2026-12-24"
+      "conferidaEm": "2026-12-28"
     },
     "anexo-vii-anterior": {
       "titulo": "Anexo VII 1.02.00, tabela cIndOp",
       "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/anexovii-indop_ibscbs_v1-02-00.xlsx",
       "atualizadaEm": "",
-      "conferidaEm": "2026-12-24"
+      "conferidaEm": "2026-12-28"
     },
     "anexo-c": {
       "titulo": "Anexo C 1.01, tabela cIndOp da documentação de produção",
       "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/anexo-c-indop-ibscbs-snnfse-v1.01.xlsx",
       "atualizadaEm": "2026-08-14",
-      "conferidaEm": "2026-12-24"
+      "conferidaEm": "2026-12-28"
     },
     "anexo-viii": {
       "titulo": "Anexo VIII 1.02.00, tabela de correlação",
       "url": "https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/rtc/anexo_viii-tabela-correlacao-v01-02-00-20261026.xlsx",
       "atualizadaEm": "2026-10-26",
-      "conferidaEm": "2026-12-24",
+      "conferidaEm": "2026-12-28",
       "aviso": "O Portal avisa que o Anexo VIII é apenas um trabalho inicial, ainda em desenvolvimento, e que não há regras de negócio baseadas nele nos ambientes do Piloto RTC e de Produção."
     },
     "cst-cclasstrib": {
       "titulo": "Tabela de CST e cClassTrib do IBS e da CBS (SVRS)",
       "url": "https://dfe-portal.svrs.rs.gov.br/DFE/ClassificacaoTributaria",
       "atualizadaEm": "2026-10-30",
-      "conferidaEm": "2026-12-24"
+      "conferidaEm": "2026-12-28"
     },
     "calculadora": {
       "titulo": "Calculadora do IBS e da CBS, classificações tributárias",
@@ -140,7 +140,7 @@
       "titulo": "Documentação da API PlugNotas, versão 2.4.2",
       "url": "https://docs.plugnotas.com.br",
       "atualizadaEm": "",
-      "conferidaEm": "2026-12-24"
+      "conferidaEm": "2026-12-28"
     }
   },
   "regrasDesligadas": [
@@ -251,12 +251,12 @@
       "situacao": "indisponivel",
       "restritaDesde": "",
       "producaoDesde": "",
-      "previsao": "2026-12-24",
+      "previsao": "2027-01-15",
       "plugnotas": {
         "situacao": "recusado",
-        "detalhe": "regimeApuracaoIBSCBSSN e codigoAtividadeSN voltam com erro."
+        "detalhe": "prestador.regimeApuracaoIBSCBSSN e servico[].codigoAtividadeSN voltam com erro. O optante pendente (opSimpNac 4) ainda não tem campo na API."
       },
-      "observacao": "O cronograma traz o Release 4 em desenvolvimento, com a mesma data nos dois ambientes. O valor 4 de opSimpNac (optante pendente) também depende dele.",
+      "observacao": "Em 24/12/2026, o Portal adiou o Release 4 nos dois ambientes. O quadro do cronograma traz 15/01/2026, data que já passou, e o painel considera 15/01/2027. O valor 4 de opSimpNac (optante pendente) também depende dele.",
       "fontes": ["cronograma", "nota-tecnica", "anexo-vi", "plugnotas"],
       "tags": [
         "NFSe/infNFSe/DPS/infDPS/prest/regTrib/regApIBSCBSSN",
@@ -591,8 +591,8 @@
       "producaoDesde": "2026-12-08",
       "previsao": "",
       "plugnotas": {
-        "situacao": "naoDepende",
-        "detalhe": "A regra é da Sefin. O campo tipoOperacao não mudou."
+        "situacao": "aceito",
+        "detalhe": "Campo tipoOperacao em servico[].ibscbs, só em compra governamental ou nos subitens 17.12 e 10.05. Com 2 ou 3, a nota leva também referenciasNFSe; com 1, 4 ou 5, não."
       },
       "observacao": "O cronograma não cita o item. No Anexo I 1.02, a regra E0904 cita só os subitens 17.12 e 10.05, além da operação com ente governamental.",
       "fontes": ["nota-tecnica", "anexo-i-1.02", "plugnotas"],

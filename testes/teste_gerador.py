@@ -25,7 +25,7 @@ import leiaute_nacional
 import plugnotas_nacional
 import tabelas_ibscbs
 from conferir_notas import comparar, conferir, formas, ler_pares, separar_por_leiaute
-from documentacao_api import ler_documentacao, nomes_no_xml, valores_da_descricao
+from documentacao_api import ler_documentacao, marcas_da_descricao, nomes_no_xml, valores_da_descricao
 from leitura_componente import ler_componente, ler_script
 from leitura_dos_insumos import ler_insumos, ler_lib
 from leitura_getrps import ler_getrps
@@ -65,6 +65,8 @@ conferir_caso("referência resolvida", "prestador.telefone.ddd" in campos)
 conferir_caso("valores tirados da descrição", campos["prestador.regime"]["valores"] == ["1", "2"])
 conferir_caso("valores do enum", campos["servico[].modo"]["valores"] == ["1", "2"])
 conferir_caso("padrão booleano", campos["servico[].retido.ativo"]["padrao"] == "false")
+conferir_caso("campo verdadeiro ou falso não herda os códigos do XML citados na descrição",
+              campos["servico[].retido.ativo"]["valores"] == ["true", "false"], str(campos["servico[].retido.ativo"]))
 conferir_caso("nome citado com no XML", nomes_no_xml(campos["servico[].codigo"]["descricao"]) == [("cTeste", "")])
 conferir_caso("sem nome quando a descrição não fala do XML", nomes_no_xml("Código do `cTeste`.") == [])
 conferir_caso("valores com traço longo", valores_da_descricao(" * `01` – Um\n * 2 - Dois") == ["01", "2"])
@@ -85,10 +87,14 @@ def conferir_marcas(titulo, caminho, esperadas):
     conferir_caso(titulo, marcas_de(caminho) == esperadas, str(marcas_de(caminho)))
 
 
-PAGAMENTO_NAO_ACEITO = {"naoAceito": {"item": "2.8", "detalhe": "Release 9, prevista para 24/12/2026 nos dois ambientes"}, "soComRtc009": True}
+PAGAMENTO_NAO_ACEITO = {"naoAceito": {"item": "2.8", "detalhe": "Release 9"}, "soComRtc009": True}
 TROCA_DA_REDUCAO = {"recusadoComRtc009": {"quando": "", "substitutos": [
     "servico[].ibscbs.ajuste", "servico[].ibscbs.percentualAjuste", "servico[].ibscbs.valorAjuste"]}}
-conferir_marcas("grupo ainda não aceito, com o item e o detalhe", "servico[].ibscbs.pagamentos", PAGAMENTO_NAO_ACEITO)
+conferir_marcas("grupo ainda não aceito, com o item e o detalhe, sem a data, que vem do cronograma", "servico[].ibscbs.pagamentos", PAGAMENTO_NAO_ACEITO)
+conferir_caso("data do release em outra redação também sai", [
+    marcas_da_descricao(f"Ainda não aceito pelo ambiente nacional (NT009 item 2.4{trecho}).")["naoAceito"]["detalhe"]
+    for trecho in (", Release 4 da Sefin, adiada para 15/01/2027", ", Release 4 em 15/01/2027", ", sem data definida", "")]
+    == ["Release 4 da Sefin", "", "sem data definida", ""])
 conferir_marcas("campo dentro do grupo herda a marca", "servico[].ibscbs.pagamentos[].numero", PAGAMENTO_NAO_ACEITO)
 conferir_marcas("valor que já é aceito num campo não aceito", "servico[].ibscbs.finalidade",
                 {"naoAceito": {"item": "2.2", "detalhe": "sem data de implantação", "exceto": ["0"]}})

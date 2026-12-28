@@ -62,6 +62,8 @@ const incoerentes = itens.filter((item) => !datasCombinam[item.situacao](item)
 conferir("as datas combinam com a situação", incoerentes.length === 0, ids(incoerentes));
 const futuras = itens.filter((item) => [item.restritaDesde, item.producaoDesde].some((data) => data > catalogo.conferidoEm));
 conferir("nenhuma liberação com data posterior à conferência", futuras.length === 0, ids(futuras));
+const vencidas = itens.filter((item) => item.previsao && item.previsao < catalogo.conferidoEm);
+conferir("nenhuma previsão anterior à conferência", vencidas.length === 0, ids(vencidas));
 const invertidas = itens.filter((item) => item.restritaDesde && item.producaoDesde && item.restritaDesde > item.producaoDesde);
 conferir("a produção nunca vem antes da produção restrita", invertidas.length === 0, ids(invertidas));
 const datasPorRelease = new Map();

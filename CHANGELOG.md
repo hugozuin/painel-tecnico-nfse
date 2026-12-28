@@ -1,5 +1,30 @@
 # Histórico de versões
 
+## 4.7.0 (dezembro de 2026): avisos recolhidos na relação IBS e CBS
+
+### Mudanças visíveis
+
+- **Relação IBS e CBS:** o aviso do Portal sobre o anexo VIII e a situação de cada
+  tabela na NT 009 ficam recolhidos numa linha abaixo da busca, **Avisos sobre
+  estas tabelas**, que abre com um clique.
+- **Situação da NT 009:** a Release 4 (item 2.4, Simples Nacional) passa a ter
+  previsão de 15/01/2027. O Portal a adiou em 24/12/2026, nos dois ambientes; o
+  quadro dele traz 15/01/2026, data que já passou.
+- Os itens 2.4 e 2.20 (tipo de operação) seguem a documentação nova da API: onde
+  vai cada campo do Simples Nacional e quando informar `tipoOperacao` e
+  `referenciasNFSe`.
+- O de-para e o validador deixam de repetir a data de release escrita na
+  documentação da API. A previsão vem só do cronograma do Portal.
+- Fontes conferidas de novo em 28/12/2026, sem arquivo novo no Portal.
+
+### Mudanças internas
+
+- O gerador só toma `true` e `false` como valores de campo booleano, mesmo que a
+  descrição cite também os códigos do XML.
+- Teste novo: nenhuma previsão do catálogo é anterior à conferência.
+- A capa do manual, que seguia em 4.3, passa a ler a versão do `package.json`. Um
+  teste cobra a mesma versão nela, no README, na ficha de governança e aqui.
+
 ## 4.6.1 (dezembro de 2026): situação do Emissor Web na NT 009
 
 ### Mudanças visíveis

@@ -5,7 +5,8 @@ própria descrição, o nome do campo no XML e o que ela diz da NT 009: campo ou
 valor ainda não aceito pelo Nacional, já liberado (com as datas), que só vale
 com versaoEsquema RTC009 ou que a API recusa com RTC009, com o substituto; e o
 atributo do XML que a API define, com o campo que decide. De cada grupo, traz
-também os campos que o esquema exige.
+também os campos que o esquema exige. A data prevista de um release não vem
+daqui, e sim do cronograma do Portal, em situacao-nt009.json.
 
 A marca de um grupo vale para tudo o que está dentro dele."""
 
@@ -19,6 +20,7 @@ MARCAS_DO_GRUPO = ("naoAceito", "liberado", "soComRtc009", "recusadoComRtc009")
 MARCAS_DA_NT009 = (*MARCAS_DO_GRUPO, "valoresSoComRtc009")
 
 NAO_ACEITO = re.compile(r"Ainda não aceito pelo ambiente nacional \(NT009 item ([\d.]+)(?:,\s*([^)]+))?\)")
+TRECHO_COM_DATA = re.compile(r",?\s*[^,]*\d{2}/\d{2}/\d{4}.*")
 EXCECAO_DO_NAO_ACEITO = re.compile(r"Hoje só `(\w+)`[^.\n]*é aceito")
 LIBERADO = re.compile(r"✅[^\n]*?\bitem ([\d.]+)[^\n]*?aceito na homologação[^\n]*?desde (\d{2}/\d{2}/\d{4})(?: e na produção desde (\d{2}/\d{2}/\d{4}))?")
 SO_COM_RTC009 = re.compile(SEM_RTC009 + r",? o (?:campo|grupo)(?: inteiro)? é ignorado")
@@ -92,8 +94,15 @@ def valores_da_descricao(descricao):
     return valores
 
 
+def valores_aceitos(no, descricao):
+    if no.get("enum"):
+        return [str(valor) for valor in no["enum"]]
+    valores = valores_da_descricao(descricao)
+    return [valor for valor in valores if valor in ("true", "false")] if no.get("type") == "boolean" else valores
+
+
 def descrever_campo(no, descricao):
-    valores = [str(valor) for valor in no.get("enum") or []] or valores_da_descricao(descricao)
+    valores = valores_aceitos(no, descricao)
     campo = {"tipo": no.get("type") or ""}
     if no.get("maxLength") is not None:
         campo["tamanho"] = no["maxLength"]
@@ -123,7 +132,7 @@ def marcas_da_descricao(descricao):
     nao_aceito = NAO_ACEITO.search(descricao)
     if nao_aceito:
         excecao = EXCECAO_DO_NAO_ACEITO.search(descricao)
-        marcas["naoAceito"] = {"item": nao_aceito.group(1), "detalhe": nao_aceito.group(2) or "",
+        marcas["naoAceito"] = {"item": nao_aceito.group(1), "detalhe": TRECHO_COM_DATA.sub("", nao_aceito.group(2) or ""),
                                **({"exceto": [excecao.group(1)]} if excecao else {})}
     liberado = LIBERADO.search(descricao)
     if liberado:

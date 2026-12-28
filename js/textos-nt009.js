@@ -32,7 +32,7 @@ function textoDoNaoAceito({ naoAceito: { item, detalhe, exceto }, soComRtc009 })
   const limite = exceto ? `Por enquanto, a API só aceita ${enumerar(exceto, "ou")}` : "Ainda não aceito pela API";
   const resposta = exceto ? "Outro valor volta com erro 400."
     : `${soComRtc009 ? "Com versaoEsquema RTC009, a" : "A"} API responde erro 400 se o campo for informado.`;
-  return `${limite} (NT 009, item ${item}): ${detalhe}. ${resposta}`;
+  return `${limite} (NT 009, item ${item})${detalhe ? `: ${detalhe}` : ""}. ${resposta}`;
 }
 
 const TEXTOS_DAS_MARCAS = {

@@ -1,6 +1,7 @@
 import { criar, aguardarDigitacao } from "../shared.js";
 import { carregarDefinicao } from "../definicoes.js";
 import { montarCartao } from "../componentes.js";
+import { blocoRecolhido } from "../info.js";
 import { buscarCst, buscarIndOp, buscarItens, todosOsIndOp } from "../relacao-ibscbs.js";
 import { criarCartoes } from "../cartoes-ibscbs.js";
 import { itensDaTabela, linhaDaSituacao, listaDeFontes } from "../situacao.js";
@@ -23,7 +24,7 @@ export async function montar(container) {
   const busca = criar("input", { type: "search", class: "text-input", spellcheck: false });
   const sugestoes = criar("datalist", { id: "sugestoesIbsCbs" });
   busca.setAttribute("list", "sugestoesIbsCbs");
-  const areaDaSituacao = criar("div", { class: "situacao-legenda" });
+  const avisos = criar("div", { class: "situacao-legenda" });
   const resultado = criar("div", { class: "ibscbs-resultado" });
 
   container.appendChild(montarCartao({}, [
@@ -31,7 +32,7 @@ export async function montar(container) {
     busca,
     sugestoes,
     criar("p", { class: "field-hint", texto: "Passe o mouse no ícone de cada código para ver a descrição." }),
-    areaDaSituacao
+    blocoRecolhido("Avisos sobre estas tabelas", [avisos], { classe: "avisos-recolhidos" })
   ]));
   container.appendChild(resultado);
   container.appendChild(cartoes.deTodosOsIndOp());
@@ -46,7 +47,7 @@ export async function montar(container) {
     busca.value = "";
     busca.placeholder = modo.dica;
     sugestoes.replaceChildren(...modo.opcoes().map(([codigo, descricao]) => criar("option", { value: codigo, label: descricao })));
-    areaDaSituacao.replaceChildren(...modo.situacao());
+    avisos.replaceChildren(...modo.avisos());
     desenhar();
     if (comFoco) busca.focus();
   }
@@ -70,24 +71,24 @@ export async function montar(container) {
 function modosDaBusca(dados, cartoes, avisoDaCorrelacao) {
   const situacaoDaTabela = (tabela, prefixo) => itensDaTabela(tabela)
     .flatMap((item) => [linhaDaSituacao(item, prefixo), criar("p", { class: "field-hint", texto: item.observacao })]);
-  const avisoDoAnexo = () => criar("p", { class: "aviso-caixa", texto: avisoDaCorrelacao });
+  const avisoDoAnexo = () => criar("p", { class: "field-hint", texto: avisoDaCorrelacao });
   return [
     {
       rotulo: "Item da LC 116", dica: "Digite o item (ex.: 01.01 ou 0101) ou parte da descrição", limite: 20,
       opcoes: () => Object.entries(dados.itens), buscar: (consulta) => buscarItens(dados, consulta), cartao: cartoes.doItem,
-      situacao: () => [avisoDoAnexo(), ...situacaoDaTabela("atividadesSN", "Coluna cAtvSN: ")]
+      avisos: () => [avisoDoAnexo(), ...situacaoDaTabela("atividadesSN", "Coluna cAtvSN: ")]
     },
     {
       rotulo: "Código de operação (indOp)", dica: "Digite o indOp (ex.: 100301) ou parte da descrição da operação", limite: 10,
       opcoes: () => todosOsIndOp(dados).map(([codigo, info]) => [codigo, info.tipoOperacao]),
       buscar: (consulta) => buscarIndOp(dados, consulta), cartao: cartoes.doIndOp,
-      situacao: () => [...situacaoDaTabela("indOp"), avisoDoAnexo()]
+      avisos: () => [...situacaoDaTabela("indOp"), avisoDoAnexo()]
     },
     {
       rotulo: "CST e cClassTrib", dica: "Digite o CST (ex.: 200), o cClassTrib (ex.: 200028) ou parte da descrição", limite: 10,
       opcoes: () => Object.entries(dados.cst).map(([codigo, { nome }]) => [codigo, nome]),
       buscar: (consulta) => buscarCst(dados, consulta), cartao: cartoes.doCst,
-      situacao: () => situacaoDaTabela("cClassTrib")
+      avisos: () => situacaoDaTabela("cClassTrib")
     }
   ];
 }

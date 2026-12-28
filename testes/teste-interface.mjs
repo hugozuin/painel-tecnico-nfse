@@ -445,8 +445,14 @@ conferir("atividade do Simples Nacional com a descrição e a situação do camp
   && dizASituacaoDaAtividade(estadoDoPopup().texto), estadoDoPopup().texto);
 tecla("Escape");
 const selosDaTela = () => [...document.querySelectorAll(".tela .situacao .badge")].map((selo) => selo.textContent).join();
-conferir("busca por item mostra o aviso do Portal e a situação da atividade", selosDaTela() === itensDaAtividade.map(rotuloDoItem).join()
-  && document.querySelector(".tela .aviso-caixa")?.textContent.includes("apenas um trabalho inicial"));
+const avisosDaTela = () => document.querySelector(".tela .avisos-recolhidos");
+const resumoDosAvisos = () => avisosDaTela()?.querySelector("summary");
+conferir("os avisos começam recolhidos numa linha, sem caixa de alerta", avisosDaTela()?.open === false
+  && resumoDosAvisos().textContent === "Avisos sobre estas tabelas" && !document.querySelector(".tela .aviso-caixa"));
+conferir("busca por item: os avisos trazem o do Portal e a situação da atividade", selosDaTela() === itensDaAtividade.map(rotuloDoItem).join()
+  && avisosDaTela()?.textContent.includes("apenas um trabalho inicial") && Boolean(avisosDaTela().querySelector(".situacao .info-icone")));
+resumoDosAvisos()?.click();
+conferir("um clique abre os avisos", avisosDaTela()?.open === true);
 const iconeClass = linha90.querySelector(".chips .info-icone");
 evento("mouseover", iconeClass);
 await esperar(30);
@@ -468,14 +474,17 @@ await digitar(document.querySelector('.tela input[type="search"]'), "030103");
 conferir("indOp só do Anexo C aparece com o aviso", document.querySelector(".ibscbs-resultado .card-header .badge")?.textContent === "Fora do anexo VII");
 const linhaDoIndOp = (codigo) => document.querySelector(`.recolhido tr[data-indop="${codigo}"]`)?.textContent || "";
 conferir("tabela completa marca o código novo e o que sai", linhaDoIndOp("020102").includes("Novo no anexo VII") && linhaDoIndOp("050201").endsWith("Sai"));
-conferir("busca por indOp mostra a situação e a vigência da tabela", selosDaTela() === "Em produção"
-  && document.querySelector(".tela").textContent.includes("Vigência a partir de 01/11/2026"));
+conferir("busca por indOp: os avisos trazem a situação e a vigência da tabela, e continuam abertos", selosDaTela() === "Em produção"
+  && avisosDaTela()?.textContent.includes("Vigência a partir de 01/11/2026") && avisosDaTela().textContent.includes("apenas um trabalho inicial")
+  && avisosDaTela().open);
+resumoDosAvisos()?.click();
 conferir("fontes da tela com endereço oficial", document.querySelectorAll('.tela .lista-de-fontes a[href^="https://www.gov.br/nfse/"]').length >= 4);
 await digitar(document.querySelector('.tela input[type="search"]'), "100301");
 conferir("regra das operações não onerosas e do exterior disponível", [...document.querySelectorAll(".recolhido")].at(-1)?.textContent.includes("100301"));
 [...document.querySelectorAll(".modo-botao")].find((b) => b.textContent.includes("CST")).click();
-conferir("trocar o modo da busca limpa o resultado e troca a situação", document.querySelector(".ibscbs-resultado").textContent === ""
-  && document.querySelector(".tela .situacao")?.textContent.includes("CST") && !document.querySelector(".tela .aviso-caixa"));
+conferir("trocar o modo da busca limpa o resultado e troca os avisos", document.querySelector(".ibscbs-resultado").textContent === ""
+  && document.querySelector(".tela .situacao")?.textContent.includes("CST") && !avisosDaTela()?.textContent.includes("trabalho inicial"));
+conferir("avisos fechados continuam fechados na troca", avisosDaTela()?.open === false && document.querySelectorAll(".tela .avisos-recolhidos").length === 1);
 const cartaoDoCst = () => document.querySelector(".ibscbs-resultado .card")?.textContent || "";
 await digitar(document.querySelector('.tela input[type="search"]'), "400");
 conferir("CST sem tributação avisa que o grupo e o cIndOp não se aplicam", cartaoDoCst().includes("Isenção") && cartaoDoCst().includes("Sem gIBSCBS e cIndOp")

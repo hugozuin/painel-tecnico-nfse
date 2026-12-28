@@ -334,13 +334,13 @@ itens da nota no projeto.
 | `id`, `item` | Identificador único e número na nota técnica. `item` fica vazio no que o cronograma traz fora da nota |
 | `situacao` | `producao`, `restrita`, `indisponivel` ou `naoConfirmado`; os rótulos ficam em `situacoes` |
 | `restritaDesde`, `producaoDesde` | Data em que entrou em cada ambiente, em `AAAA-MM-DD`; vazio quando não entrou ou quando a fonte não informa |
-| `previsao` | Data prevista no cronograma, só para o que ainda não entrou |
+| `previsao` | Data prevista no cronograma, só para o que ainda não entrou e nunca anterior a `conferidoEm` (há teste). Se o Portal errar a data, `observacao` explica qual vale |
 | `plugnotas.situacao` | `aceito`, `recusado`, `naoDepende` ou `naoConfirmado`; os rótulos ficam em `situacoesNoPlugNotas` |
 | `fontes` | Ids de `fontes`, no mesmo arquivo, cada uma com endereço, data da página e data da conferência. `aviso`, quando há, é a ressalva do Portal, que a tela e o validador repetem |
 | `tags` | Tags ligadas ao item. Caminho completo vale só para a tag; terminado em `/`, vale para o grupo inteiro; nome sem barra vale para toda tag com esse nome. Entre dois itens, vale o caminho mais específico |
 | `regras` | Códigos de regra do item cuja tag não pertence a ele |
 | `rotas` | Ids de `rotas-nacional.json` afetadas |
-| `tabelas` | Tabelas da tela Relação IBS e CBS que o item explica: `indOp`, `atividadesSN` ou `cClassTrib`. A tela mostra a situação e a `observacao` do item |
+| `tabelas` | Tabelas da tela Relação IBS e CBS que o item explica: `indOp`, `atividadesSN` ou `cClassTrib`. A tela mostra a situação e a `observacao` do item em **Avisos sobre estas tabelas** |
 | `mudancas` | Tags que mudaram de lugar ou de nome, com o caminho no leiaute 1.01 (`de`) e no 1.02 (`para`). Num grupo, as tags de dentro acompanham quando existem no destino com o mesmo nome. `para` vazio é tag que saiu, e aí `detalhe` explica. `fonte` só quando não for a nota técnica |
 
 `regrasDesligadas` lista as regras que o Portal desligou depois de publicar o
@@ -361,7 +361,8 @@ Quando o Portal publicar um release, uma versão da nota ou um anexo novo:
 1. **Páginas.** Leia o
    [cronograma](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/cronograma-das-releases-da-nota-tecnica-009),
    as páginas de documentação de produção e de produção restrita e o campo
-   `versaoEsquema` da documentação da API.
+   `versaoEsquema` da documentação da API. Abra o cronograma no navegador: o
+   quadro com as datas não vem no texto extraído da página.
 2. **Fontes.** Em `fontes/nacional/fontes.json`, troque `arquivo`, `url`,
    `titulo` e `publicadoEm` do papel que mudou e apague o arquivo antigo. No
    anexo VII, o arquivo atual passa ao papel `anexo-vii-anterior`.

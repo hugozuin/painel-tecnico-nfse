@@ -107,6 +107,8 @@ const naoAceito = Object.keys(plugnotas.campos).find((campo) => plugnotas.campos
 conferir("campo ainda não aceito cita o item da nota", marcasDe(naoAceito)[0].startsWith(`Ainda não aceito pela API (NT 009, item ${plugnotas.campos[naoAceito].naoAceito.item}): `), marcasDe(naoAceito)[0]);
 conferir("campo que só aceita um valor", textosDasMarcas({ naoAceito: { item: "9.9", detalhe: "sem data", exceto: ["0"] } }).join()
   === "Por enquanto, a API só aceita 0 (NT 009, item 9.9): sem data. Outro valor volta com erro 400.");
+conferir("campo ainda não aceito sem mais detalhe na documentação", textosDasMarcas({ naoAceito: { item: "9.9", detalhe: "" } }).join()
+  === "Ainda não aceito pela API (NT 009, item 9.9). A API responde erro 400 se o campo for informado.");
 conferir("campo liberado com as datas", marcasDe("servico[].evento.codigoCidade")[0] === "Liberado pela Sefin (NT 009, item 2.14): homologação em 24/11/2026 e produção em 08/12/2026.");
 conferir("campo que a API ignora sem RTC009", marcasDe("servico[].evento.codigoCidade")[1] === "Só vale com versaoEsquema RTC009. Sem ele, a API ignora o campo, sem erro.");
 conferir("valor que só vale com RTC009", marcasDe("servico[].infExterior.modoPrestacao").at(-1) === "O valor 5 só vale com versaoEsquema RTC009. Sem ele, a API responde erro 400.");

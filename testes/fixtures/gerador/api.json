@@ -34,7 +34,7 @@
                   "properties": {
                     "valor": { "type": "number" },
                     "aliquota": { "type": "number" },
-                    "ativo": { "type": "boolean", "default": false },
+                    "ativo": { "type": "boolean", "default": false, "description": "Retido no teste:\n * `true` - Sim.\n * `false` - Não.\n\n**No teste:** a API preenche o `tpTeste` do XML a partir deste campo:\n * `1` - Não retido\n * `2` - Retido" },
                     "a": { "type": "number" },
                     "b": { "type": "number" }
                   }
