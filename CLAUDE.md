@@ -1145,9 +1145,9 @@ GET  /certificado   GET /certificado/{idCertificadoOrCpfCnpj}
   - **CNPJ alfanumérico.** O Nacional aceita desde 10/08/2026, mas a
     documentação da API só cita letras no CNPJ de NF-e e NFC-e. Máscaras,
     `somenteNumeros` e validador seguem só com dígitos até a confirmação.
-  - **Release 4** (item 2.4, Simples Nacional), adiada em 24/12/2026 para
-    15/01/2027 (o quadro do Portal traz 2026, ano que já não vale): quando entrar,
-    seguir o passo a passo de `definicoes/README.md`.
+  - **Release 4** (item 2.4, Simples Nacional), adiada em 24/12/2026 e prevista
+    para 15/01/2027, embora o quadro do Portal traga 15/01/2026, data que já
+    passou: quando entrar, seguir o passo a passo de `definicoes/README.md`.
 - `camposPrefeitura` via `@`: o formato do campo no JSON não está na
   documentação; o de-para mostra o nome do campo do dataset.
 - `relatorio-geracao.json`, em `leiautes`, lista as tags do 1.01 cujo destino a
