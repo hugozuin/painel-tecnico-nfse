@@ -92,8 +92,15 @@ def valores_da_descricao(descricao):
     return valores
 
 
+def valores_aceitos(no, descricao):
+    if no.get("enum"):
+        return [str(valor) for valor in no["enum"]]
+    valores = valores_da_descricao(descricao)
+    return [valor for valor in valores if valor in ("true", "false")] if no.get("type") == "boolean" else valores
+
+
 def descrever_campo(no, descricao):
-    valores = [str(valor) for valor in no.get("enum") or []] or valores_da_descricao(descricao)
+    valores = valores_aceitos(no, descricao)
     campo = {"tipo": no.get("type") or ""}
     if no.get("maxLength") is not None:
         campo["tamanho"] = no["maxLength"]

@@ -65,6 +65,8 @@ conferir_caso("referência resolvida", "prestador.telefone.ddd" in campos)
 conferir_caso("valores tirados da descrição", campos["prestador.regime"]["valores"] == ["1", "2"])
 conferir_caso("valores do enum", campos["servico[].modo"]["valores"] == ["1", "2"])
 conferir_caso("padrão booleano", campos["servico[].retido.ativo"]["padrao"] == "false")
+conferir_caso("campo verdadeiro ou falso não herda os códigos do XML citados na descrição",
+              campos["servico[].retido.ativo"]["valores"] == ["true", "false"], str(campos["servico[].retido.ativo"]))
 conferir_caso("nome citado com no XML", nomes_no_xml(campos["servico[].codigo"]["descricao"]) == [("cTeste", "")])
 conferir_caso("sem nome quando a descrição não fala do XML", nomes_no_xml("Código do `cTeste`.") == [])
 conferir_caso("valores com traço longo", valores_da_descricao(" * `01` – Um\n * 2 - Dois") == ["01", "2"])
