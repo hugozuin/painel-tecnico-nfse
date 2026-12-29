@@ -4,6 +4,7 @@ import { preenchido } from "./caminhos.js";
 import { regraDoAnexo } from "./contexto.js";
 
 const TITULO = "JSON sem o grupo ibscbs";
+const FORA_DO_REGIME_REGULAR = "optante do Simples Nacional fora do regime regular do IBS e da CBS";
 
 export const dataDaRegra = (regra) => (regra.match(/(\d{2})\/(\d{2})\/(\d{4})/) || []).slice(1).reverse().join("-");
 
@@ -55,11 +56,11 @@ function prazoDoAto(subitem, optante, { ato, prazos, plataformaDigital }) {
     return { data: datas[0], texto: `Pelo ${ato}, o destaque do IBS e da CBS começa entre ${dataBrasileira(datas[0])} e ${dataBrasileira(datas.at(-1))}, conforme o serviço.` };
   }
   const data = optante ? prazo.simplesNacional : prazo.desde;
-  const outros = [["optante do Simples Nacional", optante === undefined ? prazo.simplesNacional : data], ["plataforma digital", plataformaDigital]]
+  const outros = [["no regime regular", prazo.desde], [FORA_DO_REGIME_REGULAR, optante === undefined ? prazo.simplesNacional : data], ["plataforma digital", plataformaDigital]]
     .filter(([, outra]) => outra !== data).map(([quem, outra]) => `${quem}: ${dataBrasileira(outra)}`);
   return {
     data,
     texto: `Pelo ${ato}, o destaque do IBS e da CBS no subitem ${subitem.slice(0, 2)}.${subitem.slice(2)} é obrigatório a partir de ${dataBrasileira(data)}${
-      optante ? " para optante do Simples Nacional" : ""}${outros.length ? ` (${outros.join("; ")})` : ""}.`
+      data === prazo.desde ? "" : ` para ${FORA_DO_REGIME_REGULAR}`}${outros.length ? ` (${outros.join("; ")})` : ""}.`
   };
 }
