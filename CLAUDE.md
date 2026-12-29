@@ -117,8 +117,8 @@ valem junto dela, menos `--notas`. Sem `--notas`, vale o último
   na Vercel, região `gru1` (`regions` do `vercel.json`), Node `24.x` (campo
   `engines` do `package.json`; a Vercel descontinua o Node 20 para builds e
   funções em 01/10/2026).
-- **Biblioteca no navegador:** node-forge 1.4.4 vendorizado em
-  `assets/vendor/forge-1.4.4.min.js` (licença em `forge-1.4.4-LICENSE.txt`), carregado
+- **Biblioteca no navegador:** node-forge 1.6.0 vendorizado em
+  `assets/vendor/forge-1.6.0.min.js` (licença em `forge-1.6.0-LICENSE.txt`), carregado
   sob demanda com SRI (`BIBLIOTECA_FORGE` em `js/certificado.js`) só para ler o
   certificado A1. Nada vem de CDN. Para atualizar: trocar o arquivo e o nome com
   a nova versão, a versão em `testes/package.json` e rodar `npm install` em
@@ -135,7 +135,7 @@ valem junto dela, menos `--notas`. Sem `--notas`, vale o último
 - **Ferramentas (fora do site):** Python com openpyxl no gerador, que também
   chama o Node para executar as props da lib (`executar_lib.cjs`); reportlab e
   svglib no manual.
-- **Testes:** Node com jsdom 30.1.0 e node-forge 1.4.4 (`testes/package.json`);
+- **Testes:** Node com jsdom 30.1.0 e node-forge 1.6.0 (`testes/package.json`);
   Python com openpyxl em `testes/teste_fontes.py`.
 - **Pipeline:** GitHub Actions (`.github/workflows/verificacao.yml`) a cada
   push e pull request: `npm test` com o histórico completo,
@@ -160,7 +160,7 @@ index.html              estrutura, cabeçalho (Logs, Documentação, tema), menu
 styles.css              padrão visual do design system da TecnoSpeed: tema claro e escuro com tokens da marca (índigo, Quicksand)
 assets/                 logo.svg e logoicon.svg (brancos), favicon.svg (fundo índigo); logoicon.svg não é usado
                         pelo site e fica como arquivo-fonte da identidade
-assets/vendor/          forge-1.4.4.min.js, quicksand-v37-*.woff2 e as licenças, todos com a versão no nome
+assets/vendor/          forge-1.6.0.min.js, quicksand-v37-*.woff2 e as licenças, todos com a versão no nome
 js/app.js               catálogo de telas, menu, título e legenda de cada tela, roteamento por hash, painel de logs
                         (assina o registro da sessão e desenha linhas e contadores);
                         carrega o código de cada tela com import() só quando ela é aberta (mapa TELAS), monta o

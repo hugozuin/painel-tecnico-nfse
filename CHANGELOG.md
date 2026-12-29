@@ -19,6 +19,11 @@
 
 - O passo a passo de `definicoes/README.md` inclui os atos publicados no site do
   Comitê Gestor do IBS, de onde saem os prazos.
+- node-forge, que lê o certificado A1 no navegador, atualizado de 1.4.4 para
+  1.6.0. Os avisos de segurança publicados até 29/12/2026 tratam de partes que o
+  painel não usa (validação de certificados, TLS, HTTP, formulários e AES-GCM),
+  mas reprovavam o `npm audit` do pipeline. A leitura do A1 não muda, nem em
+  RC2-40, e o teste exige a 1.6.0 ou superior.
 
 ## 4.8.0 (dezembro de 2026): tipo de operação no validador
 

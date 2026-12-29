@@ -62,7 +62,7 @@ for (const [nome, padrao] of Object.entries(SINKS_PROIBIDOS)) {
 }
 
 console.log("\n== integridade do forge ==");
-const SHA256_FORGE = "e64fd9dd00bb88575756b497d7426019e4eb4a9c20422f7ea122c09466b31ab8";
+const SHA256_FORGE = "2a5aded02d0018b40fcd0c0075973196da63d76ac9355dc3c6925ab41e976e60";
 const domCertificado = new JSDOM('<!DOCTYPE html><div id="tela"></div>', { url: "https://painel.local/" });
 global.window = domCertificado.window;
 global.document = domCertificado.window.document;
@@ -71,14 +71,14 @@ const versaoForgeDosTestes = JSON.parse(readFileSync("testes/package.json", "utf
 conferir("forge existe no caminho que a tela carrega", existsSync(BIBLIOTECA_FORGE.endereco), BIBLIOTECA_FORGE.endereco);
 conferir("nenhuma cópia sem versão no nome", !existsSync("assets/vendor/forge.min.js"));
 conferir("nome do arquivo traz a versão do node-forge dos testes", BIBLIOTECA_FORGE.endereco.endsWith(`forge-${versaoForgeDosTestes}.min.js`), versaoForgeDosTestes);
-const FORGE_SEM_AVISOS_CONHECIDOS = "1.4.4";
+const FORGE_SEM_AVISOS_CONHECIDOS = "1.6.0";
 const compararVersoes = (a, b) => {
   const partesA = a.split(".").map(Number);
   const partesB = b.split(".").map(Number);
   for (let indice = 0; indice < 3; indice++) if (partesA[indice] !== partesB[indice]) return partesA[indice] - partesB[indice];
   return 0;
 };
-conferir(`forge na ${FORGE_SEM_AVISOS_CONHECIDOS} ou superior (avisos de segurança até a 1.4.3 corrigidos)`,
+conferir(`forge na ${FORGE_SEM_AVISOS_CONHECIDOS} ou superior (avisos de segurança publicados até 29/12/2026 corrigidos)`,
   compararVersoes(versaoForgeDosTestes, FORGE_SEM_AVISOS_CONHECIDOS) >= 0, versaoForgeDosTestes);
 const licencaForge = `assets/vendor/forge-${versaoForgeDosTestes}-LICENSE.txt`;
 conferir("licença do forge ao lado do arquivo, com a mesma versão no nome", existsSync(licencaForge), licencaForge);
