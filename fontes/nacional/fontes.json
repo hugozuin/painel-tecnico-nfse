@@ -105,9 +105,9 @@
       "titulo": "Tabela de CST e cClassTrib do IBS e da CBS (SVRS)",
       "arquivo": "tabela-cst-cclasstrib-svrs.json",
       "url": "https://dfe-portal.svrs.rs.gov.br/DFE/ClassificacaoTributaria",
-      "publicadoEm": "2026-10-30",
-      "baixadoEm": "2026-12-22",
-      "sha256": "a6247d969a7aa07fd4104c2948d265fd5dd7abcf2e256a850d25d81181535d1f"
+      "publicadoEm": "2026-12-01",
+      "baixadoEm": "2026-12-29",
+      "sha256": "9d0eb45444868ce4bb020fadf778a5cfc97189da476656460a9c060aa315a2c6"
     }
   ]
 }

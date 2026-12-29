@@ -10,7 +10,7 @@ Operações em lote na API PlugNotas, consultas ao Ambiente Nacional da NFS-e,
 de-para do XML do Nacional, relação IBS e CBS e validação do JSON de emissão,
 num único painel que roda no navegador.
 
-![Versão](https://img.shields.io/badge/vers%C3%A3o-4.8.0-4f46e5)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-4.8.1-4f46e5)
 ![Node](https://img.shields.io/badge/node-24.x-339933?logo=node.js&logoColor=white)
 ![Hospedagem](https://img.shields.io/badge/hospedagem-Vercel%20gru1-000000?logo=vercel&logoColor=white)
 ![Build](https://img.shields.io/badge/build-nenhum-6b7280)
@@ -178,7 +178,7 @@ flowchart LR
 |---|---|
 | Front-end | HTML, CSS e JavaScript em módulos ES nativos, sem framework e sem build |
 | Funções | Node.js 24 na Vercel, região `gru1` (São Paulo) |
-| Biblioteca no navegador | node-forge 1.4.4, vendorizado e carregado com SRI só para ler o A1 |
+| Biblioteca no navegador | node-forge 1.6.0, vendorizado e carregado com SRI só para ler o A1 |
 | Fonte | Quicksand, servida pelo próprio site |
 | Dados | JSON versionados em `definicoes/` |
 | Ferramentas | Python 3.10+ (openpyxl, reportlab e svglib), fora do site |

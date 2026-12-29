@@ -117,8 +117,8 @@ valem junto dela, menos `--notas`. Sem `--notas`, vale o último
   na Vercel, região `gru1` (`regions` do `vercel.json`), Node `24.x` (campo
   `engines` do `package.json`; a Vercel descontinua o Node 20 para builds e
   funções em 01/10/2026).
-- **Biblioteca no navegador:** node-forge 1.4.4 vendorizado em
-  `assets/vendor/forge-1.4.4.min.js` (licença em `forge-1.4.4-LICENSE.txt`), carregado
+- **Biblioteca no navegador:** node-forge 1.6.0 vendorizado em
+  `assets/vendor/forge-1.6.0.min.js` (licença em `forge-1.6.0-LICENSE.txt`), carregado
   sob demanda com SRI (`BIBLIOTECA_FORGE` em `js/certificado.js`) só para ler o
   certificado A1. Nada vem de CDN. Para atualizar: trocar o arquivo e o nome com
   a nova versão, a versão em `testes/package.json` e rodar `npm install` em
@@ -135,7 +135,7 @@ valem junto dela, menos `--notas`. Sem `--notas`, vale o último
 - **Ferramentas (fora do site):** Python com openpyxl no gerador, que também
   chama o Node para executar as props da lib (`executar_lib.cjs`); reportlab e
   svglib no manual.
-- **Testes:** Node com jsdom 30.1.0 e node-forge 1.4.4 (`testes/package.json`);
+- **Testes:** Node com jsdom 30.1.0 e node-forge 1.6.0 (`testes/package.json`);
   Python com openpyxl em `testes/teste_fontes.py`.
 - **Pipeline:** GitHub Actions (`.github/workflows/verificacao.yml`) a cada
   push e pull request: `npm test` com o histórico completo,
@@ -160,7 +160,7 @@ index.html              estrutura, cabeçalho (Logs, Documentação, tema), menu
 styles.css              padrão visual do design system da TecnoSpeed: tema claro e escuro com tokens da marca (índigo, Quicksand)
 assets/                 logo.svg e logoicon.svg (brancos), favicon.svg (fundo índigo); logoicon.svg não é usado
                         pelo site e fica como arquivo-fonte da identidade
-assets/vendor/          forge-1.4.4.min.js, quicksand-v37-*.woff2 e as licenças, todos com a versão no nome
+assets/vendor/          forge-1.6.0.min.js, quicksand-v37-*.woff2 e as licenças, todos com a versão no nome
 js/app.js               catálogo de telas, menu, título e legenda de cada tela, roteamento por hash, painel de logs
                         (assina o registro da sessão e desenha linhas e contadores);
                         carrega o código de cada tela com import() só quando ela é aberta (mapa TELAS), monta o
@@ -711,11 +711,11 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
   dos códigos da tag e tamanho da documentação acima do leiaute.
 - Regra cujo caminho difere entre o leiaute e a aba de regras é associada por
   semelhança e marcada com `caminhoNaAbaDeRegras`.
-- Volume na geração de 23/12/2026: 1.01 com 416 tags, 438 regras e 202 das 248
+- Volume na geração de 29/12/2026: 1.01 com 416 tags, 438 regras e 202 das 248
   folhas da DPS com campo do JSON (67 confirmadas em notas), 24 com
   inconsistência; 1.02 com 455 tags, 562 regras e 243 das 268 folhas (60
   confirmadas pelas notas dele e 22 só pelas do 1.01), 18 com inconsistência; 40
-  indOp, 209 itens, 731 NBS, 173 cClassTrib e 1.607 relações.
+  indOp, 209 itens, 731 NBS, 182 cClassTrib e 1.607 relações.
 - `ferramentas/relatorio-geracao.json` traz a cobertura e as lacunas da última
   geração; `ferramentas/conferencia-notas.json`, o resultado agregado da
   conferência, por leiaute.
@@ -777,7 +777,10 @@ Tempo limite das chamadas ao PlugNotas: `TEMPO_LIMITE_MS` = 120 s.
   competência a partir de 01/10/2026) ou quando chegou o prazo do Ato Conjunto
   RFB/CGIBS para o serviço; antes disso, informação. Nunca erro: o Portal diz
   que a falta não rejeita a nota até 31/12/2026. Os prazos ficam em
-  `prazoDoIbsCbs`, no `regras-validacao.json`.
+  `prazoDoIbsCbs`, no `regras-validacao.json`. O do optante do Simples Nacional
+  só vale fora do regime regular do IBS e da CBS; o JSON não diz isso, e o achado
+  dá as duas datas. Ato novo sai no site do Comitê Gestor do IBS, não no Portal
+  da NFS-e (passo a passo em `definicoes/README.md`).
 - Achado ligado a item da NT 009 leva a situação do item e o escopo "Vale só
   para nota emitida pelo Nacional.", porque o JSON não diz se a nota sai pelo
   Nacional ou pelo padrão municipal, e parte dos campos existe nos dois.
@@ -1139,7 +1142,9 @@ GET  /certificado   GET /certificado/{idCertificadoOrCpfCnpj}
   - **Virada de 2027.** O Portal garante que a falta do grupo `ibscbs` não rejeita
     a nota até 31/12/2026. Depois disso, conferir o que ele diz e rever a
     severidade e o texto do achado (seção 5.8 e `orientacao`, em
-    `regras-validacao.json`).
+    `regras-validacao.json`). Conferir também os atos conjuntos: no comunicado de
+    23/12/2026, a Receita e o Comitê Gestor avisaram que ainda vão ajustar atos já
+    publicados.
   - **Insumos.** A leitura da lib é a de 29/09/2026, sem RTC009, e o componente
     ainda não tem o mapeamento do 1.02 nem `Mapping.json` (conferido em
     23/12/2026). O Hugo não tem como rodar o passo da lib (informado em
@@ -1153,7 +1158,9 @@ GET  /certificado   GET /certificado/{idCertificadoOrCpfCnpj}
     `somenteNumeros` e validador seguem só com dígitos até a confirmação.
   - **Release 4** (item 2.4, Simples Nacional), adiada em 24/12/2026 e prevista
     para 15/01/2027, embora o quadro do Portal traga 15/01/2026, data que já
-    passou: quando entrar, seguir o passo a passo de `definicoes/README.md`.
+    passou: quando entrar, seguir o passo a passo de `definicoes/README.md`. Com
+    ela, `prestador.regimeApuracaoIBSCBSSN` passa a dizer se o optante está no
+    regime regular, e o prazo do grupo `ibscbs` dele pode sair do JSON.
 - `camposPrefeitura` via `@`: o formato do campo no JSON não está na
   documentação; o de-para mostra o nome do campo do dataset.
 - `relatorio-geracao.json`, em `leiautes`, lista as tags do 1.01 cujo destino a

@@ -294,12 +294,19 @@ não diz onde é executada só vira `erro` com a documentação da API.
 para o validador sugerir a correção.
 
 `prazoDoIbsCbs` guarda os prazos do Ato Conjunto RFB/CGIBS nº 4/2026, com a
-redação do nº 7/2026, para o achado "JSON sem o grupo ibscbs". Em `prazos`,
-`servicos` traz os prefixos do código do serviço, e vale a primeira linha que
-serve; a última, com o prefixo vazio, cobre os demais. `simplesNacional` é a data
-do optante, e `plataformaDigital`, a dos serviços de plataforma, que o JSON não
-identifica. `orientacao` é o que o Portal informou sobre a rejeição. Ato novo só
-muda esse bloco.
+redação dos nº 7/2026 e nº 27/2026, para o achado "JSON sem o grupo ibscbs". Em
+`prazos`, `servicos` traz os prefixos do código do serviço, e vale a primeira
+linha que serve; a última, com o prefixo vazio, cobre os demais. `desde` é a data
+do serviço, e `simplesNacional`, a do optante fora do regime regular do IBS e da
+CBS. O JSON não diz se o optante escolheu o regime regular, e o achado dá as duas
+datas. `plataformaDigital` é a dos serviços de plataforma, que o JSON também não
+identifica. `orientacao` é o que o Portal informou sobre a rejeição.
+
+Ato novo só muda esse bloco, com a data em `conferidoEm`. Ele não sai no Portal
+da NFS-e: confira os [atos conjuntos](https://www.cgibs.gov.br/atos-conjuntos),
+no site do Comitê Gestor do IBS, e o
+[cronograma da Receita](https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/reforma-tributaria-do-consumo/orientacoes-da-reforma-tributaria/cronograma),
+que traz as datas já consolidadas.
 
 > [!CAUTION]
 > Regra sem fonte documentada não entra. Nada de conhecimento geral: se não for
@@ -362,7 +369,11 @@ Quando o Portal publicar um release, uma versão da nota ou um anexo novo:
    [cronograma](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/atualizacoes-e-implantacoes/cronograma-das-releases-da-nota-tecnica-009),
    as páginas de documentação de produção e de produção restrita e o campo
    `versaoEsquema` da documentação da API. Abra o cronograma no navegador: o
-   quadro com as datas não vem no texto extraído da página.
+   quadro com as datas não vem no texto extraído da página. Leia também os
+   [atos conjuntos](https://www.cgibs.gov.br/atos-conjuntos) e os
+   [atos técnicos](https://www.cgibs.gov.br/atos-tecnicos-conjuntos) do Comitê
+   Gestor do IBS e da Receita: os prazos do IBS e da CBS saem ali, não no Portal
+   da NFS-e, e ficam em `prazoDoIbsCbs`.
 2. **Fontes.** Em `fontes/nacional/fontes.json`, troque `arquivo`, `url`,
    `titulo` e `publicadoEm` do papel que mudou e apague o arquivo antigo. No
    anexo VII, o arquivo atual passa ao papel `anexo-vii-anterior`.

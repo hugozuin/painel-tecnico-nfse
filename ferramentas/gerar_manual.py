@@ -270,7 +270,7 @@ def construir():
         ["Alíquota do ISS, retenções, locação, condomínio, ajuste da base, evento, endereço, comércio exterior e "
          "tipo de operação", "Anexo I do leiaute da nota, com o código da regra"],
         ["Soma das contribuições em vRetCSLL e código de tpRetPisCofins", "Lib do PlugNotas, script do Nacional e Anexo I"],
-        ["Grupo ibscbs ausente ou fora de servico[]", "Anexo I, Ato Conjunto RFB/CGIBS nº 7/2026, Portal e documentação da API"],
+        ["Grupo ibscbs ausente ou fora de servico[]", "Anexo I, Ato Conjunto RFB/CGIBS nº 4/2026 e alterações, Portal e documentação da API"],
         ["CST, cClassTrib e indOp", "Tabela oficial de CST e cClassTrib, anexos VII e VIII e Anexo I"],
         ["Valores e tamanhos aceitos pela documentação da API", "Documentação da API do PlugNotas"],
         ["Conversão de código pela lib, número enviado como texto e campo documentado que a lib não lê", "Lib do PlugNotas"],
