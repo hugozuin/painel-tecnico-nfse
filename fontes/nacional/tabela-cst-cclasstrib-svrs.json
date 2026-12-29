@@ -105,7 +105,7 @@
     "IndEstornoCred": false,
     "IndNfse": true,
     "IndNfsvia": false,
-    "DthPublicacao": "2026-10-01T00:00:00",
+    "DthPublicacao": "2026-12-01T00:00:00",
     "DthIniVig": "2026-01-01T00:00:00",
     "DthFimVig": null,
     "TexUrlLegislacao": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art4"
@@ -499,8 +499,8 @@
    },
    {
     "CodClassTrib": "200015",
-    "NomeClassTrib": "Venda de automóveis de passageiros de fabricação nacional de, no mínimo, 4 (quatro) portas, inclusive a de acesso ao bagageiro, quando adquiridos por motoristas profissionais que exerçam, comprovadamente, em automóvel de sua propriedade, atividade de condutor autônomo de passageiros, na condição de titular de autorização, permissão ou concessão do poder público, e que destinem o automóvel à utilização na categoria de aluguel (táxi), ou por pessoas com deficiência física, visual, auditiva, deficiência mental severa ou profunda, transtorno do espectro autista, com prejuízos na comunicação social e em padrões restritos ou repetitivos de comportamento de nível moderado ou grave, nos termos da legislação relativa à matéria, observado o disposto no art. 149 da Lei Complementar nº 214, de 2025.",
-    "NomeReduzido": "Venda de automóveis de passageiros de fabricação nacional adquiridos por motoristas profissionais ou pessoas com deficiência",
+    "NomeClassTrib": "Venda de automóveis de passageiros de fabricação nacional de, no mínimo, 4 (quatro) portas, inclusive a de acesso ao bagageiro, quando adquiridos por motoristas profissionais que exerçam, comprovadamente, em automóvel de sua propriedade, atividade de condutor autônomo de passageiros, na condição de titular de autorização, permissão ou concessão do poder público, e que destinem o automóvel à utilização na categoria de aluguel (táxi), observado o disposto no art. 149 da Lei Complementar nº 214, de 2025.",
+    "NomeReduzido": "Venda de automóveis de passageiros de fabricação nacional adquiridos por motoristas profissionais",
     "PercRedIbs": 100.0,
     "PercRedCbs": 100.0,
     "IndTribRegular": false,
@@ -508,7 +508,7 @@
     "IndEstornoCred": false,
     "IndNfse": false,
     "IndNfsvia": false,
-    "DthPublicacao": "2026-06-22T00:00:00",
+    "DthPublicacao": "2026-12-01T00:00:00",
     "DthIniVig": "2025-05-05T00:00:00",
     "DthFimVig": null,
     "TexUrlLegislacao": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art149"
@@ -780,7 +780,7 @@
     "IndEstornoCred": false,
     "IndNfse": false,
     "IndNfsvia": false,
-    "DthPublicacao": "2026-06-22T00:00:00",
+    "DthPublicacao": "2026-12-01T00:00:00",
     "DthIniVig": "2025-05-05T00:00:00",
     "DthFimVig": null,
     "TexUrlLegislacao": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art133"
@@ -1168,6 +1168,54 @@
     "DthIniVig": "2026-01-01T00:00:00",
     "DthFimVig": null,
     "TexUrlLegislacao": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art127"
+   },
+   {
+    "CodClassTrib": "200057",
+    "NomeClassTrib": "Venda de automóveis de passageiros de fabricação nacional de, no mínimo, 4 (quatro) portas, inclusive a de acesso ao bagageiro, quando adquiridos por pessoas com deficiência física, visual ou auditiva, com aplicação de alíquota zero sobre todo o preço de venda, observado o disposto no art. 149 da Lei Complementar nº 214, de 2025.",
+    "NomeReduzido": "Venda de automóveis de passageiros de fabricação nacional adquiridos por pessoas com deficiência física, visual ou auditiva",
+    "PercRedIbs": 100.0,
+    "PercRedCbs": 100.0,
+    "IndTribRegular": false,
+    "IndPermiteCredPres": false,
+    "IndEstornoCred": false,
+    "IndNfse": false,
+    "IndNfsvia": false,
+    "DthPublicacao": "2026-12-01T00:00:00",
+    "DthIniVig": "2026-01-01T00:00:00",
+    "DthFimVig": null,
+    "TexUrlLegislacao": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art149"
+   },
+   {
+    "CodClassTrib": "200058",
+    "NomeClassTrib": "Venda de automóveis de passageiros de fabricação nacional de, no mínimo, 4 (quatro) portas, inclusive a de acesso ao bagageiro, quando adquiridos por pessoas com deficiência mental severa ou profunda, com aplicação de alíquota zero sobre todo o preço de venda, observado o disposto no art. 149 da Lei Complementar nº 214, de 2025.",
+    "NomeReduzido": "Venda de automóveis de passageiros de fabricação nacional adquiridos por pessoas com deficiência mental severa ou profunda",
+    "PercRedIbs": 100.0,
+    "PercRedCbs": 100.0,
+    "IndTribRegular": false,
+    "IndPermiteCredPres": false,
+    "IndEstornoCred": false,
+    "IndNfse": false,
+    "IndNfsvia": false,
+    "DthPublicacao": "2026-12-01T00:00:00",
+    "DthIniVig": "2026-01-01T00:00:00",
+    "DthFimVig": null,
+    "TexUrlLegislacao": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art149"
+   },
+   {
+    "CodClassTrib": "200059",
+    "NomeClassTrib": "Venda de automóveis de passageiros de fabricação nacional de, no mínimo, 4 (quatro) portas, inclusive a de acesso ao bagageiro, quando adquiridos por pessoas com transtorno do espectro autista, com aplicação de alíquota zero sobre todo o preço de venda, observado o disposto no art. 149 da Lei Complementar nº 214, de 2025.",
+    "NomeReduzido": "Venda de automóveis de passageiros de fabricação nacional adquiridos por pessoas com transtorno do espectro autista",
+    "PercRedIbs": 100.0,
+    "PercRedCbs": 100.0,
+    "IndTribRegular": false,
+    "IndPermiteCredPres": false,
+    "IndEstornoCred": false,
+    "IndNfse": false,
+    "IndNfsvia": false,
+    "DthPublicacao": "2026-12-01T00:00:00",
+    "DthIniVig": "2026-01-01T00:00:00",
+    "DthFimVig": null,
+    "TexUrlLegislacao": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art149"
    }
   ]
  },
@@ -1857,7 +1905,7 @@
     "IndEstornoCred": true,
     "IndNfse": true,
     "IndNfsvia": false,
-    "DthPublicacao": "2026-10-30T12:41:27.383",
+    "DthPublicacao": "2026-12-01T00:00:00",
     "DthIniVig": "2025-09-30T15:52:36.277",
     "DthFimVig": null,
     "TexUrlLegislacao": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art6\r\n"
@@ -1905,7 +1953,7 @@
     "IndEstornoCred": false,
     "IndNfse": false,
     "IndNfsvia": false,
-    "DthPublicacao": "2026-06-22T00:00:00",
+    "DthPublicacao": "2026-12-01T00:00:00",
     "DthIniVig": "2025-11-19T00:00:00",
     "DthFimVig": null,
     "TexUrlLegislacao": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art4"
@@ -1913,7 +1961,7 @@
    {
     "CodClassTrib": "410030",
     "NomeClassTrib": "Estorno de crédito apropriado de bens adquiridos e venham a perecer, deteriorar-se ou ser objeto de roubo, furto ou extravio, observado o art. 47 da Lei Complementar nº 214, de 2025.",
-    "NomeReduzido": "Estorno de crédito por perecimento, deteriorização, roubo, furto ou extravio.",
+    "NomeReduzido": "Estorno de crédito por perecimento, deterioração, roubo, furto ou extravio.",
     "PercRedIbs": 0.0,
     "PercRedCbs": 0.0,
     "IndTribRegular": false,
@@ -1921,7 +1969,7 @@
     "IndEstornoCred": true,
     "IndNfse": false,
     "IndNfsvia": false,
-    "DthPublicacao": "2026-06-22T00:00:00",
+    "DthPublicacao": "2026-12-01T00:00:00",
     "DthIniVig": "2025-11-19T00:00:00",
     "DthFimVig": null,
     "TexUrlLegislacao": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art47"
@@ -2033,10 +2081,42 @@
     "IndEstornoCred": false,
     "IndNfse": false,
     "IndNfsvia": false,
-    "DthPublicacao": "2026-10-01T00:00:00",
+    "DthPublicacao": "2026-12-01T00:00:00",
     "DthIniVig": "2026-01-01T00:00:00",
     "DthFimVig": null,
     "TexUrlLegislacao": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art66"
+   },
+   {
+    "CodClassTrib": "410038",
+    "NomeClassTrib": "Incorporação do bem ao ativo imobilizado pelo fabricante, observado o art. 412 da Lei Complementar nº 214, de 2025.",
+    "NomeReduzido": "Incorporação do bem ao ativo imobilizado pelo fabricante",
+    "PercRedIbs": 0.0,
+    "PercRedCbs": 0.0,
+    "IndTribRegular": false,
+    "IndPermiteCredPres": false,
+    "IndEstornoCred": false,
+    "IndNfse": false,
+    "IndNfsvia": false,
+    "DthPublicacao": "2026-12-01T00:00:00",
+    "DthIniVig": "2026-01-01T00:00:00",
+    "DthFimVig": null,
+    "TexUrlLegislacao": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art412"
+   },
+   {
+    "CodClassTrib": "410039",
+    "NomeClassTrib": "Extração de bem mineral, observado o art. 412 da Lei Complementar nº 214, de 2025.",
+    "NomeReduzido": "Extração de bem mineral",
+    "PercRedIbs": 0.0,
+    "PercRedCbs": 0.0,
+    "IndTribRegular": false,
+    "IndPermiteCredPres": false,
+    "IndEstornoCred": false,
+    "IndNfse": false,
+    "IndNfsvia": false,
+    "DthPublicacao": "2026-12-01T00:00:00",
+    "DthIniVig": "2026-01-01T00:00:00",
+    "DthFimVig": null,
+    "TexUrlLegislacao": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art412"
    },
    {
     "CodClassTrib": "410999",
@@ -2086,6 +2166,22 @@
     "DthIniVig": "2025-05-05T00:00:00",
     "DthFimVig": null,
     "TexUrlLegislacao": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art28"
+   },
+   {
+    "CodClassTrib": "510002",
+    "NomeClassTrib": "Operações, sujeitas a diferimento, com insumos agropecuários e aquícolas, observado o art. 138 da Lei Complementar nº 214, de 2025.",
+    "NomeReduzido": "Operações, sujeitas a diferimento, com insumos agropecuários e aquícolas (Anexo IX) - DUIMP",
+    "PercRedIbs": 0.0,
+    "PercRedCbs": 0.0,
+    "IndTribRegular": false,
+    "IndPermiteCredPres": false,
+    "IndEstornoCred": false,
+    "IndNfse": false,
+    "IndNfsvia": false,
+    "DthPublicacao": "2026-12-01T00:00:00",
+    "DthIniVig": "2026-01-01T00:00:00",
+    "DthFimVig": null,
+    "TexUrlLegislacao": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art138"
    }
   ]
  },
@@ -2115,7 +2211,7 @@
     "IndEstornoCred": false,
     "IndNfse": true,
     "IndNfsvia": false,
-    "DthPublicacao": "2026-06-22T00:00:00",
+    "DthPublicacao": "2026-12-01T00:00:00",
     "DthIniVig": "2025-09-30T15:52:36.277",
     "DthFimVig": null,
     "TexUrlLegislacao": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art138\r\n"
@@ -2308,7 +2404,7 @@
     "IndEstornoCred": false,
     "IndNfse": false,
     "IndNfsvia": false,
-    "DthPublicacao": "2026-10-01T00:00:00",
+    "DthPublicacao": "2026-12-01T00:00:00",
     "DthIniVig": "2025-05-05T00:00:00",
     "DthFimVig": null,
     "TexUrlLegislacao": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art93"
@@ -2507,7 +2603,7 @@
    },
    {
     "CodClassTrib": "550024",
-    "NomeClassTrib": "Importações e nas aquisições no mercado interno de máquinas, equipamentos e veículos destinados a utilização nas atividades de que trata o inciso IIIdo art. 107 efetuadas para incorporação a seu ativo imobilizado, observado o art. 107 da Lei Complementar nº 214, de 2025.",
+    "NomeClassTrib": "Importações e nas aquisições no mercado interno de máquinas, equipamentos e veículos destinados a utilização nas atividades de que trata o inciso III do art. 107 efetuadas para incorporação a seu ativo imobilizado, observado o art. 107 da Lei Complementar nº 214, de 2025.",
     "NomeReduzido": "Regime Tributário para Incentivo à Atividade Naval - Renaval (Art. 107, II)",
     "PercRedIbs": 0.0,
     "PercRedCbs": 0.0,
@@ -2516,7 +2612,7 @@
     "IndEstornoCred": false,
     "IndNfse": false,
     "IndNfsvia": false,
-    "DthPublicacao": "2026-06-22T00:00:00",
+    "DthPublicacao": "2026-12-01T00:00:00",
     "DthIniVig": "2026-01-01T00:00:00",
     "DthFimVig": null,
     "TexUrlLegislacao": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art107"
@@ -2532,7 +2628,7 @@
     "IndEstornoCred": false,
     "IndNfse": false,
     "IndNfsvia": false,
-    "DthPublicacao": "2026-06-22T00:00:00",
+    "DthPublicacao": "2026-12-01T00:00:00",
     "DthIniVig": "2026-01-01T00:00:00",
     "DthFimVig": null,
     "TexUrlLegislacao": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art107"
@@ -2548,7 +2644,7 @@
     "IndEstornoCred": false,
     "IndNfse": false,
     "IndNfsvia": false,
-    "DthPublicacao": "2026-10-01T00:00:00",
+    "DthPublicacao": "2026-12-01T00:00:00",
     "DthIniVig": "2026-01-01T00:00:00",
     "DthFimVig": null,
     "TexUrlLegislacao": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art89"
@@ -2596,10 +2692,42 @@
     "IndEstornoCred": false,
     "IndNfse": false,
     "IndNfsvia": false,
-    "DthPublicacao": "2026-10-01T00:00:00",
+    "DthPublicacao": "2026-12-01T00:00:00",
     "DthIniVig": "2026-01-01T00:00:00",
     "DthFimVig": null,
-    "TexUrlLegislacao": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art99"
+    "TexUrlLegislacao": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art102"
+   },
+   {
+    "CodClassTrib": "550030",
+    "NomeClassTrib": "Regimes de Permanência Temporária para utilização econômica com pagamento proporcional, observado o art. 89 da Lei Complementar nº 214, de 2025.",
+    "NomeReduzido": "Regimes de Permanência Temporária para utilização econômica com pagamento proporcional",
+    "PercRedIbs": 0.0,
+    "PercRedCbs": 0.0,
+    "IndTribRegular": true,
+    "IndPermiteCredPres": false,
+    "IndEstornoCred": false,
+    "IndNfse": false,
+    "IndNfsvia": false,
+    "DthPublicacao": "2026-12-01T00:00:00",
+    "DthIniVig": "2026-01-01T00:00:00",
+    "DthFimVig": null,
+    "TexUrlLegislacao": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art89"
+   },
+   {
+    "CodClassTrib": "550031",
+    "NomeClassTrib": "Regimes de Permanência Temporária de aeronaves, seus componentes e motores, com dispensa de pagamento, observado o art. 89 da Lei Complementar nº 214, de 2025.",
+    "NomeReduzido": "Regimes de Permanência Temporária de aeronaves, seus componentes e motores, com dispensa de pagamento",
+    "PercRedIbs": 0.0,
+    "PercRedCbs": 0.0,
+    "IndTribRegular": true,
+    "IndPermiteCredPres": false,
+    "IndEstornoCred": false,
+    "IndNfse": false,
+    "IndNfsvia": false,
+    "DthPublicacao": "2026-12-01T00:00:00",
+    "DthIniVig": "2026-01-01T00:00:00",
+    "DthFimVig": null,
+    "TexUrlLegislacao": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art89"
    }
   ]
  },
@@ -2716,8 +2844,8 @@
    },
    {
     "CodClassTrib": "620007",
-    "NomeClassTrib": "Perecimento, deteriorização, roubo, furto ou extravio no regime monofásico sem estorno de crédito, observado o art. 47 da Lei Complementar nº 214, de 2025.",
-    "NomeReduzido": "Perecimento, deteriorização, roubo, furto ou extravio no regime monofásico",
+    "NomeClassTrib": "Perecimento, deterioração, roubo, furto ou extravio no regime monofásico sem estorno de crédito, observado o art. 47 da Lei Complementar nº 214, de 2025.",
+    "NomeReduzido": "Perecimento, deterioração, roubo, furto ou extravio no regime monofásico",
     "PercRedIbs": 0.0,
     "PercRedCbs": 0.0,
     "IndTribRegular": false,
@@ -2725,7 +2853,7 @@
     "IndEstornoCred": false,
     "IndNfse": false,
     "IndNfsvia": false,
-    "DthPublicacao": "2026-06-22T00:00:00",
+    "DthPublicacao": "2026-12-01T00:00:00",
     "DthIniVig": "2026-01-01T00:00:00",
     "DthFimVig": null,
     "TexUrlLegislacao": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art47"
@@ -2807,7 +2935,7 @@
     "IndEstornoCred": false,
     "IndNfse": false,
     "IndNfsvia": false,
-    "DthPublicacao": "2026-06-22T00:00:00",
+    "DthPublicacao": "2026-12-01T00:00:00",
     "DthIniVig": "2025-05-05T00:00:00",
     "DthFimVig": null,
     "TexUrlLegislacao": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art450"
@@ -2912,7 +3040,7 @@
    },
    {
     "CodClassTrib": "820002",
-    "NomeClassTrib": "Documento com informações de fornecimento de serviços de planos de assinstência funerária, mas com tributação realizada por outro meio, observado o art. 236 da Lei Complementar nº 214, de 2025.",
+    "NomeClassTrib": "Documento com informações de fornecimento de serviços de planos de assistência funerária, mas com tributação realizada por outro meio, observado o art. 236 da Lei Complementar nº 214, de 2025.",
     "NomeReduzido": "Documento com informações de fornecimento de serviços de planos de assinstência funerária",
     "PercRedIbs": 0.0,
     "PercRedCbs": 0.0,
@@ -2921,14 +3049,14 @@
     "IndEstornoCred": false,
     "IndNfse": true,
     "IndNfsvia": false,
-    "DthPublicacao": "2026-06-22T00:00:00",
+    "DthPublicacao": "2026-12-01T00:00:00",
     "DthIniVig": "2025-05-05T00:00:00",
     "DthFimVig": null,
     "TexUrlLegislacao": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art236"
    },
    {
     "CodClassTrib": "820003",
-    "NomeClassTrib": "Documento com informações de fornecimento de serviços de planos de assinstência à saúde de animais domésticos, mas com tributação realizada por outro meio, observado o art. 243 da Lei Complementar nº 214, de 2025.",
+    "NomeClassTrib": "Documento com informações de fornecimento de serviços de planos de assistência à saúde de animais domésticos, mas com tributação realizada por outro meio, observado o art. 243 da Lei Complementar nº 214, de 2025.",
     "NomeReduzido": "Documento com informações de fornecimento de serviços de planos de assistência à saúde de animais domésticos",
     "PercRedIbs": 0.0,
     "PercRedCbs": 0.0,
@@ -2937,15 +3065,15 @@
     "IndEstornoCred": false,
     "IndNfse": true,
     "IndNfsvia": false,
-    "DthPublicacao": "2026-06-22T00:00:00",
+    "DthPublicacao": "2026-12-01T00:00:00",
     "DthIniVig": "2025-05-05T00:00:00",
     "DthFimVig": null,
     "TexUrlLegislacao": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art243"
    },
    {
     "CodClassTrib": "820004",
-    "NomeClassTrib": "Documento com informações de prestação de serviços de consursos de prognósticos, mas com tributação realizada por outro meio, observado o art. 248 da Lei Complementar nº 214, de 2025.",
-    "NomeReduzido": "Documento com informações de prestação de serviços de consursos de prognósticos",
+    "NomeClassTrib": "Documento com informações de prestação de serviços de concursos de prognósticos, mas com tributação realizada por outro meio, observado o art. 248 da Lei Complementar nº 214, de 2025.",
+    "NomeReduzido": "Documento com informações de prestação de serviços de concursos de prognósticos",
     "PercRedIbs": 0.0,
     "PercRedCbs": 0.0,
     "IndTribRegular": false,
@@ -2953,7 +3081,7 @@
     "IndEstornoCred": false,
     "IndNfse": true,
     "IndNfsvia": false,
-    "DthPublicacao": "2026-06-22T00:00:00",
+    "DthPublicacao": "2026-12-01T00:00:00",
     "DthIniVig": "2025-05-05T00:00:00",
     "DthFimVig": null,
     "TexUrlLegislacao": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art248"
@@ -3037,6 +3165,22 @@
     "DthIniVig": "2026-01-01T00:00:00",
     "DthFimVig": null,
     "TexUrlLegislacao": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art60"
+   },
+   {
+    "CodClassTrib": "820010",
+    "NomeClassTrib": "Contranota para registro da aquisição de bens e serviços de produtor rural contribuinte, com tributação declarada no documento fiscal do fornecedor, observado o art. 60 da Lei Complementar nº 214, de 2025.",
+    "NomeReduzido": "Contranota para registro da aquisição de bens e serviços de produtor rural contribuinte",
+    "PercRedIbs": 0.0,
+    "PercRedCbs": 0.0,
+    "IndTribRegular": false,
+    "IndPermiteCredPres": false,
+    "IndEstornoCred": false,
+    "IndNfse": false,
+    "IndNfsvia": false,
+    "DthPublicacao": "2026-12-01T00:00:00",
+    "DthIniVig": "2026-01-01T00:00:00",
+    "DthFimVig": null,
+    "TexUrlLegislacao": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art60"
    }
   ]
  },
@@ -3057,7 +3201,7 @@
   "ClassificacoesTributarias": [
    {
     "CodClassTrib": "830001",
-    "NomeClassTrib": "Documento com  exclusão da base de cálculo da CBS e do IBS refrente à energia elétrica fornecida pela distribuidora à unidade consumidora, conforme  Art 28, parágrafos 3° e 4°.",
+    "NomeClassTrib": "Documento com exclusão da base de cálculo da CBS e do IBS referente à energia elétrica fornecida pela distribuidora à unidade consumidora, conforme Art. 28, parágrafos 3° e 4°.",
     "NomeReduzido": "Documento com exclusão da BC da CBS e do IBS de energia elétrica fornecida pela distribuidora à UC",
     "PercRedIbs": 0.0,
     "PercRedCbs": 0.0,
@@ -3066,7 +3210,7 @@
     "IndEstornoCred": false,
     "IndNfse": false,
     "IndNfsvia": false,
-    "DthPublicacao": "2026-06-22T00:00:00",
+    "DthPublicacao": "2026-12-01T00:00:00",
     "DthIniVig": "2025-05-05T00:00:00",
     "DthFimVig": null,
     "TexUrlLegislacao": "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm#art28"
