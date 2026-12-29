@@ -1,4 +1,4 @@
-export const VERSAO = "4.8.0";
+export const VERSAO = "4.8.1";
 
 const CABECALHOS_DA_SAUDE = {
   "Cache-Control": "no-store",

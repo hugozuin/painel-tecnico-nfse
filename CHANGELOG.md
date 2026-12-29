@@ -1,5 +1,25 @@
 # Histórico de versões
 
+## 4.8.1 (dezembro de 2026): prazos do IBS e da CBS adiados
+
+### Mudanças visíveis
+
+- **Validador:** o aviso de nota sem o grupo `ibscbs` segue o Ato Conjunto
+  RFB/CGIBS nº 27/2026, que passou de 01/01/2027 para 01/03/2027:
+  - bens imateriais (99.02), locação (99.03 e 99.04) e condomínio (99.05);
+  - optante do Simples Nacional fora do regime regular do IBS e da CBS.
+- Os outros prazos não mudaram: o 99.01 segue em 01/01/2027.
+- Na nota de optante, o aviso traz também a data de quem escolheu o regime
+  regular, porque o JSON não diz qual é o caso.
+- **Validador e relação IBS e CBS:** a tabela oficial de CST e cClassTrib passa
+  à publicação de 01/12/2026, com nove códigos novos. Nenhum vale para a NFS-e.
+- Fontes da NT 009 conferidas de novo em 29/12/2026, sem novidade na nota.
+
+### Mudanças internas
+
+- O passo a passo de `definicoes/README.md` inclui os atos publicados no site do
+  Comitê Gestor do IBS, de onde saem os prazos.
+
 ## 4.8.0 (dezembro de 2026): tipo de operação no validador
 
 ### Mudanças visíveis
